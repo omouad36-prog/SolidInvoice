@@ -60,7 +60,7 @@ final readonly class SwitchLocale
         return new RedirectResponse(
             $user instanceof User
                 ? $this->router->generate('_dashboard')
-                : $this->router->generate('_login')
+                : $this->router->generate('_login_main')
         );
     }
 
@@ -68,6 +68,10 @@ final readonly class SwitchLocale
     {
         $parsed = parse_url($url);
         if (! is_array($parsed)) {
+            return false;
+        }
+
+        if (isset($parsed['scheme']) && ! in_array(strtolower($parsed['scheme']), ['http', 'https'], true)) {
             return false;
         }
 

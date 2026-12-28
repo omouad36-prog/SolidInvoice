@@ -19,6 +19,7 @@ return App::config([
         'php_errors' => [
             'log' => true,
         ],
+        'trusted_proxies' => env('SYMFONY_TRUSTED_PROXIES'),
         'trusted_headers' => [
             'x-forwarded-for',
             'x-forwarded-proto',

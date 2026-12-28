@@ -47,7 +47,12 @@ final readonly class CommercialAccessListener implements EventSubscriberInterfac
 {
     private const array ALWAYS_ALLOWED_ROUTES = [
         '_logout',
-        '_login',
+        '_logout_main',
+        '_login_main',
+        '_login_check',
+        '2fa_login',
+        '2fa_login_check',
+        '_solidworx_platform_security_two_factor_resend',
         '_register',
         '_accept_invitation',
         '_switch_locale',
