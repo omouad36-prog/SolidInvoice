@@ -13,12 +13,16 @@ declare(strict_types=1);
 
 namespace DoctrineMigrations;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
 use SolidInvoice\CoreBundle\Doctrine\Type\BigIntegerType;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 
 /**
@@ -113,6 +117,45 @@ final class Version30104_2 extends AbstractMigration
                 $products->addForeignKeyConstraint('tax_rates', ['secondary_tax_id'], ['id'], ['onDelete' => 'SET NULL'], 'FK_PRODUCTS_SECONDARY_TAX');
             }
         }
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function postUp(Schema $schema): void
+    {
+        if (! $this->shouldBackfillCompanies || ! $schema->hasTable('companies')) {
+            return;
+        }
+
+        $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+
+        $this->connection->executeStatement(
+            'UPDATE companies
+             SET access_status = :active,
+                 access_is_pilot = :isPilot,
+                 access_activated_at = :activatedAt
+             WHERE access_status = :pending
+               AND access_is_pilot = :notPilot
+               AND access_activated_at IS NULL
+               AND access_expires_at IS NULL
+               AND access_payment_reference IS NULL
+               AND access_notes IS NULL',
+            [
+                'active' => CompanyAccessStatus::Active->value,
+                'isPilot' => true,
+                'activatedAt' => $now,
+                'pending' => CompanyAccessStatus::Pending->value,
+                'notPilot' => false,
+            ],
+            [
+                'active' => Types::STRING,
+                'isPilot' => Types::BOOLEAN,
+                'activatedAt' => Types::DATETIME_IMMUTABLE,
+                'pending' => Types::STRING,
+                'notPilot' => Types::BOOLEAN,
+            ]
+        );
     }
 
     public function down(Schema $schema): void

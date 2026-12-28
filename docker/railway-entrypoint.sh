@@ -8,7 +8,7 @@
 # - Additive Doctrine migrations (never resets data)
 # - Unauthenticated /health endpoint returning 200 OK
 
-set -u
+set -eu
 
 export SOLIDINVOICE_ENV="${SOLIDINVOICE_ENV:-prod}"
 export SOLIDINVOICE_DEBUG="${SOLIDINVOICE_DEBUG:-0}"
@@ -24,7 +24,7 @@ export AUTO_HTTPS="off"
 
 # Preserve Railway Postgres companion wiring unless SOLIDINVOICE_DATABASE_URL is explicitly set
 if [ -z "${SOLIDINVOICE_DATABASE_URL:-}" ] && [ -n "${PG_PASSWORD:-}" ]; then
-    export SOLIDINVOICE_DATABASE_URL="pgsql://solidinvoice:${PG_PASSWORD}@${PG_HOST:-postgres}:5432/solidinvoice"
+    export SOLIDINVOICE_DATABASE_URL="pgsql://${PG_USER:-solidinvoice}:${PG_PASSWORD}@${PG_HOST:-postgres}:${PG_PORT:-5432}/${PG_DATABASE:-solidinvoice}"
 fi
 
 mkdir -p "${SOLIDINVOICE_CONFIG_DIR}" "${SOLIDINVOICE_CONFIG_DIR}/exports" /app/var/cache /app/var/log
@@ -39,27 +39,37 @@ MARKER="${SOLIDINVOICE_CONFIG_DIR}/.railway-installed"
 
 wait_for_postgres() {
     if [ -n "${PG_HOST:-}" ]; then
-        echo "Waiting for Postgres at ${PG_HOST}:5432..."
+        pg_port="${PG_PORT:-5432}"
+        echo "Waiting for Postgres at ${PG_HOST}:${pg_port}..."
         attempt=1
         while [ "$attempt" -le 60 ]; do
-            if nc -z -w 2 "${PG_HOST}" 5432 2>/dev/null; then
+            if nc -z -w 2 "${PG_HOST}" "${pg_port}" 2>/dev/null; then
                 echo "Postgres is accepting connections."
                 return 0
             fi
             attempt=$((attempt + 1))
             sleep 2
         done
-        echo "WARNING: Postgres did not become reachable in time."
+        echo "ERROR: Postgres at ${PG_HOST}:${pg_port} did not become reachable in time." >&2
+        return 1
     fi
 }
 
-if [ -f "$MARKER" ]; then
+run_migrations() {
+    echo "Applying database migrations..."
+    if ! php /app/bin/console doctrine:migrations:migrate \
+        --no-interaction --allow-no-migration --no-ansi; then
+        echo "ERROR: Database migrations failed; aborting startup before serving traffic." >&2
+        exit 1
+    fi
+}
+
+if [ -f "$MARKER" ] || php /app/bin/console solidinvoice:is-installed --no-ansi --no-interaction >/dev/null 2>&1; then
     echo "SolidInvoice already installed; preserving existing state and applying additive migrations..."
     export SOLIDINVOICE_INSTALLED=1
     wait_for_postgres
-    php /app/bin/console doctrine:migrations:migrate \
-        --no-interaction --allow-no-migration --no-ansi || \
-        echo "WARNING: database migrations did not complete."
+    run_migrations
+    touch "$MARKER"
 else
     wait_for_postgres
 
@@ -72,6 +82,7 @@ else
     fi
 
     attempt=1
+    installed=0
     while [ "$attempt" -le 15 ]; do
         # shellcheck disable=SC2086
         if php /app/bin/console solidinvoice:install \
@@ -90,18 +101,19 @@ else
         php /app/bin/console solidinvoice:is-installed \
             --no-ansi --no-interaction >/dev/null 2>&1; then
             echo "SolidInvoice CLI installer succeeded."
-            touch "$MARKER"
             export SOLIDINVOICE_INSTALLED=1
-            php /app/bin/console doctrine:migrations:migrate \
-                --no-interaction --allow-no-migration --no-ansi || true
+            run_migrations
+            touch "$MARKER"
+            installed=1
             break
         fi
         echo "Installer attempt $attempt failed; retrying in 5s..."
         attempt=$((attempt + 1))
         sleep 5
     done
-    if [ ! -f "$MARKER" ]; then
-        echo "WARNING: CLI installer did not succeed; starting server so setup can be completed."
+    if [ "$installed" -ne 1 ]; then
+        echo "ERROR: SolidInvoice CLI installer did not succeed; aborting startup." >&2
+        exit 1
     fi
 fi
 
