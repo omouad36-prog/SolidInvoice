@@ -23,7 +23,7 @@
         <div class="card-header">
             <h3 class="card-title">{{ 'commercial_access.platform.subtitle'|trans }}</h3>
         </div>
-        <div class="table-responsive">
+        <div class="d-none d-lg-block table-responsive">
             <table class="table table-vcenter card-table">
                 <thead>
                     <tr>
@@ -90,6 +90,87 @@
                     {% endfor %}
                 </tbody>
             </table>
+        </div>
+
+        <div class="d-lg-none divide-y">
+            {% for company in companies %}
+                {% set effectiveStatus = company.effectiveAccessStatus(now) %}
+                {% set badgeClass = effectiveStatus.value == 'active' ? 'bg-success-lt' : (effectiveStatus.value == 'pending' ? 'bg-warning-lt' : 'bg-danger-lt') %}
+                <div class="p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <div>
+                            <div class="fw-semibold fs-4">{{ company.name }}</div>
+                            <div class="small text-secondary text-break">
+                                {% for u in company.users %}
+                                    <div>{{ u.email }}</div>
+                                {% else %}
+                                    —
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column align-items-end gap-1 flex-shrink-0">
+                            <span class="badge {{ badgeClass }}">{{ effectiveStatus.labelKey|trans }}</span>
+                            {% if company.accessIsPilot %}
+                                <span class="badge bg-azure-lt">{{ 'commercial_access.pilot_badge'|trans }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row g-2 small text-secondary mb-3">
+                        <div class="col-6">
+                            <div class="text-muted">{{ 'commercial_access.platform.activated_at'|trans }}</div>
+                            <div class="fw-medium text-body">{{ company.accessActivatedAt ? company.accessActivatedAt|ca_date('iso') : '—' }}</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-muted">{{ 'commercial_access.platform.expires_at'|trans }}</div>
+                            <div class="fw-medium text-body">{{ company.accessExpiresAt ? company.accessExpiresAt|ca_date('iso') : '—' }}</div>
+                        </div>
+                        {% if company.accessPaymentReference or company.accessNotes %}
+                            <div class="col-12">
+                                <div class="text-muted">{{ 'commercial_access.platform.reference'|trans }}</div>
+                                <div class="text-body">{{ company.accessPaymentReference|default('—') }}</div>
+                                {% if company.accessNotes %}
+                                    <div class="text-muted">{{ company.accessNotes }}</div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <form method="post" action="{{ path('_platform_access_update', {'id': company.id}) }}" class="d-flex flex-column gap-2">
+                        <input type="hidden" name="_token" value="{{ csrf_token('platform_access_' ~ company.id) }}">
+                        <input type="text" name="payment_reference" class="form-control"
+                               placeholder="{{ 'commercial_access.platform.reference_placeholder'|trans }}"
+                               value="{{ company.accessPaymentReference }}">
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6">
+                                <button type="submit" name="action" value="activate" class="btn btn-success w-100">
+                                    {{ 'commercial_access.action.activate_12m'|trans }}
+                                </button>
+                            </div>
+                            <div class="col-12 col-sm-6">
+                                <button type="submit" name="action" value="renew" class="btn btn-primary w-100">
+                                    {{ 'commercial_access.action.renew_12m'|trans }}
+                                </button>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" name="action" value="pilot" class="btn btn-outline-info w-100">
+                                    {{ 'commercial_access.action.grant_pilot'|trans }}
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="submit" name="action" value="suspend" class="btn btn-outline-danger w-100">
+                                    {{ 'commercial_access.action.suspend'|trans }}
+                                </button>
+                            </div>
+                            <div class="col-6">
+                                <button type="submit" name="action" value="pending" class="btn btn-outline-secondary w-100">
+                                    {{ 'commercial_access.action.set_pending'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            {% endfor %}
         </div>
     </twig:Ui:Card>
 {% endblock %}

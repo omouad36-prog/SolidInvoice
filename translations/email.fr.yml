@@ -1,157 +1,282 @@
-client:
-    create:
-        contacts:
-            heading: Contacts
-            name: Nom
-        details:
-            email: Courriel
-            id: Identifiant
-            name: 'Nom du client'
-            vat_number: 'Numéro de taxe'
-            website: 'Site Web'
-        heading: 'Un nouveau client a été créé.'
-        message: 'Un nouveau client a été ajouté.'
-        subject: 'Un nouveau client a été créé'
-        view_client: 'Voir le client'
-email:
-    confirmation:
-        alternative: "Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :"
-        button: "Confirmer l'adresse courriel"
-        message: 'Veuillez confirmer votre adresse courriel en cliquant sur le bouton ci-dessous afin de sécuriser votre compte.'
-        security: "Si vous n'avez pas créé de compte, vous pouvez ignorer ce courriel."
-        title: 'Veuillez confirmer votre adresse courriel'
-invitation:
-    accept: "Accepter l'invitation"
-    alternative: "Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :"
-    company: Entreprise
-    email: 'Votre courriel'
-    info: "Si vous n'attendiez pas cette invitation, vous pouvez ignorer ce courriel."
-    instructions: "Cliquez sur le bouton ci-dessous pour définir votre mot de passe et rejoindre l'équipe."
-    message: 'Vous avez été invité à rejoindre %company% sur SolidInvoice.'
-    reminder:
-        expires: Expire
-        info: "Si vous ne souhaitez plus rejoindre cet espace, vous pouvez ignorer ce courriel et l'invitation expirera automatiquement."
-        instructions: "Cliquez sur le bouton ci-dessous pour accepter votre invitation avant son expiration."
-        message: 'Votre invitation à rejoindre %company% sur SolidInvoice expirera dans 2 jours.'
-        title: 'Votre invitation à rejoindre %company% arrive à expiration'
-    title: 'Invitation à rejoindre %company%'
-invoice:
-    amount_payable: 'Montant à payer'
-    balance: 'Solde dû'
-    created: 'Date de création'
-    discount: Rabais
-    due: "Date d'échéance"
-    info: 'Vous avez reçu une facture de %company% émise le %created%'
-    line_tax: 'Taxes'
-    notification_overdue:
-        alert: 'Facture marquée en retard'
-        client: Client
-        due_date: "Date d'échéance"
-        heading: 'Alerte de facture en retard'
-        invoice_number: 'Numéro de facture'
-        message: "Une facture a été marquée en retard automatiquement car sa date d'échéance est dépassée sans paiement complet."
-        outstanding_balance: 'Solde impayé'
-        status: Statut
-        view_invoice: 'Voir les détails de la facture'
-    number: 'Facture n°'
-    overdue:
-        action_required: 'Veuillez régler cette facture dès que possible.'
-        alert: 'Paiement de facture en retard'
-        amount_due: 'Montant total'
-        contact_info: 'Si vous avez des questions ou pensez avoir reçu cet avis par erreur, veuillez communiquer avec nous.'
-        due_date: "Date d'échéance initiale"
-        heading: 'Avis de paiement en retard'
-        invoice_number: 'Numéro de facture'
-        message: 'Cette facture est maintenant en retard. Veuillez procéder au paiement dès que possible.'
-        outstanding_balance: 'Solde impayé'
-        view_and_pay: 'Consulter la facture et payer'
-    pay_now: 'Payer maintenant'
-    payment_method: 'Paiement (%method%)'
-    reminder:
-        contact_note: 'Si vous avez des questions concernant cette facture, n’hésitez pas à communiquer avec nous.'
-        manual:
-            body: 'Ceci est un rappel amical concernant la facture %id%. Veuillez consulter les détails ci-dessous et effectuer votre paiement dès que possible.'
-            closing: 'Merci de votre confiance. Nous apprécions votre prompt règlement.'
-            heading: 'Rappel de paiement de facture'
-            title: 'Rappel de paiement'
-        view_and_pay: 'Consulter la facture'
-    status:
-        subject: 'Changement de statut de facture'
-    status_change:
-        client: Client
-        heading: 'Le statut d’une facture a changé'
-        id: Facture
-        message: 'Le statut de la facture a été mis à jour.'
-        new_status: 'Nouveau statut'
-        old_status: 'Ancien statut'
-        status: Statut
-        view_invoice: 'Voir la facture'
-    subtotal: Sous-total
-    tax: Taxes
-    terms: 'Modalités et conditions'
-    title: 'Facture %id%'
-    total: Total
-    view:
-        online: 'Consulter en ligne : %url%'
-    withholding: Retenue
-notification:
-    preferences: 'Préférences de notification'
-    settings:
-        info: 'Vous pouvez modifier vos préférences de notification'
-        link: ici
-payment:
-    capture:
-        subject: 'Un paiement a été enregistré'
-    description: 'Un nouveau paiement a été reçu'
-    details:
-        amount: Montant
-        client: Client
-        currency: Devise
-        date: Date
-        invoice: Facture
-        method: 'Mode de paiement'
-        status: Statut
-    notification:
-        message: 'Un paiement a été enregistré.'
-    offline:
-        bank_details: 'Coordonnées bancaires'
-        instructions_heading: 'Instructions de paiement'
-        manual_verification_notice: 'Remarque : Les paiements par virement Interac, virement bancaire ou en espèces nécessitent une vérification manuelle par notre équipe avant que la facture ne soit marquée comme payée.'
-        payment_terms: 'Modalités de paiement'
-        recipient_email: 'Courriel du destinataire (Virement Interac)'
-    view_invoice: 'Voir la facture'
+client.create.contacts.heading: Contacts
+client.create.contacts.name: Nom
+client.create.details.email: Courriel
+client.create.details.id: Identifiant
+client.create.details.name: 'Nom du client'
+client.create.details.vat_number: 'Numéro de taxe'
+client.create.details.website: 'Site Web'
+client.create.heading: 'Un nouveau client a été créé.'
+client.create.message: 'Un nouveau client a été ajouté.'
+client.create.subject: 'Un nouveau client a été créé'
+client.create.view_client: 'Voir le client'
+email.confirmation.alternative: 'Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :'
+email.confirmation.button: "Confirmer l'adresse courriel"
+email.confirmation.message: 'Veuillez confirmer votre adresse courriel en cliquant sur le bouton ci-dessous afin de sécuriser votre compte.'
+email.confirmation.security: "Si vous n'avez pas créé de compte, vous pouvez ignorer ce courriel."
+email.confirmation.title: 'Veuillez confirmer votre adresse courriel'
+invitation.accept: "Accepter l'invitation"
+invitation.alternative: 'Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :'
+invitation.company: Entreprise
+invitation.email: 'Votre courriel'
+invitation.info: "Si vous n'attendiez pas cette invitation, vous pouvez ignorer ce courriel."
+invitation.instructions: "Cliquez sur le bouton ci-dessous pour définir votre mot de passe et rejoindre l'équipe."
+invitation.message: 'Vous avez été invité à rejoindre %company% sur SolidInvoice.'
+invitation.reminder.expires: Expire
+invitation.reminder.info: "Si vous ne souhaitez plus rejoindre cet espace, vous pouvez ignorer ce courriel et l'invitation expirera automatiquement."
+invitation.reminder.instructions: 'Cliquez sur le bouton ci-dessous pour accepter votre invitation avant son expiration.'
+invitation.reminder.message: 'Votre invitation à rejoindre %company% sur SolidInvoice expirera dans 2 jours.'
+invitation.reminder.title: 'Votre invitation à rejoindre %company% arrive à expiration'
+invitation.title: 'Invitation à rejoindre %company%'
+invoice.amount_payable: 'Montant à payer'
+invoice.balance: 'Solde dû'
+invoice.created: 'Date de création'
+invoice.discount: Rabais
+invoice.due: "Date d'échéance"
+invoice.info: 'Vous avez reçu une facture de %company% émise le %created%'
+invoice.line_tax: Taxes
+invoice.notification_overdue.alert: 'Facture marquée en retard'
+invoice.notification_overdue.client: Client
+invoice.notification_overdue.due_date: "Date d'échéance"
+invoice.notification_overdue.heading: 'Alerte de facture en retard'
+invoice.notification_overdue.invoice_number: 'Numéro de facture'
+invoice.notification_overdue.message: "Une facture a été marquée en retard automatiquement car sa date d'échéance est dépassée sans paiement complet."
+invoice.notification_overdue.outstanding_balance: 'Solde impayé'
+invoice.notification_overdue.status: Statut
+invoice.notification_overdue.view_invoice: 'Voir les détails de la facture'
+invoice.number: 'Facture n°'
+invoice.overdue.action_required: 'Veuillez régler cette facture dès que possible.'
+invoice.overdue.alert: 'Paiement de facture en retard'
+invoice.overdue.amount_due: 'Montant total'
+invoice.overdue.contact_info: 'Si vous avez des questions ou pensez avoir reçu cet avis par erreur, veuillez communiquer avec nous.'
+invoice.overdue.due_date: "Date d'échéance initiale"
+invoice.overdue.heading: 'Avis de paiement en retard'
+invoice.overdue.invoice_number: 'Numéro de facture'
+invoice.overdue.message: 'Cette facture est maintenant en retard. Veuillez procéder au paiement dès que possible.'
+invoice.overdue.outstanding_balance: 'Solde impayé'
+invoice.overdue.view_and_pay: 'Consulter la facture et payer'
+invoice.pay_now: 'Payer maintenant'
+invoice.payment_method: 'Paiement (%method%)'
+invoice.reminder.contact_note: 'Si vous avez des questions concernant cette facture, n’hésitez pas à communiquer avec nous.'
+invoice.reminder.manual.body: 'Ceci est un rappel amical concernant la facture %id%. Veuillez consulter les détails ci-dessous et effectuer votre paiement dès que possible.'
+invoice.reminder.manual.closing: 'Merci de votre confiance. Nous apprécions votre prompt règlement.'
+invoice.reminder.manual.heading: 'Rappel de paiement de facture'
+invoice.reminder.manual.title: 'Rappel de paiement'
+invoice.reminder.view_and_pay: 'Consulter la facture'
+invoice.status.subject: 'Changement de statut de facture'
+invoice.status_change.client: Client
+invoice.status_change.heading: 'Le statut d’une facture a changé'
+invoice.status_change.id: Facture
+invoice.status_change.message: 'Le statut de la facture a été mis à jour.'
+invoice.status_change.new_status: 'Nouveau statut'
+invoice.status_change.old_status: 'Ancien statut'
+invoice.status_change.status: Statut
+invoice.status_change.view_invoice: 'Voir la facture'
+invoice.subtotal: Sous-total
+invoice.tax: Taxes
+invoice.terms: 'Modalités et conditions'
+invoice.title: 'Facture %id%'
+invoice.total: Total
+invoice.view.online: 'Consulter en ligne : %url%'
+invoice.withholding: Retenue
+notification.preferences: 'Préférences de notification'
+notification.settings.info: 'Vous pouvez modifier vos préférences de notification'
+notification.settings.link: ici
+onboarding.add_first_client.cta: 'Ajouter votre premier client'
+onboarding.add_first_client.eyebrow: 'Étape 1 · Votre premier client'
+onboarding.add_first_client.heading: 'Pas de client, pas de facture. Réglons ça.'
+onboarding.add_first_client.lede: 'Votre liste de clients est le point de départ de tout. Ajoutez un client et vous pourrez immédiatement créer des devis et des factures, et suivre chaque paiement dû — le tout au même endroit.'
+onboarding.add_first_client.mock.client1.name: 'Studio de design Northbeam'
+onboarding.add_first_client.mock.client1.sub: 'bonjour@northbeam.co · 3 factures'
+onboarding.add_first_client.mock.client2.name: 'Maple & Knox inc.'
+onboarding.add_first_client.mock.client2.sub: 'facturation@mapleknox.com · 1 facture'
+onboarding.add_first_client.mock.empty.name: 'Votre prochain client apparaîtra ici'
+onboarding.add_first_client.mock.empty.sub: 'nom, courriel et adresse de facturation'
+onboarding.add_first_client.mock.header: 'Vos clients'
+onboarding.add_first_client.mock.url: solidinvoice.app/clients
+onboarding.add_first_client.needs.1: "Nom du client ou de l'entreprise"
+onboarding.add_first_client.needs.2: 'Une adresse courriel pour les factures'
+onboarding.add_first_client.needs.3: 'Devise de facturation'
+onboarding.add_first_client.needs_heading: 'Ce dont vous aurez besoin'
+onboarding.add_first_client.needs_intro: 'Trois champs pour commencer. Vous pourrez remplir le reste plus tard.'
+onboarding.add_first_client.subject: 'Ajoutez votre premier client — 60 secondes pour commencer'
+onboarding.customize_logo.after_brand: 'Votre studio'
+onboarding.customize_logo.after_label: Après
+onboarding.customize_logo.before_label: Avant
+onboarding.customize_logo.cta: 'Personnaliser vos factures'
+onboarding.customize_logo.eyebrow: 'Étape 5 · À votre image'
+onboarding.customize_logo.heading: 'Votre logo. Votre marque. Vos factures.'
+onboarding.customize_logo.lede: 'Les clients jugent votre professionnalisme avant même de lire une seule ligne. Une facture à votre image — votre logo, votre nom — montre que vous dirigez une véritable entreprise.'
+onboarding.customize_logo.ps: 'avec le forfait payant, vous pouvez désactiver la marque SolidInvoice dans les Paramètres — vos clients ne verront que votre nom.'
+onboarding.customize_logo.step.1.desc: "PNG, SVG ou JPG. S'affiche sur chaque facture et devis que vous envoyez."
+onboarding.customize_logo.step.1.title: 'Téléversez votre logo'
+onboarding.customize_logo.step.2.desc: 'Personnalisez le nom que vos clients voient lorsque vos factures arrivent dans leur boîte de réception.'
+onboarding.customize_logo.step.2.title: "Définissez votre nom d'expéditeur"
+onboarding.customize_logo.steps_heading: 'Deux éléments à personnaliser'
+onboarding.customize_logo.subject: 'Mettez votre marque sur vos factures'
+onboarding.feedback.cta: 'Partager vos commentaires'
+onboarding.feedback.eyebrow: 'Petite question'
+onboarding.feedback.heading: 'Comment se passe votre expérience avec SolidInvoice?'
+onboarding.feedback.lede: 'Vous utilisez SolidInvoice depuis un moment maintenant. Nous aimerions savoir ce qui fonctionne bien, ce qui vous freine et ce qui vous manque.'
+onboarding.feedback.note: 'Cela prend environ 5 minutes. Chaque question est facultative et le formulaire est anonyme.'
+onboarding.feedback.ps: 'le formulaire est toujours accessible en un clic sous « Partager vos commentaires » dans votre menu utilisateur.'
+onboarding.feedback.subject: 'Comment se passe votre expérience avec SolidInvoice?'
+onboarding.footer.reason: 'Vous recevez ce courriel parce que vous vous êtes inscrit à SolidInvoice.'
+onboarding.footer.tagline: 'La facturation pour les travailleurs autonomes et les petites entreprises.'
+onboarding.recurring_billing.after.1: 'Factures envoyées automatiquement selon votre horaire'
+onboarding.recurring_billing.after.2: 'Le tableau de bord affiche chaque montant en souffrance'
+onboarding.recurring_billing.after.3: 'Rappels envoyés automatiquement en votre nom'
+onboarding.recurring_billing.after_heading: 'Avec SolidInvoice'
+onboarding.recurring_billing.before.1: 'Facturation manuelle à chaque cycle'
+onboarding.recurring_billing.before.2: 'Suivi des montants dus dans une feuille de calcul'
+onboarding.recurring_billing.before.3: 'Relance manuelle des paiements en retard'
+onboarding.recurring_billing.before_heading: 'Sans facturation récurrente'
+onboarding.recurring_billing.compare_heading: 'Cessez de faire cela manuellement'
+onboarding.recurring_billing.cta: 'Configurer la facturation récurrente'
+onboarding.recurring_billing.eyebrow: 'Étape 4 · Facturation récurrente'
+onboarding.recurring_billing.heading: 'Vos meilleurs clients vous paient chaque mois. Automatisez-le.'
+onboarding.recurring_billing.how.1: 'Créez une facture et marquez-la comme récurrente — définissez la fréquence et la date de début.'
+onboarding.recurring_billing.how.2: "SolidInvoice l'envoie automatiquement selon l'horaire prévu. Votre client la reçoit et la paie."
+onboarding.recurring_billing.how.3: "Activez les rappels et les factures en retard font l'objet d'un suivi automatique — sans aucune relance de votre part."
+onboarding.recurring_billing.how_heading: 'Comment ça fonctionne'
+onboarding.recurring_billing.lede: "Créez une facture une seule fois et SolidInvoice l'envoie automatiquement selon votre horaire. Configurez des rappels de paiement et les factures en retard sont relancées automatiquement — sans que vous ayez à lever le petit doigt."
+onboarding.recurring_billing.ps: 'même un seul client récurrent en vaut la peine — vous économiserez des heures chaque mois.'
+onboarding.recurring_billing.subject: 'Configurez une fois, soyez payé chaque mois'
+onboarding.send_first_invoice.cta: 'Créer votre première facture'
+onboarding.send_first_invoice.eyebrow: 'Étape 2 · Votre première facture'
+onboarding.send_first_invoice.heading: "Il est temps d'envoyer votre première facture."
+onboarding.send_first_invoice.included_body: "Lignes de facturation, taxes, rabais, horaires récurrents et dates d'échéance — tout est intégré. Ajoutez un mode de paiement à l'étape suivante et votre client verra aussi un bouton « Payer maintenant »."
+onboarding.send_first_invoice.included_heading: 'Inclus sur chaque facture, rien de plus à configurer'
+onboarding.send_first_invoice.lede: "Envoyer une facture professionnelle prend moins de cinq minutes. Choisissez votre client, ajoutez les lignes, fixez une date d'échéance — SolidInvoice s'occupe de la mise en page, de l'envoi et du suivi."
+onboarding.send_first_invoice.mock.billed_to: 'Facturé à'
+onboarding.send_first_invoice.mock.client_email: bonjour@northbeam.co
+onboarding.send_first_invoice.mock.client_name: 'Studio de design Northbeam'
+onboarding.send_first_invoice.mock.col_amount: Montant
+onboarding.send_first_invoice.mock.col_desc: Description
+onboarding.send_first_invoice.mock.col_qty: Qté
+onboarding.send_first_invoice.mock.col_rate: Tarif
+onboarding.send_first_invoice.mock.due: Échéance
+onboarding.send_first_invoice.mock.due_date: '8 mai 2026'
+onboarding.send_first_invoice.mock.due_terms: 'Net 14 jours'
+onboarding.send_first_invoice.mock.item1: 'Identité de marque · découverte'
+onboarding.send_first_invoice.mock.item2: 'Conception de logo et révisions'
+onboarding.send_first_invoice.mock.label: Facture
+onboarding.send_first_invoice.mock.status_sent: Envoyée
+onboarding.send_first_invoice.mock.total_due: 'Total dû'
+onboarding.send_first_invoice.ps: "astuce : connectez un mode de paiement avant l'envoi et votre client verra un bouton « Payer maintenant ». Les factures payables en ligne sont réglées beaucoup plus vite."
+onboarding.send_first_invoice.subject: 'Votre première facture est à un clic'
+onboarding.signature.greeting: 'À bientôt,'
+onboarding.signature.team: "— L'équipe SolidInvoice"
+onboarding.trial_about_to_end.body_intro: "L'abonnement prend environ 30 secondes. Votre espace de travail reprend exactement là où vous l'avez laissé — rien n'est archivé, rien n'est masqué."
+onboarding.trial_about_to_end.cta.upgrade: "S'abonner et continuer"
+onboarding.trial_about_to_end.days_label: 'Jours restants'
+onboarding.trial_about_to_end.eyebrow: "Rappel · Fin de l'essai"
+onboarding.trial_about_to_end.fine_print: 'Des questions sur la facturation ou la suite? Répondez à ce courriel — nous lisons chaque message.'
+onboarding.trial_about_to_end.heading: 'Votre essai se termine demain.|Votre essai se termine dans %days% jours.'
+onboarding.trial_about_to_end.if_not.1: 'Votre compte sera verrouillé — vous ne pourrez plus vous connecter ni accéder à vos données.'
+onboarding.trial_about_to_end.if_not.2: 'Les factures en attente ne seront pas envoyées. La facturation récurrente sera mise en pause.'
+onboarding.trial_about_to_end.if_not.3: 'Vos clients pourront tout de même payer les factures existantes grâce à leurs liens de paiement directs.'
+onboarding.trial_about_to_end.if_not.4: 'Réactivez votre compte en tout temps — tout est restauré immédiatement dès votre abonnement.'
+onboarding.trial_about_to_end.if_not_heading: 'Ce qui se passe à la fin de votre essai'
+onboarding.trial_about_to_end.lede: 'À la fin de votre essai, votre compte est verrouillé. Vos données restent en sécurité — clients, factures, historique des paiements — mais vous ne pourrez plus y accéder ni envoyer quoi que ce soit tant que vous ne vous serez pas abonné.'
+onboarding.trial_about_to_end.ps: "utilisez le code <b>%coupon_code%</b> au moment du paiement pour obtenir %percent% % de rabais sur vos trois premiers mois. L'offre expire en même temps que votre essai."
+onboarding.trial_about_to_end.subject: 'Votre essai se termine demain|Votre essai se termine dans %days% jours'
+onboarding.trial_about_to_end.trial_ends: 'Fin de l''essai : <b style="color: #475569;">%date%</b>'
+onboarding.trial_about_to_end.usage.clients: 'Clients ajoutés'
+onboarding.trial_about_to_end.usage.collected: Encaissé
+onboarding.trial_about_to_end.usage.invoices: 'Factures envoyées'
+onboarding.trial_about_to_end.usage_heading: "Votre espace de travail jusqu'à maintenant"
+onboarding.turn_invoices_into_payments.callout.sub: 'Quand payer est simple, les clients paient. Facilitez-leur la tâche.'
+onboarding.turn_invoices_into_payments.callout.title: 'Les factures offrant le paiement en ligne sont payées nettement plus rapidement que celles par virement bancaire seulement'
+onboarding.turn_invoices_into_payments.cta: 'Connecter un mode de paiement'
+onboarding.turn_invoices_into_payments.eyebrow: 'Étape 3 · Paiements en ligne'
+onboarding.turn_invoices_into_payments.heading: 'Les factures ne se paient pas toutes seules.'
+onboarding.turn_invoices_into_payments.how.1: 'Allez dans Paramètres → Modes de paiement et connectez Stripe ou PayPal (30 secondes).'
+onboarding.turn_invoices_into_payments.how.2: 'Chaque facture que vous envoyez inclut automatiquement un bouton « Payer maintenant ».'
+onboarding.turn_invoices_into_payments.how.3: 'Votre client paie. Vous êtes avisé immédiatement. Le statut de la facture passe à <b style="color: #2e963a;">Payée</b>.'
+onboarding.turn_invoices_into_payments.how_heading: 'Comment ça fonctionne'
+onboarding.turn_invoices_into_payments.lede: "Connectez Stripe ou PayPal une seule fois et chaque facture que vous envoyez affichera un bouton « Payer maintenant ». Votre client paie depuis n'importe quel appareil en quelques secondes — vous êtes avisé dès que le paiement passe."
+onboarding.turn_invoices_into_payments.method.bank: Banque
+onboarding.turn_invoices_into_payments.method.cards: Cartes
+onboarding.turn_invoices_into_payments.method.eu_bank: 'Banque UE'
+onboarding.turn_invoices_into_payments.method.wallet: Portefeuille
+onboarding.turn_invoices_into_payments.ps: "SolidInvoice n'ajoute aucuns frais supplémentaires à ceux de votre fournisseur de paiement. Vous ne payez que les frais de Stripe ou de PayPal."
+onboarding.turn_invoices_into_payments.subject: 'Permettez à vos clients de payer en un clic'
+onboarding.upgrade_offer.coupon_desc: '%percent% % de rabais sur vos trois premiers mois. Entrez ce code au moment du paiement.'
+onboarding.upgrade_offer.coupon_heading: 'Votre code de rabais'
+onboarding.upgrade_offer.cta: "S'abonner maintenant"
+onboarding.upgrade_offer.eyebrow: 'Dernière chance'
+onboarding.upgrade_offer.feature.1: 'Clients et factures illimités'
+onboarding.upgrade_offer.feature.2: "Facturation récurrente selon l'horaire de votre choix"
+onboarding.upgrade_offer.feature.3: 'Rappels de paiement automatiques'
+onboarding.upgrade_offer.feature.4: 'Paiements en ligne via votre propre compte Stripe ou PayPal'
+onboarding.upgrade_offer.feature.5: "Plusieurs membres d'équipe sur un même compte"
+onboarding.upgrade_offer.feature.6: 'Sauvegardes, mises à jour et retrait de la marque SolidInvoice de vos factures'
+onboarding.upgrade_offer.fine_print: 'Annulez en tout temps. Aucuns frais cachés. Vos données sont restaurées immédiatement dès votre abonnement.'
+onboarding.upgrade_offer.heading: 'Une dernière chose avant la fin de votre essai.'
+onboarding.upgrade_offer.lede: "À la fin de votre essai, votre compte est verrouillé. Avant que cela n'arrive, voici une offre pour faciliter votre décision."
+onboarding.upgrade_offer.per: '/ mois'
+onboarding.upgrade_offer.ps: "votre compte sera verrouillé à la fin de l'essai. Abonnez-vous avant cette échéance pour continuer à envoyer vos factures sans interruption."
+onboarding.upgrade_offer.subject: 'Votre offre spéciale expire en même temps que votre essai'
+onboarding.welcome.closing: 'Commencez par la première étape : ajoutez un client. Tout le reste découle de là.'
+onboarding.welcome.cta: 'Ouvrir votre tableau de bord'
+onboarding.welcome.eyebrow: 'Votre essai vient de commencer'
+onboarding.welcome.feature.clients.desc: 'La base. Nom, courriel, devise — cela prend soixante secondes.'
+onboarding.welcome.feature.clients.title: 'Ajoutez votre premier client'
+onboarding.welcome.feature.dashboard.desc: 'Configurez la facturation récurrente et les rappels automatiques. Soyez payé chaque mois sans lever le petit doigt.'
+onboarding.welcome.feature.dashboard.title: 'Automatisez les tâches récurrentes'
+onboarding.welcome.feature.invoices.desc: "Lignes de facturation, taxes, rabais et date d'échéance — tout est intégré."
+onboarding.welcome.feature.invoices.title: 'Envoyez une facture professionnelle'
+onboarding.welcome.feature.payments.desc: 'Stripe ou PayPal — vos clients paient en deux clics et vous êtes avisé instantanément.'
+onboarding.welcome.feature.payments.title: 'Connectez les paiements en ligne'
+onboarding.welcome.heading: 'Heureux de vous accueillir, %name%.'
+onboarding.welcome.intro: 'Voici ce que nous allons voir ensemble :'
+onboarding.welcome.lede: 'Votre essai est actif. Au fil des prochains courriels, nous vous guiderons étape par étape pour obtenir le paiement de votre première facture — dès maintenant.'
+onboarding.welcome.ps: 'des questions? Répondez simplement à ce courriel — une vraie personne vous répondra.'
+onboarding.welcome.subject: 'Bienvenue sur SolidInvoice — faisons-vous payer'
+payment.capture.subject: 'Un paiement a été enregistré'
+payment.description: 'Un nouveau paiement a été reçu'
+payment.details.amount: Montant
+payment.details.client: Client
+payment.details.currency: Devise
+payment.details.date: Date
+payment.details.invoice: Facture
+payment.details.method: 'Mode de paiement'
+payment.details.status: Statut
+payment.notification.message: 'Un paiement a été enregistré.'
+payment.offline.bank_details: 'Coordonnées bancaires'
+payment.offline.instructions_heading: 'Instructions de paiement'
+payment.offline.manual_verification_notice: 'Remarque : Les paiements par virement Interac, virement bancaire ou en espèces nécessitent une vérification manuelle par notre équipe avant que la facture ne soit marquée comme payée.'
+payment.offline.payment_terms: 'Modalités de paiement'
+payment.offline.recipient_email: 'Courriel du destinataire (Virement Interac)'
+payment.view_invoice: 'Voir la facture'
 powered_by: 'Propulsé par'
 powered_by_cta: 'Envoyez vos propres factures'
-quote:
-    amount_payable: 'Montant à payer'
-    created: 'Date de création'
-    discount: Rabais
-    expires: "Valide jusqu'au"
-    info: 'Vous avez reçu un devis de %company% émis le %created%'
-    number: 'Devis n°'
-    status:
-        subject: 'Changement de statut du devis'
-    status_change:
-        client: Client
-        heading: 'Le statut d’un devis a changé'
-        id: Devis
-        message: 'Le statut du devis a été mis à jour.'
-        new_status: 'Nouveau statut'
-        old_status: 'Ancien statut'
-        status: Statut
-        view_quote: 'Voir le devis'
-    subtotal: Sous-total
-    tax: Taxes
-    terms: 'Modalités et conditions'
-    title: 'Devis %id%'
-    total: Total
-    view: 'Voir le devis'
-    withholding: Retenue
-reset_password:
-    alternative: "Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :"
-    button_text: 'Réinitialiser le mot de passe'
-    expires: 'Ce lien expirera dans %resetTimestamp%.'
-    message_html: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur <strong>%username%</strong>.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, veuillez suivre le lien ci-dessous :\n"
-    message_text: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur %username%.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, copiez et collez ce lien dans votre navigateur :\n\n%confirmationUrl%\n"
-    security: "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez ce message."
-    subject: 'Réinitialisez votre mot de passe pour %username%'
+quote.amount_payable: 'Montant à payer'
+quote.created: 'Date de création'
+quote.discount: Rabais
+quote.expires: "Valide jusqu'au"
+quote.info: 'Vous avez reçu un devis de %company% émis le %created%'
+quote.number: 'Devis n°'
+quote.status.subject: 'Changement de statut du devis'
+quote.status_change.client: Client
+quote.status_change.heading: 'Le statut d’un devis a changé'
+quote.status_change.id: Devis
+quote.status_change.message: 'Le statut du devis a été mis à jour.'
+quote.status_change.new_status: 'Nouveau statut'
+quote.status_change.old_status: 'Ancien statut'
+quote.status_change.status: Statut
+quote.status_change.view_quote: 'Voir le devis'
+quote.subtotal: Sous-total
+quote.tax: Taxes
+quote.terms: 'Modalités et conditions'
+quote.title: 'Devis %id%'
+quote.total: Total
+quote.view: 'Voir le devis'
+quote.withholding: Retenue
+reset_password.alternative: 'Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :'
+reset_password.button_text: 'Réinitialiser le mot de passe'
+reset_password.expires: 'Ce lien expirera dans %resetTimestamp%.'
+reset_password.message_html: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur <strong>%username%</strong>.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, veuillez suivre le lien ci-dessous :\n"
+reset_password.message_text: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur %username%.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, copiez et collez ce lien dans votre navigateur :\n\n%confirmationUrl%\n"
+reset_password.security: "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez ce message."
+reset_password.subject: 'Réinitialisez votre mot de passe pour %username%'

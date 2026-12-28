@@ -62,14 +62,14 @@
 
                     <hr class="my-3">
 
-                    <form method="post" action="{{ path('_tax_rates_toggle_exempt') }}" class="d-flex align-items-center justify-content-between gap-3">
+                    <form method="post" action="{{ path('_tax_rates_toggle_exempt') }}" class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <input type="hidden" name="_token" value="{{ csrf_token('toggle_tax_exempt') }}">
                         <input type="hidden" name="tax_exempt" value="{{ is_tax_exempt ? '0' : '1' }}">
-                        <div>
+                        <div class="flex-grow-1" style="min-width: 200px;">
                             <div class="fw-semibold">{{ 'tax.exempt.title'|trans }}</div>
                             <div class="text-secondary small">{{ 'tax.exempt.help'|trans }}</div>
                         </div>
-                        <button type="submit" class="btn btn-sm {{ is_tax_exempt ? 'btn-success' : 'btn-outline-secondary' }}">
+                        <button type="submit" class="btn btn-sm flex-shrink-0 {{ is_tax_exempt ? 'btn-success' : 'btn-outline-secondary' }}">
                             {{ is_tax_exempt ? 'tax.exempt.disable_button'|trans : 'tax.exempt.enable_button'|trans }}
                         </button>
                     </form>

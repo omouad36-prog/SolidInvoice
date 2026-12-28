@@ -3,6 +3,13 @@ client:
         contacts:
             min: 'Vous devez ajouter au moins un contact au client.'
         unique_name: 'Un client portant ce nom existe déjà.'
+core:
+    constraint:
+        application_url_host: "Ce domaine est réservé à l'URL par défaut de l'application."
+    custom_field:
+        field_key: 'La clé du champ doit commencer par une lettre minuscule et ne contenir que des lettres minuscules, des chiffres et des traits de soulignement.'
+        similar_label: 'Un champ personnalisé portant un libellé similaire existe déjà pour la cible sélectionnée.'
+        unique_label: 'Un champ personnalisé portant ce libellé existe déjà pour la cible sélectionnée.'
 custom_field:
     constraint:
         unique_label: 'Un champ personnalisé avec ce libellé existe déjà pour la cible sélectionnée.'

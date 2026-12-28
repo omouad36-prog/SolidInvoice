@@ -9,13 +9,23 @@
 
 {% extends '@SolidInvoiceCore/Layout/default_no_nav.html.twig' %}
 
-{% block page_title %}Get Started - {{ app_name }}{% endblock %}
+{% block page_title %}{{ 'onboarding.page_title'|trans({'%app_name%': app_name}) }}{% endblock %}
 
 {% block body %}
     <div class="onboarding-container min-vh-100">
         {# Progress Bar with Step Names #}
         <div class="onboarding-progress bg-white border-bottom">
             <div class="container py-3">
+                <div class="d-flex justify-content-end mb-2">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'locale.switch.label'|trans }}">
+                        <a href="{{ path('_switch_locale', {'locale': 'fr'}) }}"
+                           class="btn {{ current_locale() == 'fr' ? 'btn-primary' : 'btn-outline-secondary' }}"
+                           hreflang="fr-CA">Français</a>
+                        <a href="{{ path('_switch_locale', {'locale': 'en'}) }}"
+                           class="btn {{ current_locale() == 'en' ? 'btn-primary' : 'btn-outline-secondary' }}"
+                           hreflang="en-CA">English</a>
+                    </div>
+                </div>
                 <div class="row align-items-center mb-2">
                     <div class="col">
                         <div class="d-flex justify-content-between align-items-center">

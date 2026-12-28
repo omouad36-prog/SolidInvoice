@@ -85,11 +85,11 @@
         <input type="email"
                id="{{ id }}"
                name="{{ full_name }}"
-               class="form-control{{ errors|length > 0 ? ' is-invalid' : '' }}"
+               class="{{ (attr.class|default('form-control') ~ (errors|length > 0 ? ' is-invalid' : ''))|trim }}"
                {% if value is defined and value is not null %}value="{{ value }}"{% endif %}
                {% if disabled %}disabled="disabled"{% endif %}
                {% if required %}required="required"{% endif %}
-               {% for attrname, attrvalue in attr %}{{ attrname }}="{{ attrvalue }}" {% endfor %}
+               {% for attrname, attrvalue in attr %}{% if attrname == 'class' %}{% elseif attrname in ['placeholder', 'title'] %}{{ attrname }}="{{ translation_domain is same as(false) ? attrvalue : attrvalue|trans({}, translation_domain) }}" {% else %}{{ attrname }}="{{ attrvalue }}" {% endif %}{% endfor %}
         >
     </div>
 {% endblock email_widget %}
@@ -159,12 +159,12 @@
         <input type="text"
                id="{{ id }}"
                name="{{ full_name }}"
-               class="form-control"
+               class="{{ attr.class|default('form-control') }}"
                {% if value is defined and value is not null %}value="{{ value }}"{% endif %}
                {% if disabled %}disabled="disabled"{% endif %}
-               placeholder="{{ 'form.placeholder.vat_example'|trans }}"
+               {% if attr.placeholder is not defined %}placeholder="{{ 'form.placeholder.vat_example'|trans }}"{% endif %}
                {{ stimulus_target('vat-validator', 'input') }}
-               {% for attrname, attrvalue in attr %}{{ attrname }}="{{ attrvalue }}" {% endfor %}
+               {% for attrname, attrvalue in attr %}{% if attrname == 'class' %}{% elseif attrname in ['placeholder', 'title'] %}{{ attrname }}="{{ translation_domain is same as(false) ? attrvalue : attrvalue|trans({}, translation_domain) }}" {% else %}{{ attrname }}="{{ attrvalue }}" {% endif %}{% endfor %}
         >
         <button type="button"
                 class="btn btn-outline-secondary btn-validate"

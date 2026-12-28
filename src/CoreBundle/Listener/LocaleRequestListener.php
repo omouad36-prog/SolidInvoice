@@ -27,6 +27,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Uid\Ulid;
 use Throwable;
@@ -59,7 +60,43 @@ final readonly class LocaleRequestListener implements EventSubscriberInterface
             // Run after Firewall (8) and CompanyEventSubscriber (7) so both user
             // and active company context are available.
             KernelEvents::REQUEST => ['onKernelRequest', 5],
+            LoginSuccessEvent::class => 'onLoginSuccess',
         ];
+    }
+
+    public function onLoginSuccess(LoginSuccessEvent $event): void
+    {
+        $user = $event->getUser();
+        if (! $user instanceof User) {
+            return;
+        }
+
+        $request = $event->getRequest();
+        $sessionLocale = $request->hasSession() ? $request->getSession()->get('_locale') : null;
+
+        try {
+            if (is_string($sessionLocale) && SupportedLocales::isSupported($sessionLocale)) {
+                $normalized = SupportedLocales::normalize($sessionLocale);
+                $this->userSettingRepository->saveSetting($user, UserSettingType::Locale, $normalized);
+                $request->setLocale($normalized);
+                $this->localeSwitcher->setLocale($normalized);
+
+                return;
+            }
+
+            $setting = $this->userSettingRepository->getSetting($user, UserSettingType::Locale);
+            $saved = $setting?->getValue();
+            if (is_string($saved) && SupportedLocales::isSupported($saved)) {
+                $normalized = SupportedLocales::normalize($saved);
+                if ($request->hasSession()) {
+                    $request->getSession()->set('_locale', $normalized);
+                }
+                $request->setLocale($normalized);
+                $this->localeSwitcher->setLocale($normalized);
+            }
+        } catch (Throwable) {
+            // Never block login if user settings table is unavailable
+        }
     }
 
     public function onKernelRequest(RequestEvent $event): void

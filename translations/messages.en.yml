@@ -1404,6 +1404,7 @@ onboarding:
         complete: Ready!
         invoice: 'First Invoice'
         label: Progress
+    page_title: 'Get Started - %app_name%'
 optional: Optional
 payment:
     action:
@@ -2243,6 +2244,8 @@ security:
         register_now: 'Register Now'
         remember: 'Keep me logged in'
         username: 'Email Address'
+        email_placeholder: your@email.com
+        password_placeholder: 'Your password'
     register:
         cta: 'Create your free account'
         email: 'Email Address'

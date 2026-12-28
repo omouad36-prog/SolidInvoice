@@ -1,504 +1,2387 @@
-'yes': Oui
-'no': Non
-save: Enregistrer
-cancel: Annuler
-close: Fermer
-delete: Supprimer
-edit: Modifier
-view: Voir
-add: Ajouter
-create: Créer
-search: Rechercher
+'%count% codes remaining': '%count% codes restants'
+'2-step verification': 'Vérification en deux étapes'
+"A workspace keeps your data separate from everyone else's. You can invite people to it later.": 'Un espace de travail garde vos données séparées de celles des autres. Vous pourrez y inviter des personnes plus tard.'
+Account: Compte
+Actions: Actions
+Active: Actif
+'Add a second step to your sign-in': 'Ajoutez une deuxième étape à votre connexion'
+'Add a second step to your sign-in, so a password on its own is not enough': "Ajoutez une deuxième étape à votre connexion afin qu'un mot de passe seul ne suffise pas"
+Amount: Montant
+Archive: Archiver
+Archived: Archivé
+'Archived Clients': 'Clients archivés'
+'Archived Invoices': 'Factures archivées'
+'Archived Quotes': 'Devis archivés'
+'Archived Recurring Invoices': 'Factures récurrentes archivées'
+'Ask an administrator to add you to one.': 'Demandez à un administrateur de vous ajouter à un espace de travail.'
+'Authenticator app': "Application d'authentification"
+Back: Retour
+'Backup codes': 'Codes de secours'
+Balance: Solde
+Billing: Facturation
+Cancel: Annuler
+Cancelled: Annulée
+'Cannot scan it? Enter the key by hand': 'Impossible de le balayer? Entrez la clé manuellement'
+Category: Catégorie
+Change: Modifier
+'Change password': 'Modifier le mot de passe'
+'Change the password you sign in with': 'Modifiez le mot de passe utilisé pour vous connecter'
+'Choose a plan': 'Choisir un forfait'
+Client: Client
+Clients: Clients
+Close: Fermer
+'Codes are sent to %email%': 'Les codes sont envoyés à %email%'
+'Codes come from the app you paired with this account': "Les codes proviennent de l'application jumelée à ce compte"
+Completed: Terminé
+'Completed Recurring Invoices': 'Factures récurrentes terminées'
+Compound: Composée
+Configure: Configurer
+'Confirm it works': 'Confirmer que cela fonctionne'
+'Confirm my email address': 'Confirmer mon adresse courriel'
+Copy: Copier
+Create: Créer
+'Create Client': 'Créer un client'
+'Create Invoice': 'Créer une facture'
+'Create Quote': 'Créer un devis'
+'Create a workspace': 'Créer un espace de travail'
+'Create new workspace': 'Créer un nouvel espace de travail'
+'Create workspace': 'Créer un espace de travail'
+Created: 'Créé le'
+Currency: Devise
+Date: Date
+Delete: Supprimer
+Description: Description
+'Devices that skip the second step until the trust expires': "Appareils qui ignorent la deuxième étape jusqu'à l'expiration de la confiance"
+"Didn't receive it?": "Vous ne l'avez pas reçu ?"
+Disable: Désactiver
+Disabled: Désactivé
+Discount: Rabais
+Download: Télécharger
+'Download as a text file': 'Télécharger en fichier texte'
+Draft: Brouillon
+'Drag and drop or browse': 'Glissez-déposez un fichier ou parcourez'
+'Due Date': "Date d'échéance"
+'Each code works once. Store them somewhere you can reach without this account — they are not shown again after you regenerate them.': "Chaque code ne fonctionne qu'une seule fois. Conservez-les à un endroit accessible sans ce compte — ils ne seront plus affichés après leur régénération."
+Edit: Modifier
+Email: Courriel
+'Email address': 'Adresse courriel'
+'Email verification': 'Vérification par courriel'
+Enable: Activer
+Enabled: Activé
+'Enter the 6-digit code from your app': 'Entrez le code à 6 chiffres de votre application'
+'Enter your current password and choose a new one': 'Entrez votre mot de passe actuel et choisissez-en un nouveau'
+Exclusive: 'En sus'
+Exempt: Exonéré
+'First name': Prénom
+'Flat Rate': 'Montant fixe'
+Frequency: Fréquence
+"Give your workspace a name — usually your company or team's. You can invite people to it later.": 'Donnez un nom à votre espace de travail — généralement celui de votre entreprise ou équipe. Vous pourrez y inviter des personnes plus tard.'
+'Hide password': 'Masquer le mot de passe'
+'How you get back in when you lose access to your second factor': "Comment retrouver l'accès si vous perdez votre deuxième facteur"
+"If you didn't create an account, you can ignore this email.": "Si vous n'avez pas créé de compte, vous pouvez ignorer ce courriel."
+Inclusive: Incluse
+Invitations: Invitations
+'Invoice #': 'N° de facture'
+'Invoice Date': 'Date de facture'
+Invoices: Factures
+'Job title': 'Titre du poste'
+'Keep them somewhere safe — each one works once, and they are shown in full only here': "Conservez-les en lieu sûr — chacun fonctionne une seule fois et ils ne sont affichés en entier qu'ici"
+'Last name': 'Nom de famille'
+'Login to your account': 'Se connecter à votre compte'
+Logout: Déconnexion
+'Lost access to your authenticator app? You can use one of your backup codes.': "Vous avez perdu l'accès à votre application d'authentification? Vous pouvez utiliser l'un de vos codes de secours."
+'Manage how you sign in to your account': 'Gérez votre façon de vous connecter à votre compte'
+Method: Méthode
+'Mobile number': 'Numéro de téléphone mobile'
+Name: Nom
+'New invoice': 'Nouvelle facture'
+Next: Suivant
+'Next Run': 'Prochaine émission'
+'No workspace assigned': 'Aucun espace de travail attribué'
+Notes: Notes
+Notifications: Notifications
+'Open user menu': 'Ouvrir le menu utilisateur'
+'Open workspace menu': 'Ouvrir le menu des espaces de travail'
+'Open your authenticator app and scan this code.': "Ouvrez votre application d'authentification et balayez ce code."
+'Or use another method:': 'Ou utilisez une autre méthode :'
+Overdue: 'En retard'
+'Page header': 'En-tête de page'
+Paid: Payée
+'Paid Date': 'Date de paiement'
+'Pair an app to generate codes without waiting for an email': 'Jumelez une application pour générer des codes sans attendre un courriel'
+Password: 'Mot de passe'
+'Password requirements': 'Exigences relatives au mot de passe'
+Payable: 'À payer'
+Payments: Paiements
+Pending: 'En attente'
+'Personal details': 'Renseignements personnels'
+'Personal information': 'Renseignements personnels'
+Phone: Téléphone
+'Please confirm your email address by clicking the link below.': 'Veuillez confirmer votre adresse courriel en cliquant sur le lien ci-dessous.'
+'Please enter the code from your authenticator app.': "Veuillez entrer le code de votre application d'authentification."
+'Please enter the code in the field below.': 'Veuillez entrer le code dans le champ ci-dessous.'
+'Please verify your email address. Check your inbox for the verification link.': 'Veuillez vérifier votre adresse courriel. Consultez votre boîte de réception pour trouver le lien de vérification.'
+Price: Prix
+Profile: Profil
+'QR code for pairing an authenticator app': "Code QR pour jumeler une application d'authentification"
+'Quote #': 'N° de devis'
+Quotes: Devis
+Rate: Taux
+'Receive a verification code by email when you sign in': 'Recevoir un code de vérification par courriel lors de la connexion'
+'Receive codes by email when you sign in': 'Recevoir des codes par courriel lors de la connexion'
+'Recovery codes': 'Codes de récupération'
+'Recurring Invoices': 'Factures récurrentes'
+Reduced: 'Taux réduit'
+Reference: Référence
+'Regenerate codes': 'Régénérer les codes'
+'Remember me on this device': 'Se souvenir de moi sur cet appareil'
+'Resend code': 'Renvoyer le code'
+'Resend verification email': 'Renvoyer le courriel de vérification'
+Restore: Restaurer
+'Revoke this if the device is shared or you no longer have it': "Révoquez cette autorisation si l'appareil est partagé ou si vous ne l'avez plus"
+'Revoke trust': 'Révoquer la confiance'
+'Save changes': 'Enregistrer les modifications'
+'Save these now': 'Enregistrez-les maintenant'
+'Scan the code': 'Balayer le code'
+Security: Sécurité
+'Select a workspace': 'Sélectionner un espace de travail'
+'Sending is disabled until you verify your email address.': "L'envoi est désactivé tant que vous n'avez pas vérifié votre adresse courriel."
+'Set up': Configurer
+'Set up your authenticator app': "Configurer votre application d'authentification"
+'Show password': 'Afficher le mot de passe'
+'Sign in': 'Se connecter'
+'Signing in from here will not ask for a code': 'La connexion depuis cet appareil ne demandera pas de code'
+'Single-use codes that stand in for your second factor': 'Codes à usage unique servant de solution de remplacement à votre deuxième facteur'
+Standard: Standard
+Status: Statut
+Tax: Taxes
+'Tax Rates': 'Taux de taxes'
+'This browser': 'Ce navigateur'
+'This link will expire in %count%.': 'Ce lien expirera dans %count%.'
+Timezone: 'Fuseau horaire'
+'Toggle navigation': 'Basculer la navigation'
+Total: Total
+'Trust this device': 'Faire confiance à cet appareil'
+Trusted: 'De confiance'
+'Trusted devices': 'Appareils de confiance'
+'Two-factor authentication': 'Authentification à deux facteurs'
+Type: Type
+'Update profile': 'Mettre à jour le profil'
+'Update your password': 'Mettre à jour votre mot de passe'
+Updated: 'Mis à jour le'
+'Use an app such as Google Authenticator or 1Password to generate codes': 'Utilisez une application comme Google Authenticator ou 1Password pour générer des codes'
+Users: Utilisateurs
+'Verify and enable': 'Vérifier et activer'
+'Verify your email': 'Vérifiez votre courriel'
+View: Voir
+'View codes': 'Afficher les codes'
+'We sent a verification code to your email.': 'Nous avons envoyé un code de vérification à votre adresse courriel.'
+Website: 'Site Web'
+Workspaces: 'Espaces de travail'
+'You do not have access to any workspace yet.': "Vous n'avez encore accès à aucun espace de travail."
+'You do not have access to any workspace.': "Vous n'avez accès à aucun espace de travail."
+'Your contact details and account information': 'Vos coordonnées et les renseignements de votre compte'
+'Your email address is not verified yet. Did not get the email? Send another one.': "Votre adresse courriel n'est pas encore vérifiée. Vous n'avez pas reçu le courriel? Envoyez-en un autre."
+'Your name and contact information': 'Votre nom et vos coordonnées'
+'Zero Rated': 'Détaxé (0 %)'
+action.add: Ajouter
+action.back: Retour
+action.cancel: Annuler
+action.close: Fermer
+action.confirm: Confirmer
+action.create: Créer
+action.delete: Supprimer
+action.download: Télécharger
+action.edit: Modifier
+action.export: Exporter
+action.filter: Filtrer
+action.print: Imprimer
+action.reset: Réinitialiser
+action.save: Enregistrer
+action.search: Rechercher
+action.send: Envoyer
+action.submit: Soumettre
+action.update: 'Mettre à jour'
+action.view: Voir
 actions: Actions
-required: Obligatoire
-optional: Facultatif
-powered_by: 'Propulsé par'
-action:
-    save: Enregistrer
-    cancel: Annuler
-    edit: Modifier
-    delete: Supprimer
-    confirm: Confirmer
-    close: Fermer
-    view: Voir
-    download: Télécharger
-    print: Imprimer
-    send: Envoyer
-    back: Retour
-    search: Rechercher
-    filter: Filtrer
-    reset: Réinitialiser
-    export: Exporter
-form:
-    placeholder:
-        choose_currency: 'Choisir une devise'
-locale:
-    switch:
-        label: Langue
-layout:
-    profile: Profil
-    api_keys: 'Clés API'
-    data_export: 'Exportation des données'
-    feedback: Commentaires
-    add_company: 'Ajouter une entreprise'
-    aria:
-        open_user_menu: 'Ouvrir le menu utilisateur'
-        open_create_menu: 'Ouvrir le menu de création'
-menu:
-    top:
-        dashboard: 'Tableau de bord'
-        clients: Clients
-        quotes: Devis
-        invoices: Factures
-        recurring_invoices: 'Factures récurrentes'
-        payments: Paiements
-        products: 'Produits et services'
-        system: Système
-        settings: Paramètres
-        tax: Taxes
-        users: Utilisateurs
-        api: API
-        integrations: Notifications
-        custom_fields: 'Champs personnalisés'
-        profile: Profil
-        logout: Déconnexion
-    button:
-        create: Créer
-client:
-    menu:
-        main: Clients
-        add: 'Ajouter un client'
-        list: 'Liste des clients'
-    info: 'Informations du client'
-    form:
-        subtitle: 'Ajoutez les coordonnées, adresses et numéros de taxe du client.'
-        info_description: 'Coordonnées générales et notes internes.'
-        contact_description: 'Personnes-ressources qui recevront les factures et devis.'
-        name:
-            label: 'Nom du client ou de l’entreprise'
-            placeholder: 'Ex. : Construction Laurentides ltée'
-        phone:
-            label: Téléphone
-        website:
-            label: 'Site Web'
-        currency_code:
-            label: Devise
-        currency:
-            empty_value: 'Devise par défaut de l’entreprise (CAD)'
-        payment_terms:
-            label: 'Modalités de paiement'
-            help: 'Remplace les modalités par défaut de l’entreprise pour ce client.'
-            placeholder: 'Par défaut de l’entreprise (%terms%)'
-        notes:
-            label: 'Notes internes'
-            help: 'Usage interne seulement — jamais affiché sur les factures ou courriels envoyés au client.'
-    contact:
-        info: Contacts
-        empty_hint: 'Ajoutez au moins un contact avec adresse courriel.'
-    address:
-        label: Adresse
-        type:
-            label: "Type d'adresse"
-            billing: 'Adresse de facturation'
-            shipping: 'Adresse de livraison'
-        street1: 'Adresse (ligne 1)'
-        street2: 'Appartement, bureau, unité'
-        city: Ville
-        state: 'Province / Territoire'
-        zip: 'Code postal'
-        country:
-            label: Pays
-            select: 'Sélectionner un pays'
-        edit: "Modifier l'adresse"
-        delete: "Supprimer l'adresse"
-        view_map: 'Voir sur la carte'
-        delete_confirm_inline: 'Voulez-vous vraiment supprimer cette adresse?'
-    view:
-        internal_notes: 'Notes internes'
-        actions:
-            create_quote: 'Nouveau devis'
-            create_invoice: 'Nouvelle facture'
-            edit: 'Modifier le client'
-            delete: 'Supprimer le client'
-        more_actions: "Plus d'actions"
-    stats:
-        income: 'Revenus encaissés'
-        outstanding: 'Solde dû'
-        invoices: Factures
-        quotes: Devis
-    create:
-        success: 'Client enregistré avec succès.'
-invoice:
-    menu:
-        main: Factures
-        create: 'Créer une facture'
-        list: 'Liste des factures'
-        recurring: 'Factures récurrentes'
-    label: 'Facture n°'
-    from: De
-    to: 'Facturer à'
-    date: 'Date de facture'
-    due_date: "Date d'échéance"
-    pdf:
-        title: Facture
-    create:
-        title: 'Créer une facture'
-        subtitle: 'Rédigez une facture professionnelle en CAD avec taxes canadiennes.'
-    edit:
-        title: 'Modifier la facture'
-    items:
-        title: 'Articles et services'
-        empty:
-            title: 'Aucun article ajouté'
-            description: 'Ajoutez une ligne ou choisissez un produit/service enregistré.'
-    item:
-        heading:
-            name: 'Article / Service'
-            description: Description
-            price: 'Prix unitaire'
-            qty: Qté
-            tax: Taxes
-            total: Montant
-        tax:
-            add: 'Ajouter une taxe'
-            remove: 'Retirer la taxe'
-        remove: 'Supprimer la ligne'
-    subtotal: Sous-total
-    line_tax: Taxes
-    tax: Taxes
-    discount: Rabais
-    payment:
-        label: 'Paiement reçu'
-    balance: 'Solde dû'
-    total: Total
-    withholding: Retenue
-    amount_payable: 'Montant à payer'
-    terms: 'Modalités et conditions'
-    notes: Notes
-    action:
-        pay_now: 'Payer maintenant'
-        download_pdf: 'Télécharger le PDF'
-        print: Imprimer
-        send: 'Envoyer par courriel'
-        record_payment: 'Enregistrer un paiement'
-    invoice_taxes:
-        informational: Informatif
-    payment_terms:
-        due_help: 'Calculée automatiquement selon les modalités de paiement.'
-        due_on_receipt: 'Payable sur réception'
-        net_7: 'Net 7 jours'
-        net_15: 'Net 15 jours'
-        net_30: 'Net 30 jours'
-        net_45: 'Net 45 jours'
-        net_60: 'Net 60 jours'
-        net_90: 'Net 90 jours'
-        custom: 'Date personnalisée'
-    client:
-        create_new: 'Nouveau client'
-        inline:
-            currency_note: 'La devise par défaut de l’entreprise (CAD) sera utilisée.'
-    id:
-        edit: 'Modifier le numéro'
-        save: 'Enregistrer le numéro'
-        cancel: Annuler
-    external:
-        footer:
-            powered_by: 'Propulsé par'
-            description: 'Facturation simple pour petites entreprises canadiennes.'
-            cta: 'En savoir plus'
-quote:
-    menu:
-        main: Devis
-        create: 'Créer un devis'
-        list: 'Liste des devis'
-    pdf:
-        title: Devis
-        date: 'Date du devis'
-        valid_until: "Valide jusqu'au"
-    create:
-        title: 'Créer un devis'
-    edit:
-        title: 'Modifier le devis'
-    items:
-        title: 'Articles et services'
-        empty:
-            title: 'Aucun article ajouté'
-            description: 'Ajoutez une ligne ou choisissez un produit/service enregistré.'
-    item:
-        heading:
-            name: 'Article / Service'
-            description: Description
-            price: 'Prix unitaire'
-            qty: Qté
-            tax: Taxes
-            total: Montant
-    subtotal: Sous-total
-    tax: Taxes
-    discount: Rabais
-    total: Total
-    terms: 'Modalités et conditions'
-payment:
-    menu:
-        main: Paiements
-        list: 'Liste des paiements'
-        methods: 'Modes de paiement'
-    gateway:
-        interac_etransfer:
-            display_name: 'Virement Interac'
-            tagline: 'Acceptez les paiements par Virement Interac avec vérification manuelle.'
-            overview: 'Configurez votre adresse courriel de réception Virement Interac et vos instructions pour les factures et courriels. Chaque paiement requiert une vérification manuelle avant d’être enregistré.'
-        bank_transfer:
-            display_name: 'Virement bancaire'
-            tagline: 'Acceptez les virements bancaires / TEF avec vérification manuelle.'
-            overview: 'Indiquez vos coordonnées bancaires (institution, transit, compte) pour les afficher sur vos factures.'
-        cash:
-            display_name: 'Argent comptant'
-            tagline: 'Enregistrez les paiements reçus en espèces.'
-            overview: 'Ajoutez des instructions facultatives pour les paiements en personne.'
-        offline:
-            display_name: 'Paiement hors ligne'
-        custom:
-            display_name: 'Autre mode de paiement manuel'
-            tagline: 'Configurez tout autre mode de paiement manuel (chèque, débit sur place, etc.).'
-        field:
-            name:
-                label: 'Nom du mode de paiement'
-                help: 'Nom affiché à vos clients et dans vos rapports.'
-                placeholder: 'Ex. : Virement Interac'
-            enabled:
-                label: Activé
-                help: 'Activer ce mode de paiement pour cette entreprise.'
-    method:
-        updated: 'Mode de paiement enregistré.'
-    offline:
-        field:
-            recipient_email:
-                label: 'Courriel du destinataire (Virement Interac)'
-                help: 'Adresse courriel à laquelle vos clients doivent envoyer le Virement Interac.'
-            bank_details:
-                label: 'Coordonnées bancaires'
-                help: 'Nom de la banque, numéro d’institution, numéro de transit et numéro de compte.'
-            payment_terms:
-                label: 'Modalités de paiement'
-                help: 'Affichées avec les instructions de paiement.'
-                placeholder: 'Ex. : Payable dans les 30 jours. Indiquez le n° de facture en référence.'
-            instructions_fr:
-                label: 'Instructions (français)'
-                help: 'Affichées sur les factures et courriels en français.'
-            instructions_en:
-                label: 'Instructions (anglais)'
-                help: 'Affichées sur les factures et courriels en anglais.'
-            show_on_invoice:
-                label: 'Afficher les instructions sur les factures et courriels clients'
-        instructions_heading: 'Instructions de paiement'
-        recipient_email: 'Courriel Virement Interac'
-        bank_details: 'Coordonnées bancaires'
-        payment_terms: 'Modalités de paiement'
-        manual_verification_notice: 'Vérification manuelle requise : les paiements par Virement Interac, virement bancaire ou en espèces sont enregistrés uniquement après confirmation de réception.'
-dashboard:
-    title: 'Tableau de bord'
-    create:
-        client: 'Nouveau client'
-        quote: 'Nouveau devis'
-        invoice: 'Nouvelle facture'
-    stats:
-        clients: Clients
-        quotes: Devis
-        invoices: Factures
-        income: Revenus
-        outstanding: 'Solde à recevoir'
-        overdue: 'En retard'
-    recent_activity: 'Activité récente'
-    revenue: Revenus
-status:
-    draft: Brouillon
-    new: Nouvelle
-    pending: 'En attente'
-    paid: Payée
-    overdue: 'En retard'
-    cancelled: Annulée
-    archived: Archivée
-    active: Actif
-    inactive: Inactif
-    accepted: Accepté
-    declined: Refusé
-    sent: Envoyée
-    completed: Terminée
-    captured: Reçu
-    failed: Échoué
-    refunded: Remboursé
-security:
-    login:
-        login: Connexion
-        email: 'Adresse courriel'
-        password: 'Mot de passe'
-        remember_me: 'Se souvenir de moi'
-        submit: 'Se connecter'
-        forgot_password: 'Mot de passe oublié?'
-        or: ou
-        login_with_google: 'Continuer avec Google'
-        no_account: 'Pas encore de compte?'
-        register_now: "S'inscrire"
-    register:
-        title: 'Créer un compte'
-        submit: 'Créer mon compte'
-    logout: Déconnexion
-profile:
-    title: 'Mon profil'
-    edit:
-        title: 'Modifier le profil'
-        subtitle: 'Mettez à jour vos coordonnées et votre langue préférée.'
-        section:
-            personal:
-                title: 'Informations personnelles'
-                description: 'Vos informations de compte et préférences linguistiques.'
-        cancel: Annuler
-        submit: 'Enregistrer les modifications'
-        success: 'Votre profil a été mis à jour.'
-    form:
-        preferred_locale: 'Langue préférée'
-change_password:
-    form:
-        current_password: 'Mot de passe actuel'
-company:
-    create:
-        title: 'Créer une entreprise'
-    select:
-        title: 'Sélectionner une entreprise'
-onboarding:
-    company:
-        fields:
-            name:
-                label: "Nom de l'entreprise"
-                placeholder: 'Ex. : Studio Boréal inc.'
-                help: 'Ce nom figurera sur vos factures et devis.'
-            currency:
-                label: 'Devise de facturation'
-                help: 'Dollar canadien (CAD) pour les nouveaux espaces canadiens.'
+active_clients: 'Clients actifs'
+add: Ajouter
 add_client: 'Ajouter un client'
+add_info: 'Ajouter des renseignements'
+address: Adresse
+affiliate.card.text: "Gagnez jusqu'à %earnings% par année pour chaque client que vous recommandez."
+affiliate.card.title: 'Recommander et gagner'
+affiliate.footer_link: 'Recommander et gagner'
+affiliate.page.details.commission.text: "Vous gagnez %commission% de chaque paiement qu'un client recommandé effectue à SolidInvoice Cloud, et pas seulement le premier. Cela représente jusqu'à %earnings% par année par client avec le forfait Affaires. Les inscriptions qui ne donnent lieu à aucun paiement ne comptent pas."
+affiliate.page.details.commission.title: 'Ce que vous gagnez'
+affiliate.page.details.payout.text: "Lemon Squeezy gère le programme pour nous. Ils assurent le suivi de vos recommandations, affichent vos gains dans leur tableau de bord d'affiliation et vous versent vos paiements."
+affiliate.page.details.payout.title: 'Comment vous êtes payé'
+affiliate.page.details.terms.link: "Lire les conditions du programme d'affiliation"
+affiliate.page.details.title: 'Fonctionnement du programme'
+affiliate.page.details.who.text: 'Toute personne, que vous utilisiez SolidInvoice Cloud ou que vous hébergiez SolidInvoice vous-même.'
+affiliate.page.details.who.title: 'Qui peut participer'
+affiliate.pitch.cta: "Rejoindre le programme d'affiliation"
+affiliate.pitch.lead: "Recommandez de nouveaux clients à SolidInvoice Cloud et gagnez %commission% de chaque paiement qu'ils effectuent, mois après mois. Les utilisateurs auto-hébergés peuvent aussi participer."
+affiliate.pitch.steps.earn: "Gagnez %commission% de chaque paiement qu'ils effectuent"
+affiliate.pitch.steps.join: "Rejoignez le programme d'affiliation"
+affiliate.pitch.steps.share: 'Partagez votre lien de recommandation'
+affiliate.pitch.title: "Gagnez jusqu'à %earnings% par année pour chaque client que vous recommandez"
+affiliate.prompt.not_now: 'Pas maintenant'
+all_clients: 'Tous les clients'
+billing.discount: Rabais
+billing.due_date: "Date d'échéance"
+billing.notes_help: 'Les notes ne seront pas visibles par le client'
+billing.subtotal: Sous-total
+billing.tax: Taxe
+billing.total: Total
+billing.withholding: 'Retenues et ajustements'
+cancel: Annuler
+change: Modifier
+change_password.form.confirm_password: 'Confirmer le nouveau mot de passe'
+change_password.form.current_password: 'Mot de passe actuel'
+change_password.form.new_password: 'Nouveau mot de passe'
+change_password.form.repeat_password: 'Répéter le mot de passe'
+change_password.requirements.breach: 'Évitez les mots de passe qui ont été compromis lors de fuites de données'
+change_password.requirements.length: 'Au moins 8 caractères'
+change_password.requirements.mix: 'Utilisez un mélange de lettres, de chiffres et de symboles pour une meilleure sécurité'
+change_password.requirements.title: 'Exigences du mot de passe'
+change_password.section.description: 'Entrez votre mot de passe actuel et choisissez-en un nouveau'
+change_password.section.title: 'Mettre à jour votre mot de passe'
+change_password.submit: Enregistrer
+change_password.subtitle: 'Mettez à jour votre mot de passe pour garder votre compte sécuritaire'
+client.address.add: 'Ajouter une adresse'
+client.address.city: Ville
+client.address.country.label: Pays
+client.address.country.select: 'Sélectionner un pays'
+client.address.delete: "Supprimer l'adresse"
+client.address.delete_confirm: 'Voulez-vous vraiment supprimer cette adresse?'
+client.address.delete_confirm_inline: 'Voulez-vous vraiment supprimer cette adresse?'
+client.address.edit: "Modifier l'adresse"
+client.address.empty_hint: 'Aucune adresse ajoutée pour le moment. Cliquez sur le bouton ci-dessous pour en ajouter une.'
+client.address.info: "Renseignements sur l'adresse"
+client.address.label: Adresse
+client.address.state: 'Province / Territoire'
+client.address.street1: 'Adresse (ligne 1)'
+client.address.street2: 'Appartement, bureau, unité'
+client.address.type.billing: 'Adresse de facturation'
+client.address.type.label: "Type d'adresse"
+client.address.type.shipping: 'Adresse de livraison'
+client.address.view_map: 'Voir sur la carte'
+client.address.zip: 'Code postal'
+client.addresses.empty.description: 'Ajoutez une adresse pour la facturation ou la livraison de ce client.'
+client.addresses.empty.title: 'Aucune adresse pour le moment'
+client.archive.success: 'Client archivé avec succès'
+client.cancel: Annuler
+client.confirm_delete: 'Voulez-vous vraiment supprimer ce client?'
+client.contact.add: 'Ajouter un contact'
+client.contact.at_least_1: 'Ce client doit avoir au moins 1 contact'
+client.contact.delete: 'Supprimer le contact'
+client.contact.delete_confirm: 'Voulez-vous vraiment supprimer ce contact?'
+client.contact.delete_confirm_inline: 'Voulez-vous vraiment supprimer le contact?'
+client.contact.details.choose: Choisir
+client.contact.details.email: Courriel
+client.contact.details.extra: 'Coordonnées supplémentaires'
+client.contact.email.label: Courriel
+client.contact.empty_hint: 'Ajoutez au moins un contact avec adresse courriel.'
+client.contact.firstName.label: Prénom
+client.contact.firstName.placeholder: Jean
+client.contact.info: Contacts
+client.contact.label: Contact
+client.contact.lastName.label: 'Nom de famille'
+client.contact.lastName.placeholder: Tremblay
+client.contacts.empty.description: 'Ajoutez des contacts pour envoyer des factures et des devis à ce client.'
+client.contacts.empty.title: 'Aucun contact pour le moment'
+client.contacts.info.list: "Sélectionnez les contacts pour l'envoi (%type%)"
+client.create.success: 'Client enregistré avec succès.'
+client.custom_fields: 'Champs personnalisés'
+client.delete.confirm.message: 'Cette action supprimera définitivement ce client ainsi que toutes les données associées, y compris les factures, les devis et les paiements. Cette action est irréversible.'
+client.delete.confirm.title: 'Supprimer %name%?'
+client.delete_success: 'Le client a été supprimé avec succès'
+client.form.address_description: 'Ajoutez des adresses de facturation ou de livraison pour ce client'
+client.form.contact_description: 'Personnes-ressources qui recevront les factures et devis.'
+client.form.currency.empty_value: 'Devise par défaut de l’entreprise (CAD)'
+client.form.currency_code.label: Devise
+client.form.feature_gated.generic: 'Cette fonctionnalité nécessite un forfait supérieur. Passez à un forfait supérieur dès maintenant pour la déverrouiller.'
+client.form.feature_gated.upgrade: 'Passer à un forfait supérieur'
+client.form.feature_gated.with_plan: 'Cette fonctionnalité est offerte avec le forfait %plan%. Passez à un forfait supérieur pour la déverrouiller.'
+client.form.info_description: 'Coordonnées générales et notes internes.'
+client.form.name.label: 'Nom du client ou de l’entreprise'
+client.form.name.placeholder: 'Ex. : Construction Laurentides ltée'
+client.form.notes.help: 'Usage interne seulement — jamais affiché sur les factures ou courriels envoyés au client.'
+client.form.notes.label: 'Notes internes'
+client.form.payment_terms.help: 'Remplace les modalités par défaut de l’entreprise pour ce client.'
+client.form.payment_terms.label: 'Modalités de paiement'
+client.form.payment_terms.placeholder: 'Par défaut de l’entreprise (%terms%)'
+client.form.phone.label: Téléphone
+client.form.subtitle: 'Ajoutez les coordonnées, adresses et numéros de taxe du client.'
+client.form.tax_identifiers_description: "Numéros d'inscription aux taxes du client (TPS/TVQ, TVA, GSTIN, TIN, ABN, etc.). Ils apparaissent sur les factures et les devis émis à ce client."
+client.form.website.label: 'Site Web'
+client.grid.actions.delete: Supprimer
+client.grid.actions.edit: Modifier
+client.grid.actions.view: Afficher
+client.grid.create: 'Créer un client'
+client.grid.currency: Devise
+client.grid.outstanding_balance: 'Solde impayé'
+client.grid.total_balance: 'Solde total'
+client.heading.addresses: Adresses
+client.heading.contacts: Contacts
+client.heading.payments: Paiements
+client.info: 'Informations du client'
+client.invoices.empty.description: 'Créez une facture lorsque vous serez prêt à facturer ce client.'
+client.invoices.empty.title: 'Aucune facture pour le moment'
+client.menu.add: 'Ajouter un client'
+client.menu.create.invoice: 'Créer une facture'
+client.menu.create.quote: 'Créer un devis'
+client.menu.list: 'Liste des clients'
+client.menu.main: Clients
+client.menu.view: 'Voir le client'
+client.modal.action.close: Fermer
+client.modal.action.save: Enregistrer
+client.modal.add_contact: 'Ajouter un contact'
+client.modal.add_credit: 'Ajouter un crédit'
+client.modal.credit.amount: Montant
+client.modal.credit.tip: '<strong>Astuce :</strong> Pour soustraire un montant, ajoutez un « - » devant le montant, par ex. <code>%amount%</code>'
+client.modal.edit_address: "Modifier l'adresse"
+client.modal.edit_contact: 'Modifier le contact'
+client.name: 'Nom du client'
+client.quotes.empty.description: 'Créez un devis pour proposer une tarification à ce client.'
+client.quotes.empty.title: 'Aucun devis pour le moment'
+client.restore.success: 'Client restauré avec succès'
+client.save: 'Enregistrer le client'
+client.stats.active_clients: 'Clients actifs'
+client.stats.archived_clients: 'Clients archivés'
+client.stats.credit: 'Solde de crédit'
+client.stats.income: 'Revenus encaissés'
+client.stats.invoices: Factures
+client.stats.number_invoices: '{0} Facture|{1} Facture|]1,Inf] Factures'
+client.stats.number_quotes: '{0} Devis|{1} Devis|]1,Inf] Devis'
+client.stats.outstanding: 'Solde dû'
+client.stats.outstanding_balance: 'Solde impayé'
+client.stats.outstanding_invoices: 'Factures impayées'
+client.stats.paid_invoices: 'Factures payées'
+client.stats.quotes: Devis
+client.stats.tooltip.total_invoices: 'Nombre total de factures pour ce client'
+client.stats.tooltip.total_outstanding: 'Nombre total de factures impayées pour ce client'
+client.stats.tooltip.total_paid: 'Nombre total de factures payées pour ce client'
+client.stats.tooltip.total_quotes: 'Nombre total de devis pour ce client'
+client.stats.total_contacts: 'Total des contacts'
+client.tabs.active: Actifs
+client.tabs.archived: Archivés
+client.tax_identifiers.add: 'Ajouter un numéro de taxe'
+client.tax_identifiers.empty_hint: "Aucun numéro de taxe ajouté pour le moment. Ajoutez-en un si ce client possède un numéro de TPS/TVQ, de TVA ou un autre numéro d'inscription aux taxes."
+client.tax_identifiers.info: 'Numéros de taxe'
+client.tax_identifiers.remove: 'Supprimer le numéro de taxe'
+client.view.actions.add_contact: 'Ajouter un contact'
+client.view.actions.add_credit: 'Ajouter un crédit'
+client.view.actions.create_invoice: 'Nouvelle facture'
+client.view.actions.create_quote: 'Nouveau devis'
+client.view.actions.delete: 'Supprimer le client'
+client.view.actions.edit: 'Modifier le client'
+client.view.currency: 'Devise :'
+client.view.internal_notes: 'Notes internes'
+client.view.more_actions: "Plus d'actions"
+client.view.tabs.info: Infos
+client.view.tabs.invoices: Factures
+client.view.tabs.payments: Paiements
+client.view.tabs.quotes: Devis
+client_create: 'Créer un client'
+clients: Clients
+close: Fermer
+commercial_access.action.activate_12m: 'Activer 12 mois'
+commercial_access.action.grant_pilot: 'Pilote gratuit'
+commercial_access.action.renew_12m: 'Renouveler +12 mois'
+commercial_access.action.set_pending: 'En attente'
+commercial_access.action.suspend: Suspendre
+commercial_access.flash.invalid_csrf: 'Jeton de sécurité invalide.'
+commercial_access.flash.updated: "L'accès commercial de l'entreprise a été mis à jour."
+commercial_access.pilot_badge: 'Pilote gratuit'
+commercial_access.platform.actions: Actions
+commercial_access.platform.activated_at: 'Activé le'
+commercial_access.platform.company: 'Espace entreprise'
+commercial_access.platform.expires_at: 'Expire le'
+commercial_access.platform.reference: 'Référence / Notes'
+commercial_access.platform.reference_placeholder: 'Réf. paiement'
+commercial_access.platform.status: "Statut d'accès"
+commercial_access.platform.subtitle: 'Contrôle des accès annuels 12 mois (activation et renouvellement manuels)'
+commercial_access.platform.title: 'Gestion des accès plateforme'
+commercial_access.platform.users: Utilisateurs
+commercial_access.restricted.expired.body: 'Votre période d’accès de 12 mois est arrivée à échéance (sans renouvellement automatique). Vous pouvez toujours exporter en toute sécurité toutes les données de votre entreprise.'
+commercial_access.restricted.expired.heading: 'Accès annuel expiré'
+commercial_access.restricted.export_data: 'Exporter les données de l’entreprise'
+commercial_access.restricted.payment_link_cta: 'Renouveler pour 12 mois'
+commercial_access.restricted.pending.body: 'Votre espace entreprise est en attente d’activation manuelle suite à la vérification du paiement ou de votre accès pilote.'
+commercial_access.restricted.pending.heading: "En attente d'activation"
+commercial_access.restricted.suspended.body: 'Cet espace entreprise est présentement suspendu. Veuillez communiquer avec l’administrateur de la plateforme.'
+commercial_access.restricted.suspended.heading: 'Espace suspendu'
+commercial_access.restricted.switch_company: "Changer d'entreprise"
+commercial_access.restricted.title: "Accès à l'espace restreint"
+commercial_access.status.active: Actif
+commercial_access.status.expired: Expiré
+commercial_access.status.pending: "En attente d'activation"
+commercial_access.status.suspended: Suspendu
+company.create.back: Retour
+company.create.cancel_anytime: 'Annulez en tout temps'
+company.create.checkout_after_create: 'Après la création de cette entreprise, vous choisirez un forfait et passerez au paiement.'
+company.create.create_button: "Créer l'entreprise"
+company.create.currency_help: 'Toutes les factures et tous les paiements utiliseront cette devise'
+company.create.month: mois
+company.create.name_help: 'Ce nom sera affiché sur vos factures et vos devis'
+company.create.name_placeholder: 'par ex., Société Acme inc.'
+company.create.need_help: "Besoin d'aide?"
+company.create.payment_after_create: 'La création de cette entreprise nécessitera un paiement.'
+company.create.payment_required_title: 'Paiement requis'
+company.create.self_hosted_text: "Créez un nombre illimité d'entreprises sans frais supplémentaires. Vos données, votre contrôle."
+company.create.self_hosted_title: "Liberté de l'auto-hébergement"
+company.create.subtitle: 'Configurez votre espace de travail et commencez à gérer votre entreprise en quelques minutes'
+company.create.then: Ensuite
+company.create.title: 'Créer une entreprise'
+company.create.trial_title: 'Commencez votre essai gratuit'
+company.create.trial_title_paid: 'Commencez votre essai'
+company.create.trial_used: 'Vous avez déjà utilisé votre essai gratuit.'
+company.create.view_docs: 'Consulter la documentation'
+company.select.click_to_access: 'Cliquez pour accéder'
+company.select.create_button: 'Créer une entreprise'
+company.select.create_new: 'Créer une nouvelle entreprise'
+company.select.create_new_help: 'Configurez un autre espace de travail pour gérer une autre entreprise'
+company.select.subtitle: 'Sélectionnez une entreprise pour continuer'
+company.select.title: 'Sélectionner une entreprise'
+company.select.welcome_back: 'Bon retour, %name%'
+contact.email: Courriel
+contact.firstName: Prénom
+contact.lastName: 'Nom de famille'
+contact_delete: 'Supprimer le contact'
+contact_delete_success: 'Le contact a été supprimé avec succès'
+contact_details: 'Coordonnées du contact'
+contact_edit: 'Modifier le contact'
+contact_saved: 'Le contact a été enregistré avec succès'
+create: Créer
+create_new: Créer
+create_now: 'En créer un maintenant.'
+created: Créé
+custom_field.add: 'Ajouter un champ'
+custom_field.badge.client_visible: 'Visible par le client'
+custom_field.badge.internal: Interne
+custom_field.delete_confirm: 'Supprimer %label%? %count% enregistrements contiennent une valeur pour ce champ. Ces valeurs seront supprimées définitivement.'
+custom_field.empty: 'Aucun champ personnalisé pour le moment — cliquez sur Ajouter un champ pour en créer un.'
+custom_field.flash.created: 'Champ personnalisé créé.'
+custom_field.flash.deleted: 'Champ personnalisé supprimé.'
+custom_field.flash.updated: 'Champ personnalisé mis à jour.'
+custom_field.form.default_value.help: 'Facultatif — préremplit les nouveaux enregistrements. Laissez vide pour aucune valeur par défaut.'
+custom_field.form.default_value.label: 'Valeur par défaut'
+custom_field.form.default_value.placeholder: 'Aucune valeur par défaut'
+custom_field.form.field_label.label: Libellé
+custom_field.form.option.add: 'Ajouter une option'
+custom_field.form.option.delete: "Supprimer l'option"
+custom_field.form.option.hint: '(utilisé pour les listes à choix unique ou multiple)'
+custom_field.form.option.placeholder: "Libellé de l'option"
+custom_field.form.required.label: Obligatoire
+custom_field.form.target.help: 'Choisissez où ce champ doit apparaître.'
+custom_field.form.target.label: "S'applique à"
+custom_field.form.type.label: Type
+custom_field.form.type.locked: 'Ce champ contient %count% valeurs; le type ne peut pas être modifié. Supprimez-le et recréez-le pour changer de type.'
+custom_field.form.visibility.help: "Les champs internes n'apparaissent que dans les vues d'administration. Les champs visibles par le client apparaissent également sur les PDF et les vues en ligne."
+custom_field.form.visibility.label: Visibilité
+custom_field.reorder.handle: 'Glisser pour réorganiser'
+custom_field.reorder.hint: 'Glissez la poignée à gauche de chaque ligne pour réorganiser les champs.'
+custom_field.tab.client: 'Champs client'
+custom_field.tab.contact: 'Champs contact'
+custom_field.tab.invoice: 'Champs facture'
+custom_field.tab.quote: 'Champs devis'
+custom_field.title: 'Champs personnalisés'
+custom_field.values: valeurs
+custom_fields.label: 'Champs personnalisés'
+dashboard.actions.add_client: 'Ajouter un client'
+dashboard.actions.create_invoice: 'Nouvelle facture'
+dashboard.actions.create_quote: 'Nouveau devis'
+dashboard.actions.title: 'Actions rapides'
+dashboard.actions.view_payments: Paiements
+dashboard.active_clients: 'Clients actifs'
+dashboard.activity.generated_from_recurring: 'générée automatiquement'
+dashboard.activity.invoice_created: 'créée pour'
+dashboard.activity.invoice_sent: 'envoyée à'
+dashboard.activity.label.invoice: Facture
+dashboard.activity.label.payment: Paiement
+dashboard.activity.label.quote: Devis
+dashboard.activity.label.recurring: Récurrente
+dashboard.activity.no_activity: 'Aucune activité récente'
+dashboard.activity.payment_for_invoice: 'reçu pour'
+dashboard.activity.payment_received: 'Paiement de %client%'
+dashboard.activity.quote_accepted: 'accepté par'
+dashboard.activity.quote_declined: 'refusé par'
+dashboard.activity.recurring_generated: 'générée depuis une facture récurrente'
+dashboard.activity.sent_to_client: 'envoyé au client'
+dashboard.activity.title: 'Activité récente'
+dashboard.activity.view_all: 'Tout afficher'
+dashboard.activity.view_invoice: 'Voir la facture'
+dashboard.activity.view_quote: 'Voir le devis'
+dashboard.activity.was_accepted: 'a été accepté'
+dashboard.activity.was_created: 'a été créé'
+dashboard.activity.was_declined: 'a été refusé'
+dashboard.attention.draft_invoices: 'Factures brouillons'
+dashboard.attention.draft_label: Brouillon
+dashboard.attention.no_items: 'Tout est à jour! Rien ne nécessite votre attention.'
+dashboard.attention.overdue_invoices: 'Factures en retard'
+dashboard.attention.pending_quotes: 'Devis en attente'
+dashboard.attention.showing: '%shown% sur %total%'
+dashboard.attention.title: 'Attention requise'
+dashboard.attention.upcoming_recurring: 'Factures récurrentes à venir'
+dashboard.attention.view_all: 'Tout afficher'
+dashboard.charts.distribution_title: 'État des factures'
+dashboard.charts.invoices: Factures
+dashboard.charts.no_data: 'Aucune donnée de revenus pour le moment'
+dashboard.charts.no_data_hint: 'Les paiements apparaîtront ici dès leur réception'
+dashboard.charts.no_invoices: 'Aucune facture pour le moment'
+dashboard.charts.revenue_subtitle: '12 derniers mois'
+dashboard.charts.revenue_title: 'Évolution des revenus'
+dashboard.checklist.action_required: 'Action requise'
+dashboard.checklist.activate_subscription.description: 'Choisissez un forfait pour garder votre compte actif'
+dashboard.checklist.activate_subscription.name: 'Activer votre abonnement'
+dashboard.checklist.add_tax_rate.description: 'Configurez les taux de taxe pour vos factures'
+dashboard.checklist.add_tax_rate.name: 'Ajouter un taux de taxe'
+dashboard.checklist.all_complete_message: 'Configuration terminée! Vous êtes prêt à commencer.'
+dashboard.checklist.banner_description: 'Ces étapes permettent de configurer les coordonnées de votre entreprise, votre logo, vos taux de taxe et vos modes de paiement. Vous pouvez en ignorer certaines et y revenir plus tard.'
+dashboard.checklist.banner_title: 'Quelques éléments à configurer'
+dashboard.checklist.complete: Terminé
+dashboard.checklist.completed: Terminées
+dashboard.checklist.configure_payment_gateway.description: 'Acceptez les paiements en ligne de vos clients'
+dashboard.checklist.configure_payment_gateway.name: 'Configurer une passerelle de paiement'
+dashboard.checklist.create_client.description: 'Ajoutez un client pour commencer à facturer'
+dashboard.checklist.create_client.name: 'Créer votre premier client'
+dashboard.checklist.customize_settings.description: 'Configurez les détails et les préférences de votre entreprise'
+dashboard.checklist.customize_settings.name: "Personnaliser les paramètres de l'entreprise"
+dashboard.checklist.dismiss: 'Masquer la liste de vérification'
+dashboard.checklist.dismiss_confirm: "Ceci masque définitivement la liste de vérification afin qu'elle ne réapparaisse plus. Les pages de configuration demeurent accessibles dans vos paramètres si vous en avez besoin plus tard."
+dashboard.checklist.dismiss_confirm_title: 'Masquer la liste de configuration?'
+dashboard.checklist.dismissed_message: 'Liste de configuration masquée.'
+dashboard.checklist.items_title: 'Tâches de configuration'
+dashboard.checklist.percent_complete: '%percentage% pour cent terminé'
+dashboard.checklist.remaining: Restantes
+dashboard.checklist.send_invoice.description: 'Créez et envoyez une facture à un client'
+dashboard.checklist.send_invoice.name: 'Envoyer votre première facture'
+dashboard.checklist.status.completed: Terminée
+dashboard.checklist.status.not_started: 'Non commencée'
+dashboard.checklist.subtitle: '%completed% sur %total% tâches terminées'
+dashboard.checklist.success_message: "Tout est configuré. Vos informations sont enregistrées; il ne vous reste plus qu'à facturer."
+dashboard.checklist.success_title: 'Vous êtes fin prêt'
+dashboard.checklist.tasks_remaining: '{1} %count% étape restante, quand vous aurez un moment|]1,Inf] %count% étapes restantes, quand vous aurez un moment'
+dashboard.checklist.title: 'Bien démarrer avec SolidInvoice'
+dashboard.checklist.upload_logo.description: 'Ajoutez votre logo à vos factures et à vos devis'
+dashboard.checklist.upload_logo.name: "Téléverser le logo de l'entreprise"
+dashboard.checklist.view_checklist: 'Voir la liste de configuration'
+dashboard.checklist.view_progress: "Voir la progression de l'intégration"
+dashboard.checklist.view_tasks: 'Voir les tâches'
+dashboard.client.actions.create.invoice: 'Créer une facture'
+dashboard.client.actions.create.quote: 'Créer un devis'
+dashboard.client.actions.created: 'Créé le :'
+dashboard.client.actions.edit: Modifier
+dashboard.client.actions.view: Afficher
+dashboard.client.create: 'Créer un nouveau client'
+dashboard.client.empty: 'Aucun client disponible'
+dashboard.client.recent: 'Clients récents'
+dashboard.client.view_all: 'Voir tous les clients'
+dashboard.create.client: 'Nouveau client'
+dashboard.create.invoice: 'Nouvelle facture'
+dashboard.create.new: Créer
+dashboard.create.quote: 'Nouveau devis'
+dashboard.distribution.status.cancelled: Annulée
+dashboard.distribution.status.draft: Brouillon
+dashboard.distribution.status.overdue: 'En retard'
+dashboard.distribution.status.paid: Payée
+dashboard.distribution.status.pending: 'En attente'
+dashboard.error.body: "Nous n'avons pas pu charger ces données; les chiffres affichés ici sont donc incomplets. Vos factures et vos paiements sont en sécurité. Réessayez dans un moment; si le problème persiste, consultez les journaux de votre serveur pour plus de détails."
+dashboard.error.retry: Réessayer
+dashboard.error.title: 'Échec du chargement'
+dashboard.hero.currency_breakdown: '{1} dans 1 devise|]1,Inf] affiché séparément, une ligne par devise'
+dashboard.hero.outstanding: Impayé
+dashboard.hero.overdue: 'En retard'
+dashboard.hero.this_month: 'Ce mois-ci'
+dashboard.hero.total_revenue: 'Revenus totaux'
+dashboard.income_received: 'Revenus reçus'
+dashboard.invoice.actions.created: 'Créée le :'
+dashboard.invoice.actions.edit: Modifier
+dashboard.invoice.actions.pay: 'Payer maintenant'
+dashboard.invoice.actions.view: Afficher
+dashboard.invoice.create: 'Créer une nouvelle facture'
+dashboard.invoice.empty: 'Aucune facture disponible'
+dashboard.invoice.recent: 'Factures récentes'
+dashboard.invoice.view_all: 'Voir toutes les factures'
+dashboard.outstanding_invoices: 'Factures impayées'
+dashboard.payment.actions.created: 'Créé le :'
+dashboard.payment.actions.invoice: 'Facture :'
+dashboard.payment.no_payments: 'Aucun paiement récent disponible'
+dashboard.payment.recent: 'Paiements récents'
+dashboard.payment.view_all: 'Voir tous les paiements'
+dashboard.pending_quotes: 'Devis en attente'
+dashboard.quick_nav.clients: Clients
+dashboard.quick_nav.invoices: Factures
+dashboard.quick_nav.profile: Profil
+dashboard.quick_nav.quotes: Devis
+dashboard.quick_nav.settings: Paramètres
+dashboard.quick_nav.title: 'Navigation rapide'
+dashboard.quote.actions.created: 'Créé le :'
+dashboard.quote.actions.edit: Modifier
+dashboard.quote.actions.view: Afficher
+dashboard.quote.create: 'Créer un nouveau devis'
+dashboard.quote.empty: 'Aucun devis disponible'
+dashboard.quote.recent: 'Devis récents'
+dashboard.quote.view_all: 'Voir tous les devis'
+dashboard.recent_activity: 'Activité récente'
+dashboard.revenue: Revenus
+dashboard.stats.clients: Clients
+dashboard.stats.income: Revenus
+dashboard.stats.invoices: Factures
+dashboard.stats.outstanding: 'Solde à recevoir'
+dashboard.stats.overdue: 'En retard'
+dashboard.stats.quotes: Devis
+dashboard.title: 'Tableau de bord'
+datagrid.actions: Actions
+datagrid.all: Tous
+datagrid.apply: Appliquer
+datagrid.bulk_actions: 'Actions groupées'
+datagrid.clear: Effacer
+datagrid.clear_selection: 'Effacer la sélection'
+datagrid.columns.label: Colonnes
+datagrid.columns.reset: 'Réinitialiser par défaut'
+datagrid.columns.toggle: 'Afficher/masquer les colonnes'
+datagrid.confirm.batch: 'Voulez-vous vraiment effectuer cette action sur les éléments sélectionnés?'
+datagrid.confirm.single: 'Voulez-vous vraiment effectuer cette action?'
+datagrid.empty.client.description: "Ajoutez les personnes et les entreprises que vous facturez. Dès qu'un client est créé, vous pouvez lui envoyer une facture ou un devis en quelques secondes."
+datagrid.empty.client.title: 'Aucun client pour le moment'
+datagrid.empty.invoice.description: "Créez votre première facture et envoyez-la en moins d'une minute. Activez les paiements en ligne pour permettre à vos clients de vous payer directement à partir de celle-ci."
+datagrid.empty.invoice.title: 'Aucune facture pour le moment'
+datagrid.empty.payment.create: 'Créer une facture'
+datagrid.empty.payment.description: "Les paiements apparaissent ici dès qu'un client règle une facture. Envoyez une facture pour commencer à recevoir des paiements."
+datagrid.empty.payment.title: 'Aucun paiement pour le moment'
+datagrid.empty.quote.description: "Envoyez un devis soigné pour décrocher le contrat. Lorsqu'un client l'accepte, il se transforme en facture en un clic."
+datagrid.empty.quote.title: 'Aucun devis pour le moment'
+datagrid.expand: Déplier
+datagrid.expand_row: 'Déplier la ligne'
+datagrid.export.format.csv.hint: 'Compatible avec les tableurs'
+datagrid.export.format.csv.label: CSV
+datagrid.export.format.json.hint: 'Lisible par machine'
+datagrid.export.format.json.label: JSON
+datagrid.export.format.xml.hint: 'Balisage structuré'
+datagrid.export.format.xml.label: XML
+datagrid.export.label: Exporter
+datagrid.export.subtitle: 'Choisissez un format pour télécharger les résultats filtrés.'
+datagrid.filter.remove: 'Cliquer pour retirer'
+datagrid.filters: Filtres
+datagrid.flash.not_found: 'Action introuvable.'
+datagrid.flash.not_implemented: 'Action non implémentée.'
+datagrid.flash.select_one: 'Veuillez sélectionner au moins un élément.'
+datagrid.flash.success: Succès
+datagrid.footer.showing: 'Affichage de %start% à %end% sur %total% résultats'
+datagrid.items_per_page: 'Éléments par page'
+datagrid.more_actions: "Plus d'actions"
+datagrid.no_results.empty: 'Commencez par créer votre premier élément.'
+datagrid.no_results.filtered: "Essayez d'ajuster votre recherche ou vos filtres pour trouver ce que vous cherchez."
+datagrid.no_results.label: 'Aucun résultat trouvé'
+datagrid.per_page: Afficher
+datagrid.search.label: Rechercher
+datagrid.search.placeholder: Rechercher...
+datagrid.select_all: 'Tout sélectionner'
+datagrid.select_row: 'Sélectionner la ligne'
+datagrid.selected: sélectionné(s)
+delete: Supprimer
+delete_client: 'Supprimer le client'
+edit: Modifier
 edit_client: 'Modifier le client'
-pdf:
-    status: Statut
-    page: Page
-    of: de
-product:
-    index:
-        title: 'Produits et services'
-        empty: 'Aucun produit ou service enregistré. Ajoutez des articles réutilisables pour accélérer votre facturation.'
-        taxes: 'Taxes par défaut'
-        status: Statut
-    action:
-        add: 'Ajouter un produit / service'
-    create:
-        title: 'Ajouter un produit / service'
-    edit:
-        title: 'Modifier le produit / service'
-    form:
-        name: Nom
-        description: Description
-        price: 'Prix unitaire'
-        default_tax: 'Taxe principale (ex. : TPS / TVH)'
-        secondary_tax: 'Taxe secondaire (ex. : TVQ / TVP)'
-        secondary_tax_help: 'Deuxième taxe indépendante facultative (par exemple TVQ 9,975 % au Québec avec TPS 5 %).'
-        tax_placeholder: 'Aucune taxe'
-        active: 'Actif (disponible sur les factures et devis)'
-    status:
-        active: Actif
-        inactive: Inactif
-    delete:
-        confirm: 'Supprimer ce produit ou service?'
-    flash:
-        created: 'Produit/service créé avec succès.'
-        updated: 'Produit/service mis à jour.'
-        deleted: 'Produit/service supprimé.'
-    picker:
-        label: 'Choisir un produit ou service enregistré'
-        placeholder: 'Ajouter un produit / service...'
-        add: Ajouter
-tax:
-    rates:
-        title: 'Taux de taxes'
-        add: 'Ajouter un taux de taxe'
-        type:
-            select: 'Sélectionner un type'
-    presets:
-        canada:
-            title: 'Préréglages de taxes canadiennes (facultatifs)'
-            description: "Taux officiels vérifiés de l'ARC et des provinces. Les petits fournisseurs non inscrits ne facturent aucune taxe automatiquement."
-            select_label: 'Préréglage par province / territoire'
-            apply_button: Ajouter
-            qc: Québec
-            'on': Ontario
-            bc: Colombie-Britannique
-            mb: Manitoba
-            sk: Saskatchewan
-            ns: Nouvelle-Écosse
-            nb: Nouveau-Brunswick
-            nl: Terre-Neuve-et-Labrador
-            pe: Île-du-Prince-Édouard
-            fed_gst: 'TPS fédérale seulement (AB, NT, NU, YT)'
-            exempt: 'Exonéré / Détaxé (0 %)'
-            applied: 'Les taux de taxes canadiens sélectionnés ont été ajoutés.'
-            already_present: 'Tous les taux de ce préréglage existent déjà.'
-            invalid_csrf: 'Jeton de sécurité invalide. Veuillez réessayer.'
-            invalid_preset: 'Préréglage de taxes canadien inconnu.'
-    exempt:
-        title: 'Mode entreprise exonérée de taxes'
-        help: 'Activez cette option si votre entreprise n’est pas inscrite aux fichiers de la TPS/TVH/TVQ (petit fournisseur).'
-        enable_button: 'Activer le mode exonéré'
-        disable_button: 'Mode exonéré actif (Désactiver)'
-        active_notice: 'Le mode entreprise exonérée est actif. Aucune taxe par défaut ne sera ajoutée automatiquement aux factures.'
-        enabled_flash: 'Mode entreprise exonérée activé.'
-        disabled_flash: 'Mode entreprise exonérée désactivé.'
-    registration_numbers:
-        title: 'Numéros d’inscription aux taxes'
-        help: 'Inscrivez vos numéros de TPS/TVH et de TVQ/TVP afin qu’ils figurent sur vos factures lorsque requis.'
-settings:
-    title: Paramètres
-    company:
-        timezone:
-            description: "Fuseau horaire de l'entreprise (par défaut : America/Toronto)."
-    tax:
-        exempt:
-            description: "Activer si votre entreprise n'est pas inscrite à la TPS/TVH/TVQ (petit fournisseur / exonéré)."
-commercial_access:
-    status:
-        pending: "En attente d'activation"
-        active: Actif
-        expired: Expiré
-        suspended: Suspendu
-    pilot_badge: 'Pilote gratuit'
-    platform:
-        title: 'Gestion des accès plateforme'
-        subtitle: 'Contrôle des accès annuels 12 mois (activation et renouvellement manuels)'
-        company: 'Espace entreprise'
-        users: Utilisateurs
-        status: "Statut d'accès"
-        activated_at: 'Activé le'
-        expires_at: 'Expire le'
-        reference: 'Référence / Notes'
-        reference_placeholder: 'Réf. paiement'
-        actions: Actions
-    action:
-        activate_12m: 'Activer 12 mois'
-        renew_12m: 'Renouveler +12 mois'
-        grant_pilot: 'Pilote gratuit'
-        suspend: Suspendre
-        set_pending: 'En attente'
-    flash:
-        updated: "L'accès commercial de l'entreprise a été mis à jour."
-        invalid_csrf: 'Jeton de sécurité invalide.'
-    restricted:
-        title: "Accès à l'espace restreint"
-        pending:
-            heading: "En attente d'activation"
-            body: 'Votre espace entreprise est en attente d’activation manuelle suite à la vérification du paiement ou de votre accès pilote.'
-        expired:
-            heading: 'Accès annuel expiré'
-            body: 'Votre période d’accès de 12 mois est arrivée à échéance (sans renouvellement automatique). Vous pouvez toujours exporter en toute sécurité toutes les données de votre entreprise.'
-        suspended:
-            heading: 'Espace suspendu'
-            body: 'Cet espace entreprise est présentement suspendu. Veuillez communiquer avec l’administrateur de la plateforme.'
-        export_data: 'Exporter les données de l’entreprise'
-        payment_link_cta: 'Renouveler pour 12 mois'
-        switch_company: "Changer d'entreprise"
+email: Courriel
+email_verification.banner.message: "Certaines fonctionnalités (envoi de factures, activation de factures récurrentes) sont désactivées tant que vous n'avez pas vérifié votre adresse courriel. Consultez votre boîte de réception pour trouver le lien de vérification."
+email_verification.banner.title: 'Vérifiez votre courriel'
+email_verification.flash.send_invoice: "Veuillez vérifier votre adresse courriel avant d'envoyer des factures. Consultez votre boîte de réception pour trouver le lien de vérification."
+email_verification.flash.send_quote: "Veuillez vérifier votre adresse courriel avant d'envoyer des devis. Consultez votre boîte de réception pour trouver le lien de vérification."
+email_verification.flash.send_reminder: "Veuillez vérifier votre adresse courriel avant d'envoyer des rappels de paiement. Consultez votre boîte de réception pour trouver le lien de vérification."
+exception.403.text: "Vous n'avez pas la permission d'accéder à cette page."
+exception.403.title: 'Accès refusé'
+exception.404.text: "Nous n'avons pas pu trouver la page que vous cherchiez."
+exception.404.title: 'Page introuvable'
+exception.500.text: 'Un problème est survenu de notre côté. Veuillez réessayer dans un moment.'
+exception.500.title: 'Erreur interne du serveur'
+exception.action.back: Retour
+exception.action.dashboard: 'Aller au tableau de bord'
+exception.action.sign_in: 'Se connecter'
+exception.error.text: "L'erreur suivante est survenue :"
+exception.generic.text: 'Une erreur inattendue est survenue. Veuillez réessayer.'
+exception.generic.title: 'Oups, une erreur est survenue'
+exception.not_found.text: "Désolé, la page que vous tentez de consulter n'existe pas."
+exclusive: Excluse
+export.actions: Actions
+export.completed: Terminée
+export.download: Télécharger
+export.email.archive_size: "Taille de l'archive"
+export.email.auth_note: "Ce lien de téléchargement nécessite une authentification avec le compte de l'utilisateur ayant demandé l'exportation."
+export.email.details: Détails
+export.email.download_export: "Télécharger l'exportation"
+export.email.download_link: 'Téléchargez votre exportation'
+export.email.ready: 'Votre exportation de données est prête'
+export.email.ready_body: "L'exportation complète des données que vous avez demandée est terminée. L'archive contient un fichier par type d'entité ainsi qu'un manifeste décrivant son contenu."
+export.email.ready_heading: 'Exportation prête au téléchargement'
+export.email.requested: 'Demandée le'
+export.empty: "Vous n'avez demandé aucune exportation pour le moment."
+export.format: Format
+export.history_title: 'Historique des exportations'
+export.request_button: 'Demander une exportation'
+export.request_help: "Les exportations s'exécutent en arrière-plan. Vous recevrez un courriel contenant un lien de téléchargement dès que l'archive sera prête."
+export.request_title: 'Demander une nouvelle exportation'
+export.requested: Demandée
+export.size: Taille
+export.status: Statut
+export.title: 'Exportation de données'
+feature.available_on_plan: 'Offert avec le forfait %plan% et les forfaits supérieurs.'
+feature.contact_admin: 'Communiquez avec votre administrateur pour activer cette fonctionnalité.'
+feature.upgrade_required: 'Cette fonctionnalité nécessite une mise à niveau'
+feature.upgrade_to: 'Passer au forfait %plan%'
+feature.view_all_plans: 'Voir tous les forfaits'
+flash.company_deleted: 'Entreprise supprimée avec succès.'
+forgot_password.check_email.content: "Un courriel a été envoyé. Il contient un lien sur lequel vous devez cliquer pour réinitialiser votre mot de passe.\n\nSi vous ne recevez pas de courriel, vérifiez votre dossier de courriels indésirables ou réessayez.\n"
+forgot_password.check_email.expiry: 'Ce lien expirera dans %tokenLifetime%'
+forgot_password.check_email.heading: 'Vérifiez vos courriels'
+forgot_password.check_email.title: 'Courriel envoyé'
+forgot_password.request.back_to_login: 'Retour à la connexion'
+forgot_password.request.description: 'Mot de passe oublié? Entrez votre adresse courriel pour réinitialiser votre mot de passe.'
+forgot_password.request.heading: 'Mot de passe oublié?'
+forgot_password.request.submit: 'Réinitialiser le mot de passe'
+forgot_password.request.title: 'Mot de passe oublié?'
+forgot_password.request.username: 'Adresse courriel'
+forgot_password.reset.flash.success: 'Votre mot de passe a été modifié avec succès. Vous pouvez maintenant vous connecter.'
+forgot_password.reset.heading: 'Réinitialisez votre mot de passe'
+forgot_password.reset.title: 'Réinitialiser le mot de passe'
+form.address: Adresse
+form.placeholder.address_line: 'Appartement, bureau, unité, etc.'
+form.placeholder.choose: Choisir...
+form.placeholder.choose_currency: 'Choisir une devise'
+form.placeholder.city: Ville
+form.placeholder.postal_code: 'Code postal'
+form.placeholder.state_province: Province/État
+form.placeholder.street: '123, rue Principale'
+form.placeholder.vat_example: 'par ex. GB123456789'
+form.validate: Valider
+form.validate_vat: "Valider le numéro de TVA (pays de l'UE seulement)"
+id: ID
+inactive_clients: 'Clients inactifs'
+inclusive: Incluse
+installation.action.next: Suivant
+installation.action.previous: Précédent
+installation.action.refresh: Actualiser
+installation.action.restart: Recommencer
+installation.action.restart_process: "Recommencer le processus d'installation"
+installation.already_installed: "L'application est déjà installée"
+installation.config.title.database_config: 'Configuration de la base de données'
+installation.config.title.email_settings: 'Paramètres de courriel'
+installation.config.title.requirements_check: 'Vérification de la configuration requise'
+installation.database.name: 'Nom de la base de données'
+installation.database.recommended: Recommandé
+installation.database.select_driver: 'Sélectionner le pilote de base de données'
+installation.database.type: 'Type de base de données'
+installation.finish.login: 'Se connecter maintenant'
+installation.finish.success: Succès
+installation.finish.success_message: 'Vous avez installé SolidInvoice avec succès!'
+installation.finish_page.add_clients.description: 'Commencez par ajouter vos clients et leurs coordonnées'
+installation.finish_page.add_clients.title: 'Ajouter des clients'
+installation.finish_page.all_set: 'Tout est prêt! Prêt à commencer à gérer vos factures?'
+installation.finish_page.configure_settings.description: 'Personnalisez les renseignements et les préférences de votre entreprise'
+installation.finish_page.configure_settings.title: 'Configurer les paramètres'
+installation.finish_page.create_invoice.description: 'Générez votre première facture professionnelle en quelques secondes'
+installation.finish_page.create_invoice.title: 'Créer une facture'
+installation.finish_page.launch: 'Lancer SolidInvoice'
+installation.finish_page.subtitle: 'Félicitations! SolidInvoice a été installé et configuré avec succès.'
+installation.finish_page.summary.admin: 'Votre compte administrateur est prêt à être utilisé'
+installation.finish_page.summary.database: 'La base de données a été créée et configurée'
+installation.finish_page.summary.migrations: 'Toutes les migrations requises ont été appliquées'
+installation.finish_page.summary.secret: "L'application est sécurisée avec une clé secrète unique"
+installation.finish_page.summary.title: "Résumé de l'installation"
+installation.finish_page.title: 'Installation terminée!'
+installation.finish_page.whats_next: 'Et ensuite?'
+installation.label: Installation
+installation.process.step.createdb: 'Création de la base de données'
+installation.process.step.migrations: 'Création du schéma de base de données'
+installation.process.title.busy: 'Installation en cours...'
+installation.process.title.done: Terminé
+installation.process_page.retry: Réessayer
+installation.process_page.view_logs: 'Voir les journaux'
+installation.progress.step.config: 'Configuration de la base de données'
+installation.progress.step.finish: Terminer
+installation.progress.step.process: "Processus d'installation"
+installation.progress.step.setup: 'Configuration du système'
+installation.progress.step.system_check: 'Vérification des prérequis'
+installation.progress_complete: '%progress%% terminé'
+installation.requirements.all_met: 'Toutes les exigences du système sont satisfaites'
+installation.requirements.all_met_message: "Vous pouvez poursuivre l'installation."
+installation.requirements.mandatory: Obligatoire
+installation.requirements.message: 'Veuillez vous assurer que votre système répond aux exigences minimales avant de continuer.'
+installation.requirements.not_met: 'Certaines exigences ne sont pas satisfaites'
+installation.requirements.optional: Recommandé
+installation.requirements_page.cache_directory: 'Répertoire de cache'
+installation.requirements_page.config_directory: 'Répertoire de configuration'
+installation.requirements_page.current_user: 'Utilisateur actuel'
+installation.requirements_page.edit_config_hint: 'Modifiez ce fichier pour ajuster les paramètres PHP'
+installation.requirements_page.log_directory: 'Répertoire des journaux'
+installation.requirements_page.max_execution_time: "Temps d'exécution maximal"
+installation.requirements_page.memory_limit: 'Limite de mémoire'
+installation.requirements_page.operating_system: "Système d'exploitation"
+installation.requirements_page.php_config_file: 'Fichier de configuration PHP'
+installation.requirements_page.php_version: 'Version de PHP'
+installation.requirements_page.recommended: Recommandé
+installation.requirements_page.required: Obligatoire
+installation.requirements_page.status.failed: Échec
+installation.requirements_page.status.passed: Réussi
+installation.requirements_page.status.warning: Avertissement
+installation.requirements_page.system_information: 'Informations système'
+installation.requirements_page.upload_max_size: 'Taille maximale de téléversement'
+installation.requirements_page.web_server: 'Serveur Web'
+installation.setup.notice: Avis
+installation.setup.title.admin_user: 'Utilisateur administrateur'
+installation.setup.title.system_settings: 'Paramètres système'
+installation.setup.user_exists: 'La base de données contient déjà un utilisateur administrateur.'
+installation.start.begin: "Commencer l'installation"
+installation.start.feature.clients.description: 'Effectuez le suivi de vos clients, contacts et historiques de communication'
+installation.start.feature.clients.title: 'Gestion des clients'
+installation.start.feature.insights.description: 'Suivez vos paiements et dépenses, et obtenez des rapports financiers détaillés'
+installation.start.feature.insights.title: 'Analyses financières'
+installation.start.feature.invoicing.description: 'Créez de superbes factures et devis personnalisés en quelques secondes'
+installation.start.feature.invoicing.title: 'Facturation professionnelle'
+installation.start.feature.payments.description: 'Acceptez les paiements en ligne grâce à de multiples passerelles de paiement'
+installation.start.feature.payments.title: 'Paiements en ligne'
+installation.start.intro: 'Vous êtes sur le point de configurer une puissante plateforme de facturation libre qui vous aidera à gérer facilement les finances de votre entreprise.'
+installation.start.ready: 'Prêt à commencer?'
+installation.start.screenshot_placeholder: "[Espace réservé à la capture d'écran - Aperçu du tableau de bord]"
+installation.start.setup.line1: "Cet assistant d'installation vous guidera tout au long du processus de configuration."
+installation.start.setup.line2: 'Il ne vous faudra que quelques minutes pour configurer votre base de données, créer votre compte et démarrer avec SolidInvoice.'
+installation.start.setup.title: 'Configuration simple et rapide'
+installation.start.tagline: 'Votre solution complète de facturation'
+installation.start.thank_you: "Merci d'avoir choisi SolidInvoice!"
+installation.start.welcome: 'Bienvenue dans'
+installation.step.database_configuration: 'Configuration de la base de données'
+installation.step.info.company: "Renseignements sur l'entreprise"
+installation.step.info.user: "Renseignements de l'administrateur"
+installation.step.license_agreement: 'Contrat de licence'
+installation.step.system_check: 'Vérification du système'
+installation.step.system_information: 'Informations système'
+installation.title: 'Installation de %app_name%'
+installation.user_account.application_url: "URL de l'application"
+installation.user_account.application_url_help: "L'URL où cette instance SolidInvoice est accessible. Incluez le protocole (http:// ou https://)."
+installation.user_account.locale_help: "La seule langue actuellement prise en charge est \"en\". Pour choisir une autre langue, veuillez installer l'extension 'intl'"
+installation.user_account.locale_placeholder: 'Veuillez sélectionner une langue'
+installation.user_account.telemetry: "Envoyer des statistiques d'utilisation anonymes"
+installation.user_account.telemetry_help: "Aidez-nous à améliorer SolidInvoice en partageant des données d'utilisation anonymes. Aucun renseignement personnel ni d'entreprise n'est jamais recueilli."
+invalid_file: 'Fichier invalide'
+invoice.action.create: 'Créer une facture'
+invoice.action.create_recurring: 'Créer une facture récurrente'
+invoice.action.download_pdf: 'Télécharger le PDF'
+invoice.action.edit: 'Modifier la facture'
+invoice.action.pay_now: 'Payer maintenant'
+invoice.action.pdf: PDF
+invoice.action.print: Imprimer
+invoice.action.record_payment: 'Enregistrer un paiement'
+invoice.action.send: 'Envoyer par courriel'
+invoice.action.view: 'Voir la facture'
+invoice.add_payment: 'Ajouter un paiement'
+invoice.amount_payable: 'Montant à payer'
+invoice.archive.success: 'La facture a été archivée'
+invoice.balance: 'Solde dû'
+invoice.balance_due: 'Solde dû'
+invoice.capture_payment: 'Enregistrer un paiement'
+invoice.client.choose: 'Choisir un client'
+invoice.client.create: 'Veuillez en ajouter un maintenant'
+invoice.client.create_new: 'Nouveau client'
+invoice.client.empty: "Vous n'avez encore créé aucun client."
+invoice.client.inline.currency_note: 'La devise par défaut de l’entreprise (CAD) sera utilisée.'
+invoice.client.mode.existing: 'Sélectionner un client existant'
+invoice.client.mode.new: 'Créer un nouveau client'
+invoice.client.title: Client
+invoice.clone.success: 'Facture dupliquée avec succès'
+invoice.create.new: 'Créer une facture'
+invoice.create.subtitle: 'Rédigez une facture professionnelle en CAD avec taxes canadiennes.'
+invoice.create.success: 'Facture créée avec succès'
+invoice.create.title: 'Créer une facture'
+invoice.created: 'Créée le'
+invoice.custom_fields: 'Champs personnalisés'
+invoice.date: 'Date de facture'
+invoice.discount: Rabais
+invoice.due_date: "Date d'échéance"
+invoice.edit.paid: 'Vous ne pouvez pas modifier une facture déjà payée'
+invoice.edit.success: 'Facture mise à jour avec succès'
+invoice.edit.title: 'Modifier la facture'
+invoice.email.send_failed: "Échec de l'envoi du courriel de facture. Veuillez vérifier votre configuration de courriel dans les Paramètres."
+invoice.external.footer.cta: 'En savoir plus'
+invoice.external.footer.description: 'Facturation simple pour petites entreprises canadiennes.'
+invoice.external.footer.powered_by: 'Propulsé par'
+invoice.external.tagline: 'La facturation professionnelle simplifiée'
+invoice.from: De
+invoice.grid.actions.delete: Supprimer
+invoice.grid.actions.edit: Modifier
+invoice.grid.actions.view: Voir
+invoice.id.cancel: Annuler
+invoice.id.edit: 'Modifier le numéro'
+invoice.id.save: 'Enregistrer le numéro'
+invoice.invoice_status.overdue: 'En retard'
+invoice.invoice_taxes.add: 'Ajouter une taxe de facture'
+invoice.invoice_taxes.heading.direction: Sens
+invoice.invoice_taxes.heading.note: Note
+invoice.invoice_taxes.heading.tax: Taxe
+invoice.invoice_taxes.informational: Informatif
+invoice.invoice_taxes.remove: 'Retirer la taxe de facture'
+invoice.invoice_taxes.subtitle: 'Ajoutez des taxes au niveau de la facture, comme une retenue à la source ou des frais fixes.'
+invoice.invoice_taxes.title: 'Retenues et ajustements'
+invoice.item.add: 'Ajouter un article'
+invoice.item.description.add: 'Ajouter une description'
+invoice.item.description.label: "Description de l'article"
+invoice.item.description.placeholder: 'Décrivez le service ou le produit...'
+invoice.item.heading.description: Description
+invoice.item.heading.name: 'Article / Service'
+invoice.item.heading.price: 'Prix unitaire'
+invoice.item.heading.qty: Qté
+invoice.item.heading.tax: Taxes
+invoice.item.heading.total: Montant
+invoice.item.name.label: "Nom de l'article"
+invoice.item.name.placeholder: 'p. ex. Conception de site Web'
+invoice.item.number: 'Article %number%'
+invoice.item.remove: 'Supprimer la ligne'
+invoice.item.reorder: "Réorganiser l'article : faites-le glisser ou déplacez-le avec les flèches haut et bas"
+invoice.item.reordered: 'Article déplacé à la position %position% sur %total%'
+invoice.item.tax.add: 'Ajouter une taxe'
+invoice.item.tax.remove: 'Retirer la taxe'
+invoice.items.empty.description: 'Ajoutez une ligne ou choisissez un produit/service enregistré.'
+invoice.items.empty.title: 'Aucun article ajouté'
+invoice.items.title: 'Articles et services'
+invoice.label: 'Facture n°'
+invoice.line_tax: Taxes
+invoice.list.income: Revenus
+invoice.list.outstanding: Impayées
+invoice.list.recurring_title: 'Factures récurrentes'
+invoice.list.status_legend: 'Légende des statuts de facture'
+invoice.list.title: Factures
+invoice.manual_reminder.error.invalid_csrf: 'Jeton CSRF invalide'
+invoice.manual_reminder.error.no_contacts: "Impossible d'envoyer le rappel : la facture n'a aucun contact"
+invoice.manual_reminder.error.send_failed: "Échec de l'envoi du rappel de paiement"
+invoice.manual_reminder.success: 'Rappel de paiement envoyé avec succès'
+invoice.mark_paid: 'Marquer comme payée'
+invoice.menu.create: 'Créer une facture'
+invoice.menu.list: 'Liste des factures'
+invoice.menu.main: Factures
+invoice.menu.recurring: 'Factures récurrentes'
+invoice.menu.recurring.create: 'Créer une facture récurrente'
+invoice.menu.recurring.list: 'Liste des factures récurrentes'
+invoice.menu.recurring.main: 'Factures récurrentes'
+invoice.menu.recurring.view: 'Voir la facture récurrente'
+invoice.menu.view: 'Voir la facture'
+invoice.modal.send_paid.confirm: 'Envoyer la facture'
+invoice.modal.send_paid.heading: 'Envoyer le reçu de facture?'
+invoice.modal.send_paid.message: 'Cela renverra le courriel de la facture %invoice_id% aux contacts indiqués ci-dessous.'
+invoice.modal.send_paid.recipients: 'Le courriel sera envoyé à :'
+invoice.modal.send_paid.title: 'Envoyer la facture payée'
+invoice.modal.send_reminder.confirm: 'Envoyer le rappel'
+invoice.modal.send_reminder.heading: 'Envoyer un rappel de paiement?'
+invoice.modal.send_reminder.message: 'Cela enverra un courriel de rappel de paiement pour la facture %invoice_id% aux contacts indiqués ci-dessous.'
+invoice.modal.send_reminder.recipients: 'Le courriel sera envoyé à :'
+invoice.modal.send_reminder.title: 'Envoyer un rappel de paiement'
+invoice.notes: Notes
+invoice.number_prefix: N°
+invoice.paid_date: 'Date de paiement'
+invoice.payment.capture: 'Voulez-vous enregistrer un paiement pour cette facture?'
+invoice.payment.label: 'Paiement reçu'
+invoice.payment_terms.custom: 'Date personnalisée'
+invoice.payment_terms.due_help: 'Calculée automatiquement selon les modalités de paiement.'
+invoice.payment_terms.due_on_receipt: 'Payable sur réception'
+invoice.payment_terms.label: 'Conditions de paiement'
+invoice.payment_terms.net_15: 'Net 15 jours'
+invoice.payment_terms.net_30: 'Net 30 jours'
+invoice.payment_terms.net_45: 'Net 45 jours'
+invoice.payment_terms.net_60: 'Net 60 jours'
+invoice.payment_terms.net_7: 'Net 7 jours'
+invoice.payment_terms.net_90: 'Net 90 jours'
+invoice.payment_terms.recurring_help: "Chaque facture ainsi générée est payable selon ces conditions, à compter de sa date d'émission."
+invoice.pdf.due_in_days: 'Échéance dans %days% jours'
+invoice.pdf.due_today: "ÉCHÉANCE AUJOURD'HUI"
+invoice.pdf.overdue_by: 'EN RETARD DE %days% JOURS'
+invoice.pdf.payment_description: "Cliquez sur le bouton ou visitez l'URL ci-dessous pour payer en toute sécurité en ligne."
+invoice.pdf.payment_title: 'Payer cette facture en ligne'
+invoice.pdf.payment_url_label: 'URL de paiement'
+invoice.pdf.title: Facture
+invoice.recurring.activate: Activer
+invoice.recurring.activate_start: 'Activer et démarrer'
+invoice.recurring.create.subtitle: 'Configurez la génération automatisée de factures'
+invoice.recurring.create.title: 'Créer une facture récurrente'
+invoice.recurring.date_end: 'Date de fin'
+invoice.recurring.date_end_info: "Si aucune date de fin n'est précisée, la facture se répétera indéfiniment"
+invoice.recurring.date_start: 'Date de début'
+invoice.recurring.day_of_month.label: 'Jour du mois'
+invoice.recurring.day_of_month.placeholder: 'Sélectionner un jour'
+invoice.recurring.days.friday: Vendredi
+invoice.recurring.days.monday: Lundi
+invoice.recurring.days.saturday: Samedi
+invoice.recurring.days.sunday: Dimanche
+invoice.recurring.days.thursday: Jeudi
+invoice.recurring.days.tuesday: Mardi
+invoice.recurring.days.wednesday: Mercredi
+invoice.recurring.days_of_month: 'Jours du mois'
+invoice.recurring.edit.title: 'Modifier la facture récurrente'
+invoice.recurring.end_after_occurrences: "Terminer après un nombre d'occurrences"
+invoice.recurring.end_date: 'Date de fin'
+invoice.recurring.end_occurrence_placeholder: 'Nombre de factures'
+invoice.recurring.end_type: 'Fin de la récurrence'
+invoice.recurring.frequency: Fréquence
+invoice.recurring.generated: 'Factures générées'
+invoice.recurring.months.april: Avril
+invoice.recurring.months.august: Août
+invoice.recurring.months.december: Décembre
+invoice.recurring.months.february: Février
+invoice.recurring.months.january: Janvier
+invoice.recurring.months.july: Juillet
+invoice.recurring.months.june: Juin
+invoice.recurring.months.march: Mars
+invoice.recurring.months.may: Mai
+invoice.recurring.months.november: Novembre
+invoice.recurring.months.october: Octobre
+invoice.recurring.months.september: Septembre
+invoice.recurring.pause: 'Mettre en pause'
+invoice.recurring.repeats_in_months: 'Se répète les mois suivants'
+invoice.recurring.repeats_on: 'Se répète le'
+invoice.recurring.resume: Reprendre
+invoice.recurring.schedule.description: 'Configurez le moment où les factures sont générées automatiquement'
+invoice.recurring.schedule.title: 'Calendrier de récurrence'
+invoice.recurring.schedule.toggle: 'Afficher ou masquer la section du calendrier de récurrence'
+invoice.recurring.start_date: 'Date de début'
+invoice.recurring.total_generated: 'Total généré'
+invoice.recurring.type.label: 'Type de récurrence'
+invoice.recurring.type.placeholder: 'Sélectionner un type de récurrence'
+invoice.recurring.upcoming: 'Prochaines occurrences'
+invoice.recurring.variables.day: 'Le jour de la facture (p. ex. "15")'
+invoice.recurring.variables.day_name: 'Le nom du jour (p. ex. "mercredi")'
+invoice.recurring.variables.example_input: 'Abonnement pour {month}'
+invoice.recurring.variables.example_label: Exemple
+invoice.recurring.variables.example_output: 'Abonnement pour %month%'
+invoice.recurring.variables.help_button: 'Variables disponibles pour les descriptions'
+invoice.recurring.variables.month: 'Le nom du mois (p. ex. "janvier")'
+invoice.recurring.variables.text: 'Vous pouvez utiliser les variables suivantes dans la description des articles; elles seront remplacées lors de la génération des factures :'
+invoice.recurring.variables.year: 'L''année (p. ex. "2026")'
+invoice.recurring.view.ending: 'se terminant le'
+invoice.recurring.view.label: Récurrente
+invoice.recurring.view.starting: 'à compter du'
+invoice.recurring.view.title: 'Facture récurrente #%id%'
+invoice.recurring.view_all: 'Voir les %count% factures'
+invoice.save.cancel: Annuler
+invoice.save.draft: 'Enregistrer comme brouillon'
+invoice.save.enable: 'Enregistrer et activer'
+invoice.save.publish: Publier
+invoice.save.send: 'Enregistrer et envoyer'
+invoice.save.update: 'Mettre à jour'
+invoice.send.invalid_csrf: 'Jeton CSRF invalide'
+invoice.send.no_recipients: "Impossible d'envoyer la facture : aucun contact doté d'une adresse courriel n'a été trouvé"
+invoice.send_to: 'Envoyer la facture à :'
+invoice.stats.active_recurring: 'Récurrentes actives'
+invoice.stats.count.cancelled: '{0} Factures annulées|{1} Facture annulée|]1,Inf] Factures annulées'
+invoice.stats.count.draft: '{0} Factures en brouillon|{1} Facture en brouillon|]1,Inf] Factures en brouillon'
+invoice.stats.count.overdue: '{0} Factures en retard|{1} Facture en retard|]1,Inf] Factures en retard'
+invoice.stats.count.paid: '{0} Factures payées|{1} Facture payée|]1,Inf] Factures payées'
+invoice.stats.count.pending: '{0} Factures en attente|{1} Facture en attente|]1,Inf] Factures en attente'
+invoice.stats.outstanding_balance: 'Solde impayé'
+invoice.stats.overdue: 'en retard'
+invoice.stats.pending_invoices: 'En attente'
+invoice.stats.status_breakdown: 'Répartition par statut'
+invoice.stats.status_format: '%active% actives, %draft% en brouillon, %paused% en pause'
+invoice.stats.total_generated: 'Total généré'
+invoice.stats.total_income: 'Revenus totaux'
+invoice.stats.total_invoices: 'Total des factures'
+invoice.stats.upcoming_7_days: 'À venir dans les 7 jours'
+invoice.status: Statut
+invoice.subtotal: Sous-total
+invoice.summary: 'Résumé de la facture'
+invoice.tabs.active: Actives
+invoice.tabs.archived: Archivées
+invoice.tabs.label: 'Navigation de la liste des factures'
+invoice.tabs.recurring_active: Actives
+invoice.tabs.recurring_archived: Archivées
+invoice.tabs.recurring_completed: Terminées
+invoice.tax: Taxes
+invoice.template.compact.label: FACTURE
+invoice.template.editorial.heading: 'Relevé de compte'
+invoice.template.editorial.signoff: 'Avec toute notre reconnaissance,'
+invoice.template.friendly.greeting: 'Bonjour %name%,'
+invoice.template.friendly.intro: "Merci encore de collaborer avec nous. Voici la facture correspondant aux travaux effectués — n'hésitez pas à nous écrire si quelque chose vous semble inexact."
+invoice.template.friendly.signoff: 'Merci et à bientôt.'
+invoice.template.modern.label: Relevé
+invoice.template.photographer.client_label: Pour
+invoice.template.photographer.intro_title: 'Merci pour cette collaboration'
+invoice.template.photographer.signoff: 'Au plaisir de collaborer de nouveau avec vous,'
+invoice.template.photographer.studio_label: 'Du studio de'
+invoice.template.photographer.subtitle: 'Photographie et narration visuelle'
+invoice.template.studio.client: Client
+invoice.template.studio.deliverable: Livrable
+invoice.template.studio.engagement: mandat
+invoice.template.studio.project_label: Projet
+invoice.template.studio.studio: Studio
+invoice.terms: 'Modalités et conditions'
+invoice.terms_notes.title: 'Conditions et notes'
+invoice.terms_notes.toggle: 'Afficher ou masquer la section des conditions et notes'
+invoice.title: 'Facture #%id%'
+invoice.to: 'Facturer à'
+invoice.total: Total
+invoice.total_due: 'Total dû'
+invoice.totals.title: Résumé
+invoice.transition.action.accept: 'La facture a été acceptée'
+invoice.transition.action.archive: 'La facture a été archivée'
+invoice.transition.action.cancel: 'La facture a été annulée'
+invoice.transition.action.edit: 'La facture a été remise en brouillon'
+invoice.transition.action.new: 'La facture est maintenant en brouillon'
+invoice.transition.action.overdue: 'La facture est maintenant en retard'
+invoice.transition.action.pay: 'La facture a été payée'
+invoice.transition.action.reopen: 'La facture a été rouverte'
+invoice.transition.action.sent: 'La facture a été envoyée'
+invoice.transition.exception.accept: 'La facture ne peut pas être acceptée'
+invoice.transition.exception.archive: 'La facture ne peut pas être archivée'
+invoice.transition.exception.cancel: 'La facture ne peut pas être annulée'
+invoice.transition.exception.pay: 'La facture ne peut pas être payée'
+invoice.transition.exception.reopen: 'La facture ne peut pas être rouverte'
+invoice.transition.exception.sent: 'La facture ne peut pas être envoyée'
+invoice.transition.recurring.action.activate: 'La facture récurrente est maintenant active'
+invoice.transition.recurring.action.archive: 'La facture récurrente a été archivée'
+invoice.transition.recurring.action.cancel: 'La facture récurrente a été annulée'
+invoice.transition.recurring.action.complete: 'La facture récurrente a terminé son calendrier'
+invoice.transition.recurring.action.edit: 'La facture récurrente a été remise en brouillon'
+invoice.transition.recurring.action.new: 'La facture récurrente est maintenant en brouillon'
+invoice.transition.recurring.action.pause: 'La facture récurrente a été mise en pause'
+invoice.transition.recurring.action.resume: 'La facture récurrente a été reprise'
+invoice.view.online: "Consultez cette facture en ligne à l'adresse : %url%"
+invoice.view.payments: Paiements
+invoice.view.related_quote: 'Devis associé'
+invoice.view.toolbar.archive: Archiver
+invoice.view.toolbar.cancel: Annuler
+invoice.view.toolbar.clone: Dupliquer
+invoice.view.toolbar.edit: Modifier
+invoice.view.toolbar.mark_paid: 'Marquer comme payée'
+invoice.view.toolbar.more_actions: "Plus d'actions"
+invoice.view.toolbar.pay_now: 'Payer maintenant'
+invoice.view.toolbar.publish_and_send: 'Publier et envoyer'
+invoice.view.toolbar.reopen: Rouvrir
+invoice.view.toolbar.send: Envoyer
+invoice.view.toolbar.send_reminder: 'Envoyer un rappel'
+invoice.view.toolbar.toggle_dropdown: 'Ouvrir le menu déroulant'
+invoice.view.toolbar.view_quote: 'Voir le devis'
+invoice.withholding: Retenue
+invoice_status_update: 'Mise à jour du statut de la facture'
+invoices: Factures
+label.client: Client
+label.invoice: Facture
+label.no: Non
+label.optional: Facultatif
+label.options: Options
+label.quote: Devis
+label.required: Obligatoire
+label.search: Rechercher
+label.status: Statut
+label.yes: Oui
+layout.add_company: 'Ajouter une entreprise'
+layout.api_keys: 'Clés API'
+layout.aria.logo: Tabler
+layout.aria.open_create_menu: 'Ouvrir le menu de création'
+layout.aria.open_user_menu: 'Ouvrir le menu utilisateur'
+layout.aria.toggle_navigation: 'Afficher ou masquer la navigation'
+layout.data_export: 'Exportation des données'
+layout.feedback: Commentaires
+layout.profile: Profil
+layout.unsplash_credit: 'Téléchargez gratuitement des photos haute résolution libres de droits de Julian Zett'
+layout.user_image: "Photo de l'utilisateur"
+locale.switch.label: Langue
+login: 'se connecter'
+mcp.connected_apps.empty: "Vous n'avez encore connecté aucun agent IA."
+mcp.connected_apps.last_used: 'Dernière utilisation'
+mcp.connected_apps.never_used: 'Jamais utilisée'
+mcp.connected_apps.revoke: Révoquer
+mcp.connected_apps.scopes: Portées
+mcp.connected_apps.title: 'Applications connectées'
+mcp.consent.authorize: Autoriser
+mcp.consent.cancel: Annuler
+mcp.consent.company: Entreprise
+mcp.consent.heading: '%client% souhaite accéder à votre compte SolidInvoice'
+mcp.consent.permissions: 'Autorisations demandées'
+mcp.consent.redirect: 'URL de rappel : %uri%'
+mcp.consent.remember: 'Ne plus me demander pour cette application et cette entreprise'
+mcp.consent.revoke_hint: 'Vous pouvez révoquer cette application à tout moment depuis vos'
+mcp.consent.revoke_hint_link: 'applications connectées'
+mcp.consent.scope.read: 'Lire vos factures, devis, clients, paiements, taxes et analyses'
+mcp.consent.scope.write: 'Créer et modifier vos factures, devis, clients, paiements et taxes'
+mcp.consent.title: "Autoriser l'application"
+mcp.error.title: "Erreur d'autorisation"
+mcp.upgrade.contact_admin: "Communiquez avec votre administrateur pour mettre à niveau votre forfait et activer l'accès MCP."
+mcp.upgrade.description: "Votre forfait actuel n'inclut pas l'accès MCP. Mettez à niveau votre abonnement pour autoriser les agents et outils IA."
+mcp.upgrade.title: 'Accès MCP non disponible'
+menu.button.create: Créer
+menu.top.api: API
+menu.top.clients: Clients
+menu.top.custom_fields: 'Champs personnalisés'
+menu.top.dashboard: 'Tableau de bord'
+menu.top.integrations: Notifications
+menu.top.invoices: Factures
+menu.top.logout: Déconnexion
+menu.top.payments: Paiements
+menu.top.products: 'Produits et services'
+menu.top.profile: Profil
+menu.top.quotes: Devis
+menu.top.recurring_invoices: 'Factures récurrentes'
+menu.top.settings: Paramètres
+menu.top.system: Système
+menu.top.tax: Taxes
+menu.top.users: Utilisateurs
+name: Nom
+'no': Non
+no_invoices: "Ce client n'a encore aucune facture."
+no_quotes: "Ce client n'a encore aucun devis."
+notification.flash.added: 'Intégration ajoutée'
+notification.flash.deleted: 'Intégration supprimée'
+notification.flash.no_delete_permission: "Vous n'avez pas l'autorisation de supprimer cette intégration"
+notification.flash.not_exist: "L'intégration n'existe pas"
+notification.flash.updated: 'Intégration mise à jour'
+notification.flash.validation_errors: 'Veuillez corriger les erreurs de validation'
+notification.integration.add: 'Ajouter une intégration %type%'
+notification.integration.configure_credentials: "Configurer les identifiants de l'intégration de notification"
+notification.integration.delete: "Supprimer l'intégration"
+notification.integration.delete_confirm: 'Êtes-vous sûr de vouloir supprimer'
+notification.integration.delete_title: "Supprimer l'intégration"
+notification.integration.delete_undone: 'Cette action est irréversible'
+notification.integration.delete_warning: "Cette action supprimera l'intégration de notification et ne pourra pas être annulée."
+notification.integration.save: "Enregistrer l'intégration"
+notification.integration.save_button: "Enregistrer l'intégration"
+notification.marketplace.all_providers: 'Tous les fournisseurs'
+notification.marketplace.browse: 'Parcourir les intégrations'
+notification.marketplace.clear_search: 'Effacer la recherche'
+notification.marketplace.close_esc: 'Fermer (Échap)'
+notification.marketplace.configure: Configurer
+notification.marketplace.configured: Configurée
+notification.marketplace.configured_title: 'Intégrations configurées'
+notification.marketplace.edit: 'Modifier %name%'
+notification.marketplace.empty_subtitle: 'Configurez votre première intégration de notification pour commencer à envoyer des notifications par SMS ou clavardage.'
+notification.marketplace.empty_title: 'Aucune intégration configurée'
+notification.marketplace.featured_providers: 'Fournisseurs en vedette'
+notification.marketplace.heading: 'Intégrations de notification'
+notification.marketplace.modal_title: "Configurer l'intégration de notification"
+notification.marketplace.no_results: 'Aucune intégration trouvée correspondant à votre recherche'
+notification.marketplace.search_aria: 'Rechercher des intégrations de notification'
+notification.marketplace.search_placeholder: 'Rechercher des intégrations...'
+notification.marketplace.subtitle: 'Envoyez des notifications par SMS ou sur des plateformes de clavardage'
+notification.marketplace.title: 'Place de marché'
+notification.provider.amazon_sns: 'Envoyer des SMS et des notifications poussées avec Amazon SNS'
+notification.provider.discord: 'Envoyer des messages sur des serveurs Discord'
+notification.provider.fake_chat: 'Tester les notifications de clavardage en développement'
+notification.provider.fake_sms: 'Tester les notifications SMS sans envoyer de vrais messages'
+notification.provider.generic: 'Envoyer des notifications %type% via %name%'
+notification.provider.google_chat: 'Envoyer des notifications dans des espaces Google Chat'
+notification.provider.mattermost: "Communication d'équipe auto-hébergée"
+notification.provider.message_bird: 'Plateforme mondiale de messagerie SMS'
+notification.provider.microsoft_teams: 'Publier des messages dans des canaux Microsoft Teams'
+notification.provider.rocket_chat: "Plateforme libre de clavardage d'équipe"
+notification.provider.sinch: "Communications infonuagiques pour l'envoi de SMS"
+notification.provider.slack: 'Envoyer des notifications dans des canaux Slack'
+notification.provider.telegram: 'Envoyer des notifications via des robots Telegram'
+notification.provider.twilio: 'Envoyer des notifications SMS avec Twilio'
+notification.provider.type_chat: clavardage
+notification.provider.vonage: 'Messagerie SMS fiable via Vonage (anciennement Nexmo)'
+notification.send_failed: "Échec de l'envoi de la notification. Veuillez vérifier votre configuration de courriel dans les Paramètres."
+notification.type.chat: Clavardage
+notification.type.sms: SMS
+notification.type.unknown: Inconnu
+notifications.add_integration: 'Ajouter une intégration'
+notifications.available_channels: 'Canaux disponibles'
+notifications.categories.client: 'Notifications clients'
+notifications.categories.invoice: 'Notifications de factures'
+notifications.categories.payment: 'Notifications de paiements'
+notifications.categories.quote: 'Notifications de devis'
+notifications.email_always_available: "Les notifications par courriel sont toujours disponibles. Ajoutez des intégrations pour recevoir des notifications par d'autres canaux."
+notifications.email_channel: Courriel
+notifications.empty.description: "Les événements de notification apparaîtront ici lorsqu'ils seront disponibles dans le système"
+notifications.empty.title: 'Aucune notification disponible'
+notifications.events.client_created.description: "Lorsqu'un nouveau client est ajouté à votre compte"
+notifications.events.client_created.title: 'Client créé'
+notifications.events.invoice_status_changed.description: "Lorsque le statut d'une facture change (brouillon, envoyée, payée, etc.)"
+notifications.events.invoice_status_changed.title: 'Statut de facture modifié'
+notifications.events.payment_received.description: "Lorsqu'un paiement est reçu pour une facture"
+notifications.events.payment_received.title: 'Paiement reçu'
+notifications.events.quote_status_changed.description: "Lorsque le statut d'un devis change (brouillon, envoyé, accepté, etc.)"
+notifications.events.quote_status_changed.title: 'Statut de devis modifié'
+notifications.flash.saved: 'Notification enregistrée!'
+notifications.integrations_count: 'Vous avez %count% intégration(s) configurée(s)'
+notifications.manage_integrations: 'Gérer les intégrations'
+notifications.notification_channels: 'Canaux de notification'
+notifications.notify_via: 'Notifier par :'
+notifications.save_preferences: 'Enregistrer les préférences'
+notifications.subtitle: 'Choisissez quels événements déclenchent des notifications et où vous les recevez'
+notifications.title: 'Préférences de notification'
+onboarding.client.benefits: "Créez votre première facture à l'étape suivante\nGardez tous les renseignements de vos clients organisés au même endroit\nSuivez l'historique des paiements et les factures impayées\nEnvoyez des factures directement par courriel\n"
+onboarding.client.description: 'À qui enverrez-vous des factures? Cette étape est facultative, mais recommandée'
+onboarding.client.fields.email.help: 'Nous utiliserons cette adresse pour lui envoyer des factures'
+onboarding.client.fields.email.label: 'Adresse courriel'
+onboarding.client.fields.email.placeholder: client@exemple.ca
+onboarding.client.fields.name.help: "Peut être le nom d'une personne ou d'une entreprise"
+onboarding.client.fields.name.label: 'Nom du client'
+onboarding.client.fields.name.placeholder: 'Jean Tremblay ou Entreprises Acme'
+onboarding.client.title: 'Ajoutez votre premier client'
+onboarding.client.why_title: 'Pourquoi ajouter un client maintenant?'
+onboarding.company.benefits: "Les coordonnées de votre entreprise - Elles figurent sur toutes vos factures\nVotre premier client - Facultatif, mais vous permet de démarrer plus rapidement\nVotre première facture - Découvrez à quel point il est simple de vous faire payer\n"
+onboarding.company.description: "Tout d'abord, nous aurons besoin de quelques renseignements sur votre entreprise. Cela nous permet de personnaliser votre expérience et de donner une allure professionnelle à vos factures."
+onboarding.company.fields.currency.help: 'Dollar canadien (CAD) pour les nouveaux espaces canadiens.'
+onboarding.company.fields.currency.label: 'Devise de facturation'
+onboarding.company.fields.name.help: 'Ce nom figurera sur vos factures et devis.'
+onboarding.company.fields.name.label: "Nom de l'entreprise"
+onboarding.company.fields.name.placeholder: 'Ex. : Studio Boréal inc.'
+onboarding.company.setup_title: 'Ce que nous configurons :'
+onboarding.company.subtitle: "D'abord, parlez-nous de votre entreprise"
+onboarding.company.time: 'Prend moins de 2 minutes'
+onboarding.company.title: 'Configurons votre compte'
+onboarding.company.welcome: 'Bienvenue dans %app_name%!'
+onboarding.complete.cta_create_invoice: 'Créer votre première facture →'
+onboarding.complete.dashboard_link: 'Aller au tableau de bord'
+onboarding.complete.description: 'Félicitations! Votre compte est prêt et configuré. Vous pouvez dès maintenant créer des factures, gérer vos clients et suivre vos paiements.'
+onboarding.complete.docs_link: 'Consulter la documentation'
+onboarding.complete.need_help: "Besoin d'aide? Consultez :"
+onboarding.complete.next_add_client: 'Ajouter votre premier client'
+onboarding.complete.next_connect_payment: 'Connecter une passerelle de paiement'
+onboarding.complete.next_send_invoice: 'Envoyer votre première facture'
+onboarding.complete.next_steps: "Créez et envoyez des factures professionnelles\nSuivez les paiements et les soldes impayés\nGérez vos clients et vos contacts\nGénérez des rapports sur votre entreprise\n"
+onboarding.complete.next_steps_title: 'Voici les prochaines étapes :'
+onboarding.complete.next_title: 'Et maintenant?'
+onboarding.complete.pro_tip_text: 'Vous pouvez personnaliser vos modèles de facture, ajouter votre logo et configurer vos passerelles de paiement dans les Paramètres.'
+onboarding.complete.pro_tip_title: 'Conseil de pro :'
+onboarding.complete.subtitle: 'Votre compte est prêt et configuré'
+onboarding.complete.thanks: "Merci d'avoir choisi %app_name%"
+onboarding.complete.title: 'Tout est prêt!'
+onboarding.flash.invoice_created: "🎉 Votre première facture est prête! Vous pouvez la modifier, l'envoyer à votre client ou la télécharger en PDF."
+onboarding.flash.onboarding_complete: 'Bienvenue dans SolidInvoice! Votre compte est configuré et prêt à être utilisé.'
+onboarding.invoice.aha_title: 'Envoyez votre première facture :'
+onboarding.invoice.benefits: "Voyez exactement à quoi ressembleront vos factures\nEnvoyez-la immédiatement ou enregistrez-la comme brouillon\nSuivez le moment où elle est payée\nRecevez vos paiements plus rapidement grâce au paiement en ligne\n"
+onboarding.invoice.description: 'Découvrez à quel point il est simple de vous faire payer.'
+onboarding.invoice.fields.amount.help: 'Ne vous inquiétez pas de la perfection, vous pourrez modifier cela plus tard'
+onboarding.invoice.fields.amount.label: Montant
+onboarding.invoice.fields.amount.placeholder: '1000.00'
+onboarding.invoice.fields.description.help: 'Quel service ou produit facturez-vous?'
+onboarding.invoice.fields.description.label: 'Description du service'
+onboarding.invoice.fields.description.placeholder: 'p. ex. Conception de site Web, consultation, forfait mensuel'
+onboarding.invoice.security: "Votre facture sera enregistrée comme brouillon — rien n'est envoyé automatiquement"
+onboarding.invoice.time: 'Ne prend que 30 secondes à créer'
+onboarding.invoice.title: 'Créez votre première facture'
+onboarding.navigation.back: Retour
+onboarding.navigation.continue: Continuer
+onboarding.navigation.create_invoice: 'Créer et voir ma facture'
+onboarding.navigation.finish: 'Aller au tableau de bord'
+onboarding.navigation.skip: 'Je le ferai plus tard'
+onboarding.navigation.skip_client: "Passer — J'ajouterai des clients et des factures depuis le tableau de bord"
+onboarding.page_title: 'Démarrage - %app_name%'
+onboarding.progress.client: 'Premier client'
+onboarding.progress.company: 'Votre entreprise'
+onboarding.progress.complete: Prêt!
+onboarding.progress.invoice: 'Première facture'
+onboarding.progress.label: Progression
+optional: Facultatif
+payment.action.pay: 'Payer maintenant'
+payment.amount.help: 'Entrez le montant que vous souhaitez payer'
+payment.amount.label: 'Montant du paiement'
+payment.balance_remaining: 'Solde restant'
+payment.capture_online.help: 'Lorsque cette option est activée, vous serez redirigé vers la passerelle de paiement pour effectuer le paiement'
+payment.capture_online.label: 'Traiter le paiement en ligne'
+payment.client: Client
+payment.create.balance: 'Solde impayé'
+payment.create.base_total: 'Total de base'
+payment.create.cancel: Annuler
+payment.create.credit: 'Crédit :'
+payment.create.discount: Rabais
+payment.create.exception.amount_exceeds_balance: 'Le montant saisi dépasse le solde impayé'
+payment.create.exception.invoice_cannot_be_paid: 'Cette facture ne peut pas être payée'
+payment.create.exception.no_payment_methods: "Aucun mode de paiement n'est actuellement disponible"
+payment.create.exception.not_enough_credit: 'Crédit disponible insuffisant'
+payment.create.force: 'Forcer le statut du paiement (facultatif)'
+payment.create.invoice_date: 'Date de la facture'
+payment.create.payment_label: Paiement
+payment.create.subtitle: 'Effectuez votre paiement en toute sécurité'
+payment.create.tite: 'Paiement de la facture n° %id%'
+payment.create.title: 'Payer la facture n° %id%'
+payment.create.total: Total
+payment.details: 'Détails du paiement'
+payment.flash.status.authorized: 'Le paiement a été autorisé'
+payment.flash.status.cancelled: 'Le paiement a été annulé'
+payment.flash.status.expired: 'Le paiement a expiré'
+payment.flash.status.failed: 'Le paiement a échoué'
+payment.flash.status.new: 'Nouveau paiement créé'
+payment.flash.status.pending: 'Le paiement est en attente'
+payment.flash.status.refunded: 'Le paiement a été remboursé'
+payment.flash.status.success: 'Le paiement a été effectué'
+payment.flash.status.suspended: 'Le paiement a été suspendu'
+payment.flash.status.unknown: 'Une erreur inconnue est survenue'
+payment.form.help.internal: 'Si vous sélectionnez cette option, ce mode de paiement sera réservé à un usage interne. Les clients ne pourront pas le choisir pour effectuer un paiement.'
+payment.form.label.internal: 'Usage interne seulement'
+payment.form.payment_method.placeholder: 'Choisir un mode de paiement'
+payment.gateway._fallback.tagline: "Acceptez les paiements par l'entremise de cette passerelle."
+payment.gateway.about.title: 'À propos de cette passerelle'
+payment.gateway.authorize_net_aim.display_name: 'Authorize.Net (AIM)'
+payment.gateway.authorize_net_aim.tagline: 'Intégration existante Authorize.Net AIM.'
+payment.gateway.badge.advanced: Avancé
+payment.gateway.badge.recommended: Recommandé
+payment.gateway.bank_transfer.display_name: 'Virement bancaire'
+payment.gateway.bank_transfer.overview: 'Indiquez vos coordonnées bancaires (institution, transit, compte) pour les afficher sur vos factures.'
+payment.gateway.bank_transfer.tagline: 'Acceptez les virements bancaires / TEF avec vérification manuelle.'
+payment.gateway.be2bill_direct.display_name: 'Be2Bill Direct'
+payment.gateway.be2bill_direct.tagline: 'Intégration directe existante Be2Bill.'
+payment.gateway.be2bill_offsite.display_name: 'Be2Bill Offsite'
+payment.gateway.be2bill_offsite.tagline: 'Intégration hébergée existante Be2Bill.'
+payment.gateway.cash.display_name: 'Argent comptant'
+payment.gateway.cash.overview: 'Ajoutez des instructions facultatives pour les paiements en personne.'
+payment.gateway.cash.tagline: 'Enregistrez les paiements reçus en espèces.'
+payment.gateway.compare.title: 'Vous ne savez pas laquelle choisir?'
+payment.gateway.custom.display_name: 'Autre mode de paiement manuel'
+payment.gateway.custom.overview: 'Configurez votre propre mode de paiement — par exemple un portefeuille local ou une passerelle qui ne figure pas dans SolidInvoice. Les paiements sont enregistrés manuellement.'
+payment.gateway.custom.tagline: 'Configurez tout autre mode de paiement manuel (chèque, débit sur place, etc.).'
+payment.gateway.field.enabled.help: 'Activer ce mode de paiement pour cette entreprise.'
+payment.gateway.field.enabled.label: Activé
+payment.gateway.field.name.help: 'Nom affiché à vos clients et dans vos rapports.'
+payment.gateway.field.name.label: 'Nom du mode de paiement'
+payment.gateway.field.name.placeholder: 'Ex. : Virement Interac'
+payment.gateway.field.paypal.partner.help: 'Votre partenaire Payflow, habituellement « PayPal ».'
+payment.gateway.field.paypal.partner.label: Partenaire
+payment.gateway.field.paypal.password.help: "Disponible dans le même écran d'identifiants API PayPal. Laissez vide lors d'une modification pour conserver la valeur enregistrée."
+payment.gateway.field.paypal.password.label: 'Mot de passe API'
+payment.gateway.field.paypal.signature.help: 'La longue chaîne de signature affichée avec vos identifiants API PayPal.'
+payment.gateway.field.paypal.signature.label: 'Signature API'
+payment.gateway.field.paypal.username.help: 'Dans votre compte PayPal sous Paramètres du compte > Accès API > Identifiants API NVP/SOAP.'
+payment.gateway.field.paypal.username.label: "Nom d'utilisateur API"
+payment.gateway.field.paypal.vendor.help: 'Votre identifiant marchand (vendeur) Payflow.'
+payment.gateway.field.paypal.vendor.label: 'Identifiant vendeur / marchand'
+payment.gateway.field.sandbox.help: "Utilisez l'environnement de test de la passerelle avec des identifiants de test — aucun fonds réel n'est transféré. Désactivez cette option pour accepter de vrais paiements."
+payment.gateway.field.sandbox.label: 'Mode test (bac à sable)'
+payment.gateway.field.stripe.publishable_key.help: 'Commence par « pk_ ». Cette clé peut être partagée publiquement en toute sécurité — elle sert uniquement à identifier votre compte Stripe dans le navigateur.'
+payment.gateway.field.stripe.publishable_key.label: 'Clé publique'
+payment.gateway.field.stripe.secret_key.help: 'Commence par « sk_ ». Gardez cette clé confidentielle — elle autorise les débits sur votre compte. Ne la partagez jamais.'
+payment.gateway.field.stripe.secret_key.label: 'Clé secrète'
+payment.gateway.interac_etransfer.display_name: 'Virement Interac'
+payment.gateway.interac_etransfer.overview: 'Configurez votre adresse courriel de réception Virement Interac et vos instructions pour les factures et courriels. Chaque paiement requiert une vérification manuelle avant d’être enregistré.'
+payment.gateway.interac_etransfer.tagline: 'Acceptez les paiements par Virement Interac avec vérification manuelle.'
+payment.gateway.klarna_checkout.display_name: 'Klarna Checkout'
+payment.gateway.klarna_checkout.tagline: 'Intégration existante Klarna Checkout.'
+payment.gateway.klarna_invoice.display_name: 'Klarna Invoice'
+payment.gateway.klarna_invoice.tagline: 'Intégration existante Klarna Invoice.'
+payment.gateway.marketplace.subtitle: 'Choisissez comment vous souhaitez accepter les paiements de vos clients ou enregistrer les paiements reçus hors ligne.'
+payment.gateway.offline.display_name: 'Paiement hors ligne'
+payment.gateway.offline.overview: "Utilisez cette option pour enregistrer les paiements reçus à l'extérieur de l'application — un chèque, un paiement par carte en personne, un Virement Interac ou toute autre méthode. Aucun prélèvement automatique n'est effectué; vous marquez simplement la facture comme payée."
+payment.gateway.offline.tagline: 'Enregistrer un paiement effectué hors de SolidInvoice.'
+payment.gateway.payex.display_name: PayEx
+payment.gateway.payex.tagline: 'Intégration existante PayEx.'
+payment.gateway.paypal.comparison: "PayPal Express Checkout (recommandé) : fonctionne avec un compte PayPal Entreprise standard et convient à la presque totalité des utilisateurs. PayPal Pro (Payflow) : garde les clients sur votre site, mais nécessite un compte payant PayPal Payments Pro / Payflow. Choisissez Pro uniquement si PayPal l'a expressément activé pour votre compte."
+payment.gateway.paypal.setup_label: 'Obtenir vos identifiants API PayPal'
+payment.gateway.paypal_express_checkout.display_name: 'PayPal Express Checkout'
+payment.gateway.paypal_express_checkout.overview: "PayPal Express Checkout redirige votre client vers PayPal pour approuver le paiement, puis le ramène dans SolidInvoice. Les clients peuvent payer avec leur solde PayPal ou par carte de crédit ou de débit — aucun compte PayPal n'est requis pour payer par carte."
+payment.gateway.paypal_express_checkout.tagline: 'Permettez aux clients de payer avec leur compte PayPal ou par carte.'
+payment.gateway.paypal_pro_checkout.display_name: 'PayPal Pro (Payflow)'
+payment.gateway.paypal_pro_checkout.overview: "PayPal Pro (Payflow) traite les paiements par carte sans rediriger les clients vers PayPal. Cette option nécessite un compte payant PayPal Payments Pro ou Payflow. Si vous n'en avez pas, utilisez plutôt PayPal Express Checkout."
+payment.gateway.paypal_pro_checkout.tagline: 'Acceptez les paiements par carte directement sur votre site (compte PayPal Pro requis).'
+payment.gateway.section.credentials.subtitle: 'Connectez votre compte. Vous trouverez ces clés dans le tableau de bord de votre fournisseur.'
+payment.gateway.section.credentials.title: Identifiants
+payment.gateway.section.details.subtitle: 'Façon dont ce mode de paiement est identifié dans SolidInvoice.'
+payment.gateway.section.details.title: Détails
+payment.gateway.section.more.subtitle: 'Processeurs additionnels et existants. Utilisez-les uniquement si vous possédez déjà un compte chez eux.'
+payment.gateway.section.more.title: 'Autres passerelles'
+payment.gateway.section.offline.subtitle: "Enregistrez les paiements reçus hors de SolidInvoice, comme l'argent comptant, un chèque ou un virement bancaire."
+payment.gateway.section.offline.title: 'Modes hors ligne et manuels'
+payment.gateway.section.online.subtitle: 'Débitez les cartes automatiquement — votre client paie sur une page de paiement sécurisée.'
+payment.gateway.section.online.title: 'Passerelles de paiement en ligne'
+payment.gateway.setup.default_label: 'Comment obtenir vos clés API'
+payment.gateway.stripe.comparison: "Stripe Checkout (recommandé) : Stripe héberge la page de paiement — c'est l'option la plus simple à configurer et la plus sécuritaire, sans démarche de conformité supplémentaire pour vous. Stripe.js : les champs de carte sont intégrés directement dans SolidInvoice pour une expérience plus fluide, mais vous assumez une plus grande responsabilité en matière de conformité PCI. En cas de doute, choisissez Stripe Checkout."
+payment.gateway.stripe.setup_label: 'Obtenir vos clés API Stripe'
+payment.gateway.stripe_checkout.display_name: 'Stripe Checkout'
+payment.gateway.stripe_checkout.overview: "Stripe redirige votre client vers une page de paiement sécurisée hébergée par Stripe, puis le ramène une fois le paiement effectué. C'est la façon la plus rapide et la plus sécuritaire d'accepter les cartes, car Stripe gère toutes les données sensibles pour vous."
+payment.gateway.stripe_checkout.tagline: 'Acceptez les cartes sur une page de paiement sécurisée hébergée par Stripe.'
+payment.gateway.stripe_js.display_name: Stripe.js
+payment.gateway.stripe_js.overview: "Stripe.js intègre les champs de saisie de carte directement dans SolidInvoice au lieu de rediriger vers Stripe. L'expérience de paiement est plus fluide, mais vous assumez une plus grande responsabilité quant à la conformité PCI. La plupart des entreprises devraient plutôt utiliser Stripe Checkout."
+payment.gateway.stripe_js.tagline: 'Intégrer les champs de carte directement dans SolidInvoice (avancé).'
+payment.history.title: 'Historique des paiements'
+payment.invoice_details: 'Détails de la facture'
+payment.invoice_summary: 'Sommaire de la facture'
+payment.line_items: Articles
+payment.list.grid.amount: Montant
+payment.list.grid.currency: Devise
+payment.list.grid.invoice: Facture
+payment.list.grid.method: 'Mode de paiement'
+payment.list.grid.payment_date: 'Date du paiement'
+payment.list.grid.payment_id: 'ID du paiement'
+payment.list.grid.status: Statut
+payment.list.status_legend: 'Légende des statuts de paiement'
+payment.list.title: Paiements
+payment.marketplace.action.configure: Configurer
+payment.marketplace.active.title: 'Modes de paiement actifs'
+payment.marketplace.badge.configured: Configuré
+payment.marketplace.badge.disabled: Désactivé
+payment.marketplace.badge.enabled: Activé
+payment.marketplace.badge.popular: Populaire
+payment.marketplace.badge.test_mode: 'Mode test'
+payment.marketplace.edit_aria: 'Modifier %name%'
+payment.marketplace.empty.browse: 'Parcourir les passerelles de paiement'
+payment.marketplace.empty.no_gateways: 'Aucune passerelle ne correspond à votre recherche'
+payment.marketplace.empty.no_methods: 'Aucun mode de paiement configuré'
+payment.marketplace.empty.no_methods_hint: 'Commencez en sélectionnant une passerelle dans le catalogue à gauche.'
+payment.marketplace.gateways.subtitle: 'Choisissez parmi les processeurs de paiement populaires ou ajoutez une passerelle personnalisée'
+payment.marketplace.gateways.title: 'Passerelles de paiement'
+payment.marketplace.modal.close_title: 'Fermer (Échap)'
+payment.marketplace.modal.title: 'Configurer la passerelle de paiement'
+payment.marketplace.search.aria: 'Rechercher des passerelles de paiement'
+payment.marketplace.search.clear: 'Effacer la recherche'
+payment.marketplace.search.placeholder: 'Rechercher une passerelle...'
+payment.marketplace.tab.active: Actifs
+payment.marketplace.tab.marketplace: Catalogue
+payment.menu.list: 'Liste des paiements'
+payment.menu.main: Paiements
+payment.menu.methods: 'Modes de paiement'
+payment.method.add: 'Ajouter un mode de paiement'
+payment.method.added: 'Mode de paiement ajouté avec succès!'
+payment.method.credit: Crédit
+payment.method.label: 'Mode de paiement'
+payment.method.offline: 'Hors ligne'
+payment.method.online: 'En ligne'
+payment.method.updated: 'Mode de paiement enregistré.'
+payment.method_settings.choice.placeholder: 'Veuillez choisir'
+payment.methods.available: 'Modes de paiement disponibles'
+payment.methods.title: 'Modes de paiement'
+payment.notes.help: 'Ces notes sont destinées à un usage interne seulement'
+payment.notes.label: Notes
+payment.notes.placeholder: 'Ajoutez toute note supplémentaire concernant ce paiement...'
+payment.offline.bank_details: 'Coordonnées bancaires'
+payment.offline.field.bank_details.help: 'Nom de la banque, numéro d’institution, numéro de transit et numéro de compte.'
+payment.offline.field.bank_details.label: 'Coordonnées bancaires'
+payment.offline.field.instructions_en.help: 'Affichées sur les factures et courriels en anglais.'
+payment.offline.field.instructions_en.label: 'Instructions (anglais)'
+payment.offline.field.instructions_fr.help: 'Affichées sur les factures et courriels en français.'
+payment.offline.field.instructions_fr.label: 'Instructions (français)'
+payment.offline.field.payment_terms.help: 'Affichées avec les instructions de paiement.'
+payment.offline.field.payment_terms.label: 'Modalités de paiement'
+payment.offline.field.payment_terms.placeholder: 'Ex. : Payable dans les 30 jours. Indiquez le n° de facture en référence.'
+payment.offline.field.recipient_email.help: 'Adresse courriel à laquelle vos clients doivent envoyer le Virement Interac.'
+payment.offline.field.recipient_email.label: 'Courriel du destinataire (Virement Interac)'
+payment.offline.field.show_on_invoice.label: 'Afficher les instructions sur les factures et courriels clients'
+payment.offline.instructions_heading: 'Instructions de paiement'
+payment.offline.manual_verification_notice: 'Vérification manuelle requise : les paiements par Virement Interac, virement bancaire ou en espèces sont enregistrés uniquement après confirmation de réception.'
+payment.offline.payment_terms: 'Modalités de paiement'
+payment.offline.recipient_email: 'Courriel Virement Interac'
+payment.reference.help: 'Numéro de référence facultatif pour ce paiement'
+payment.reference.label: Référence
+payment.reference.placeholder: 'p. ex. ID de transaction, numéro de chèque'
+payment.settings.configure_gateway: 'Configurer %method%'
+payment.settings.delete_aria: 'Supprimer le mode de paiement'
+payment.settings.delete_modal.confirm_prefix: 'Voulez-vous vraiment supprimer'
+payment.settings.delete_modal.confirm_suffix: 'Cette action supprimera ce mode de paiement de façon irréversible.'
+payment.settings.delete_modal.subtitle: 'Cette action est irréversible'
+payment.settings.delete_modal.title: 'Supprimer le mode de paiement'
+payment.settings.password.hint: 'Laissez ce champ vide pour conserver la valeur existante'
+payment.settings.save: 'Enregistrer le mode de paiement'
+payment.settings.save_aria: 'Enregistrer le mode de paiement'
+payment.settings.subtitle: 'Configurez les paramètres et les identifiants de la passerelle de paiement'
+payment.stats.failed: Échoués
+payment.stats.pending: 'En attente'
+payment.stats.this_month: 'Ce mois-ci'
+payment.stats.total_received: 'Total reçu'
+payment_made: 'Le paiement a été reçu'
+payment_terms.custom: Personnalisé
+payment_terms.due_on_receipt: 'Payable sur réception'
+payment_terms.end_of_month: 'Fin du mois'
+payment_terms.end_of_next_month: 'Fin du mois suivant'
+payment_terms.net_14: 'Net 14 jours'
+payment_terms.net_15: 'Net 15 jours'
+payment_terms.net_30: 'Net 30 jours'
+payment_terms.net_45: 'Net 45 jours'
+payment_terms.net_60: 'Net 60 jours'
+payment_terms.net_7: 'Net 7 jours'
+payment_terms.net_90: 'Net 90 jours'
+pdf.additional_information: 'Renseignements supplémentaires'
+pdf.no: Non
+pdf.of: de
+pdf.page: Page
+pdf.status: Statut
+pdf.yes: Oui
+powered_by: 'Propulsé par'
+product.action.add: 'Ajouter un produit / service'
+product.create.title: 'Ajouter un produit / service'
+product.delete.confirm: 'Supprimer ce produit ou service?'
+product.edit.title: 'Modifier le produit / service'
+product.flash.created: 'Produit/service créé avec succès.'
+product.flash.deleted: 'Produit/service supprimé.'
+product.flash.updated: 'Produit/service mis à jour.'
+product.form.active: 'Actif (disponible sur les factures et devis)'
+product.form.default_tax: 'Taxe principale (ex. : TPS / TVH)'
+product.form.description: Description
+product.form.name: Nom
+product.form.price: 'Prix unitaire'
+product.form.secondary_tax: 'Taxe secondaire (ex. : TVQ / TVP)'
+product.form.secondary_tax_help: 'Deuxième taxe indépendante facultative (par exemple TVQ 9,975 % au Québec avec TPS 5 %).'
+product.form.tax_placeholder: 'Aucune taxe'
+product.index.empty: 'Aucun produit ou service enregistré. Ajoutez des articles réutilisables pour accélérer votre facturation.'
+product.index.status: Statut
+product.index.taxes: 'Taxes par défaut'
+product.index.title: 'Produits et services'
+product.picker.add: Ajouter
+product.picker.label: 'Choisir un produit ou service enregistré'
+product.picker.placeholder: 'Ajouter un produit / service...'
+product.status.active: Actif
+product.status.inactive: Inactif
+profile.api.create: 'Créer un jeton'
+profile.api.doc_link: "documentation de l'API"
+profile.api.doc_notice: "Pour consulter la documentation de l'API, visitez la page %link%."
+profile.api.flash.created: 'Jeton API créé avec succès'
+profile.api.flash.revoked: 'Jeton API révoqué avec succès'
+profile.api.form.actions.close: Fermer
+profile.api.form.actions.save: Enregistrer
+profile.api.form.description_placeholder: 'Description facultative pour ce jeton...'
+profile.api.form.title: 'Créer un jeton API'
+profile.api.form.token_confirmed: "J'ai copié le jeton"
+profile.api.form.token_copy: Copier
+profile.api.form.token_copy_warning: 'Copiez ce jeton maintenant. Pour des raisons de sécurité, il ne sera plus affiché.'
+profile.api.form.token_important: Important!
+profile.api.form.token_name: 'Nom du jeton'
+profile.api.form.token_usage: "Utilisez ce jeton dans l'en-tête X-API-TOKEN pour vos requêtes API."
+profile.api.form.token_value: 'Valeur du jeton'
+profile.api.history.actions.close: Fermer
+profile.api.history.last_calls_shown: 'Seuls les 100 derniers appels sont affichés'
+profile.api.history.last_calls_shown_note: 'Remarque :'
+profile.api.history.list.date: Date
+profile.api.history.list.ip: 'Adresse IP'
+profile.api.history.list.resource: Ressource
+profile.api.history.list.user_agent: 'Agent utilisateur'
+profile.api.history.title: "Historique de l'API"
+profile.api.stats.active_tokens: 'Jetons actifs'
+profile.api.stats.calls_month: 'Appels API ce mois-ci'
+profile.api.stats.last_activity: 'Dernière activité'
+profile.api.stats.most_used: 'Jeton le plus utilisé'
+profile.api.title: 'Jetons API'
+profile.api.tokens.created.done: Terminer
+profile.api.tokens.created.title: 'Votre nouveau jeton API'
+profile.api.tokens.created.warning.body: 'Pour des raisons de sécurité, il ne sera plus affiché. Si vous le perdez, révoquez ce jeton et créez-en un nouveau.'
+profile.api.tokens.created.warning.title: 'Copiez ce jeton maintenant.'
+profile.api.tokens.empty: "Vous n'avez aucun jeton API"
+profile.api.tokens.history: "Voir l'historique"
+profile.api.tokens.revoke: Révoquer
+profile.api.tokens.revoke_message: "Voulez-vous vraiment révoquer ce jeton? Cette action est irréversible et toutes les applications qui l'utilisent seront touchées"
+profile.api.tokens.used.last: 'Dernière utilisation :'
+profile.api.tokens.used.never: Jamais
+profile.api.tokens.used.text: '%date% depuis %ip%'
+profile.edit.cancel: Annuler
+profile.edit.section.personal.description: 'Vos informations de compte et préférences linguistiques.'
+profile.edit.section.personal.title: 'Informations personnelles'
+profile.edit.submit: 'Enregistrer les modifications'
+profile.edit.subtitle: 'Mettez à jour vos coordonnées et votre langue préférée.'
+profile.edit.success: 'Votre profil a été mis à jour.'
+profile.edit.title: 'Modifier le profil'
+profile.form.preferred_locale: 'Langue préférée'
+profile.nav.api_keys: 'Clés API'
+profile.nav.change_password: 'Modifier le mot de passe'
+profile.nav.connected_apps: 'Applications connectées'
+profile.nav.data_export: 'Exportation de données'
+profile.nav.notifications: Notifications
+profile.nav.preferences: Préférences
+profile.nav.profile: Profil
+profile.nav.refer_and_earn: 'Parrainer et gagner'
+profile.nav.two_factor: 'Authentification à deux facteurs'
+profile.password_change.success: 'Votre mot de passe a été mis à jour'
+profile.show.change_password: 'Modifier le mot de passe'
+profile.show.email: Courriel
+profile.show.enabled: Activé
+profile.show.expired: Expiré
+profile.show.first_name: Prénom
+profile.show.last_login: 'Dernière connexion'
+profile.show.last_name: 'Nom de famille'
+profile.show.locked: Verrouillé
+profile.show.mobile: Cellulaire
+profile.show.no: Non
+profile.show.personal.description: 'Vos coordonnées et les renseignements de votre compte'
+profile.show.personal.title: 'Renseignements personnels'
+profile.show.roles: Rôles
+profile.show.security.2fa_enabled: "L'authentification à deux facteurs est activée"
+profile.show.security.description: 'Gérez les paramètres de sécurité de votre compte'
+profile.show.security.enable: Activer
+profile.show.security.google.badge: Associé
+profile.show.security.google.link: 'Associez votre compte à Google pour vous connecter plus facilement'
+profile.show.security.google.linked: 'Votre compte est associé à Google'
+profile.show.security.google.sign_in: 'Se connecter avec Google'
+profile.show.security.google.title: 'Compte Google'
+profile.show.security.manage: Gérer
+profile.show.security.password.description: 'Modifiez votre mot de passe pour protéger votre compte'
+profile.show.security.password.title: 'Mot de passe'
+profile.show.security.title: Sécurité
+profile.show.title: 'Profil - %username%'
+profile.show.update_profile: 'Mettre à jour le profil'
+profile.show.username: "Nom d'utilisateur"
+profile.show.yes: Oui
+profile.title: 'Mon profil'
+quote.accepted: 'Devis accepté et facture créée'
+quote.action.create.success: 'Devis créé avec succès'
+quote.action.create.title: 'Créer un devis'
+quote.action.edit.success: 'Devis mis à jour avec succès'
+quote.action.pdf: PDF
+quote.action.print: Imprimer
+quote.amount_payable: 'Montant à payer'
+quote.archive.success: 'Devis archivé'
+quote.cancelled: 'Devis annulé'
+quote.client.choose: 'Choisir un client'
+quote.client.create: 'Veuillez en ajouter un maintenant'
+quote.client.create_new: 'Coordonnées du nouveau client'
+quote.client.empty: "Vous n'avez pas encore créé de client."
+quote.client.inline.currency_note: 'La devise par défaut du système sera utilisée pour ce client.'
+quote.client.mode.existing: 'Sélectionner un client existant'
+quote.client.mode.new: 'Créer un nouveau client'
+quote.client.title: Client
+quote.clone.success: 'Devis dupliqué avec succès'
+quote.create.new: 'Créer un devis'
+quote.create.subtitle: 'Créez des devis professionnels pour vos clients'
+quote.create.success: 'Devis créé avec succès'
+quote.create.title: 'Créer un devis'
+quote.created: 'Créé le'
+quote.custom_fields.title: 'Champs personnalisés'
+quote.declined: 'Devis refusé'
+quote.discount: Rabais
+quote.edit: 'Modifier le devis'
+quote.edit.success: 'Devis mis à jour avec succès'
+quote.edit.title: 'Modifier le devis'
+quote.email.send_failed: "Impossible d'envoyer le courriel du devis. Veuillez vérifier votre configuration de courriel dans les Paramètres."
+quote.external.footer.cta: 'Envoyez vos propres factures gratuitement'
+quote.external.footer.description: 'Facturation pour travailleurs autonomes et petites entreprises'
+quote.external.footer.powered_by: 'Propulsé par'
+quote.external.tagline: 'La facturation professionnelle simplifiée'
+quote.from: De
+quote.grid.actions.delete: Supprimer
+quote.grid.actions.edit: Modifier
+quote.grid.actions.view: Voir
+quote.id.cancel: 'Annuler la modification du numéro de devis'
+quote.id.edit: 'Modifier le numéro de devis'
+quote.id.save: 'Enregistrer le numéro de devis'
+quote.invoice_taxes.add: 'Ajouter une taxe'
+quote.invoice_taxes.heading.direction: Sens
+quote.invoice_taxes.heading.note: Note
+quote.invoice_taxes.heading.tax: Taxe
+quote.invoice_taxes.informational: Informatif
+quote.invoice_taxes.remove: 'Retirer la taxe'
+quote.invoice_taxes.subtitle: 'Ajoutez des taxes au niveau du document, comme une retenue à la source ou des frais fixes.'
+quote.invoice_taxes.title: 'Retenues et ajustements'
+quote.item.add: 'Ajouter un article'
+quote.item.description.add: 'Ajouter une description'
+quote.item.description.label: "Description de l'article"
+quote.item.description.placeholder: 'Décrivez le service ou le produit...'
+quote.item.heading.description: Description
+quote.item.heading.name: 'Article / Service'
+quote.item.heading.price: 'Prix unitaire'
+quote.item.heading.qty: Qté
+quote.item.heading.tax: Taxes
+quote.item.heading.total: Montant
+quote.item.name.label: "Nom de l'article"
+quote.item.name.placeholder: 'p. ex. Conception de site Web'
+quote.item.number: 'Article %number%'
+quote.item.remove: "Retirer l'article"
+quote.item.reorder: "Réorganiser l'article : faites-le glisser ou déplacez-le avec les flèches haut et bas"
+quote.item.reordered: 'Article déplacé à la position %position% sur %total%'
+quote.item.tax.add: '+ Ajouter une taxe'
+quote.item.tax.remove: 'Retirer la taxe'
+quote.items.empty.description: 'Ajoutez une ligne ou choisissez un produit/service enregistré.'
+quote.items.empty.title: 'Aucun article ajouté'
+quote.items.title: 'Articles et services'
+quote.label: 'Devis n°'
+quote.line_tax: 'Taxes par article'
+quote.list.status_legend: 'Légende des statuts de devis'
+quote.list.title: Devis
+quote.menu.create: 'Créer un devis'
+quote.menu.list: 'Liste des devis'
+quote.menu.main: Devis
+quote.menu.view: 'Voir le devis'
+quote.notes: Notes
+quote.pdf.date: 'Date du devis'
+quote.pdf.expired: EXPIRÉ
+quote.pdf.expires_today: "EXPIRE AUJOURD'HUI"
+quote.pdf.prepared_for: 'Préparé pour'
+quote.pdf.title: Devis
+quote.pdf.total: 'Total du devis'
+quote.pdf.valid_for_days: 'Valide pendant %days% jours'
+quote.pdf.valid_until: "Valide jusqu'au"
+quote.reopened: 'Devis rouvert'
+quote.save.cancel: Annuler
+quote.save.draft: 'Enregistrer comme brouillon'
+quote.save.publish: Publier
+quote.save.send: 'Enregistrer et envoyer'
+quote.save.update: 'Mettre à jour'
+quote.send_to: 'Envoyer le devis à :'
+quote.sent: 'Devis envoyé'
+quote.stats.accepted_quotes: Acceptés
+quote.stats.count.accepted: '{0} Devis accepté|{1} Devis accepté|]1,Inf] Devis acceptés'
+quote.stats.count.cancelled: '{0} Devis annulé|{1} Devis annulé|]1,Inf] Devis annulés'
+quote.stats.count.declined: '{0} Devis refusé|{1} Devis refusé|]1,Inf] Devis refusés'
+quote.stats.count.draft: '{0} Devis brouillon|{1} Devis brouillon|]1,Inf] Devis brouillons'
+quote.stats.count.pending: '{0} Devis en attente|{1} Devis en attente|]1,Inf] Devis en attente'
+quote.stats.declined_quotes: Refusés
+quote.stats.pending_quotes: 'En attente'
+quote.stats.total_quotes: 'Total des devis'
+quote.subtotal: Sous-total
+quote.summary: 'Sommaire du devis'
+quote.tabs.active: Actifs
+quote.tabs.archived: Archivés
+quote.tabs.label: 'Navigation de la liste des devis'
+quote.tax: Taxes
+quote.template.friendly.greeting: 'Bonjour %name%,'
+quote.template.friendly.intro: "Merci encore de votre intérêt pour une collaboration. Voici le devis pour les travaux prévus — n'hésitez pas à communiquer avec moi si quoi que ce soit nécessite des précisions."
+quote.template.friendly.signoff: 'Cordialement, et à très bientôt.'
+quote.terms: 'Modalités et conditions'
+quote.terms_notes.title: 'Conditions et notes'
+quote.terms_notes.toggle: 'Afficher ou masquer la section des conditions et notes'
+quote.title: 'Devis n° %id%'
+quote.to: À
+quote.total: Total
+quote.totals.title: Sommaire
+quote.transition.action.accept: 'Devis accepté et facture créée'
+quote.transition.action.archive: 'Le devis a été archivé'
+quote.transition.action.cancel: 'Le devis a été annulé'
+quote.transition.action.decline: 'Le devis a été refusé'
+quote.transition.action.new: 'Le devis est maintenant un brouillon'
+quote.transition.action.publish: 'Le devis a été publié'
+quote.transition.action.reopen: 'Le devis a été rouvert'
+quote.transition.action.send: 'Le devis a été envoyé'
+quote.transition.action.sent: 'Le devis a été envoyé'
+quote.transition.exception.accept: 'Le devis ne peut pas être accepté'
+quote.transition.exception.archive: 'Le devis ne peut pas être archivé'
+quote.view.online: "Consultez ce devis en ligne à l'adresse : %url%"
+quote.view.related_invoice: 'Facture associée'
+quote.view.toolbar.accept: Accepter
+quote.view.toolbar.archive: Archiver
+quote.view.toolbar.cancel: Annuler
+quote.view.toolbar.clone: Dupliquer
+quote.view.toolbar.decline: Refuser
+quote.view.toolbar.edit: Modifier
+quote.view.toolbar.more_actions: "Plus d'actions"
+quote.view.toolbar.publish_and_send: 'Publier et envoyer'
+quote.view.toolbar.reopen: Rouvrir
+quote.view.toolbar.send: Envoyer
+quote.view.toolbar.toggle_dropdown: 'Ouvrir le menu déroulant'
+quote.view.toolbar.view_invoice: 'Voir la facture'
+quote.withholding: Retenue
+quote_status_update: 'Mise à jour du statut du devis'
+quotes: Devis
+rate: Tarif
+required: Obligatoire
+saas.action.back: Retour
+saas.action.contact_support: 'Contacter le soutien'
+saas.action.contact_support_short: 'Contacter le soutien'
+saas.action.switch_company: "Changer d'entreprise"
+saas.cancelled.changed_mind: "Vous avez changé d'idée?"
+saas.cancelled.data_safe: 'Nous serions ravis de vous revoir! Vos données sont en sécurité et vous attendront lors de votre réactivation.'
+saas.cancelled.feature_clients: 'Gestion des clients et des contacts'
+saas.cancelled.feature_history: "Accès à l'historique des paiements et aux rapports"
+saas.cancelled.feature_invoices: 'Création de nouvelles factures et de nouveaux devis'
+saas.cancelled.feature_payments: 'Acceptation des paiements en ligne de vos clients'
+saas.cancelled.feature_recurring: 'Factures récurrentes et abonnements'
+saas.cancelled.features_heading: 'Fonctionnalités nécessitant une réactivation :'
+saas.cancelled.reactivate: "Réactiver l'abonnement"
+saas.cancelled.subtitle: 'Votre abonnement a été annulé. Nous serions ravis de vous retrouver à %price%/mois dès que vous serez prêt.'
+saas.cancelled.title: 'Nous sommes désolés de vous voir partir'
+saas.change.description: "Choisissez un autre forfait. Les mises à niveau prennent effet immédiatement. Les passages au forfait gratuit s'appliquent à la fin de votre période de facturation en cours."
+saas.change.heading: 'Modifier votre forfait'
+saas.change.title: 'Modifier le forfait'
+saas.company.access_other: "Vous avez accès à d'autres entreprises."
+saas.company.switch_to: 'Passer à %company%'
+saas.confirm.feature: Fonctionnalité
+saas.confirm.free_notice: "Votre forfait payant demeurera actif jusqu'à la fin de votre période de facturation en cours, puis passera automatiquement au forfait gratuit."
+saas.confirm.heading: 'Confirmer le passage au forfait %plan%'
+saas.confirm.paid_notice: 'Votre forfait passera immédiatement à %plan%. Le changement est traité par notre fournisseur de paiement et tout ajustement au prorata sera appliqué à votre prochaine facture.'
+saas.confirm.title: 'Confirmer le passage au forfait inférieur'
+saas.confirm.what_changes: 'Ce qui change'
+saas.feature.approaching_limit: 'Limite du forfait bientôt atteinte'
+saas.feature.available_on_plan: 'Cette fonctionnalité est offerte avec le forfait %plan%.'
+saas.feature.remaining: '%remaining% sur %total% restant(s).'
+saas.feature.upgrade_required: 'Mise à niveau requise'
+saas.feature.upgrade_to: 'Passer au forfait %plan%'
+saas.flash.checkout_failed: 'Impossible de créer la session de paiement. Veuillez réessayer plus tard.'
+saas.flash.downgrade_cancel_failed: "Impossible d'annuler le changement prévu : %error%"
+saas.flash.downgrade_cancelled: 'Changement de forfait prévu annulé.'
+saas.flash.downgrade_scheduled: 'Votre forfait passera au forfait inférieur à la fin de la période de facturation en cours.'
+saas.flash.free_plan_active: 'Votre forfait gratuit est maintenant actif.'
+saas.flash.invalid_plan: "Le forfait sélectionné n'est pas valide."
+saas.flash.invalid_token: 'Jeton de sécurité invalide, veuillez réessayer.'
+saas.flash.no_plans_available: "Aucun forfait d'abonnement n'est disponible."
+saas.flash.no_subscription: 'Aucun abonnement trouvé.'
+saas.flash.no_subscription_short: 'Aucun abonnement trouvé'
+saas.flash.plan_changed: 'Votre forfait a été modifié.'
+saas.flash.plan_update_failed: 'Impossible de mettre à jour votre forfait : %error%'
+saas.flash.plan_updated: 'Votre forfait a été mis à jour.'
+saas.flash.subscription_activated: 'Votre abonnement a été activé.'
+saas.menu.billing: Abonnement
+saas.overview.cancel_change: 'Annuler le changement'
+saas.overview.change_plan: 'Changer de forfait'
+saas.overview.choose_to_continue: 'Choisissez un forfait pour continuer.'
+saas.overview.current_plan: 'Forfait actuel'
+saas.overview.free: Gratuit
+saas.overview.manage_payment_method: 'Gérer le mode de paiement'
+saas.overview.next_renewal: 'Prochain renouvellement'
+saas.overview.past_due_message: 'Veuillez mettre à jour vos renseignements de paiement pour maintenir votre abonnement actif.'
+saas.overview.past_due_title: 'Paiement en souffrance'
+saas.overview.paused_message: 'Votre abonnement est actuellement en pause.'
+saas.overview.pending_change_message: 'Vous passerez au forfait %plan% le %date%.'
+saas.overview.pending_change_title: 'Changement de forfait prévu'
+saas.overview.plan_features: 'Fonctionnalités du forfait'
+saas.overview.renewal: Renouvellement
+saas.overview.renewal_none: —
+saas.overview.started: Début
+saas.overview.status.active: Actif
+saas.overview.status.cancelled: Annulé
+saas.overview.status.expired: Expiré
+saas.overview.status.inactive: Inactif
+saas.overview.status.past_due: 'En souffrance'
+saas.overview.status.paused: 'En pause'
+saas.overview.status.pending: 'En attente'
+saas.overview.status.trial: Essai
+saas.overview.status.unpaid: Impayé
+saas.overview.title: Abonnement
+saas.overview.trial_days_left: 'Il reste %count% jours à votre essai'
+saas.overview.trial_ended: "Votre période d'essai est terminée."
+saas.overview.trial_ends: "Fin de l'essai"
+saas.overview.trial_keep_features: "Choisissez un forfait payant pour continuer à utiliser toutes les fonctionnalités après la fin de l'essai."
+saas.paused.feature_clients: 'Gestion des clients et des contacts'
+saas.paused.feature_invoices: 'Factures et devis illimités'
+saas.paused.feature_payments: 'Traitement professionnel des paiements'
+saas.paused.feature_recurring: 'Factures récurrentes et abonnements'
+saas.paused.feature_reports: 'Rapports financiers et analyses'
+saas.paused.features_heading: 'Reprenez votre abonnement pour accéder à ces fonctionnalités :'
+saas.paused.resume: "Reprendre l'abonnement"
+saas.paused.subtitle: "Aucun montant ne vous sera facturé pendant que votre abonnement est en pause. Reprenez en tout temps à %price%/mois pour retrouver l'accès à toutes les fonctionnalités."
+saas.paused.title: 'Votre abonnement est en pause'
+saas.paused.while_paused: 'Pendant la pause'
+saas.paused.while_paused_message: "Vos données sont en sécurité et vous attendront. Vous ne serez pas facturé pendant cette période, mais vous n'aurez pas accès aux fonctionnalités tant que vous ne reprendrez pas votre abonnement."
+saas.pending.activate: Commencer
+saas.pending.already_activated: 'Déjà activé ?'
+saas.pending.just_completed_message: "Si vous venez de terminer le processus de paiement, l'activation de votre abonnement peut prendre un moment. Vous pouvez actualiser cette page ou patienter quelques secondes."
+saas.pending.just_completed_title: 'Vous venez de terminer le paiement ?'
+saas.pending.need_help: "Besoin d'aide ?"
+saas.pending.secure_checkout: 'Paiement sécurisé · Annulez en tout temps · Aucuns frais cachés'
+saas.pending.secure_checkout_paid_trial: 'Paiement sécurisé · Annulez en tout temps pendant votre essai · Aucuns frais cachés'
+saas.pending.subtitle: 'Choisissez un forfait pour débloquer la facturation, les paiements en ligne et les rapports, et faire fonctionner votre entreprise en toute simplicité. Modifiez ou annulez en tout temps.'
+saas.pending.subtitle_paid_trial: 'Choisissez un forfait et ajoutez vos renseignements de paiement pour commencer. Vous pouvez annuler en tout temps.'
+saas.pending.switch_company: 'Passer à une autre entreprise'
+saas.pending.title: 'Accédez à tout SolidInvoice'
+saas.pending.title_paid_trial: 'Choisissez votre forfait'
+saas.plan.choose: 'Choisir un forfait'
+saas.plan.continue_free: 'Continuer avec le forfait gratuit'
+saas.plan.current: 'Forfait actuel'
+saas.plan.included: Inclus
+saas.plan.just_getting_started: 'Vous débutez ?'
+saas.plan.no_credit_card: 'Aucune carte de crédit requise'
+saas.plan.not_included: 'Non inclus'
+saas.plan.per_month: /mois
+saas.plan.recommended: Recommandé
+saas.plan.start_trial: "{1}Commencer l'essai de 1 jour|]1,Inf[Commencer l'essai de %days% jours"
+saas.plan.subscribe: "S'abonner"
+saas.plan.unlimited: Illimité
+saas.plan.your_current_plan: 'Votre forfait actuel'
+saas.pricing.subtitle: 'Choisissez le forfait qui répond à vos besoins. Vous pourrez le modifier plus tard.'
+saas.pricing.title: 'Choisissez votre forfait'
+saas.recurring.feature_blocked: 'Les factures récurrentes ne sont pas offertes dans votre forfait actuel.'
+saas.recurring.feature_blocked_upgrade: 'Les factures récurrentes ne sont pas offertes dans votre forfait actuel. Passez au forfait %plan% pour activer cette facture récurrente.'
+saas.settings.template_preview.title: 'Aperçu du modèle'
+saas.trial_banner.cancelled.cta: "Renouveler l'abonnement"
+saas.trial_banner.cancelled.message: 'Votre abonnement a été annulé. Votre accès sera révoqué le %date%.'
+saas.trial_banner.cancelled.title: 'Abonnement annulé'
+saas.trial_banner.coupon.cta: 'Prolonger et économiser %percent%%'
+saas.trial_banner.coupon.message: 'Ajoutez votre carte dès maintenant pour profiter de %days% jours gratuits supplémentaires, puis obtenez %percent%% de rabais sur vos 3 premiers mois avec le code %code%.'
+saas.trial_banner.coupon.title: '%days% jours de plus + %percent%% de rabais'
+saas.trial_banner.extend.cta: 'Prolonger mon essai'
+saas.trial_banner.extend.message: "Ajoutez vos renseignements de paiement avant la fin de votre essai et nous le prolongerons de %days% jours. Aucuns frais aujourd'hui, annulez en tout temps."
+saas.trial_banner.extend.title: 'Obtenez %days% jours de plus, gratuitement'
+saas.trial_expired.activate: "Activer l'abonnement"
+saas.trial_expired.activate_save: 'Activer et économiser %percent%%'
+saas.trial_expired.feature_clients: 'Gestion des clients et des contacts'
+saas.trial_expired.feature_invoices: 'Factures et devis illimités'
+saas.trial_expired.feature_payments: 'Traitement professionnel des paiements'
+saas.trial_expired.feature_recurring: 'Factures récurrentes et abonnements'
+saas.trial_expired.feature_reports: 'Rapports financiers et analyses'
+saas.trial_expired.features_heading: 'Continuez à profiter de ces fonctionnalités :'
+saas.trial_expired.promo_code: 'Code promotionnel'
+saas.trial_expired.promo_heading: 'Ne partez pas tout de suite — voici %percent%% de rabais'
+saas.trial_expired.promo_message: 'Activez votre abonnement maintenant et utilisez le code <strong>%code%</strong> au paiement pour obtenir <strong>%percent%% de rabais sur vos 3 premiers mois</strong>. Continuez à facturer sans interruption.'
+saas.trial_expired.subtitle: "Votre essai de %days% jours s'est terminé le %date%. Activez votre abonnement à %price%/mois pour continuer à utiliser SolidInvoice."
+saas.trial_expired.title: 'Votre essai est terminé'
+saas.welcome.cancel_anytime: 'Annulez en tout temps'
+saas.welcome.cancel_anytime_detail: "Changez d'idée avant la fin de votre essai et vous ne paierez pas un sou."
+saas.welcome.cta_caption: 'Aucun montant ne vous sera facturé avant la fin de votre essai.'
+saas.welcome.cta_no_trial: "Débloquer l'accès complet"
+saas.welcome.cta_trial: '{1}Commencer mon essai gratuit de 1 jour|]1,Inf[Commencer mon essai gratuit de %days% jours'
+saas.welcome.included_heading: 'Ce qui est inclus'
+saas.welcome.just_completed_message: 'Si vous venez de saisir vos renseignements de paiement, la confirmation peut prendre quelques secondes. Actualisez la page ou patientez un instant et tout se mettra à jour automatiquement.'
+saas.welcome.just_completed_title: 'Vous venez de terminer le paiement ?'
+saas.welcome.need_help: 'Vous avez une question avant de commencer ?'
+saas.welcome.no_charge: "Aucuns frais aujourd'hui"
+saas.welcome.no_charge_detail: "Nous ne vous facturerons qu'une fois votre essai gratuit terminé."
+saas.welcome.plan_free_for: '{1}Gratuit pendant 1 jour|]1,Inf[Gratuit pendant %days% jours'
+saas.welcome.plan_label: 'Votre forfait'
+saas.welcome.plan_then: 'puis %price%/mois'
+saas.welcome.secure_checkout: 'Paiement sécurisé'
+saas.welcome.secure_checkout_detail: 'Les renseignements de votre carte sont chiffrés et traités par notre fournisseur de paiement.'
+saas.welcome.subtitle: "{1}Ajoutez votre carte pour profiter gratuitement de toutes les fonctionnalités de SolidInvoice pendant une journée complète. Aucun montant ne vous sera facturé avant la fin de votre essai, et vous pouvez annuler en tout temps d'ici là.|]1,Inf[Ajoutez votre carte pour profiter gratuitement de toutes les fonctionnalités de SolidInvoice pendant %days% jours. Aucun montant ne vous sera facturé avant la fin de votre essai, et vous pouvez annuler en tout temps d'ici là."
+saas.welcome.subtitle_no_trial: 'Ajoutez vos renseignements de paiement pour activer votre abonnement et commencer à envoyer des factures, suivre vos paiements et vous faire payer — le tout au même endroit.'
+saas.welcome.title: 'Bienvenue à bord, %name%'
+saas.welcome.title_no_name: 'Bienvenue à bord'
+saas.welcome.title_no_trial: "Vous êtes à une étape de l'accès complet"
+save: Enregistrer
+search: Rechercher
+search.and: et
+search.applies_to: "S'applique à"
+search.at_least: 'au moins'
+search.at_most: 'au plus'
+search.available_qualifiers: 'Qualificatifs disponibles'
+search.between_range: 'dans une plage'
+search.comparison_operators: 'Opérateurs de comparaison'
+search.description: Description
+search.exact_match: 'correspondance exacte'
+search.example_overdue: 'Tous les éléments en retard dans toutes les sections'
+search.example_paid: "Factures payées d'un montant supérieur à 500"
+search.example_payments: 'Paiements triés du montant le plus élevé au plus bas'
+search.example_pending: 'Éléments en attente associés à Acme Corp'
+search.example_queries: 'Exemples de requêtes'
+search.example_quotes: 'Devis créés après le 1er janvier 2024'
+search.filter_amount: 'Filtrer par montant'
+search.filter_client: 'Filtrer par nom de client'
+search.filter_created: 'Filtrer par date de création'
+search.filter_status: 'Filtrer par statut'
+search.greater_than: 'supérieur à'
+search.guide: 'Guide de recherche'
+search.guide_title: 'Guide de recherche'
+search.intro: 'Tapez pour rechercher dans toutes les sections. Utilisez des qualificatifs pour affiner et filtrer vos résultats. Plusieurs qualificatifs peuvent être combinés dans une même requête.'
+search.less_than: 'inférieur à'
+search.limit_section: 'Limiter la recherche à une section précise'
+search.placeholder: Rechercher...
+search.qualifier: Qualificatif
+search.searching: 'Recherche en cours...'
+search.sort_results: 'Trier les résultats'
+search.supports_operators: 'Prend en charge les opérateurs de comparaison et les plages — voir ci-dessous'
+search.values_syntax: 'Valeurs / Syntaxe'
+security.login.email: 'Adresse courriel'
+security.login.email_placeholder: votre@courriel.ca
+security.login.forgot_password: 'Mot de passe oublié?'
+security.login.login: Connexion
+security.login.login_with_google: 'Continuer avec Google'
+security.login.no_account: 'Pas encore de compte?'
+security.login.or: ou
+security.login.password: 'Mot de passe'
+security.login.password_placeholder: 'Votre mot de passe'
+security.login.register_now: "S'inscrire"
+security.login.remember: 'Rester connecté'
+security.login.remember_me: 'Se souvenir de moi'
+security.login.submit: 'Se connecter'
+security.login.username: 'Adresse courriel'
+security.logout: Déconnexion
+security.register.cta: 'Créer votre compte gratuit'
+security.register.email: 'Adresse courriel'
+security.register.features.clients.description: 'Gardez tous les renseignements de vos clients organisés au même endroit'
+security.register.features.clients.title: 'Gestion des clients'
+security.register.features.invoices.description: 'Créez de belles factures personnalisables en quelques secondes'
+security.register.features.invoices.title: 'Factures professionnelles'
+security.register.features.payments.description: 'Acceptez les paiements en ligne et suivez chaque transaction'
+security.register.features.payments.title: 'Suivi des paiements'
+security.register.features.subtitle: 'Joignez-vous à des milliers de travailleurs autonomes et de petites entreprises qui gèrent leurs finances avec SolidInvoice'
+security.register.features.tax.description: 'Calcul automatique des taxes et rapports détaillés'
+security.register.features.tax.title: 'Gestion des taxes'
+security.register.features.title: 'Commencez à facturer en quelques minutes'
+security.register.heading: 'Créer votre compte gratuit'
+security.register.links.google: "S'inscrire avec Google"
+security.register.links.login: 'Vous avez déjà un compte ?'
+security.register.links.signin: 'Se connecter'
+security.register.password: 'Mot de passe'
+security.register.password_confirm: 'Confirmer le mot de passe'
+security.register.placeholders.company: 'Nom de votre entreprise'
+security.register.placeholders.email: vous@courriel.com
+security.register.placeholders.password: 'Créez un mot de passe robuste'
+security.register.show_password: 'Afficher le mot de passe'
+security.register.strength.label: 'Au moins 8 caractères'
+security.register.strength.medium: 'Sécurité moyenne'
+security.register.strength.strong: 'Mot de passe robuste'
+security.register.strength.weak: 'Mot de passe faible'
+security.register.subheading: "Démarrez avec SolidInvoice dès aujourd'hui"
+security.register.submit: 'Créer mon compte'
+security.register.success: 'Votre compte a été créé. Veuillez vérifier votre adresse courriel avant de vous connecter.'
+security.register.terms_agreement: "J'accepte les Conditions d'utilisation et la Politique de confidentialité"
+security.register.terms_agreement_html: 'J''accepte les <a href="https://solidinvoice.co/terms-of-service" target="_blank" class="link-primary" rel="external noreferrer noopener">Conditions d''utilisation</a> et la <a href="https://solidinvoice.co/privacy-policy" target="_blank" class="link-primary" rel="external noreferrer noopener">Politique de confidentialité</a>'
+security.register.title: 'Créer un compte'
+security.register.trust.control: 'Vos données, votre contrôle'
+security.register.trust.encryption: 'Chiffrement de niveau bancaire'
+security.register.trust.opensource: 'Code source ouvert'
+security.two_factor.backup_code: 'code de secours'
+security.two_factor.code_aria_label: 'Saisir le code de vérification à 6 chiffres'
+security.two_factor.code_placeholder: '000000'
+security.two_factor.email.check_inbox: 'Vérifiez votre boîte de réception et votre dossier de pourriels'
+security.two_factor.email.description: 'Nous avons envoyé un code de vérification à 6 chiffres à votre adresse courriel'
+security.two_factor.email.expires: 'Le code expire dans 10 minutes'
+security.two_factor.email.no_code: "Vous n'avez pas reçu le code ?"
+security.two_factor.email.resend: 'Renvoyer le code'
+security.two_factor.email.title: 'Vérification par courriel'
+security.two_factor.instead: 'à la place'
+security.two_factor.lost_authenticator: "Vous avez perdu votre application d'authentification ? Utilisez un"
+security.two_factor.security_notice: "Il s'agit d'une étape de sécurité supplémentaire pour protéger votre compte"
+security.two_factor.settings.backup.available: 'codes disponibles'
+security.two_factor.settings.backup.description: "Utilisez ces codes si vous perdez l'accès à votre appareil d'authentification"
+security.two_factor.settings.backup.download: Télécharger
+security.two_factor.settings.backup.download_text: 'Télécharger en fichier texte'
+security.two_factor.settings.backup.important: 'Important :'
+security.two_factor.settings.backup.regenerate: 'Régénérer les codes'
+security.two_factor.settings.backup.save_notice: "Enregistrez ces codes en lieu sûr. Chaque code ne peut être utilisé qu'une seule fois."
+security.two_factor.settings.backup.store_safely: "Conservez-les en lieu sûr — chacun ne peut être utilisé qu'une seule fois"
+security.two_factor.settings.backup.title: 'Codes de secours'
+security.two_factor.settings.backup.view: 'Voir les codes'
+security.two_factor.settings.disable: Désactiver
+security.two_factor.settings.email.codes_sent_to: 'Les codes seront envoyés à'
+security.two_factor.settings.email.description: 'Recevoir des codes de vérification par courriel lors de la connexion'
+security.two_factor.settings.email.title: 'Authentification par courriel'
+security.two_factor.settings.enable: Activer
+security.two_factor.settings.modal.enter_code: 'Saisissez le code à 6 chiffres de votre application'
+security.two_factor.settings.modal.manual_entry: 'Impossible de numériser ? Saisir manuellement'
+security.two_factor.settings.modal.manual_instruction: "Saisissez ce code dans votre application d'authentification :"
+security.two_factor.settings.modal.qr_alt: 'Code QR'
+security.two_factor.settings.modal.scan_instruction: "Numérisez ce code QR avec votre application d'authentification"
+security.two_factor.settings.modal.scan_qr: 'Numériser le code QR'
+security.two_factor.settings.modal.setup_title: "Configurer l'application d'authentification"
+security.two_factor.settings.modal.verify_code: 'Vérifier le code'
+security.two_factor.settings.modal.verify_enable: 'Vérifier et activer'
+security.two_factor.settings.set_up: Configurer
+security.two_factor.settings.status.disabled: Désactivée
+security.two_factor.settings.status.enabled: Activée
+security.two_factor.settings.totp.configured: "Votre application d'authentification est configurée et prête à être utilisée"
+security.two_factor.settings.totp.description: 'Utilisez Google Authenticator, Authy ou une application semblable pour la vérification'
+security.two_factor.settings.totp.not_configured: "Configurez une application d'authentification pour une sécurité accrue"
+security.two_factor.settings.totp.title: "Application d'authentification"
+security.two_factor.settings.trusted.badge: 'Appareil de confiance'
+security.two_factor.settings.trusted.description: 'Cet appareil est reconnu comme fiable et ne demandera pas de vérification A2F'
+security.two_factor.settings.trusted.note: 'Aucun code de vérification ne vous sera demandé sur cet appareil'
+security.two_factor.settings.trusted.revoke: 'Révoquer la confiance'
+security.two_factor.settings.trusted.title: 'Appareil de confiance'
+security.two_factor.subtitle: 'Ajoutez une couche de sécurité supplémentaire à votre compte'
+security.two_factor.title: 'Authentification à deux facteurs'
+security.two_factor.totp.description: "Saisissez le code de vérification de votre application d'authentification"
+security.two_factor.trust_device: 'Faire confiance à cet appareil pendant 30 jours'
+security.two_factor.try_another_method: 'Essayer une autre méthode de vérification'
+security.two_factor.verification_code: 'Code de vérification'
+security.two_factor.verify_continue: 'Vérifier et continuer'
+settings.address.city: Ville
+settings.address.city_placeholder: Ville
+settings.address.country: Pays
+settings.address.state: 'Province / État'
+settings.address.state_placeholder: 'Province ou État'
+settings.address.street1: Adresse
+settings.address.street1_placeholder: 'Adresse (ligne 1)'
+settings.address.street2: 'Adresse (ligne 2)'
+settings.address.street2_placeholder: 'Appartement, bureau, unité, etc. (facultatif)'
+settings.address.zip: 'Code postal'
+settings.address.zip_placeholder: 'Code postal'
+settings.bcc_address.help: 'Recevez une copie conforme invisible (CCI) de chaque courriel de %type% envoyé.'
+settings.company.timezone.description: "Fuseau horaire de l'entreprise (par défaut : America/Toronto)."
+settings.email_subject.help: 'Utilisez {id} pour inclure le numéro de %type%. Exemple : "Nouveau %type% - #{id}"'
+settings.email_subject.placeholder: 'Nouveau %type% - #{id}'
+settings.logo.help: "Recommandé : image carrée d'au moins 200x200 px. Format PNG ou JPG."
+settings.mail_transport.provider.label: 'Fournisseur de courriel'
+settings.mail_transport.provider.placeholder: 'Choisir un fournisseur de courriel'
+settings.numbering.description: 'Configurez la façon dont les numéros de %type% sont générés.'
+settings.numbering_strategy.help: 'Choisissez la façon dont les identifiants de %type% sont générés.'
+settings.page.company.business_address: "Adresse de l'entreprise"
+settings.page.company.business_details: "Renseignements sur l'entreprise"
+settings.page.company.contact_details: Coordonnées
+settings.page.company.contact_email: 'Courriel de contact'
+settings.page.company.contact_email_placeholder: contact@votreentreprise.com
+settings.page.company.contact_help: 'Ces renseignements apparaîtront sur vos factures et devis.'
+settings.page.company.currency: 'Devise par défaut'
+settings.page.company.currency_help: "La devise par défaut utilisée pour les nouvelles factures et les nouveaux devis. Les factures et devis déjà émis conservent leur devise d'origine."
+settings.page.company.logo: "Logo de l'entreprise"
+settings.page.company.name: "Nom de l'entreprise"
+settings.page.company.name_placeholder: 'Nom de votre entreprise'
+settings.page.company.phone: 'Numéro de téléphone'
+settings.page.company.phone_placeholder: '+1 (555) 123-4567'
+settings.page.company.profile: "Profil de l'entreprise"
+settings.page.danger.delete: "Supprimer l'entreprise"
+settings.page.danger.delete_help: 'Supprime définitivement votre entreprise et toutes les données associées. Cette action est irréversible.'
+settings.page.danger.modal.company_name_aria: "Nom de l'entreprise à saisir"
+settings.page.danger.modal.confirm_prompt: "Pour confirmer la suppression, veuillez saisir le nom de l'entreprise exactement tel qu'il apparaît ci-dessous :"
+settings.page.danger.modal.input_placeholder: "Saisissez le nom de l'entreprise pour confirmer"
+settings.page.danger.modal.title: "Confirmer la suppression de l'entreprise"
+settings.page.danger.modal.warning: 'Avertissement !'
+settings.page.danger.modal.warning_help: 'Cette action supprimera définitivement votre entreprise et toutes les données associées, y compris les factures, les devis, les clients et les paiements. Cette action est irréversible.'
+settings.page.danger.title: 'Zone dangereuse'
+settings.page.design.template.preview: Aperçu
+settings.page.design.template.preview_full: "Ouvrir l'aperçu complet"
+settings.page.design.template.subtitle: 'Choisissez le modèle utilisé pour vos factures et devis partout où vos clients les consultent — téléchargements PDF, courriels et portail client.'
+settings.page.design.template.title: 'Modèle de facture et de devis'
+settings.page.display.title: "Paramètres d'affichage"
+settings.page.display.watermark: 'Afficher le filigrane de statut'
+settings.page.domain.custom_domain: 'Domaine personnalisé'
+settings.page.domain.dns_footer: "Une fois l'enregistrement CNAME en place, votre domaine personnalisé pointera automatiquement vers SolidInvoice — aucune autre action n'est requise."
+settings.page.domain.dns_help: "Après avoir enregistré, ajoutez un enregistrement CNAME chez votre fournisseur DNS afin que votre domaine pointe vers SolidInvoice. La propagation des modifications DNS peut prendre jusqu'à 24 heures."
+settings.page.domain.dns_name: 'Nom / Hôte'
+settings.page.domain.dns_title: 'Configuration DNS requise'
+settings.page.domain.dns_type: Type
+settings.page.domain.dns_value: 'Valeur / Cible'
+settings.page.domain.subtitle: "Utilisez SolidInvoice depuis votre propre domaine (p. ex. factures.votreentreprise.com) au lieu de l'URL par défaut."
+settings.page.domain.title: Domaine
+settings.page.email.bcc: 'Adresse courriel en CCI'
+settings.page.email.delivery.subtitle: "Choisissez et configurez votre service d'envoi de courriels."
+settings.page.email.delivery.title: 'Envoi de courriels'
+settings.page.email.notifications: 'Notifications par courriel'
+settings.page.email.sender.from_address: "Adresse courriel de l'expéditeur"
+settings.page.email.sender.from_address_help: 'Les réponses seront envoyées à cette adresse.'
+settings.page.email.sender.from_name: "Nom de l'expéditeur"
+settings.page.email.sender.from_name_help: 'Le nom qui apparaît dans le champ « De ».'
+settings.page.email.sender.from_name_placeholder: 'Nom de votre entreprise'
+settings.page.email.sender.subtitle: 'Configurez la façon dont vos courriels apparaissent aux destinataires.'
+settings.page.email.sender.title: "Renseignements sur l'expéditeur"
+settings.page.email.subject: 'Objet du courriel'
+settings.page.general.title: 'Paramètres généraux'
+settings.page.numbering.example: 'Exemple :'
+settings.page.numbering.prefix: "Préfixe d'identifiant"
+settings.page.numbering.prefix_help: 'Ajouté avant le numéro. P. ex., « FAC- » donne FAC-001'
+settings.page.numbering.strategy: 'Stratégie de numérotation'
+settings.page.numbering.suffix: "Suffixe d'identifiant"
+settings.page.numbering.suffix_help: 'Ajouté après le numéro. P. ex., « -2024 » donne 001-2024'
+settings.page.numbering.title: 'Format de numérotation'
+settings.page.payment_terms.help: "Les nouvelles factures utilisent ces modalités par défaut. Un client peut toutefois avoir ses propres modalités. L'option « Personnalisé » vous permet de saisir la date d'échéance manuellement."
+settings.page.payment_terms.label: 'Modalités de paiement par défaut'
+settings.page.payment_terms.title: 'Modalités de paiement'
+settings.page.reminder.enable: 'Activer les rappels automatiques'
+settings.page.reminder.enable_help: "Lorsque cette option est activée, les rappels de paiement sont envoyés automatiquement selon l'horaire ci-dessous."
+settings.page.reminder.how_help: "Les rappels sont envoyés tous les jours à 9 h 00. Chaque facture reçoit un maximum de 4 rappels automatiques (1 avant échéance + 3 en retard). Après le dernier rappel, vous recevrez une notification d'escalade pour traiter la facture manuellement. Les factures payées ne reçoivent pas de rappels."
+settings.page.reminder.how_label: 'Fonctionnement :'
+settings.page.reminder.overdue.subtitle: "Des rappels automatiques sont envoyés 1, 7 et 14 jours après l'échéance de la facture. Après le dernier rappel (14 jours), une notification d'escalade est envoyée aux utilisateurs internes pour un suivi manuel."
+settings.page.reminder.overdue.title: 'Calendrier des rappels de retard'
+settings.page.reminder.overdue.tone_help: 'Le ton des rappels devient progressivement plus ferme : courtois après 1 jour, ferme après 7 jours et urgent après 14 jours de retard.'
+settings.page.reminder.overdue.tone_label: 'Ton progressif :'
+settings.page.reminder.pre_due.days: "Jours avant la date d'échéance"
+settings.page.reminder.pre_due.days_help: "Envoyer le rappel ce nombre de jours avant la date d'échéance de la facture (0 pour l'envoyer le jour même de l'échéance)."
+settings.page.reminder.pre_due.enable: 'Activer les rappels avant échéance'
+settings.page.reminder.pre_due.subtitle: "Envoyez un rappel amical avant la date d'échéance de la facture pour aider vos clients à payer à temps."
+settings.page.reminder.pre_due.title: 'Rappel avant échéance'
+settings.page.reminder.subtitle: "Envoyez automatiquement des rappels de paiement aux clients pour les factures en attente. Les rappels sont envoyés avant la date d'échéance et à intervalles réguliers une fois la facture en retard."
+settings.page.reminder.title: 'Rappels de paiement'
+settings.page.save: 'Enregistrer les paramètres'
+settings.page.tab.design: Apparence
+settings.page.tab.email: Courriel
+settings.page.tab.invoice: Factures
+settings.page.tab.quote: Devis
+settings.page.tab.system: Entreprise
+settings.save: Enregistrer
+settings.saved.success: 'Paramètres enregistrés avec succès !'
+settings.tax.exempt.description: "Activer si votre entreprise n'est pas inscrite à la TPS/TVH/TVQ (petit fournisseur / exonéré)."
+settings.title: Paramètres
+settings.upgrade.activate: "Activer l'abonnement"
+settings.upgrade.activate_tooltip: 'Activez votre abonnement pour débloquer cette fonctionnalité'
+settings.upgrade.label: 'Mettre à niveau le forfait'
+settings.upgrade.label_plan: 'Passer au forfait %plan%'
+settings.upgrade.tooltip: 'Mettez à niveau votre forfait pour débloquer cette fonctionnalité'
+settings.upgrade.tooltip_plan: 'Passez au forfait %plan% pour débloquer cette fonctionnalité'
+settings.watermark.help: 'Afficher un filigrane visuel (p. ex. PAYÉE, BROUILLON) sur le document de %type%.'
+status.accepted: Accepté
+status.active: Actif
+status.archived: Archivée
+status.authorized: Autorisé
+status.cancelled: Annulée
+status.captured: Reçu
+status.complete: Terminé
+status.completed: Terminée
+status.credit: Crédit
+status.declined: Refusé
+status.draft: Brouillon
+status.expired: Expiré
+status.failed: Échoué
+status.inactive: Inactif
+status.new: Nouvelle
+status.overdue: 'En retard'
+status.paid: Payée
+status.paused: 'En pause'
+status.pending: 'En attente'
+status.refunded: Remboursé
+status.sent: Envoyée
+status.suspended: Suspendu
+status.unknown: Inconnu
+success: Succès
+tax.company_identifiers.add: 'Ajouter un identifiant fiscal'
+tax.company_identifiers.description: 'Ajoutez les identifiants fiscaux (TPS, TVQ, TVA, NIF, etc.) de votre entreprise — ils apparaîtront sur les factures et les devis que vous émettez.'
+tax.company_identifiers.empty: "Aucun identifiant fiscal configuré. Ajoutez-en un pour l'afficher sur vos factures."
+tax.company_identifiers.label: Type
+tax.company_identifiers.primary: Principal
+tax.company_identifiers.remove: "Supprimer l'identifiant fiscal"
+tax.company_identifiers.save: 'Enregistrer les identifiants fiscaux'
+tax.company_identifiers.title: "Identifiants fiscaux de l'entreprise"
+tax.company_identifiers.value: Numéro
+tax.direction.additive: Additive
+tax.direction.deductive: Déductive
+tax.direction.informational: Informative
+tax.exclusive: Exclue
+tax.exempt.active_notice: 'Le mode entreprise exonérée est actif. Aucune taxe par défaut ne sera ajoutée automatiquement aux factures.'
+tax.exempt.disable_button: 'Mode exonéré actif (Désactiver)'
+tax.exempt.disabled_flash: 'Mode entreprise exonérée désactivé.'
+tax.exempt.enable_button: 'Activer le mode exonéré'
+tax.exempt.enabled_flash: 'Mode entreprise exonérée activé.'
+tax.exempt.help: 'Activez cette option si votre entreprise n’est pas inscrite aux fichiers de la TPS/TVH/TVQ (petit fournisseur).'
+tax.exempt.title: 'Mode entreprise exonérée de taxes'
+tax.form.input.validate: Valider
+tax.grid.actions.edit: Modifier
+tax.inclusive: Incluse
+tax.invoice_tax.note.label: Note
+tax.invoice_tax.note.placeholder: "Note facultative (p. ex. mention d'exonération ou d'autoliquidation)"
+tax.invoice_tax.tax.placeholder: 'Sélectionner une taxe'
+tax.line_tax.tax.placeholder: 'Aucune taxe'
+tax.presets.canada.already_present: 'Tous les taux de ce préréglage existent déjà.'
+tax.presets.canada.applied: 'Les taux de taxes canadiens sélectionnés ont été ajoutés.'
+tax.presets.canada.apply_button: Ajouter
+tax.presets.canada.bc: Colombie-Britannique
+tax.presets.canada.description: "Taux officiels vérifiés de l'ARC et des provinces. Les petits fournisseurs non inscrits ne facturent aucune taxe automatiquement."
+tax.presets.canada.exempt: 'Exonéré / Détaxé (0 %)'
+tax.presets.canada.fed_gst: 'TPS fédérale seulement (AB, NT, NU, YT)'
+tax.presets.canada.invalid_csrf: 'Jeton de sécurité invalide. Veuillez réessayer.'
+tax.presets.canada.invalid_preset: 'Préréglage de taxes canadien inconnu.'
+tax.presets.canada.mb: Manitoba
+tax.presets.canada.nb: Nouveau-Brunswick
+tax.presets.canada.nl: Terre-Neuve-et-Labrador
+tax.presets.canada.ns: Nouvelle-Écosse
+tax.presets.canada.on: Ontario
+tax.presets.canada.pe: Île-du-Prince-Édouard
+tax.presets.canada.qc: Québec
+tax.presets.canada.select_label: 'Préréglage par province / territoire'
+tax.presets.canada.sk: Saskatchewan
+tax.presets.canada.title: 'Préréglages de taxes canadiennes (facultatifs)'
+tax.rates.add: 'Ajouter un taux de taxe'
+tax.rates.cancel: Annuler
+tax.rates.details: 'Détails de la taxe'
+tax.rates.edit: 'Modifier le taux de taxe'
+tax.rates.explanation: "<b>Incluse</b> : La taxe est déjà comprise dans le prix de l'article<br />\n<b>Exclue</b> : La taxe est calculée en sus du prix de l'article<br />\n<b>Taux fixe</b> : Un montant fixe est facturé quel que soit le prix de l'article<br />\n"
+tax.rates.form.description: 'Configurez les détails du taux de taxe et la méthode de calcul'
+tax.rates.form.subtitle: 'Configurez les taux de taxe pour les factures et les devis'
+tax.rates.save: Enregistrer
+tax.rates.title: 'Taux de taxes'
+tax.rates.type.select: 'Sélectionner un type'
+tax.registration_numbers.help: 'Inscrivez vos numéros de TPS/TVH et de TVQ/TVP afin qu’ils figurent sur vos factures lorsque requis.'
+tax.registration_numbers.title: 'Numéros d’inscription aux taxes'
+tax.vat_number: 'Numéro de taxe (TPS/TVQ) :'
+title: messages
+type: Type
+users.add: 'Ajouter un utilisateur'
+users.create.generate_password: 'Générer un mot de passe aléatoire'
+users.create.success: 'Utilisateur créé avec succès !'
+users.edit: "Modifier l'utilisateur"
+users.empty.description: "Commencez par inviter votre premier membre d'équipe à collaborer."
+users.empty.title: 'Aucun utilisateur pour le moment'
+users.grid.actions.delete: Supprimer
+users.grid.actions.edit: Modifier
+users.grid.invitation.actions.resend: "Renvoyer l'invitation"
+users.invitation.accept.success: 'Invitation acceptée avec succès ! Vous pouvez maintenant vous connecter.'
+users.invitation.delete.success: 'Invitation supprimée avec succès !'
+users.invitation.exists: 'Une invitation existe déjà pour cette adresse courriel'
+users.invitation.success: 'Invitation envoyée avec succès !'
+users.invitations.empty.description: "Toutes les invitations ont été acceptées ou il n'y a aucune invitation en attente."
+users.invitations.empty.title: 'Aucune invitation en attente'
+users.invite.details.description: "Saisissez l'adresse courriel de la personne que vous souhaitez inviter"
+users.invite.details.title: "Détails de l'invitation"
+users.invite.email.help: "L'utilisateur recevra un courriel d'invitation contenant les instructions pour configurer son compte"
+users.invite.email.label: 'Adresse courriel'
+users.invite.info: "L'utilisateur invité recevra un courriel contenant un lien pour accepter l'invitation et configurer son compte. Le lien d'invitation expirera après 7 jours."
+users.invite.send: "Envoyer l'invitation"
+users.invite.subtitle: 'Envoyer une invitation à un nouvel utilisateur pour rejoindre votre organisation'
+users.invite.title: 'Inviter un utilisateur'
+users.invite_user: 'Inviter un utilisateur'
+users.save: Enregistrer
+users.stats.active_users: 'Utilisateurs actifs'
+users.stats.pending_invitations: 'Invitations en attente'
+users.stats.recently_joined: 'Récemment inscrits (30 j)'
+users.tabs.active_users: 'Utilisateurs actifs'
+users.tabs.pending_invitations: 'Invitations en attente'
+users.title: Utilisateurs
+view: Voir
+website: 'Site Web'
+'yes': Oui

@@ -7,12 +7,12 @@
  # with this source code in the file LICENSE.
  #}
 {% if not is_custom_domain() %}
-    <div class="nav-item dropdown">
-        <button class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-label="{{ 'layout.aria.open_user_menu'|trans }}">
-            {{ app_logo(25) }}
-            {{ company_name() }}
+    <div class="nav-item dropdown si-company-switcher">
+        <button type="button" class="btn btn-outline-secondary btn-sm btn-lg-normal dropdown-toggle d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ 'layout.aria.open_user_menu'|trans }}">
+            {{ app_logo(20) }}
+            <span class="si-company-name text-truncate">{{ company_name() }}</span>
         </button>
-        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+        <div class="dropdown-menu dropdown-menu-start dropdown-menu-lg-end dropdown-menu-arrow">
             {% set availableCompanies = app.user.companies|filter(v => not v.id.equals(company_id())) %}
             {% for company in availableCompanies %}
                 <a href="{{ path('_switch_company', {'id': company.id}) }}" class="dropdown-item">
@@ -33,7 +33,7 @@
     </div>
 {% endif %}
 
-<div class="nav-item me-2">
+<div class="nav-item si-locale-switcher">
     <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'locale.switch.label'|trans }}">
         <a href="{{ path('_switch_locale', {'locale': 'fr'}) }}"
            class="btn {{ current_locale() == 'fr' ? 'btn-primary' : 'btn-outline-secondary' }}"
@@ -44,10 +44,10 @@
     </div>
 </div>
 
-<div class="nav-item dropdown mx-4">
-    <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-label="{{ 'layout.aria.open_create_menu'|trans }}">
+<div class="nav-item dropdown si-create-menu ms-lg-3 me-lg-3">
+    <button type="button" class="btn btn-primary btn-sm btn-lg-normal dropdown-toggle d-inline-flex align-items-center gap-1" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ 'layout.aria.open_create_menu'|trans }}">
         {{ ux_icon('tabler:plus', {width: 16, height: 16}) }}
-        {{ 'menu.button.create'|trans }}
+        <span class="d-none d-sm-inline">{{ 'menu.button.create'|trans }}</span>
     </button>
     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
         <a href="{{ path('_clients_add') }}" class="dropdown-item">

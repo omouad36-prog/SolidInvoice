@@ -56,7 +56,7 @@ COPY package.json bun.lock webpack.config.js tsconfig.json eslint.config.mjs ./
 COPY assets ./assets
 COPY --from=composer-builder /app/vendor ./vendor
 
-RUN bun install --frozen-lockfile && bun run build
+RUN bun install --frozen-lockfile && NODE_ENV=production bun run build
 
 FROM php-base AS runtime
 
