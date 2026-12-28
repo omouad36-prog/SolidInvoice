@@ -15,7 +15,9 @@ namespace SolidInvoice;
 
 use BadMethodCallException;
 use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
 use Override;
+use SolidInvoice\CoreBundle\Doctrine\Type\FlexibleUtcDateTimeImmutableType;
 use SolidInvoice\CoreBundle\Doctrine\Type\ObjectType;
 use SolidInvoice\SaasBundle\SolidInvoiceSaasBundle;
 use SolidWorx\Platform\PlatformBundle\Kernel as BaseKernel;
@@ -53,6 +55,9 @@ class Kernel extends BaseKernel
         }
 
         parent::boot();
+
+        Type::overrideType(Types::DATETIMETZ_IMMUTABLE, FlexibleUtcDateTimeImmutableType::class);
+        Type::overrideType(Types::DATETIME_IMMUTABLE, FlexibleUtcDateTimeImmutableType::class);
 
         if (! Type::hasType(ObjectType::NAME)) {
             // BC for the "object" type removed in DBAL 4 (used by historical migrations and Payum's Token mapping).

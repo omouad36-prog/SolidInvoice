@@ -14,10 +14,20 @@
         <h1 class="page-title">{{ 'product.index.title'|trans }}</h1>
     </div>
     <div class="col-auto ms-auto d-print-none">
-        <a class="btn btn-primary" href="{{ path('_products_add') }}">
-            {{ ux_icon('tabler:plus', {width: 18, height: 18}) }}
-            {{ 'product.action.add'|trans }}
-        </a>
+        <div class="btn-list">
+            <a class="btn btn-outline-secondary" href="{{ path('_products_export_csv') }}">
+                {{ ux_icon('tabler:download', {width: 18, height: 18}) }}
+                {{ 'product.action.export_csv'|trans }}
+            </a>
+            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#product-csv-import" aria-expanded="false" aria-controls="product-csv-import">
+                {{ ux_icon('tabler:upload', {width: 18, height: 18}) }}
+                {{ 'product.action.import_csv'|trans }}
+            </button>
+            <a class="btn btn-primary" href="{{ path('_products_add') }}">
+                {{ ux_icon('tabler:plus', {width: 18, height: 18}) }}
+                {{ 'product.action.add'|trans }}
+            </a>
+        </div>
     </div>
 {% endblock %}
 
@@ -27,6 +37,28 @@
 {% endblock title %}
 
 {% block content %}
+    <div class="collapse mb-3" id="product-csv-import">
+        <twig:Ui:Card>
+            <div class="card-body">
+                <h3 class="card-title mb-2">{{ 'product.import.title'|trans }}</h3>
+                <p class="text-secondary small mb-3">{{ 'product.import.help'|trans }}</p>
+                <form method="post" action="{{ path('_products_import_csv') }}" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    <input type="hidden" name="_token" value="{{ csrf_token('products_import_csv') }}">
+                    <div class="col-md-8">
+                        <label for="product-csv-file" class="form-label">{{ 'product.import.file_label'|trans }}</label>
+                        <input id="product-csv-file" type="file" name="csv_file" accept=".csv,text/csv" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            {{ ux_icon('tabler:file-import', {width: 16, height: 16}) }}
+                            {{ 'product.import.submit'|trans }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </twig:Ui:Card>
+    </div>
+
     <twig:Ui:Card>
         {% if products is empty %}
             <div class="card-body text-center py-5">
@@ -42,8 +74,10 @@
                     <thead>
                         <tr>
                             <th>{{ 'product.form.name'|trans }}</th>
-                            <th>{{ 'product.form.description'|trans }}</th>
+                            <th>{{ 'product.form.category'|trans }}</th>
                             <th class="text-end">{{ 'product.form.price'|trans }}</th>
+                            <th class="text-end">{{ 'product.index.cost_margin'|trans }}</th>
+                            <th>{{ 'product.index.inventory'|trans }}</th>
                             <th>{{ 'product.index.taxes'|trans }}</th>
                             <th>{{ 'product.index.status'|trans }}</th>
                             <th class="w-1"></th>
@@ -52,9 +86,59 @@
                     <tbody>
                         {% for product in products %}
                             <tr>
-                                <td class="fw-medium">{{ product.name }}</td>
-                                <td class="text-secondary">{{ product.description|default('—') }}</td>
-                                <td class="text-end font-monospace">{{ product.price|formatCurrency(currency) }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        {% if product.imagePath %}
+                                            <img src="{{ path('_products_image', {'id': product.id}) }}" alt="{{ product.name }}" class="avatar avatar-sm rounded object-cover flex-shrink-0">
+                                        {% else %}
+                                            <span class="avatar avatar-sm bg-azure-lt flex-shrink-0">
+                                                {{ ux_icon('tabler:package', {width: 16, height: 16}) }}
+                                            </span>
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-medium">{{ product.name }}</div>
+                                            <div class="text-secondary small">
+                                                {% if product.sku %}
+                                                    <span class="font-monospace me-1">{{ product.sku }}</span>
+                                                {% endif %}
+                                                {% if product.size %}
+                                                    <span class="badge bg-secondary-lt me-1">{{ product.size }}</span>
+                                                {% endif %}
+                                                {% if product.colour %}
+                                                    <span class="badge bg-secondary-lt me-1">{{ product.colour }}</span>
+                                                {% endif %}
+                                            </div>
+                                            {% if product.description %}
+                                                <div class="text-secondary small text-truncate" style="max-width: 240px;">{{ product.description }}</div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-secondary">{{ product.category|default('—') }}</td>
+                                <td class="text-end font-monospace fw-medium">{{ product.price|formatCurrency(currency) }}</td>
+                                <td class="text-end">
+                                    {% if product.purchaseCost is not null %}
+                                        <div class="font-monospace small text-secondary">{{ product.purchaseCost|formatCurrency(currency) }}</div>
+                                        {% set margin = product.profitMarginPercent %}
+                                        {% if margin is not null %}
+                                            <span class="badge {{ margin >= 0 ? 'bg-green-lt' : 'bg-red-lt' }}">
+                                                {{ product.profit|formatCurrency(currency) }} ({{ margin|number_format(1, ',', ' ') }}%)
+                                            </span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if product.trackInventory %}
+                                        {% set qty = product.stockQuantity ?? 0 %}
+                                        <span class="badge {{ qty > 0 ? 'bg-blue-lt' : 'bg-warning-lt' }}">
+                                            {{ 'product.stock.units'|trans({'%count%': qty}) }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-secondary small">{{ 'product.stock.not_tracked'|trans }}</span>
+                                    {% endif %}
+                                </td>
                                 <td>
                                     {% set taxes = product.configuredTaxes %}
                                     {% if taxes is empty %}
@@ -79,7 +163,7 @@
                                     </a>
                                     <form method="post" action="{{ path('_products_delete', {'id': product.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'product.delete.confirm'|trans|e('js') }}');">
                                         <input type="hidden" name="_token" value="{{ csrf_token('delete_product_' ~ product.id) }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ 'action.delete'|trans }}">
                                             {{ ux_icon('tabler:trash', {width: 14, height: 14}) }}
                                         </button>
                                     </form>

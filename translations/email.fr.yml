@@ -249,6 +249,17 @@ payment.offline.manual_verification_notice: 'Remarque : Les paiements par vireme
 payment.offline.payment_terms: 'Modalités de paiement'
 payment.offline.recipient_email: 'Courriel du destinataire (Virement Interac)'
 payment.view_invoice: 'Voir la facture'
+payment_receipt.amount_paid: 'Montant payé'
+payment_receipt.balance_due: 'Solde restant'
+payment_receipt.date: 'Date du paiement'
+payment_receipt.intro: 'Nous confirmons la réception de votre paiement de %amount% auprès de %company%. Merci pour votre confiance.'
+payment_receipt.invoice_number: 'Facture n°'
+payment_receipt.invoice_total: 'Total de la facture'
+payment_receipt.method: 'Mode de paiement'
+payment_receipt.notes: Notes
+payment_receipt.reference: Référence
+payment_receipt.subject: 'Reçu de paiement — Facture %id% (%company%)'
+payment_receipt.title: 'Reçu de paiement — Facture %id%'
 powered_by: 'Propulsé par'
 powered_by_cta: 'Envoyez vos propres factures'
 quote.amount_payable: 'Montant à payer'
@@ -280,3 +291,5 @@ reset_password.message_html: "Une demande de réinitialisation de mot de passe a
 reset_password.message_text: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur %username%.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, copiez et collez ce lien dans votre navigateur :\n\n%confirmationUrl%\n"
 reset_password.security: "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez ce message."
 reset_password.subject: 'Réinitialisez votre mot de passe pour %username%'
+test_email.body: "Ceci est un courriel de test envoyé depuis votre espace %company% afin de confirmer que votre configuration d'envoi de courriels fonctionne correctement."
+test_email.subject: 'Courriel de test — %company%'

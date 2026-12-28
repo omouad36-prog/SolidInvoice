@@ -68,16 +68,16 @@
     {{ email.spacer('sm') }}
 
     {# Invoice details #}
-    {{ email.info_row('Invoice Number', invoice.invoiceId) }}
+    {{ email.info_row('invoice.number'|trans({}, 'email'), invoice.invoiceId) }}
 
     {% if invoice.invoiceDate %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('Invoice Date', invoice.invoiceDate|date('Y-m-d')) }}
+        {{ email.info_row('invoice.created'|trans({}, 'email'), invoice.invoiceDate|ca_date('medium')) }}
     {% endif %}
 
     {% if invoice.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('Due Date', invoice.due|date('Y-m-d')) }}
+        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_date('medium')) }}
     {% endif %}
 
     {% if invoice.balance %}

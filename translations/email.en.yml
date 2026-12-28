@@ -1,345 +1,295 @@
-client:
-    create:
-        contacts:
-            heading: Contacts
-            name: Name
-        details:
-            email: Email
-            id: ID
-            name: 'Client Name'
-            vat_number: 'VAT Number'
-            website: Website
-        heading: 'A new client has been created.'
-        message: 'A new client has been added.'
-        subject: 'A new client has been created'
-        view_client: 'View Client'
-email:
-    confirmation:
-        alternative: "If the button above doesn't work, copy and paste this link into your browser:"
-        button: 'Confirm Email Address'
-        message: 'Please confirm your email address by clicking the button below. This helps us ensure the security of your account.'
-        security: "If you didn't create an account, you can safely ignore this email."
-        title: 'Please confirm your email address'
-invitation:
-    accept: 'Accept Invitation'
-    alternative: "If the button above doesn't work, copy and paste this link into your browser:"
-    company: Company
-    email: 'Your Email'
-    info: "If you weren't expecting this invitation, you can safely ignore this email."
-    instructions: 'Click the button below to set your password and join the team.'
-    message: 'You have been invited to join %company% on SolidInvoice.'
-    reminder:
-        expires: Expires
-        info: 'If you no longer wish to join, you can safely ignore this email and the invitation will expire automatically.'
-        instructions: 'Click the button below to accept your invitation before it expires.'
-        message: 'Your invitation to join %company% on SolidInvoice will expire in 2 days.'
-        title: 'Your invitation to join %company% is about to expire'
-    title: 'Invitation to join %company%'
-invoice:
-    amount_payable: 'Amount payable'
-    balance: 'Balance Due'
-    created: Created
-    discount: Discount
-    due: 'Due Date'
-    info: 'You have received an invoice from %company% generated on %created%'
-    line_tax: 'Line taxes'
-    notification_overdue:
-        alert: 'Invoice Marked as Overdue'
-        client: Client
-        due_date: 'Due Date'
-        heading: 'Invoice Overdue Alert'
-        invoice_number: 'Invoice Number'
-        message: 'An invoice has been automatically marked as overdue because the due date has passed without full payment.'
-        outstanding_balance: 'Outstanding Balance'
-        status: Status
-        view_invoice: 'View Invoice Details'
-    number: 'Invoice #'
-    overdue:
-        action_required: 'Please take action to settle this invoice at your earliest convenience.'
-        alert: 'Invoice Payment Overdue'
-        amount_due: 'Total Amount'
-        contact_info: 'If you have any questions or believe this notice was sent in error, please contact us immediately.'
-        due_date: 'Original Due Date'
-        heading: 'Payment Overdue Notice'
-        invoice_number: 'Invoice Number'
-        message: 'This invoice is now overdue. Please arrange payment as soon as possible to avoid any late fees or service interruptions.'
-        outstanding_balance: 'Outstanding Balance'
-        view_and_pay: 'View Invoice & Make Payment'
-    pay_now: 'Pay Now'
-    payment_method: 'Payment (%method%)'
-    reminder:
-        contact_note: "If you have any questions or concerns about this invoice, please don't hesitate to contact us."
-        manual:
-            body: 'This is a friendly reminder about invoice %id%. Please review the invoice details below and arrange payment at your earliest convenience.'
-            closing: 'Thank you for your business. We appreciate your prompt attention to this invoice.'
-            heading: 'Invoice Payment Reminder'
-            title: 'Payment Reminder'
-        view_and_pay: 'View Invoice & Pay'
-    status:
-        subject: 'Invoice Status Change'
-    status_change:
-        client: Client
-        heading: 'An Invoice status has changed'
-        id: Invoice
-        message: 'An invoice status has been updated.'
-        new_status: 'New Status'
-        old_status: 'Original Status'
-        status: Status
-        view_invoice: 'View Invoice'
-    subtotal: Subtotal
-    tax: Tax
-    terms: 'Terms & Conditions'
-    title: 'Invoice %id%'
-    total: Total
-    view:
-        online: 'View this online at %url%'
-    withholding: Withholding
-notification:
-    preferences: 'Notification Preferences'
-    settings:
-        info: 'You can update your notification settings'
-        link: here
-onboarding:
-    add_first_client:
-        cta: 'Add your first client'
-        eyebrow: 'Step 1 · Your first client'
-        heading: "No client, no invoice. Let's fix that."
-        lede: 'Your client list is where everything starts. Add one client and you can immediately create quotes, invoices, and track every payment they owe — all in one place.'
-        mock:
-            client1:
-                name: 'Northbeam Design Studio'
-                sub: 'hello@northbeam.co · 3 invoices'
-            client2:
-                name: 'Maple & Knox LLC'
-                sub: 'billing@mapleknox.com · 1 invoice'
-            empty:
-                name: 'Your next client appears here'
-                sub: 'name, email, and billing address'
-            header: 'Your clients'
-            url: solidinvoice.app/clients
-        needs:
-            1: 'Client name or company name'
-            2: 'An email address for invoices'
-            3: 'Billing currency'
-        needs_heading: "What you'll need"
-        needs_intro: 'Three fields to get started. You can fill in the rest later.'
-        subject: 'Add your first client — 60 seconds to get started'
-    customize_logo:
-        after_brand: 'Your Studio'
-        after_label: After
-        before_label: Before
-        cta: 'Brand your invoices'
-        eyebrow: 'Step 5 · Make it yours'
-        heading: 'Your logo. Your brand. Your invoices.'
-        lede: 'Clients judge professionalism before they read a single line item. A branded invoice — your logo, your name — signals that you run a real business.'
-        ps: 'on the paid plan, you can disable SolidInvoice branding in Settings — your clients will see only your name.'
-        step:
-            1:
-                desc: 'PNG, SVG, or JPG. Appears on every invoice and quote you send.'
-                title: 'Upload your logo'
-            2:
-                desc: 'Customize the name clients see when your invoices land in their inbox.'
-                title: 'Set your sender name'
-        steps_heading: 'Two things to customize'
-        subject: 'Put your brand on your invoices'
-    feedback:
-        cta: 'Share your feedback'
-        eyebrow: 'Quick question'
-        heading: 'How is SolidInvoice working for you?'
-        lede: "You've had some time with SolidInvoice now. We'd love to hear what works, what gets in your way, and what's missing."
-        note: 'It takes about 5 minutes. Every question is optional and the form is anonymous.'
-        ps: 'the form is always one click away under "Share feedback" in your user menu.'
-        subject: 'How is SolidInvoice working for you?'
-    footer:
-        reason: "You're receiving this because you signed up for SolidInvoice."
-        tagline: 'Invoicing for freelancers and small businesses.'
-    recurring_billing:
-        after:
-            1: 'Automatic invoices sent on your schedule'
-            2: 'Dashboard shows every outstanding amount'
-            3: 'Reminders sent automatically on your behalf'
-        after_heading: 'With SolidInvoice'
-        before:
-            1: 'Manual invoicing every billing cycle'
-            2: 'Tracking who owes what in a spreadsheet'
-            3: 'Chasing late payments yourself'
-        before_heading: 'Without recurring billing'
-        compare_heading: 'Stop doing this manually'
-        cta: 'Set up recurring billing'
-        eyebrow: 'Step 4 · Recurring billing'
-        heading: 'Your best clients pay you every month. Automate it.'
-        how:
-            1: 'Create an invoice and mark it as recurring — set the frequency and start date.'
-            2: 'SolidInvoice sends it automatically on schedule. Your client receives it and pays it.'
-            3: 'Enable reminders and overdue invoices get followed up automatically — no chasing required.'
-        how_heading: 'How it works'
-        lede: 'Create an invoice once and SolidInvoice sends it automatically on your schedule. Set up payment reminders and overdue invoices get followed up — without you lifting a finger.'
-        ps: "even one recurring client makes this worth doing — you'll save hours every month."
-        subject: 'Set up once, get paid every month'
-    send_first_invoice:
-        cta: 'Create your first invoice'
-        eyebrow: 'Step 2 · Your first invoice'
-        heading: 'Time to send your first invoice.'
-        included_body: "Line items, taxes, discounts, recurring schedules, and due dates — built in. Add a payment method in the next step and your client gets a 'Pay now' button too."
-        included_heading: 'Included on every invoice, nothing extra to configure'
-        lede: 'Sending a professional invoice takes under five minutes. Pick your client, add line items, set a due date — SolidInvoice handles the formatting, delivery, and tracking.'
-        mock:
-            billed_to: 'Billed to'
-            client_email: hello@northbeam.co
-            client_name: 'Northbeam Design Studio'
-            col_amount: Amount
-            col_desc: Description
-            col_qty: Qty
-            col_rate: Rate
-            due: Due
-            due_date: 'May 8, 2026'
-            due_terms: 'Net 14 days'
-            item1: 'Brand identity · discovery'
-            item2: 'Logo design & revisions'
-            label: Invoice
-            status_sent: Sent
-            total_due: 'Total due'
-        ps: "tip: connect a payment method before sending and your client will see a 'Pay now' button. Online invoices get paid much faster."
-        subject: 'Your first invoice is one click away'
-    signature:
-        greeting: 'See you inside,'
-        team: '— The SolidInvoice team'
-    trial_about_to_end:
-        body_intro: 'Subscribing takes about 30 seconds. Your workspace picks up exactly where it left off — nothing is archived, nothing is hidden.'
-        cta:
-            upgrade: 'Subscribe and keep going'
-        days_label: 'Days remaining'
-        eyebrow: 'Heads up · Trial ending'
-        fine_print: 'Questions about billing or what to expect? Reply to this email — we read every one.'
-        heading: 'Your trial ends tomorrow.|Your trial ends in %days% days.'
-        if_not:
-            1: "Your account locks — you won't be able to log in or access any data."
-            2: "Pending invoices won't be delivered. Recurring billing pauses."
-            3: 'Clients can still pay existing invoices via their direct payment links.'
-            4: 'Reactivate any time — everything restores immediately on subscription.'
-        if_not_heading: 'What happens when your trial ends'
-        lede: "When your trial ends, your account locks. Your data stays safe — clients, invoices, payment history — but you won't be able to access or send anything until you subscribe."
-        ps: 'use code <b>%coupon_code%</b> at checkout for %percent%% off your first three months. Offer expires when your trial does.'
-        subject: 'Your trial ends tomorrow|Your trial ends in %days% days'
-        trial_ends: 'Trial ends <b style="color: #475569;">%date%</b>'
-        usage:
-            clients: 'Clients added'
-            collected: Collected
-            invoices: 'Invoices sent'
-        usage_heading: 'Your workspace so far'
-    turn_invoices_into_payments:
-        callout:
-            sub: 'When paying is easy, clients pay. Make it easy.'
-            title: 'Invoices with an online payment option get paid significantly faster than bank-transfer-only invoices'
-        cta: 'Connect a payment method'
-        eyebrow: 'Step 3 · Online payments'
-        heading: "Invoices don't pay themselves."
-        how:
-            1: 'Go to Settings → Payment methods and connect Stripe or PayPal (30 seconds).'
-            2: "Every invoice you send automatically includes a 'Pay now' button."
-            3: 'Your client pays. You''re notified immediately. Invoice status flips to <b style="color: #2e963a;">Paid</b>.'
-        how_heading: 'How it works'
-        lede: "Connect Stripe or PayPal once and every invoice you send gets a 'Pay now' button. Your client pays from any device in seconds — you're notified the moment it goes through."
-        method:
-            bank: Bank
-            cards: Cards
-            eu_bank: 'EU bank'
-            wallet: Wallet
-        ps: 'SolidInvoice adds zero fees on top of your payment provider. You pay only what Stripe or PayPal charge.'
-        subject: 'Let your clients pay with one click'
-    upgrade_offer:
-        coupon_desc: '%percent%% off your first three months. Enter this code at checkout.'
-        coupon_heading: 'Your discount code'
-        cta: 'Subscribe now'
-        eyebrow: 'Last chance'
-        feature:
-            1: 'Unlimited clients and invoices'
-            2: 'Recurring billing on any schedule'
-            3: 'Automatic payment reminders'
-            4: 'Online payments via your own Stripe or PayPal account'
-            5: 'Multiple team members on one account'
-            6: 'Backups, updates, and SolidInvoice branding removed from your invoices'
-        fine_print: 'Cancel anytime. No surprise fees. Your data restores immediately on subscription.'
-        heading: 'One last thing before your trial closes.'
-        lede: "When your trial ends, your account locks. Before that happens — here's an offer to make subscribing an easy decision."
-        per: '/ month'
-        ps: 'your account locks when the trial ends. Subscribe before that happens to keep sending without interruption.'
-        subject: 'Your special offer expires with your trial'
-    welcome:
-        closing: 'Start with the first step: add a client. Everything else builds from there.'
-        cta: 'Open your dashboard'
-        eyebrow: 'Your trial just started'
-        feature:
-            clients:
-                desc: 'The foundation. Name, email, currency — takes sixty seconds.'
-                title: 'Add your first client'
-            dashboard:
-                desc: 'Set up recurring billing and automatic reminders. Get paid every month without lifting a finger.'
-                title: 'Automate recurring work'
-            invoices:
-                desc: 'Line items, taxes, discounts, and a due date — all built in.'
-                title: 'Send a professional invoice'
-            payments:
-                desc: "Stripe or PayPal — clients pay in two clicks, you're notified instantly."
-                title: 'Connect online payments'
-        heading: 'Good to have you, %name%.'
-        intro: "Here's what we'll cover together:"
-        lede: "Your trial is live. Over the next few emails we'll walk you through getting your first invoice paid — step by step, starting now."
-        ps: 'questions? Hit reply — a real person answers.'
-        subject: "Welcome to SolidInvoice — let's get you paid"
-payment:
-    capture:
-        subject: 'A Payment has been made'
-    description: 'A new payment has been made'
-    details:
-        amount: Amount
-        client: Client
-        currency: Currency
-        date: Date
-        invoice: Invoice
-        method: 'Payment Method'
-        status: Status
-    notification:
-        message: 'A payment has been received.'
-    offline:
-        bank_details: 'Bank Details'
-        instructions_heading: 'Payment Instructions'
-        manual_verification_notice: 'Note: Interac e-Transfer, bank transfer, and cash payments require manual verification upon receipt before the invoice is marked as paid.'
-        payment_terms: 'Payment Terms'
-        recipient_email: 'Recipient Email (Interac e-Transfer)'
-    view_invoice: 'View Invoice'
+client.create.contacts.heading: Contacts
+client.create.contacts.name: Name
+client.create.details.email: Email
+client.create.details.id: ID
+client.create.details.name: 'Client Name'
+client.create.details.vat_number: 'VAT Number'
+client.create.details.website: Website
+client.create.heading: 'A new client has been created.'
+client.create.message: 'A new client has been added.'
+client.create.subject: 'A new client has been created'
+client.create.view_client: 'View Client'
+email.confirmation.alternative: "If the button above doesn't work, copy and paste this link into your browser:"
+email.confirmation.button: 'Confirm Email Address'
+email.confirmation.message: 'Please confirm your email address by clicking the button below. This helps us ensure the security of your account.'
+email.confirmation.security: "If you didn't create an account, you can safely ignore this email."
+email.confirmation.title: 'Please confirm your email address'
+invitation.accept: 'Accept Invitation'
+invitation.alternative: "If the button above doesn't work, copy and paste this link into your browser:"
+invitation.company: Company
+invitation.email: 'Your Email'
+invitation.info: "If you weren't expecting this invitation, you can safely ignore this email."
+invitation.instructions: 'Click the button below to set your password and join the team.'
+invitation.message: 'You have been invited to join %company% on SolidInvoice.'
+invitation.reminder.expires: Expires
+invitation.reminder.info: 'If you no longer wish to join, you can safely ignore this email and the invitation will expire automatically.'
+invitation.reminder.instructions: 'Click the button below to accept your invitation before it expires.'
+invitation.reminder.message: 'Your invitation to join %company% on SolidInvoice will expire in 2 days.'
+invitation.reminder.title: 'Your invitation to join %company% is about to expire'
+invitation.title: 'Invitation to join %company%'
+invoice.amount_payable: 'Amount payable'
+invoice.balance: 'Balance Due'
+invoice.created: Created
+invoice.discount: Discount
+invoice.due: 'Due Date'
+invoice.info: 'You have received an invoice from %company% generated on %created%'
+invoice.line_tax: 'Line taxes'
+invoice.notification_overdue.alert: 'Invoice Marked as Overdue'
+invoice.notification_overdue.client: Client
+invoice.notification_overdue.due_date: 'Due Date'
+invoice.notification_overdue.heading: 'Invoice Overdue Alert'
+invoice.notification_overdue.invoice_number: 'Invoice Number'
+invoice.notification_overdue.message: 'An invoice has been automatically marked as overdue because the due date has passed without full payment.'
+invoice.notification_overdue.outstanding_balance: 'Outstanding Balance'
+invoice.notification_overdue.status: Status
+invoice.notification_overdue.view_invoice: 'View Invoice Details'
+invoice.number: 'Invoice #'
+invoice.overdue.action_required: 'Please take action to settle this invoice at your earliest convenience.'
+invoice.overdue.alert: 'Invoice Payment Overdue'
+invoice.overdue.amount_due: 'Total Amount'
+invoice.overdue.contact_info: 'If you have any questions or believe this notice was sent in error, please contact us immediately.'
+invoice.overdue.due_date: 'Original Due Date'
+invoice.overdue.heading: 'Payment Overdue Notice'
+invoice.overdue.invoice_number: 'Invoice Number'
+invoice.overdue.message: 'This invoice is now overdue. Please arrange payment as soon as possible to avoid any late fees or service interruptions.'
+invoice.overdue.outstanding_balance: 'Outstanding Balance'
+invoice.overdue.view_and_pay: 'View Invoice & Make Payment'
+invoice.pay_now: 'Pay Now'
+invoice.payment_method: 'Payment (%method%)'
+invoice.reminder.contact_note: "If you have any questions or concerns about this invoice, please don't hesitate to contact us."
+invoice.reminder.manual.body: 'This is a friendly reminder about invoice %id%. Please review the invoice details below and arrange payment at your earliest convenience.'
+invoice.reminder.manual.closing: 'Thank you for your business. We appreciate your prompt attention to this invoice.'
+invoice.reminder.manual.heading: 'Invoice Payment Reminder'
+invoice.reminder.manual.title: 'Payment Reminder'
+invoice.reminder.view_and_pay: 'View Invoice & Pay'
+invoice.status.subject: 'Invoice Status Change'
+invoice.status_change.client: Client
+invoice.status_change.heading: 'An Invoice status has changed'
+invoice.status_change.id: Invoice
+invoice.status_change.message: 'An invoice status has been updated.'
+invoice.status_change.new_status: 'New Status'
+invoice.status_change.old_status: 'Original Status'
+invoice.status_change.status: Status
+invoice.status_change.view_invoice: 'View Invoice'
+invoice.subtotal: Subtotal
+invoice.tax: Tax
+invoice.terms: 'Terms & Conditions'
+invoice.title: 'Invoice %id%'
+invoice.total: Total
+invoice.view.online: 'View this online at %url%'
+invoice.withholding: Withholding
+notification.preferences: 'Notification Preferences'
+notification.settings.info: 'You can update your notification settings'
+notification.settings.link: here
+onboarding.add_first_client.cta: 'Add your first client'
+onboarding.add_first_client.eyebrow: 'Step 1 · Your first client'
+onboarding.add_first_client.heading: "No client, no invoice. Let's fix that."
+onboarding.add_first_client.lede: 'Your client list is where everything starts. Add one client and you can immediately create quotes, invoices, and track every payment they owe — all in one place.'
+onboarding.add_first_client.mock.client1.name: 'Northbeam Design Studio'
+onboarding.add_first_client.mock.client1.sub: 'hello@northbeam.co · 3 invoices'
+onboarding.add_first_client.mock.client2.name: 'Maple & Knox LLC'
+onboarding.add_first_client.mock.client2.sub: 'billing@mapleknox.com · 1 invoice'
+onboarding.add_first_client.mock.empty.name: 'Your next client appears here'
+onboarding.add_first_client.mock.empty.sub: 'name, email, and billing address'
+onboarding.add_first_client.mock.header: 'Your clients'
+onboarding.add_first_client.mock.url: solidinvoice.app/clients
+onboarding.add_first_client.needs.1: 'Client name or company name'
+onboarding.add_first_client.needs.2: 'An email address for invoices'
+onboarding.add_first_client.needs.3: 'Billing currency'
+onboarding.add_first_client.needs_heading: "What you'll need"
+onboarding.add_first_client.needs_intro: 'Three fields to get started. You can fill in the rest later.'
+onboarding.add_first_client.subject: 'Add your first client — 60 seconds to get started'
+onboarding.customize_logo.after_brand: 'Your Studio'
+onboarding.customize_logo.after_label: After
+onboarding.customize_logo.before_label: Before
+onboarding.customize_logo.cta: 'Brand your invoices'
+onboarding.customize_logo.eyebrow: 'Step 5 · Make it yours'
+onboarding.customize_logo.heading: 'Your logo. Your brand. Your invoices.'
+onboarding.customize_logo.lede: 'Clients judge professionalism before they read a single line item. A branded invoice — your logo, your name — signals that you run a real business.'
+onboarding.customize_logo.ps: 'on the paid plan, you can disable SolidInvoice branding in Settings — your clients will see only your name.'
+onboarding.customize_logo.step.1.desc: 'PNG, SVG, or JPG. Appears on every invoice and quote you send.'
+onboarding.customize_logo.step.1.title: 'Upload your logo'
+onboarding.customize_logo.step.2.desc: 'Customize the name clients see when your invoices land in their inbox.'
+onboarding.customize_logo.step.2.title: 'Set your sender name'
+onboarding.customize_logo.steps_heading: 'Two things to customize'
+onboarding.customize_logo.subject: 'Put your brand on your invoices'
+onboarding.feedback.cta: 'Share your feedback'
+onboarding.feedback.eyebrow: 'Quick question'
+onboarding.feedback.heading: 'How is SolidInvoice working for you?'
+onboarding.feedback.lede: "You've had some time with SolidInvoice now. We'd love to hear what works, what gets in your way, and what's missing."
+onboarding.feedback.note: 'It takes about 5 minutes. Every question is optional and the form is anonymous.'
+onboarding.feedback.ps: 'the form is always one click away under "Share feedback" in your user menu.'
+onboarding.feedback.subject: 'How is SolidInvoice working for you?'
+onboarding.footer.reason: "You're receiving this because you signed up for SolidInvoice."
+onboarding.footer.tagline: 'Invoicing for freelancers and small businesses.'
+onboarding.recurring_billing.after.1: 'Automatic invoices sent on your schedule'
+onboarding.recurring_billing.after.2: 'Dashboard shows every outstanding amount'
+onboarding.recurring_billing.after.3: 'Reminders sent automatically on your behalf'
+onboarding.recurring_billing.after_heading: 'With SolidInvoice'
+onboarding.recurring_billing.before.1: 'Manual invoicing every billing cycle'
+onboarding.recurring_billing.before.2: 'Tracking who owes what in a spreadsheet'
+onboarding.recurring_billing.before.3: 'Chasing late payments yourself'
+onboarding.recurring_billing.before_heading: 'Without recurring billing'
+onboarding.recurring_billing.compare_heading: 'Stop doing this manually'
+onboarding.recurring_billing.cta: 'Set up recurring billing'
+onboarding.recurring_billing.eyebrow: 'Step 4 · Recurring billing'
+onboarding.recurring_billing.heading: 'Your best clients pay you every month. Automate it.'
+onboarding.recurring_billing.how.1: 'Create an invoice and mark it as recurring — set the frequency and start date.'
+onboarding.recurring_billing.how.2: 'SolidInvoice sends it automatically on schedule. Your client receives it and pays it.'
+onboarding.recurring_billing.how.3: 'Enable reminders and overdue invoices get followed up automatically — no chasing required.'
+onboarding.recurring_billing.how_heading: 'How it works'
+onboarding.recurring_billing.lede: 'Create an invoice once and SolidInvoice sends it automatically on your schedule. Set up payment reminders and overdue invoices get followed up — without you lifting a finger.'
+onboarding.recurring_billing.ps: "even one recurring client makes this worth doing — you'll save hours every month."
+onboarding.recurring_billing.subject: 'Set up once, get paid every month'
+onboarding.send_first_invoice.cta: 'Create your first invoice'
+onboarding.send_first_invoice.eyebrow: 'Step 2 · Your first invoice'
+onboarding.send_first_invoice.heading: 'Time to send your first invoice.'
+onboarding.send_first_invoice.included_body: "Line items, taxes, discounts, recurring schedules, and due dates — built in. Add a payment method in the next step and your client gets a 'Pay now' button too."
+onboarding.send_first_invoice.included_heading: 'Included on every invoice, nothing extra to configure'
+onboarding.send_first_invoice.lede: 'Sending a professional invoice takes under five minutes. Pick your client, add line items, set a due date — SolidInvoice handles the formatting, delivery, and tracking.'
+onboarding.send_first_invoice.mock.billed_to: 'Billed to'
+onboarding.send_first_invoice.mock.client_email: hello@northbeam.co
+onboarding.send_first_invoice.mock.client_name: 'Northbeam Design Studio'
+onboarding.send_first_invoice.mock.col_amount: Amount
+onboarding.send_first_invoice.mock.col_desc: Description
+onboarding.send_first_invoice.mock.col_qty: Qty
+onboarding.send_first_invoice.mock.col_rate: Rate
+onboarding.send_first_invoice.mock.due: Due
+onboarding.send_first_invoice.mock.due_date: 'May 8, 2026'
+onboarding.send_first_invoice.mock.due_terms: 'Net 14 days'
+onboarding.send_first_invoice.mock.item1: 'Brand identity · discovery'
+onboarding.send_first_invoice.mock.item2: 'Logo design & revisions'
+onboarding.send_first_invoice.mock.label: Invoice
+onboarding.send_first_invoice.mock.status_sent: Sent
+onboarding.send_first_invoice.mock.total_due: 'Total due'
+onboarding.send_first_invoice.ps: "tip: connect a payment method before sending and your client will see a 'Pay now' button. Online invoices get paid much faster."
+onboarding.send_first_invoice.subject: 'Your first invoice is one click away'
+onboarding.signature.greeting: 'See you inside,'
+onboarding.signature.team: '— The SolidInvoice team'
+onboarding.trial_about_to_end.body_intro: 'Subscribing takes about 30 seconds. Your workspace picks up exactly where it left off — nothing is archived, nothing is hidden.'
+onboarding.trial_about_to_end.cta.upgrade: 'Subscribe and keep going'
+onboarding.trial_about_to_end.days_label: 'Days remaining'
+onboarding.trial_about_to_end.eyebrow: 'Heads up · Trial ending'
+onboarding.trial_about_to_end.fine_print: 'Questions about billing or what to expect? Reply to this email — we read every one.'
+onboarding.trial_about_to_end.heading: 'Your trial ends tomorrow.|Your trial ends in %days% days.'
+onboarding.trial_about_to_end.if_not.1: "Your account locks — you won't be able to log in or access any data."
+onboarding.trial_about_to_end.if_not.2: "Pending invoices won't be delivered. Recurring billing pauses."
+onboarding.trial_about_to_end.if_not.3: 'Clients can still pay existing invoices via their direct payment links.'
+onboarding.trial_about_to_end.if_not.4: 'Reactivate any time — everything restores immediately on subscription.'
+onboarding.trial_about_to_end.if_not_heading: 'What happens when your trial ends'
+onboarding.trial_about_to_end.lede: "When your trial ends, your account locks. Your data stays safe — clients, invoices, payment history — but you won't be able to access or send anything until you subscribe."
+onboarding.trial_about_to_end.ps: 'use code <b>%coupon_code%</b> at checkout for %percent%% off your first three months. Offer expires when your trial does.'
+onboarding.trial_about_to_end.subject: 'Your trial ends tomorrow|Your trial ends in %days% days'
+onboarding.trial_about_to_end.trial_ends: 'Trial ends <b style="color: #475569;">%date%</b>'
+onboarding.trial_about_to_end.usage.clients: 'Clients added'
+onboarding.trial_about_to_end.usage.collected: Collected
+onboarding.trial_about_to_end.usage.invoices: 'Invoices sent'
+onboarding.trial_about_to_end.usage_heading: 'Your workspace so far'
+onboarding.turn_invoices_into_payments.callout.sub: 'When paying is easy, clients pay. Make it easy.'
+onboarding.turn_invoices_into_payments.callout.title: 'Invoices with an online payment option get paid significantly faster than bank-transfer-only invoices'
+onboarding.turn_invoices_into_payments.cta: 'Connect a payment method'
+onboarding.turn_invoices_into_payments.eyebrow: 'Step 3 · Online payments'
+onboarding.turn_invoices_into_payments.heading: "Invoices don't pay themselves."
+onboarding.turn_invoices_into_payments.how.1: 'Go to Settings → Payment methods and connect Stripe or PayPal (30 seconds).'
+onboarding.turn_invoices_into_payments.how.2: "Every invoice you send automatically includes a 'Pay now' button."
+onboarding.turn_invoices_into_payments.how.3: 'Your client pays. You''re notified immediately. Invoice status flips to <b style="color: #2e963a;">Paid</b>.'
+onboarding.turn_invoices_into_payments.how_heading: 'How it works'
+onboarding.turn_invoices_into_payments.lede: "Connect Stripe or PayPal once and every invoice you send gets a 'Pay now' button. Your client pays from any device in seconds — you're notified the moment it goes through."
+onboarding.turn_invoices_into_payments.method.bank: Bank
+onboarding.turn_invoices_into_payments.method.cards: Cards
+onboarding.turn_invoices_into_payments.method.eu_bank: 'EU bank'
+onboarding.turn_invoices_into_payments.method.wallet: Wallet
+onboarding.turn_invoices_into_payments.ps: 'SolidInvoice adds zero fees on top of your payment provider. You pay only what Stripe or PayPal charge.'
+onboarding.turn_invoices_into_payments.subject: 'Let your clients pay with one click'
+onboarding.upgrade_offer.coupon_desc: '%percent%% off your first three months. Enter this code at checkout.'
+onboarding.upgrade_offer.coupon_heading: 'Your discount code'
+onboarding.upgrade_offer.cta: 'Subscribe now'
+onboarding.upgrade_offer.eyebrow: 'Last chance'
+onboarding.upgrade_offer.feature.1: 'Unlimited clients and invoices'
+onboarding.upgrade_offer.feature.2: 'Recurring billing on any schedule'
+onboarding.upgrade_offer.feature.3: 'Automatic payment reminders'
+onboarding.upgrade_offer.feature.4: 'Online payments via your own Stripe or PayPal account'
+onboarding.upgrade_offer.feature.5: 'Multiple team members on one account'
+onboarding.upgrade_offer.feature.6: 'Backups, updates, and SolidInvoice branding removed from your invoices'
+onboarding.upgrade_offer.fine_print: 'Cancel anytime. No surprise fees. Your data restores immediately on subscription.'
+onboarding.upgrade_offer.heading: 'One last thing before your trial closes.'
+onboarding.upgrade_offer.lede: "When your trial ends, your account locks. Before that happens — here's an offer to make subscribing an easy decision."
+onboarding.upgrade_offer.per: '/ month'
+onboarding.upgrade_offer.ps: 'your account locks when the trial ends. Subscribe before that happens to keep sending without interruption.'
+onboarding.upgrade_offer.subject: 'Your special offer expires with your trial'
+onboarding.welcome.closing: 'Start with the first step: add a client. Everything else builds from there.'
+onboarding.welcome.cta: 'Open your dashboard'
+onboarding.welcome.eyebrow: 'Your trial just started'
+onboarding.welcome.feature.clients.desc: 'The foundation. Name, email, currency — takes sixty seconds.'
+onboarding.welcome.feature.clients.title: 'Add your first client'
+onboarding.welcome.feature.dashboard.desc: 'Set up recurring billing and automatic reminders. Get paid every month without lifting a finger.'
+onboarding.welcome.feature.dashboard.title: 'Automate recurring work'
+onboarding.welcome.feature.invoices.desc: 'Line items, taxes, discounts, and a due date — all built in.'
+onboarding.welcome.feature.invoices.title: 'Send a professional invoice'
+onboarding.welcome.feature.payments.desc: "Stripe or PayPal — clients pay in two clicks, you're notified instantly."
+onboarding.welcome.feature.payments.title: 'Connect online payments'
+onboarding.welcome.heading: 'Good to have you, %name%.'
+onboarding.welcome.intro: "Here's what we'll cover together:"
+onboarding.welcome.lede: "Your trial is live. Over the next few emails we'll walk you through getting your first invoice paid — step by step, starting now."
+onboarding.welcome.ps: 'questions? Hit reply — a real person answers.'
+onboarding.welcome.subject: "Welcome to SolidInvoice — let's get you paid"
+payment.capture.subject: 'A Payment has been made'
+payment.description: 'A new payment has been made'
+payment.details.amount: Amount
+payment.details.client: Client
+payment.details.currency: Currency
+payment.details.date: Date
+payment.details.invoice: Invoice
+payment.details.method: 'Payment Method'
+payment.details.status: Status
+payment.notification.message: 'A payment has been received.'
+payment.offline.bank_details: 'Bank Details'
+payment.offline.instructions_heading: 'Payment Instructions'
+payment.offline.manual_verification_notice: 'Note: Interac e-Transfer, bank transfer, and cash payments require manual verification upon receipt before the invoice is marked as paid.'
+payment.offline.payment_terms: 'Payment Terms'
+payment.offline.recipient_email: 'Recipient Email (Interac e-Transfer)'
+payment.view_invoice: 'View Invoice'
+payment_receipt.amount_paid: 'Amount Paid'
+payment_receipt.balance_due: 'Remaining Balance'
+payment_receipt.date: 'Payment Date'
+payment_receipt.intro: 'We confirm receipt of your payment of %amount% to %company%. Thank you for your business.'
+payment_receipt.invoice_number: 'Invoice #'
+payment_receipt.invoice_total: 'Invoice Total'
+payment_receipt.method: 'Payment Method'
+payment_receipt.notes: Notes
+payment_receipt.reference: Reference
+payment_receipt.subject: 'Payment Receipt — Invoice %id% (%company%)'
+payment_receipt.title: 'Payment Receipt — Invoice %id%'
 powered_by: 'Powered by'
 powered_by_cta: 'Send your own invoices free'
-quote:
-    amount_payable: 'Amount payable'
-    created: Created
-    discount: Discount
-    expires: Expires
-    info: 'You have received a quote from %company% generated on %created%'
-    number: 'Quote #'
-    status:
-        subject: 'Quote Status Change'
-    status_change:
-        client: Client
-        heading: 'A Quote status has changed'
-        id: Quote
-        message: 'A quote status has been updated.'
-        new_status: 'New Status'
-        old_status: 'Original Status'
-        status: Status
-        view_quote: 'View Quote'
-    subtotal: Subtotal
-    tax: Tax
-    terms: 'Terms & Conditions'
-    title: 'Quote %id%'
-    total: Total
-    view: 'View Quote'
-    withholding: Withholding
-reset_password:
-    alternative: "If the button above doesn't work, copy and paste this link into your browser:"
-    button_text: 'Reset Password'
-    expires: 'This link will expire in %resetTimestamp%.'
-    message_html: "A password reset was requested for user <strong>%username%</strong>.\n\nIf you did not request your password to be reset, you can safely ignore this message.\n\nTo reset your password, please follow the link below\n"
-    message_text: "A password reset was requested for user %username%.\n\nIf you did not request your password to be reset, you can safely ignore this message.\n\nTo reset your password, please copy and paste the below link in your browser\n\n%confirmationUrl%\n"
-    security: "If you didn't request a password reset, you can safely ignore this email. Your password won't be changed."
-    subject: 'Reset your password for %username%'
+quote.amount_payable: 'Amount payable'
+quote.created: Created
+quote.discount: Discount
+quote.expires: Expires
+quote.info: 'You have received a quote from %company% generated on %created%'
+quote.number: 'Quote #'
+quote.status.subject: 'Quote Status Change'
+quote.status_change.client: Client
+quote.status_change.heading: 'A Quote status has changed'
+quote.status_change.id: Quote
+quote.status_change.message: 'A quote status has been updated.'
+quote.status_change.new_status: 'New Status'
+quote.status_change.old_status: 'Original Status'
+quote.status_change.status: Status
+quote.status_change.view_quote: 'View Quote'
+quote.subtotal: Subtotal
+quote.tax: Tax
+quote.terms: 'Terms & Conditions'
+quote.title: 'Quote %id%'
+quote.total: Total
+quote.view: 'View Quote'
+quote.withholding: Withholding
+reset_password.alternative: "If the button above doesn't work, copy and paste this link into your browser:"
+reset_password.button_text: 'Reset Password'
+reset_password.expires: 'This link will expire in %resetTimestamp%.'
+reset_password.message_html: "A password reset was requested for user <strong>%username%</strong>.\n\nIf you did not request your password to be reset, you can safely ignore this message.\n\nTo reset your password, please follow the link below\n"
+reset_password.message_text: "A password reset was requested for user %username%.\n\nIf you did not request your password to be reset, you can safely ignore this message.\n\nTo reset your password, please copy and paste the below link in your browser\n\n%confirmationUrl%\n"
+reset_password.security: "If you didn't request a password reset, you can safely ignore this email. Your password won't be changed."
+reset_password.subject: 'Reset your password for %username%'
+test_email.body: 'This is a test email sent from your %company% workspace to confirm that your email delivery configuration is working properly.'
+test_email.subject: 'Test Email — %company%'

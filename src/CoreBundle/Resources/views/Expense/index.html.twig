@@ -1,0 +1,159 @@
+{#
+ # This file is part of SolidInvoice package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends "@SolidInvoiceCore/Layout/default.html.twig" %}
+
+{% block page_title %}
+    <div class="col">
+        <h1 class="page-title">{{ 'expense.index.title'|trans }}</h1>
+    </div>
+    <div class="col-auto ms-auto d-print-none">
+        <div class="btn-list">
+            <a class="btn btn-outline-secondary" href="{{ path('_reports_index') }}">
+                {{ ux_icon('tabler:chart-bar', {width: 18, height: 18}) }}
+                {{ 'report.index.title'|trans }}
+            </a>
+            <a class="btn btn-primary" href="{{ path('_expenses_add') }}">
+                {{ ux_icon('tabler:plus', {width: 18, height: 18}) }}
+                {{ 'expense.action.add'|trans }}
+            </a>
+        </div>
+    </div>
+{% endblock %}
+
+{% block title %}
+    {{ ux_icon('tabler:receipt-2', {width: 24, height: 24, class: 'me-2'}) }}
+    {{ 'expense.index.title'|trans }}
+{% endblock title %}
+
+{% block content %}
+    <div class="row row-cards mb-3">
+        <div class="col-sm-6 col-lg-4">
+            <twig:Ui:Card>
+                <div class="card-body">
+                    <div class="subheader">{{ 'expense.summary.total'|trans }}</div>
+                    <div class="h1 mb-0 font-monospace">{{ total_amount|formatCurrency(currency) }}</div>
+                </div>
+            </twig:Ui:Card>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <twig:Ui:Card>
+                <div class="card-body">
+                    <div class="subheader">{{ 'expense.summary.tax_paid'|trans }}</div>
+                    <div class="h1 mb-0 font-monospace">{{ total_tax|formatCurrency(currency) }}</div>
+                </div>
+            </twig:Ui:Card>
+        </div>
+        <div class="col-sm-12 col-lg-4">
+            <twig:Ui:Card>
+                <div class="card-body">
+                    <div class="subheader">{{ 'expense.summary.count'|trans }}</div>
+                    <div class="h1 mb-0">{{ expenses|length }}</div>
+                </div>
+            </twig:Ui:Card>
+        </div>
+    </div>
+
+    <twig:Ui:Card class="mb-3">
+        <div class="card-body">
+            <form method="get" action="{{ path('_expenses_index') }}" class="row g-2 align-items-end">
+                <div class="col-sm-6 col-md-3">
+                    <label for="expense-filter-from" class="form-label">{{ 'report.filter.from'|trans }}</label>
+                    <input id="expense-filter-from" type="date" name="from" value="{{ filter_from }}" class="form-control">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label for="expense-filter-to" class="form-label">{{ 'report.filter.to'|trans }}</label>
+                    <input id="expense-filter-to" type="date" name="to" value="{{ filter_to }}" class="form-control">
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label for="expense-filter-category" class="form-label">{{ 'expense.form.category'|trans }}</label>
+                    <select id="expense-filter-category" name="category" class="form-select">
+                        <option value="">{{ 'expense.filter.all_categories'|trans }}</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.value }}" {{ filter_category == cat.value ? 'selected' : '' }}>
+                                {{ cat.labelKey|trans }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">{{ 'report.filter.apply'|trans }}</button>
+                    {% if filter_from or filter_to or filter_category %}
+                        <a href="{{ path('_expenses_index') }}" class="btn btn-outline-secondary">{{ 'report.filter.reset'|trans }}</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </twig:Ui:Card>
+
+    <twig:Ui:Card>
+        {% if expenses is empty %}
+            <div class="card-body text-center py-5">
+                <p class="text-secondary mb-3">{{ 'expense.index.empty'|trans }}</p>
+                <a class="btn btn-primary" href="{{ path('_expenses_add') }}">
+                    {{ ux_icon('tabler:plus', {width: 18, height: 18}) }}
+                    {{ 'expense.action.add'|trans }}
+                </a>
+            </div>
+        {% else %}
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'expense.form.date'|trans }}</th>
+                            <th>{{ 'expense.form.description'|trans }}</th>
+                            <th>{{ 'expense.form.vendor'|trans }}</th>
+                            <th>{{ 'expense.form.category'|trans }}</th>
+                            <th>{{ 'expense.form.payment_method'|trans }}</th>
+                            <th class="text-end">{{ 'expense.form.tax_amount'|trans }}</th>
+                            <th class="text-end">{{ 'expense.form.amount'|trans }}</th>
+                            <th class="w-1"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                            <tr>
+                                <td class="text-nowrap">{{ expense.expenseDate|ca_date('medium') }}</td>
+                                <td>
+                                    <div class="fw-medium">{{ expense.description }}</div>
+                                    {% if expense.reference %}
+                                        <div class="text-secondary small font-monospace">{{ expense.reference }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-secondary">{{ expense.vendor|default('—') }}</td>
+                                <td><span class="badge bg-azure-lt">{{ expense.categoryLabelKey|trans }}</span></td>
+                                <td class="text-secondary">{{ ('expense.payment_method.' ~ expense.paymentMethod)|trans }}</td>
+                                <td class="text-end font-monospace text-secondary">
+                                    {% if expense.taxAmount is not null %}
+                                        {{ expense.taxAmount|formatCurrency(currency) }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                                <td class="text-end font-monospace fw-medium">{{ expense.amount|formatCurrency(currency) }}</td>
+                                <td class="text-nowrap">
+                                    <a href="{{ path('_expenses_edit', {'id': expense.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                        {{ ux_icon('tabler:pencil', {width: 14, height: 14}) }}
+                                        {{ 'action.edit'|trans }}
+                                    </a>
+                                    <form method="post" action="{{ path('_expenses_delete', {'id': expense.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'expense.delete.confirm'|trans|e('js') }}');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_expense_' ~ expense.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ 'action.delete'|trans }}">
+                                            {{ ux_icon('tabler:trash', {width: 14, height: 14}) }}
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </twig:Ui:Card>
+{% endblock %}

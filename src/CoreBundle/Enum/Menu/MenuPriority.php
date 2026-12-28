@@ -30,5 +30,8 @@ enum MenuPriority: int
     case PRIORITY_RECURRING_INVOICE = 70;
     case PRIORITY_QUOTE = 60;
     case PRIORITY_PAYMENT = 50;
+    case PRIORITY_PRODUCT = 45;
+    case PRIORITY_EXPENSE = 40;
+    case PRIORITY_REPORT = 35;
     case PRIORITY_SYSTEM = 10;
 }

@@ -76,6 +76,10 @@ final readonly class CommercialAccessListener implements EventSubscriberInterfac
         '_export_list',
         '_export_request',
         '_export_download',
+        '_reports_export_pdf',
+        '_reports_export_csv',
+        '_reports_export_xlsx',
+        '_products_export_csv',
     ];
 
     public function __construct(

@@ -478,7 +478,7 @@ final class CreateInvoice extends AbstractController
         }
 
         $newLine = [
-            'name' => $product->getName(),
+            'name' => $product->getDisplayLabel(),
             'description' => $product->getDescription() ?? '',
             'price' => $product->getPrice()->toBigDecimal()->dividedBy(100, 2, RoundingMode::HalfUp)->__toString(),
             'qty' => '1',

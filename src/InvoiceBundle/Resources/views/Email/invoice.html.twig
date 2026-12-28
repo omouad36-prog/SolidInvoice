@@ -62,8 +62,14 @@
         <row>
             <columns>
                 <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
-                    {{ 'invoice.info'|trans({'%company%': setting('system/company/company_name'), '%created%': invoice.created|date}, 'email') }}
+                    {{ 'invoice.info'|trans({'%company%': setting('system/company/company_name'), '%created%': invoice.created|ca_date('medium')}, 'email') }}
                 </p>
+                {% set customEmailMessage = setting('invoice/email_message') %}
+                {% if customEmailMessage is not empty %}
+                    <p style="color: #334155; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
+                        {{ customEmailMessage|nl2br }}
+                    </p>
+                {% endif %}
             </columns>
         </row>
     {% endapply %}
@@ -73,11 +79,11 @@
     {# Invoice details section #}
     {{ email.info_row('invoice.number'|trans({}, 'email'), invoice.invoiceId) }}
     {{ email.spacer('xs') }}
-    {{ email.info_row('invoice.created'|trans({}, 'email'), invoice.created|date) }}
+    {{ email.info_row('invoice.created'|trans({}, 'email'), invoice.created|ca_date('medium')) }}
 
     {% if invoice.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|date ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans({}, 'messages') : '')) }}
+        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans({}, 'messages') : '')) }}
     {% endif %}
 
     {{ email.divider('md') }}
@@ -142,6 +148,8 @@
             </row>
         {% endapply %}
     {% endif %}
+
+    {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
 
     {# Payment button #}
     {% if payments_configured(false) %}

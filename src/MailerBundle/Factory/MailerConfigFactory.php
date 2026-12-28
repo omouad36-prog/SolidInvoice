@@ -17,12 +17,14 @@ use JsonException;
 use RuntimeException;
 use SolidInvoice\CoreBundle\Company\CompanySelectorInterface;
 use SolidInvoice\MailerBundle\Configurator\ConfiguratorInterface;
+use SolidInvoice\MailerBundle\Security\MailerCredentialProtector;
 use SolidInvoice\MailerBundle\Transport\CompanyTransport;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Uid\Ulid;
 use function implode;
+use function is_array;
 use function json_decode;
 
 /**
@@ -45,6 +47,7 @@ final class MailerConfigFactory
         private readonly SystemConfig $config,
         private readonly iterable $transports,
         private readonly CompanySelectorInterface $companySelector,
+        private readonly ?MailerCredentialProtector $credentialProtector = null,
     ) {
     }
 
@@ -84,10 +87,15 @@ final class MailerConfigFactory
         }
 
         $provider = $config['provider'] ?? '';
+        $transportConfig = is_array($config['config'] ?? null) ? $config['config'] : [];
+
+        if ($this->credentialProtector instanceof MailerCredentialProtector) {
+            $transportConfig = $this->credentialProtector->decryptConfig($transportConfig);
+        }
 
         foreach ($this->transports as $transport) {
             if ($transport->getName() === $provider) {
-                return $this->inner->fromDsnObject($transport->configure($config['config'] ?? []));
+                return $this->inner->fromDsnObject($transport->configure($transportConfig));
             }
         }
 

@@ -13,12 +13,23 @@ declare(strict_types=1);
 
 use SolidInvoice\CoreBundle\Action\CreateCompany;
 use SolidInvoice\CoreBundle\Action\DeleteCompany;
+use SolidInvoice\CoreBundle\Action\Expense\Create as CreateExpense;
+use SolidInvoice\CoreBundle\Action\Expense\Delete as DeleteExpense;
+use SolidInvoice\CoreBundle\Action\Expense\Edit as EditExpense;
+use SolidInvoice\CoreBundle\Action\Expense\Index as ListExpenses;
 use SolidInvoice\CoreBundle\Action\Platform\AccessIndex;
 use SolidInvoice\CoreBundle\Action\Platform\UpdateCompanyAccess;
 use SolidInvoice\CoreBundle\Action\Product\Create as CreateProduct;
 use SolidInvoice\CoreBundle\Action\Product\Delete as DeleteProduct;
 use SolidInvoice\CoreBundle\Action\Product\Edit as EditProduct;
+use SolidInvoice\CoreBundle\Action\Product\ExportCsv as ExportProductsCsv;
+use SolidInvoice\CoreBundle\Action\Product\Image as ProductImage;
+use SolidInvoice\CoreBundle\Action\Product\ImportCsv as ImportProductsCsv;
 use SolidInvoice\CoreBundle\Action\Product\Index as ListProducts;
+use SolidInvoice\CoreBundle\Action\Report\ExportCsv as ExportReportCsv;
+use SolidInvoice\CoreBundle\Action\Report\ExportPdf as ExportReportPdf;
+use SolidInvoice\CoreBundle\Action\Report\ExportXlsx as ExportReportXlsx;
+use SolidInvoice\CoreBundle\Action\Report\Index as FinancialReportIndex;
 use SolidInvoice\CoreBundle\Action\Search;
 use SolidInvoice\CoreBundle\Action\SearchSuggestions;
 use SolidInvoice\CoreBundle\Action\SelectCompany;
@@ -113,6 +124,16 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->methods(['GET', 'POST']);
 
     $routingConfigurator
+        ->add('_products_export_csv', '/products/export.csv')
+        ->controller(ExportProductsCsv::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_products_import_csv', '/products/import')
+        ->controller(ImportProductsCsv::class)
+        ->methods(['POST']);
+
+    $routingConfigurator
         ->add('_products_edit', '/products/edit/{id}')
         ->controller(EditProduct::class)
         ->methods(['GET', 'POST']);
@@ -121,6 +142,51 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_products_delete', '/products/delete/{id}')
         ->controller(DeleteProduct::class)
         ->methods(['POST']);
+
+    $routingConfigurator
+        ->add('_products_image', '/products/{id}/image')
+        ->controller(ProductImage::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_expenses_index', '/expenses')
+        ->controller(ListExpenses::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_expenses_add', '/expenses/add')
+        ->controller(CreateExpense::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_expenses_edit', '/expenses/edit/{id}')
+        ->controller(EditExpense::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_expenses_delete', '/expenses/delete/{id}')
+        ->controller(DeleteExpense::class)
+        ->methods(['POST']);
+
+    $routingConfigurator
+        ->add('_reports_index', '/reports')
+        ->controller(FinancialReportIndex::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_reports_export_pdf', '/reports/export.pdf')
+        ->controller(ExportReportPdf::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_reports_export_csv', '/reports/export.csv')
+        ->controller(ExportReportCsv::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_reports_export_xlsx', '/reports/export.xlsx')
+        ->controller(ExportReportXlsx::class)
+        ->methods(['GET']);
 
     $routingConfigurator
         ->add('_platform_access_index', '/platform/access')

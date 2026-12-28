@@ -14,6 +14,8 @@ declare(strict_types=1);
 use SolidInvoice\PaymentBundle\Action\Done;
 use SolidInvoice\PaymentBundle\Action\Index;
 use SolidInvoice\PaymentBundle\Action\Prepare;
+use SolidInvoice\PaymentBundle\Action\ReceiptPdf;
+use SolidInvoice\PaymentBundle\Action\SendReceipt;
 use SolidInvoice\PaymentBundle\Action\Settings;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -34,4 +36,14 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_payments_done', '/done')
         ->controller(Done::class);
+
+    $routingConfigurator
+        ->add('_payments_receipt_pdf', '/{id}/receipt.pdf')
+        ->controller(ReceiptPdf::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_payments_send_receipt', '/{id}/send-receipt')
+        ->controller(SendReceipt::class)
+        ->methods(['POST']);
 };

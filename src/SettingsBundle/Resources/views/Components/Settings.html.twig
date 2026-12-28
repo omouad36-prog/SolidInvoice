@@ -246,6 +246,15 @@
                                 }) }}
                             </div>
                         {% endif %}
+                        {% if form.email_message is defined %}
+                            <div class="col-12">
+                                {{ form_row(form.email_message, {
+                                    label: 'settings.page.email.message'|trans,
+                                    help: 'settings.email_message.help'|trans({'%type%': ('label.' ~ section)|trans}),
+                                    attr: {rows: 3, placeholder: 'settings.email_message.placeholder'|trans}
+                                }) }}
+                            </div>
+                        {% endif %}
                         {% if form.bcc_address is defined %}
                             <div class="col-12">
                                 {{ form_row(form.bcc_address, {
@@ -448,6 +457,10 @@
                         <p class="text-muted small mb-3">
                             {{ 'settings.page.email.delivery.subtitle'|trans }}
                         </p>
+                        <div class="alert alert-info py-2 px-3 small mb-3">
+                            {{ ux_icon('tabler:shield-lock', {width: 16, height: 16, class: 'me-1'}) }}
+                            {{ 'settings.page.email.delivery.secrets_note'|trans }}
+                        </div>
                         {{ form_widget(form.sending_options) }}
                     </div>
                 {% endif %}
@@ -487,6 +500,32 @@
     </div>
 
     {{ form_end(form) }}
+
+    {# Send Test Email - Only for Email Section #}
+    {% if section is same as('email') %}
+        <div class="card settings-content-card mt-4">
+            <div class="card-body">
+                <h3 class="d-flex align-items-center gap-2 mb-2">
+                    {{ ux_icon('tabler:send', {width: 20, height: 20, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                    {{ 'settings.page.email.test.title'|trans }}
+                </h3>
+                <p class="text-muted small mb-3">{{ 'settings.page.email.test.subtitle'|trans }}</p>
+                <form method="post" action="{{ path('_settings_email_test') }}" class="row g-2 align-items-end">
+                    <input type="hidden" name="_token" value="{{ csrf_token('settings_send_test_email') }}">
+                    <div class="col-md-8">
+                        <label for="test-email-recipient" class="form-label">{{ 'settings.page.email.test.recipient'|trans }}</label>
+                        <input id="test-email-recipient" type="email" name="recipient_email" class="form-control" value="{{ app.user ? app.user.email : '' }}" placeholder="test@exemple.ca" required>
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            {{ ux_icon('tabler:mail-forward', {width: 16, height: 16}) }}
+                            {{ 'settings.page.email.test.submit'|trans }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endif %}
 
     {# Company Tax Identifiers - Only for System Section #}
     {% if section is same as('system') %}

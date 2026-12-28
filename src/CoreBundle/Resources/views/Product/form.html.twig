@@ -20,13 +20,42 @@
 
 {% block content %}
     <div class="row justify-content-center">
-        <div class="col-lg-8">
+        <div class="col-lg-9">
             <twig:Ui:Card>
                 <div class="card-body">
                     {{ form_start(form) }}
-                        {{ form_row(form.name) }}
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form_row(form.name) }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ form_row(form.sku) }}
+                            </div>
+                            <div class="col-md-3">
+                                {{ form_row(form.category) }}
+                            </div>
+                        </div>
+
                         {{ form_row(form.description) }}
-                        {{ form_row(form.price) }}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form_row(form.price) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.purchaseCost) }}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form_row(form.size) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.colour) }}
+                            </div>
+                        </div>
+
                         <div class="row">
                             <div class="col-md-6">
                                 {{ form_row(form.defaultTax) }}
@@ -35,6 +64,30 @@
                                 {{ form_row(form.secondaryTax) }}
                             </div>
                         </div>
+
+                        <hr class="my-3">
+
+                        <div class="row align-items-start">
+                            <div class="col-md-6">
+                                {{ form_row(form.imageFile) }}
+                                {% if is_edit and product is defined and product.imagePath %}
+                                    <div class="d-flex align-items-center gap-3 mb-3">
+                                        <img src="{{ path('_products_image', {'id': product.id}) }}" alt="{{ product.name }}" class="rounded border" style="max-height: 72px; max-width: 72px; object-fit: cover;">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="remove_image" name="remove_image" value="1">
+                                            <label class="form-check-label text-danger" for="remove_image">
+                                                {{ 'product.form.remove_image'|trans }}
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.trackInventory) }}
+                                {{ form_row(form.stockQuantity) }}
+                            </div>
+                        </div>
+
                         {{ form_row(form.active) }}
 
                         <div class="d-flex justify-content-between mt-4">

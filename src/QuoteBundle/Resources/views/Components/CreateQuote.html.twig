@@ -142,7 +142,7 @@
                             <select class="form-select form-select-sm" style="min-width: 220px;" data-model="norender|selectedProductId" aria-label="{{ 'product.picker.label'|trans }}">
                                 <option value="">{{ 'product.picker.placeholder'|trans }}</option>
                                 {% for product in savedProducts %}
-                                    <option value="{{ product.id }}">{{ product.name }} — {{ product.price|formatCurrency(currency) }}</option>
+                                    <option value="{{ product.id }}">{{ product.displayLabel }} — {{ product.price|formatCurrency(currency) }}</option>
                                 {% endfor %}
                             </select>
                             <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-action="live#action" data-live-action-param="addSelectedProduct">

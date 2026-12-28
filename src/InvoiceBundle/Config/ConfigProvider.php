@@ -22,6 +22,7 @@ use SolidInvoice\SettingsBundle\DTO\Config;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class ConfigProvider implements ProviderInterface
@@ -35,6 +36,7 @@ final class ConfigProvider implements ProviderInterface
             new Config('invoice/watermark', '1', 'Display a watermark on the invoice with the status', CheckboxType::class),
             new Config('invoice/bcc_address', null, 'Send BCC copy of invoice to this address', EmailType::class),
             new Config('invoice/email_subject', 'New Invoice - #{id}', 'To include the id of the invoice in the subject, add the placeholder {id} where you want the id', TextType::class),
+            new Config('invoice/email_message', null, 'Optional message included at the top of outgoing invoice emails', TextareaType::class, ['required' => false, 'attr' => ['rows' => 3]]),
             new Config(PaymentTerms::CONFIG_PATH, PaymentTerms::Net30->value, 'Default payment terms for new invoices. A client can override this.', PaymentTermsSettingType::class),
             new Config('invoice/id_generation/strategy', 'auto_increment', '', BillingIdConfigurationType::class),
             new Config('invoice/id_generation/id_prefix', '', 'Example: INV-', TextType::class),

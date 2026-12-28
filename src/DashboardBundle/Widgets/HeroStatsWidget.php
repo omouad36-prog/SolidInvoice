@@ -13,15 +13,19 @@ declare(strict_types=1);
 
 namespace SolidInvoice\DashboardBundle\Widgets;
 
+use Brick\Math\BigInteger;
 use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Persistence\ObjectManager;
 use RuntimeException;
+use SolidInvoice\CoreBundle\Entity\Expense;
+use SolidInvoice\CoreBundle\Repository\ExpenseRepository;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
 use SolidInvoice\InvoiceBundle\Repository\InvoiceRepository;
 use SolidInvoice\PaymentBundle\Entity\Payment;
 use SolidInvoice\PaymentBundle\Repository\PaymentRepository;
 use SolidInvoice\SettingsBundle\SystemConfig;
+use Throwable;
 
 /**
  * @see \SolidInvoice\DashboardBundle\Tests\Widgets\HeroStatsWidgetTest
@@ -47,13 +51,35 @@ final readonly class HeroStatsWidget implements WidgetInterface
         /** @var PaymentRepository $paymentRepository */
         $paymentRepository = $this->manager->getRepository(Payment::class);
 
+        $totalRevenue = $paymentRepository->getTotalIncome();
+        $defaultCurrency = $this->defaultCurrency();
+        $totalExpenses = BigInteger::zero();
+
+        try {
+            $expenseRepository = $this->manager->getRepository(Expense::class);
+            if ($expenseRepository instanceof ExpenseRepository) {
+                $totalExpenses = $expenseRepository->getTotalAmount();
+            }
+        } catch (Throwable) {
+            $totalExpenses = BigInteger::zero();
+        }
+
+        $revenueInDefault = BigInteger::zero();
+        foreach ($totalRevenue as $amount) {
+            $revenueInDefault = $revenueInDefault->plus(BigInteger::of($amount));
+        }
+
+        $netProfit = $revenueInDefault->minus($totalExpenses);
+
         return [
             'totalOutstanding' => $invoiceRepository->getTotalOutstandingByCurrency(),
             'overdueCount' => $invoiceRepository->getCountByStatus(InvoiceStatus::Overdue),
             'overdueAmount' => $invoiceRepository->getOverdueAmountByCurrency(),
             'paymentsThisMonth' => $paymentRepository->getPaymentsThisMonth(),
-            'totalRevenue' => $paymentRepository->getTotalIncome(),
-            'defaultCurrency' => $this->defaultCurrency(),
+            'totalRevenue' => $totalRevenue,
+            'totalExpenses' => $totalExpenses,
+            'netProfit' => $netProfit,
+            'defaultCurrency' => $defaultCurrency,
         ];
     }
 

@@ -78,6 +78,16 @@ class Product implements Stringable
     #[Groups(['product_api:read', 'product_api:write'])]
     private string $name = '';
 
+    #[ORM\Column(name: 'sku', type: Types::STRING, length: 64, nullable: true)]
+    #[Assert\Length(max: 64)]
+    #[Groups(['product_api:read', 'product_api:write'])]
+    private ?string $sku = null;
+
+    #[ORM\Column(name: 'category', type: Types::STRING, length: 120, nullable: true)]
+    #[Assert\Length(max: 120)]
+    #[Groups(['product_api:read', 'product_api:write'])]
+    private ?string $category = null;
+
     #[ORM\Column(name: 'description', type: Types::TEXT, nullable: true)]
     #[Groups(['product_api:read', 'product_api:write'])]
     private ?string $description = null;
@@ -89,6 +99,37 @@ class Product implements Stringable
         jsonSchemaContext: ['type' => 'number'],
     )]
     private BigNumber $price;
+
+    #[ORM\Column(name: 'purchase_cost', type: BigIntegerType::NAME, nullable: true)]
+    #[Groups(['product_api:read', 'product_api:write'])]
+    #[ApiProperty(
+        openapiContext: ['type' => 'number'],
+        jsonSchemaContext: ['type' => 'number'],
+    )]
+    private ?BigNumber $purchaseCost = null;
+
+    #[ORM\Column(name: 'size', type: Types::STRING, length: 64, nullable: true)]
+    #[Assert\Length(max: 64)]
+    #[Groups(['product_api:read', 'product_api:write'])]
+    private ?string $size = null;
+
+    #[ORM\Column(name: 'colour', type: Types::STRING, length: 64, nullable: true)]
+    #[Assert\Length(max: 64)]
+    #[Groups(['product_api:read', 'product_api:write'])]
+    private ?string $colour = null;
+
+    #[ORM\Column(name: 'image_path', type: Types::STRING, length: 255, nullable: true)]
+    #[Groups(['product_api:read'])]
+    private ?string $imagePath = null;
+
+    #[ORM\Column(name: 'track_inventory', type: Types::BOOLEAN, options: ['default' => false])]
+    #[Groups(['product_api:read', 'product_api:write'])]
+    private bool $trackInventory = false;
+
+    #[ORM\Column(name: 'stock_quantity', type: Types::INTEGER, nullable: true)]
+    #[Assert\PositiveOrZero]
+    #[Groups(['product_api:read', 'product_api:write'])]
+    private ?int $stockQuantity = null;
 
     #[ORM\ManyToOne(targetEntity: Tax::class)]
     #[ORM\JoinColumn(name: 'default_tax_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
@@ -122,6 +163,32 @@ class Product implements Stringable
     public function setName(string $name): self
     {
         $this->name = trim($name);
+
+        return $this;
+    }
+
+    public function getSku(): ?string
+    {
+        return $this->sku;
+    }
+
+    public function setSku(?string $sku): self
+    {
+        $trimmed = $sku !== null ? trim($sku) : null;
+        $this->sku = $trimmed === '' ? null : $trimmed;
+
+        return $this;
+    }
+
+    public function getCategory(): ?string
+    {
+        return $this->category;
+    }
+
+    public function setCategory(?string $category): self
+    {
+        $trimmed = $category !== null ? trim($category) : null;
+        $this->category = $trimmed === '' ? null : $trimmed;
 
         return $this;
     }
@@ -161,6 +228,118 @@ class Product implements Stringable
         }
 
         $this->price = BigNumber::of($price)->toBigDecimal()->toScale(0, RoundingMode::HalfUp)->toBigInteger();
+
+        return $this;
+    }
+
+    public function getPurchaseCost(): ?BigNumber
+    {
+        return $this->purchaseCost;
+    }
+
+    /**
+     * @throws MathException
+     */
+    public function setPurchaseCost(BigNumber | float | int | string | null $purchaseCost): self
+    {
+        if ($purchaseCost === null || $purchaseCost === '') {
+            $this->purchaseCost = null;
+
+            return $this;
+        }
+
+        if ($purchaseCost instanceof BigNumber) {
+            $this->purchaseCost = $purchaseCost->toBigDecimal()->toScale(0, RoundingMode::HalfUp)->toBigInteger();
+
+            return $this;
+        }
+
+        $this->purchaseCost = BigNumber::of($purchaseCost)->toBigDecimal()->toScale(0, RoundingMode::HalfUp)->toBigInteger();
+
+        return $this;
+    }
+
+    public function getProfit(): ?BigInteger
+    {
+        if (! $this->purchaseCost instanceof BigNumber) {
+            return null;
+        }
+
+        return $this->price->toBigInteger()->minus($this->purchaseCost->toBigInteger());
+    }
+
+    public function getProfitMarginPercent(): ?float
+    {
+        $profit = $this->getProfit();
+        if ($profit === null || $this->price->isZero()) {
+            return null;
+        }
+
+        return round(($profit->toFloat() / $this->price->toFloat()) * 100, 1);
+    }
+
+    public function getSize(): ?string
+    {
+        return $this->size;
+    }
+
+    public function setSize(?string $size): self
+    {
+        $trimmed = $size !== null ? trim($size) : null;
+        $this->size = $trimmed === '' ? null : $trimmed;
+
+        return $this;
+    }
+
+    public function getColour(): ?string
+    {
+        return $this->colour;
+    }
+
+    public function setColour(?string $colour): self
+    {
+        $trimmed = $colour !== null ? trim($colour) : null;
+        $this->colour = $trimmed === '' ? null : $trimmed;
+
+        return $this;
+    }
+
+    public function getImagePath(): ?string
+    {
+        return $this->imagePath;
+    }
+
+    public function setImagePath(?string $imagePath): self
+    {
+        $trimmed = $imagePath !== null ? trim($imagePath) : null;
+        $this->imagePath = $trimmed === '' ? null : $trimmed;
+
+        return $this;
+    }
+
+    public function isTrackInventory(): bool
+    {
+        return $this->trackInventory;
+    }
+
+    public function setTrackInventory(bool $trackInventory): self
+    {
+        $this->trackInventory = $trackInventory;
+        if (! $trackInventory) {
+            $this->stockQuantity = null;
+        }
+
+        return $this;
+    }
+
+    public function getStockQuantity(): ?int
+    {
+        return $this->stockQuantity;
+    }
+
+    public function setStockQuantity(?int $stockQuantity): self
+    {
+        $this->stockQuantity = $stockQuantity;
 
         return $this;
     }
@@ -210,6 +389,20 @@ class Product implements Stringable
         return $taxes;
     }
 
+    public function getDisplayLabel(): string
+    {
+        $parts = [$this->name];
+        $variants = array_filter([$this->size, $this->colour], static fn (?string $v): bool => $v !== null && $v !== '');
+        if ($variants !== []) {
+            $parts[] = '(' . implode(' / ', $variants) . ')';
+        }
+        if ($this->sku !== null && $this->sku !== '') {
+            $parts[] = '[' . $this->sku . ']';
+        }
+
+        return implode(' ', $parts);
+    }
+
     public function isActive(): bool
     {
         return $this->active;
@@ -224,6 +417,6 @@ class Product implements Stringable
 
     public function __toString(): string
     {
-        return $this->name;
+        return $this->getDisplayLabel();
     }
 }

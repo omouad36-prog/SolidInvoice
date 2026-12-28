@@ -191,10 +191,18 @@ action.close: Close
 action.confirm: Confirm
 action.create: Create
 action.delete: Delete
+action.download: Download
 action.edit: Edit
+action.export: Export
+action.filter: Filter
+action.print: Print
+action.reset: Reset
 action.save: Save
+action.search: Search
+action.send: Send
 action.submit: Submit
 action.update: Update
+action.view: View
 actions: actions
 active_clients: 'Active Clients'
 add: add
@@ -372,6 +380,7 @@ client.view.actions.edit: Edit
 client.view.currency: 'Currency:'
 client.view.internal_notes: 'Internal Notes'
 client.view.more_actions: 'More actions'
+client.view.payments.empty: 'No payments recorded for this client yet.'
 client.view.tabs.info: Info
 client.view.tabs.invoices: Invoices
 client.view.tabs.payments: Payments
@@ -436,6 +445,7 @@ company.select.create_button: 'Create Company'
 company.select.create_new: 'Create New Company'
 company.select.create_new_help: 'Set up another workspace to manage a different business'
 company.select.subtitle: 'Select a company to continue'
+company.select.title: 'Select Company'
 company.select.welcome_back: 'Welcome Back %name%'
 contact.email: Email
 contact.firstName: 'First Name'
@@ -583,9 +593,11 @@ dashboard.error.body: "We couldn't load this data, so the numbers here aren't co
 dashboard.error.retry: 'Try again'
 dashboard.error.title: "This didn't load"
 dashboard.hero.currency_breakdown: '{1} in 1 currency|]1,Inf] shown separately, one line per currency'
+dashboard.hero.net_profit: 'Net Profit'
 dashboard.hero.outstanding: Outstanding
 dashboard.hero.overdue: Overdue
 dashboard.hero.this_month: 'This Month'
+dashboard.hero.total_expenses: 'Total Expenses'
 dashboard.hero.total_revenue: 'Total Revenue'
 dashboard.income_received: 'Income Received'
 dashboard.invoice.actions.created: 'Created:'
@@ -616,6 +628,14 @@ dashboard.quote.create: 'Create New Quote'
 dashboard.quote.empty: 'There are no quotes available'
 dashboard.quote.recent: 'Recent Quotes'
 dashboard.quote.view_all: 'View All Quotes'
+dashboard.recent_activity: 'Recent Activity'
+dashboard.revenue: Revenue
+dashboard.stats.clients: Clients
+dashboard.stats.income: Income
+dashboard.stats.invoices: Invoices
+dashboard.stats.outstanding: Outstanding
+dashboard.stats.overdue: Overdue
+dashboard.stats.quotes: Quotes
 dashboard.title: Dashboard
 datagrid.actions: Actions
 datagrid.all: All
@@ -689,6 +709,48 @@ exception.generic.text: 'An unexpected error occurred. Please try again.'
 exception.generic.title: 'Oops, something went wrong'
 exception.not_found.text: 'Sorry, but the page you were trying to view does not exist.'
 exclusive: Exclusive
+expense.action.add: 'Add Expense'
+expense.category.equipment: 'Equipment & Hardware'
+expense.category.marketing: 'Marketing & Advertising'
+expense.category.meals: 'Meals & Entertainment'
+expense.category.office: 'Office Supplies'
+expense.category.other: 'Other Expenses'
+expense.category.professional_fees: 'Professional Fees'
+expense.category.rent: 'Rent & Facilities'
+expense.category.software: 'Software & Subscriptions'
+expense.category.supplies: 'Materials & Supplies'
+expense.category.travel: 'Travel & Transport'
+expense.category.utilities: 'Utilities & Telecom'
+expense.create.title: 'Add Expense'
+expense.delete.confirm: 'Are you sure you want to delete this expense?'
+expense.edit.title: 'Edit Expense'
+expense.filter.all_categories: 'All categories'
+expense.flash.created: 'Expense has been recorded.'
+expense.flash.deleted: 'Expense has been deleted.'
+expense.flash.updated: 'Expense has been updated.'
+expense.form.amount: 'Total Amount (CAD)'
+expense.form.category: Category
+expense.form.date: Date
+expense.form.description: Description
+expense.form.notes: 'Internal Notes'
+expense.form.payment_method: 'Payment Method'
+expense.form.reference: 'Receipt / Reference #'
+expense.form.reference_placeholder: 'e.g. REC-2026-042'
+expense.form.tax_amount: 'Tax Included / Paid'
+expense.form.tax_amount_help: 'Optional: GST/QST/HST paid for bookkeeping tracking.'
+expense.form.vendor: Vendor
+expense.form.vendor_placeholder: 'e.g. Staples, Hydro-Québec'
+expense.index.empty: 'No expenses recorded for this period.'
+expense.index.title: Expenses
+expense.payment_method.bank_transfer: 'Bank Transfer'
+expense.payment_method.card: 'Credit / Debit Card'
+expense.payment_method.cash: Cash
+expense.payment_method.cheque: Cheque
+expense.payment_method.interac: 'Interac e-Transfer'
+expense.payment_method.other: Other
+expense.summary.count: 'Expense Entries'
+expense.summary.tax_paid: 'Taxes Paid (GST/QST/HST)'
+expense.summary.total: 'Total Expenses'
 export.actions: Actions
 export.completed: Completed
 export.download: Download
@@ -851,10 +913,13 @@ installation.user_account.telemetry_help: 'Help us improve SolidInvoice by shari
 invalid_file: 'Invalid File'
 invoice.action.create: 'Create Invoice'
 invoice.action.create_recurring: 'Create Recurring Invoice'
+invoice.action.download_pdf: 'Download PDF'
 invoice.action.edit: 'Edit Invoice'
 invoice.action.pay_now: 'Pay Now'
 invoice.action.pdf: PDF
 invoice.action.print: Print
+invoice.action.record_payment: 'Record Payment'
+invoice.action.send: 'Send by Email'
 invoice.action.view: 'View Invoice'
 invoice.add_payment: 'Add Payment'
 invoice.amount_payable: 'Amount payable'
@@ -940,6 +1005,7 @@ invoice.mark_paid: 'Mark Paid'
 invoice.menu.create: 'Create Invoice'
 invoice.menu.list: 'List Invoices'
 invoice.menu.main: Invoices
+invoice.menu.recurring: 'Recurring Invoices'
 invoice.menu.recurring.create: 'Create Recurring Invoice'
 invoice.menu.recurring.list: 'List Recurring Invoices'
 invoice.menu.recurring.main: 'Recurring Invoices'
@@ -960,8 +1026,16 @@ invoice.number_prefix: No.
 invoice.paid_date: 'Paid Date'
 invoice.payment.capture: 'Do you want to capture a payment for this invoice?'
 invoice.payment.label: Payment
+invoice.payment_terms.custom: 'Custom date'
 invoice.payment_terms.due_help: 'Calculated from the payment terms. Choose Custom to pick your own date.'
+invoice.payment_terms.due_on_receipt: 'Due on receipt'
 invoice.payment_terms.label: 'Payment terms'
+invoice.payment_terms.net_15: 'Net 15 days'
+invoice.payment_terms.net_30: 'Net 30 days'
+invoice.payment_terms.net_45: 'Net 45 days'
+invoice.payment_terms.net_60: 'Net 60 days'
+invoice.payment_terms.net_7: 'Net 7 days'
+invoice.payment_terms.net_90: 'Net 90 days'
 invoice.payment_terms.recurring_help: 'Each invoice this creates is due according to these terms, counted from the day it is issued.'
 invoice.pdf.due_in_days: 'Due in %days% days'
 invoice.pdf.due_today: 'DUE TODAY'
@@ -1180,12 +1254,19 @@ mcp.upgrade.description: 'Your current plan does not include MCP access. Upgrade
 mcp.upgrade.title: 'MCP access not available'
 menu.button.create: Create
 menu.top.api: 'API Tokens'
+menu.top.clients: Clients
 menu.top.custom_fields: 'Custom Fields'
 menu.top.dashboard: Dashboard
+menu.top.expenses: Expenses
 menu.top.integrations: Integrations
+menu.top.invoices: Invoices
 menu.top.logout: Logout
+menu.top.payments: Payments
 menu.top.products: 'Products & Services'
 menu.top.profile: Profile
+menu.top.quotes: Quotes
+menu.top.recurring_invoices: 'Recurring Invoices'
+menu.top.reports: Reports
 menu.top.settings: Settings
 menu.top.system: System
 menu.top.tax: 'Tax Rates'
@@ -1490,6 +1571,7 @@ payment.marketplace.search.clear: 'Clear search'
 payment.marketplace.search.placeholder: 'Search gateways...'
 payment.marketplace.tab.active: Active
 payment.marketplace.tab.marketplace: Marketplace
+payment.menu.list: 'Payment List'
 payment.menu.main: Payments
 payment.menu.methods: 'Payment Methods'
 payment.method.add: 'Add Payment Method'
@@ -1522,6 +1604,24 @@ payment.offline.instructions_heading: 'Payment Instructions'
 payment.offline.manual_verification_notice: 'Manual verification required: payments by Interac e-Transfer, bank transfer, or cash are recorded only after receipt is confirmed.'
 payment.offline.payment_terms: 'Payment Terms'
 payment.offline.recipient_email: 'Interac e-Transfer Email'
+payment.receipt.amount: Amount
+payment.receipt.date: 'Payment Date'
+payment.receipt.description: Description
+payment.receipt.download_pdf: 'Receipt PDF'
+payment.receipt.for_invoice: 'For Invoice #%id%'
+payment.receipt.invalid_csrf: 'Invalid security token. Please try again.'
+payment.receipt.invoice_total: 'Invoice Total'
+payment.receipt.method: 'Payment Method'
+payment.receipt.no_recipients: 'No client contact with a valid email address found to send the receipt.'
+payment.receipt.notes: Notes
+payment.receipt.payment_received: 'Payment Received'
+payment.receipt.reference: Reference
+payment.receipt.remaining_balance: 'Remaining Balance'
+payment.receipt.send_email: 'Send Receipt'
+payment.receipt.send_failed: 'Failed to send receipt email: %error%'
+payment.receipt.sent: 'Payment receipt email has been sent to the customer.'
+payment.receipt.thank_you: 'Thank you for your payment — %company%'
+payment.receipt.title: 'Payment Receipt'
 payment.reference.help: 'Optional reference number for this payment'
 payment.reference.label: Reference
 payment.reference.placeholder: 'e.g. Transaction ID, Check Number'
@@ -1539,6 +1639,16 @@ payment.stats.failed: Failed
 payment.stats.pending: Pending
 payment.stats.this_month: 'This Month'
 payment.stats.total_received: 'Total Received'
+payment.status.authorized: Authorized
+payment.status.cancelled: Cancelled
+payment.status.captured: Received
+payment.status.expired: Expired
+payment.status.failed: Failed
+payment.status.new: New
+payment.status.pending: Pending
+payment.status.refunded: Refunded
+payment.status.suspended: Suspended
+payment.status.unknown: Unknown
 payment_made: 'Payment has been received'
 payment_terms.custom: Custom
 payment_terms.due_on_receipt: 'Due on receipt'
@@ -1559,6 +1669,8 @@ pdf.status: Status
 pdf.yes: 'Yes'
 powered_by: 'Powered By'
 product.action.add: 'Add Product / Service'
+product.action.export_csv: 'Export CSV'
+product.action.import_csv: 'Import CSV'
 product.create.title: 'Add Product / Service'
 product.delete.confirm: 'Delete this product or service?'
 product.edit.title: 'Edit Product / Service'
@@ -1566,14 +1678,40 @@ product.flash.created: 'Product/service created.'
 product.flash.deleted: 'Product/service deleted.'
 product.flash.updated: 'Product/service updated.'
 product.form.active: 'Active (available on invoices & quotes)'
+product.form.category: Category
+product.form.category_placeholder: 'e.g. Services, Apparel'
+product.form.colour: Colour
+product.form.colour_placeholder: 'e.g. Navy Blue, Black'
 product.form.default_tax: 'Primary Tax (e.g. GST / HST)'
 product.form.description: Description
+product.form.image: 'Product Image'
+product.form.image_help: 'PNG, JPEG, or WebP (max 2 MB).'
 product.form.name: Name
 product.form.price: 'Unit Price'
+product.form.purchase_cost: 'Purchase Cost'
+product.form.purchase_cost_help: 'Optional: used to calculate your profit and profit margin.'
+product.form.remove_image: 'Remove current image'
 product.form.secondary_tax: 'Secondary Tax (e.g. QST / PST)'
 product.form.secondary_tax_help: 'Optional second independent tax (for example Québec QST 9.975% alongside GST 5%).'
+product.form.size: Size
+product.form.size_placeholder: 'e.g. S, M, L, 500 ml'
+product.form.sku: SKU
+product.form.sku_placeholder: 'e.g. PROD-001'
+product.form.stock_quantity: 'Stock Quantity'
 product.form.tax_placeholder: 'No tax'
+product.form.track_inventory: 'Track inventory'
+product.form.track_inventory_help: 'Leave unchecked for services or items without stock tracking.'
+product.import.file_label: 'CSV File'
+product.import.help: 'Supported columns: sku, name, category, description, price, purchase_cost, size, colour, track_inventory, stock_quantity, active, default_tax, secondary_tax. Duplicates (matching SKU or name + size + colour) are automatically skipped.'
+product.import.invalid_csrf: 'Invalid security token. Please try again.'
+product.import.missing_file: 'Please select a valid CSV file.'
+product.import.submit: 'Import Catalogue'
+product.import.summary: 'Import complete: %imported% product(s) imported, %skipped% duplicate(s) skipped.'
+product.import.title: 'Import Products from CSV'
+product.import.too_large: 'The CSV file exceeds the maximum size of 5 MB.'
+product.index.cost_margin: 'Cost / Margin'
 product.index.empty: 'No products or services yet. Add reusable items to speed up invoicing.'
+product.index.inventory: Inventory
 product.index.status: Status
 product.index.taxes: 'Default Taxes'
 product.index.title: 'Products & Services'
@@ -1582,6 +1720,8 @@ product.picker.label: 'Select a saved product or service'
 product.picker.placeholder: 'Add saved product / service...'
 product.status.active: Active
 product.status.inactive: Inactive
+product.stock.not_tracked: 'Not tracked'
+product.stock.units: '%count% in stock'
 profile.api.create: 'Create Token'
 profile.api.doc_link: 'API documentation'
 profile.api.doc_notice: 'To view the API documentation, visit the %link% page.'
@@ -1669,6 +1809,7 @@ profile.show.title: 'Profile - %username%'
 profile.show.update_profile: 'Update Profile'
 profile.show.username: Username
 profile.show.yes: 'Yes'
+profile.title: 'My Profile'
 quote.accepted: 'Quote Accepted and invoice created'
 quote.action.create.success: 'Quote created successfully'
 quote.action.create.title: 'Create Quote'
@@ -1818,6 +1959,37 @@ quote.withholding: Withholding
 quote_status_update: 'Quote Status Update'
 quotes: Quotes
 rate: Rate
+report.empty.payments: 'No payments collected for this period.'
+report.export.amount: Amount
+report.export.client: Client
+report.export.csv: 'Export CSV'
+report.export.currency: Currency
+report.export.invoice: Invoice
+report.export.label: Metric
+report.export.pdf: 'Export PDF'
+report.export.section: Section
+report.export.xlsx: 'Export Excel'
+report.filter.apply: Filter
+report.filter.from: From
+report.filter.reset: Reset
+report.filter.to: To
+report.index.title: 'Financial Reports'
+report.metric.expenses: Expenses
+report.metric.expenses_tax: 'Taxes on Expenses'
+report.metric.invoiced: 'Total Invoiced'
+report.metric.net_profit: 'Net Profit'
+report.metric.outstanding: 'Outstanding Balance'
+report.metric.profit_margin: 'Net Margin'
+report.metric.revenue: 'Revenue Collected'
+report.metric.tax_collected: 'Taxes Charged'
+report.pdf.generated: 'Generated on'
+report.pdf.period: Period
+report.section.expenses: Expenses
+report.section.expenses_by_category: 'Expenses by Category'
+report.section.invoices: Invoices
+report.section.payments: 'Payments Received'
+report.section.recent_payments: 'Collected Payments'
+report.section.summary: 'Financial Summary'
 required: Required
 saas.action.back: Back
 saas.action.contact_support: 'Contact Support'
@@ -2012,6 +2184,7 @@ search.searching: Searching...
 search.sort_results: 'Sort results'
 search.supports_operators: 'Supports comparison operators and ranges — see below'
 search.values_syntax: 'Values / Syntax'
+security.login.email: 'Email Address'
 security.login.email_placeholder: your@email.com
 security.login.forgot_password: 'Forgot Password'
 security.login.login: Login
@@ -2022,7 +2195,10 @@ security.login.password: Password
 security.login.password_placeholder: 'Your password'
 security.login.register_now: 'Register Now'
 security.login.remember: 'Keep me logged in'
+security.login.remember_me: 'Remember me'
+security.login.submit: 'Sign in'
 security.login.username: 'Email Address'
+security.logout: 'Sign out'
 security.register.cta: 'Create your free account'
 security.register.email: 'Email Address'
 security.register.features.clients.description: 'Keep all your client information organized in one place'
@@ -2126,6 +2302,8 @@ settings.address.zip: 'Postal Code'
 settings.address.zip_placeholder: 'ZIP / Postal code'
 settings.bcc_address.help: 'Receive a blind carbon copy of every %type% email sent.'
 settings.company.timezone.description: 'Business timezone (default: America/Toronto).'
+settings.email_message.help: 'Optional message displayed at the top of outgoing %type% emails sent to your customers.'
+settings.email_message.placeholder: 'Thank you for your business! Please reach out if you have any questions.'
 settings.email_subject.help: 'Use {id} to include the %type% number. Example: "New %type% - #{id}"'
 settings.email_subject.placeholder: 'New %type% - #{id}'
 settings.logo.help: 'Recommended: Square image, at least 200x200px. PNG or JPG format.'
@@ -2172,8 +2350,10 @@ settings.page.domain.dns_value: 'Value / Target'
 settings.page.domain.subtitle: 'Serve SolidInvoice from your own domain (e.g. invoices.yourcompany.com) instead of the default URL.'
 settings.page.domain.title: Domain
 settings.page.email.bcc: 'BCC Email Address'
+settings.page.email.delivery.secrets_note: 'Passwords and API keys are encrypted at rest and masked for security. Leave the password field blank when saving changes to keep your stored credential.'
 settings.page.email.delivery.subtitle: 'Choose and configure your email delivery service.'
 settings.page.email.delivery.title: 'Email Delivery'
+settings.page.email.message: 'Default Email Message'
 settings.page.email.notifications: 'Email Notifications'
 settings.page.email.sender.from_address: 'From Email Address'
 settings.page.email.sender.from_address_help: 'Replies will be sent to this address.'
@@ -2183,6 +2363,14 @@ settings.page.email.sender.from_name_placeholder: 'Your Company Name'
 settings.page.email.sender.subtitle: 'Configure how your emails appear to recipients.'
 settings.page.email.sender.title: 'Sender Information'
 settings.page.email.subject: 'Email Subject Line'
+settings.page.email.test.failed: 'Failed to send test email: %error%'
+settings.page.email.test.invalid_csrf: 'Invalid security token. Please try again.'
+settings.page.email.test.invalid_recipient: 'Please enter a valid email address.'
+settings.page.email.test.recipient: 'Recipient Email Address'
+settings.page.email.test.sent: 'Test email sent successfully to %email%.'
+settings.page.email.test.submit: 'Send Test Email'
+settings.page.email.test.subtitle: "Send a test email to any address using this company's configured sender identity and mail provider."
+settings.page.email.test.title: 'Test Email Configuration'
 settings.page.general.title: 'General Settings'
 settings.page.numbering.example: 'Example:'
 settings.page.numbering.prefix: 'ID Prefix'
@@ -2218,6 +2406,7 @@ settings.page.tab.system: Company
 settings.save: Save
 settings.saved.success: 'Settings saved successfully!'
 settings.tax.exempt.description: 'Enable if your business is not registered for GST/HST/QST (small supplier / tax-exempt).'
+settings.title: Settings
 settings.upgrade.activate: 'Activate subscription'
 settings.upgrade.activate_tooltip: 'Activate your subscription to unlock this feature'
 settings.upgrade.label: 'Upgrade plan'
@@ -2232,6 +2421,7 @@ status.authorized: Authorized
 status.cancelled: Cancelled
 status.captured: Captured
 status.complete: Complete
+status.completed: Completed
 status.credit: Credit
 status.declined: Declined
 status.draft: Draft
@@ -2244,6 +2434,7 @@ status.paid: Paid
 status.paused: Paused
 status.pending: Pending
 status.refunded: Refunded
+status.sent: Sent
 status.suspended: Suspended
 status.unknown: Unknown
 success: Success

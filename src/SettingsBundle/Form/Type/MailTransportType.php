@@ -16,10 +16,13 @@ namespace SolidInvoice\SettingsBundle\Form\Type;
 use const JSON_THROW_ON_ERROR;
 use JsonException;
 use SolidInvoice\MailerBundle\Configurator\ConfiguratorInterface;
+use SolidInvoice\MailerBundle\Security\MailerCredentialProtector;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\UX\StimulusBundle\Helper\StimulusHelper;
@@ -43,7 +46,8 @@ final class MailTransportType extends AbstractType
      */
     public function __construct(
         private readonly iterable $transports,
-        private readonly StimulusHelper $stimulusHelper
+        private readonly StimulusHelper $stimulusHelper,
+        private readonly ?MailerCredentialProtector $credentialProtector = null,
     ) {
     }
 
@@ -69,11 +73,18 @@ final class MailTransportType extends AbstractType
             ]
         );
 
+        $existingState = [
+            'provider' => null,
+            'config' => [],
+        ];
+
         $currentProvider = null;
 
         if (isset($options['data']) && is_string($options['data']) && json_validate($options['data'])) {
             $mailSettings = json_decode($options['data'], true, 512, JSON_THROW_ON_ERROR);
-            $currentProvider = $mailSettings['provider'];
+            $currentProvider = $mailSettings['provider'] ?? null;
+            $existingState['provider'] = is_string($currentProvider) ? $currentProvider : null;
+            $existingState['config'] = is_array($mailSettings['config'] ?? null) ? $mailSettings['config'] : [];
         }
 
         foreach ($transports as $transport) {
@@ -91,7 +102,44 @@ final class MailTransportType extends AbstractType
             );
         }
 
-        $builder->addModelTransformer(new class() implements DataTransformerInterface {
+        $protector = $this->credentialProtector;
+        $stateHolder = (object) $existingState;
+
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event) use ($stateHolder): void {
+            $submitted = $event->getData();
+            if (! is_array($submitted)) {
+                return;
+            }
+
+            $submittedProvider = $submitted['provider'] ?? null;
+            if (! is_string($submittedProvider) || $submittedProvider !== $stateHolder->provider) {
+                return;
+            }
+
+            $sanitizedProvider = str_replace(' ', '-', $submittedProvider);
+            if (! isset($submitted[$sanitizedProvider]) || ! is_array($submitted[$sanitizedProvider])) {
+                return;
+            }
+
+            foreach (MailerCredentialProtector::SECRET_KEYS as $secretKey) {
+                $submittedSecret = $submitted[$sanitizedProvider][$secretKey] ?? null;
+                $existingSecret = $stateHolder->config[$secretKey] ?? null;
+
+                if (($submittedSecret === null || $submittedSecret === '') && is_string($existingSecret) && $existingSecret !== '') {
+                    $submitted[$sanitizedProvider][$secretKey] = $existingSecret;
+                }
+            }
+
+            $event->setData($submitted);
+        });
+
+        $builder->addModelTransformer(new class($protector, $stateHolder) implements DataTransformerInterface {
+            public function __construct(
+                private readonly ?MailerCredentialProtector $protector,
+                private readonly object $stateHolder,
+            ) {
+            }
+
             /** @return array<string, mixed>|null */
             public function transform(mixed $value): ?array
             {
@@ -100,10 +148,19 @@ final class MailTransportType extends AbstractType
                 }
 
                 $data = json_decode($value, true, 512, JSON_THROW_ON_ERROR);
+                $provider = $data['provider'] ?? null;
+                $config = is_array($data['config'] ?? null) ? $data['config'] : [];
+
+                $this->stateHolder->provider = is_string($provider) ? $provider : null;
+                $this->stateHolder->config = $config;
+
+                if ($this->protector instanceof MailerCredentialProtector) {
+                    $config = $this->protector->maskConfigForForm($config);
+                }
 
                 return [
-                    'provider' => $data['provider'] ?? null,
-                    str_replace(' ', '-', (string) $data['provider']) => $data['config'] ?? [],
+                    'provider' => $provider,
+                    str_replace(' ', '-', (string) $provider) => $config,
                 ];
             }
 
@@ -119,7 +176,12 @@ final class MailTransportType extends AbstractType
                     return null;
                 }
 
-                return json_encode(['provider' => $value['provider'], 'config' => $value[str_replace(' ', '-', (string) $provider)]], JSON_THROW_ON_ERROR);
+                $config = $value[str_replace(' ', '-', (string) $provider)] ?? [];
+                if (is_array($config) && $this->protector instanceof MailerCredentialProtector) {
+                    $config = $this->protector->encryptConfig($config);
+                }
+
+                return json_encode(['provider' => $value['provider'], 'config' => $config], JSON_THROW_ON_ERROR);
             }
         });
     }

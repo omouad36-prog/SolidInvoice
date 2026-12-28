@@ -13,17 +13,24 @@ declare(strict_types=1);
 
 namespace SolidInvoice\CoreBundle\Action\Product;
 
+use InvalidArgumentException;
+use SolidInvoice\CoreBundle\Company\CompanySelector;
 use SolidInvoice\CoreBundle\Entity\Product;
 use SolidInvoice\CoreBundle\Form\Type\ProductType;
 use SolidInvoice\CoreBundle\Repository\ProductRepository;
+use SolidInvoice\CoreBundle\Service\ProductImageStorage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Uid\Ulid;
 
 final class Create extends AbstractController
 {
     public function __construct(
         private readonly ProductRepository $productRepository,
+        private readonly ProductImageStorage $imageStorage,
+        private readonly CompanySelector $companySelector,
     ) {
     }
 
@@ -34,6 +41,22 @@ final class Create extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $imageFile = $form->get('imageFile')->getData();
+            $companyId = $this->companySelector->getCompany();
+            if ($imageFile instanceof UploadedFile && $companyId instanceof Ulid) {
+                try {
+                    $product->setImagePath($this->imageStorage->store($imageFile, $companyId));
+                } catch (InvalidArgumentException $e) {
+                    $this->addFlash('danger', $e->getMessage());
+
+                    return $this->render('@SolidInvoiceCore/Product/form.html.twig', [
+                        'form' => $form,
+                        'is_edit' => false,
+                        'product' => $product,
+                    ]);
+                }
+            }
+
             $this->productRepository->save($product);
             $this->addFlash('success', 'product.flash.created');
 

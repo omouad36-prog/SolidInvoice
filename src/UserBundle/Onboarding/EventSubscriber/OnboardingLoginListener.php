@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace SolidInvoice\UserBundle\Onboarding\EventSubscriber;
 
+use SolidInvoice\CoreBundle\Security\PlatformOwnerChecker;
 use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Onboarding\Manager\OnboardingManager;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -26,6 +27,7 @@ use function count;
  *
  * IMPORTANT: Users invited to join an existing company should NOT go through onboarding.
  * Those users already have a company assigned during registration.
+ * Independent platform-owner accounts without a customer company go directly to /platform/access.
  *
  * This listener runs only once per login, avoiding the performance overhead of checking
  * onboarding status on every request.
@@ -35,6 +37,7 @@ final readonly class OnboardingLoginListener implements EventSubscriberInterface
     public function __construct(
         private OnboardingManager $onboardingManager,
         private RouterInterface $router,
+        private ?PlatformOwnerChecker $platformOwnerChecker = null,
     ) {
     }
 
@@ -51,6 +54,13 @@ final readonly class OnboardingLoginListener implements EventSubscriberInterface
 
         // Only handle User entities
         if (! $user instanceof User) {
+            return;
+        }
+
+        // Independent platform-owner admin accounts without customer companies go straight to platform administration
+        if (count($user->getCompanies()) === 0 && $this->platformOwnerChecker?->isPlatformOwner($user) === true) {
+            $event->setResponse(new RedirectResponse($this->router->generate('_platform_access_index')));
+
             return;
         }
 

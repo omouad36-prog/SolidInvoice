@@ -1,0 +1,121 @@
+{#
+ # This file is part of SolidInvoice package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('fr') }}">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 9.5pt; color: #1e293b; line-height: 1.45; }
+        h1 { font-size: 18pt; margin: 0 0 4px 0; color: #0f172a; }
+        h2 { font-size: 12pt; margin: 18px 0 8px 0; color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+        .meta { color: #64748b; font-size: 9pt; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+        th, td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; }
+        th { background-color: #f8fafc; font-size: 8.5pt; color: #475569; }
+        .text-right { text-align: right; }
+        .summary-grid td { width: 50%; }
+        .bold { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>{{ 'report.index.title'|trans }} — {{ company_name() }}</h1>
+    <div class="meta">
+        {{ 'report.pdf.generated'|trans }}: {{ generated_at|ca_date('medium') }}
+        {% if report.from or report.to %}
+            · {{ 'report.pdf.period'|trans }}:
+            {{ report.from ? report.from|ca_date('medium') : '…' }} – {{ report.to ? report.to|ca_date('medium') : '…' }}
+        {% endif %}
+    </div>
+
+    <h2>{{ 'report.section.summary'|trans }}</h2>
+    <table class="summary-grid">
+        <tbody>
+            <tr><td>{{ 'report.metric.revenue'|trans }}</td><td class="text-right bold">{{ report.revenue|formatCurrency(report.currency) }}</td></tr>
+            <tr><td>{{ 'report.metric.invoiced'|trans }}</td><td class="text-right">{{ report.invoiced|formatCurrency(report.currency) }}</td></tr>
+            <tr><td>{{ 'report.metric.outstanding'|trans }}</td><td class="text-right">{{ report.outstanding|formatCurrency(report.currency) }}</td></tr>
+            <tr><td>{{ 'report.metric.tax_collected'|trans }}</td><td class="text-right">{{ report.tax_collected|formatCurrency(report.currency) }}</td></tr>
+            <tr><td>{{ 'report.metric.expenses'|trans }}</td><td class="text-right">{{ report.expenses_total|formatCurrency(report.currency) }}</td></tr>
+            <tr><td>{{ 'report.metric.expenses_tax'|trans }}</td><td class="text-right">{{ report.expenses_tax|formatCurrency(report.currency) }}</td></tr>
+            <tr><td class="bold">{{ 'report.metric.net_profit'|trans }}</td><td class="text-right bold">{{ report.net_profit|formatCurrency(report.currency) }}</td></tr>
+        </tbody>
+    </table>
+
+    {% if report.expenses_by_category is not empty %}
+        <h2>{{ 'report.section.expenses_by_category'|trans }}</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'expense.form.category'|trans }}</th>
+                    <th class="text-right">{{ 'report.export.amount'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for labelKey, amount in report.expenses_by_category %}
+                    <tr>
+                        <td>{{ labelKey|trans }}</td>
+                        <td class="text-right">{{ amount|formatCurrency(report.currency) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if report.payments is not empty %}
+        <h2>{{ 'report.section.payments'|trans }}</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'expense.form.date'|trans }}</th>
+                    <th>{{ 'report.export.invoice'|trans }}</th>
+                    <th>{{ 'report.export.client'|trans }}</th>
+                    <th>{{ 'expense.form.payment_method'|trans }}</th>
+                    <th class="text-right">{{ 'report.export.amount'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in report.payments %}
+                    <tr>
+                        <td>{{ (payment.completed ?? payment.created)|ca_date('medium') }}</td>
+                        <td>{{ payment.invoice ? payment.invoice.invoiceId : '—' }}</td>
+                        <td>{{ payment.client ? payment.client.name : '—' }}</td>
+                        <td>{{ payment.method ? payment.method.name : '—' }}</td>
+                        <td class="text-right">{{ payment.totalAmount|formatCurrency(report.currency) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if report.expenses is not empty %}
+        <h2>{{ 'report.section.expenses'|trans }}</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>{{ 'expense.form.date'|trans }}</th>
+                    <th>{{ 'expense.form.description'|trans }}</th>
+                    <th>{{ 'expense.form.vendor'|trans }}</th>
+                    <th>{{ 'expense.form.category'|trans }}</th>
+                    <th class="text-right">{{ 'expense.form.amount'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in report.expenses %}
+                    <tr>
+                        <td>{{ expense.expenseDate|ca_date('medium') }}</td>
+                        <td>{{ expense.description }}</td>
+                        <td>{{ expense.vendor|default('—') }}</td>
+                        <td>{{ expense.categoryLabelKey|trans }}</td>
+                        <td class="text-right">{{ expense.amount|formatCurrency(report.currency) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</body>
+</html>

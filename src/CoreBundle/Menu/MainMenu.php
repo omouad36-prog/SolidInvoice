@@ -29,6 +29,36 @@ class MainMenu
     ) {
     }
 
+    #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_PRODUCT->value)]
+    public function productsSidebar(ItemInterface $menu): void
+    {
+        self::products($menu);
+    }
+
+    #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_EXPENSE->value)]
+    public function expensesSidebar(ItemInterface $menu): void
+    {
+        $menu->addChild(
+            'menu.top.expenses',
+            [
+                'route' => '_expenses_index',
+                'extras' => ['icon' => 'receipt-2'],
+            ],
+        );
+    }
+
+    #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_REPORT->value)]
+    public function reportsSidebar(ItemInterface $menu): void
+    {
+        $menu->addChild(
+            'menu.top.reports',
+            [
+                'route' => '_reports_index',
+                'extras' => ['icon' => 'chart-bar'],
+            ],
+        );
+    }
+
     #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_SYSTEM->value)]
     public function sidebar(ItemInterface $menu): void
     {
@@ -41,7 +71,6 @@ class MainMenu
             ],
         );
 
-        self::products($section);
         self::integrations($section);
         self::tax($section);
         self::api($section);

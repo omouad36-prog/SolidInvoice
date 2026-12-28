@@ -20,11 +20,14 @@ use SolidInvoice\TaxBundle\Entity\Tax;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\FileType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\MoneyType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Image;
 use Throwable;
 
 /**
@@ -46,6 +49,16 @@ final class ProductType extends AbstractType
                 'label' => 'product.form.name',
                 'required' => true,
             ])
+            ->add('sku', TextType::class, [
+                'label' => 'product.form.sku',
+                'required' => false,
+                'attr' => ['placeholder' => 'product.form.sku_placeholder'],
+            ])
+            ->add('category', TextType::class, [
+                'label' => 'product.form.category',
+                'required' => false,
+                'attr' => ['placeholder' => 'product.form.category_placeholder'],
+            ])
             ->add('description', TextareaType::class, [
                 'label' => 'product.form.description',
                 'required' => false,
@@ -55,6 +68,44 @@ final class ProductType extends AbstractType
                 'label' => 'product.form.price',
                 'currency' => $currency,
                 'required' => true,
+            ])
+            ->add('purchaseCost', MoneyType::class, [
+                'label' => 'product.form.purchase_cost',
+                'help' => 'product.form.purchase_cost_help',
+                'currency' => $currency,
+                'required' => false,
+            ])
+            ->add('size', TextType::class, [
+                'label' => 'product.form.size',
+                'required' => false,
+                'attr' => ['placeholder' => 'product.form.size_placeholder'],
+            ])
+            ->add('colour', TextType::class, [
+                'label' => 'product.form.colour',
+                'required' => false,
+                'attr' => ['placeholder' => 'product.form.colour_placeholder'],
+            ])
+            ->add('imageFile', FileType::class, [
+                'label' => 'product.form.image',
+                'help' => 'product.form.image_help',
+                'mapped' => false,
+                'required' => false,
+                'constraints' => [
+                    new Image(
+                        maxSize: '2M',
+                        mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+                    ),
+                ],
+            ])
+            ->add('trackInventory', CheckboxType::class, [
+                'label' => 'product.form.track_inventory',
+                'help' => 'product.form.track_inventory_help',
+                'required' => false,
+            ])
+            ->add('stockQuantity', IntegerType::class, [
+                'label' => 'product.form.stock_quantity',
+                'required' => false,
+                'attr' => ['min' => 0],
             ])
             ->add('defaultTax', EntityType::class, [
                 'class' => Tax::class,

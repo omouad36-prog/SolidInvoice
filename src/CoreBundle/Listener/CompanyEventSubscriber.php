@@ -17,6 +17,7 @@ use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use SolidInvoice\CoreBundle\Company\CompanySelector;
 use SolidInvoice\CoreBundle\Company\ResolvedHost;
 use SolidInvoice\CoreBundle\Entity\Company;
+use SolidInvoice\CoreBundle\Security\PlatformOwnerChecker;
 use SolidInvoice\UserBundle\Entity\User;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -43,6 +44,7 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
         private CompanySelector $companySelector,
         private Security $security,
         private ?string $installed = null,
+        private ?PlatformOwnerChecker $platformOwnerChecker = null,
     ) {
     }
 
@@ -109,7 +111,10 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
                 if (! $belongsToCompany) {
                     $session->remove('company');
                     if (! $this->isOnCompanySelectionRoute($request)) {
-                        $event->setResponse(new RedirectResponse($this->router->generate('_select_company')));
+                        $targetRoute = (count($user->getCompanies()) === 0 && $this->platformOwnerChecker?->isPlatformOwner($user) === true)
+                            ? '_platform_access_index'
+                            : '_select_company';
+                        $event->setResponse(new RedirectResponse($this->router->generate($targetRoute)));
                         $event->stopPropagation();
                     }
 
@@ -122,6 +127,13 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
             }
         } elseif (! $this->isOnCompanySelectionRoute($request) && ($user = $this->security->getUser()) instanceof UserInterface) {
             assert($user instanceof User);
+
+            if (count($user->getCompanies()) === 0 && $this->platformOwnerChecker?->isPlatformOwner($user) === true) {
+                $event->setResponse(new RedirectResponse($this->router->generate('_platform_access_index')));
+                $event->stopPropagation();
+
+                return;
+            }
 
             if (count($user->getCompanies()) === 1) {
                 $this->companySelector->switchCompany($user->getCompanies()->first()->getId());

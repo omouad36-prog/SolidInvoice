@@ -52,6 +52,42 @@ class ProductRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    public function findDuplicate(?string $sku, string $name, ?string $size = null, ?string $colour = null): ?Product
+    {
+        if ($sku !== null && trim($sku) !== '') {
+            $bySku = $this->createQueryBuilder('p')
+                ->where('LOWER(p.sku) = :sku')
+                ->setParameter('sku', mb_strtolower(trim($sku)))
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getOneOrNullResult();
+            if ($bySku instanceof Product) {
+                return $bySku;
+            }
+        }
+
+        $qb = $this->createQueryBuilder('p')
+            ->where('LOWER(p.name) = :name')
+            ->setParameter('name', mb_strtolower(trim($name)))
+            ->setMaxResults(1);
+
+        if ($size !== null && trim($size) !== '') {
+            $qb->andWhere('LOWER(p.size) = :size')->setParameter('size', mb_strtolower(trim($size)));
+        } else {
+            $qb->andWhere('p.size IS NULL OR p.size = \'\'');
+        }
+
+        if ($colour !== null && trim($colour) !== '') {
+            $qb->andWhere('LOWER(p.colour) = :colour')->setParameter('colour', mb_strtolower(trim($colour)));
+        } else {
+            $qb->andWhere('p.colour IS NULL OR p.colour = \'\'');
+        }
+
+        $match = $qb->getQuery()->getOneOrNullResult();
+
+        return $match instanceof Product ? $match : null;
+    }
+
     public function save(Product $product): void
     {
         $em = $this->getEntityManager();

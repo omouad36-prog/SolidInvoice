@@ -43,8 +43,14 @@
         <row>
             <columns>
                 <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
-                    {{ 'quote.info'|trans({'%company%': setting('system/company/company_name'), '%created%': quote.created|date}, 'email') }}
+                    {{ 'quote.info'|trans({'%company%': setting('system/company/company_name'), '%created%': quote.created|ca_date('medium')}, 'email') }}
                 </p>
+                {% set customEmailMessage = setting('quote/email_message') %}
+                {% if customEmailMessage is not empty %}
+                    <p style="color: #334155; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
+                        {{ customEmailMessage|nl2br }}
+                    </p>
+                {% endif %}
             </columns>
         </row>
     {% endapply %}
@@ -54,11 +60,11 @@
     {# Quote details section #}
     {{ email.info_row('quote.number'|trans({}, 'email'), quote.quoteId) }}
     {{ email.spacer('xs') }}
-    {{ email.info_row('quote.created'|trans({}, 'email'), quote.created|date) }}
+    {{ email.info_row('quote.created'|trans({}, 'email'), quote.created|ca_date('medium')) }}
 
     {% if quote.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('quote.expires'|trans({}, 'email'), quote.due|date) }}
+        {{ email.info_row('quote.expires'|trans({}, 'email'), quote.due|ca_date('medium')) }}
     {% endif %}
 
     {{ email.divider('md') }}

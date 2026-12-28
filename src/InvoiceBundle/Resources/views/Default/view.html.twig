@@ -28,7 +28,7 @@
                     {% if invoice.due is not empty %}
                         <span class="doc-view-meta-item">
                             {{ ux_icon('tabler:calendar', {width: 14, height: 14}) }}
-                            {{ 'invoice.due_date'|trans }}: {{ invoice.due|date('M d, Y') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}
+                            {{ 'invoice.due_date'|trans }}: {{ invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}
                         </span>
                     {% endif %}
                 </div>
@@ -472,18 +472,18 @@
                         {% endif %}
                         <div class="summary-item">
                             <span class="summary-label">{{ 'invoice.date'|trans }}</span>
-                            <span class="summary-value">{{ invoice.invoiceDate|date('M d, Y') }}</span>
+                            <span class="summary-value">{{ invoice.invoiceDate|ca_date('medium') }}</span>
                         </div>
                         {% if invoice.due is not empty %}
                             <div class="summary-item {{ invoice.status == enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Overdue ? 'summary-item-overdue' : '' }}">
                                 <span class="summary-label">{{ 'invoice.due_date'|trans }}</span>
-                                <span class="summary-value">{{ invoice.due|date('M d, Y') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</span>
+                                <span class="summary-value">{{ invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</span>
                             </div>
                         {% endif %}
                         {% if invoice.paidDate is not empty %}
                             <div class="summary-item summary-item-paid">
                                 <span class="summary-label">{{ 'invoice.paid_date'|trans }}</span>
-                                <span class="summary-value">{{ invoice.paidDate|date('M d, Y') }}</span>
+                                <span class="summary-value">{{ invoice.paidDate|ca_date('medium') }}</span>
                             </div>
                         {% endif %}
                     </div>
@@ -517,12 +517,25 @@
                                         {% if payment.completed is not empty %}
                                             <div class="payment-date">
                                                 {{ ux_icon('tabler:calendar', {width: 14, height: 14}) }}
-                                                {{ payment.completed|date('M d, Y') }}
+                                                {{ payment.completed|ca_date('medium') }}
                                             </div>
                                         {% endif %}
                                         {% if payment.message is not empty %}
                                             <div class="payment-message">{{ payment.message }}</div>
                                         {% endif %}
+                                        <div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
+                                            <a href="{{ path('_payments_receipt_pdf', {'id': payment.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                                {{ ux_icon('tabler:file-type-pdf', {width: 14, height: 14}) }}
+                                                {{ 'payment.receipt.download_pdf'|trans }}
+                                            </a>
+                                            <form method="post" action="{{ path('_payments_send_receipt', {'id': payment.id}) }}" class="d-inline">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('send_payment_receipt_' ~ payment.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                    {{ ux_icon('tabler:mail-forward', {width: 14, height: 14}) }}
+                                                    {{ 'payment.receipt.send_email'|trans }}
+                                                </button>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
                             {% endfor %}

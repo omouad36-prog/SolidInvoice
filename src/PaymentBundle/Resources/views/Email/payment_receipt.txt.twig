@@ -1,0 +1,24 @@
+{% set paymentCurrency = invoice ? invoice.currency : payment.currencyCode %}
+{% set paymentDate = payment.completed ?? payment.created %}
+{{ 'payment_receipt.intro'|trans({'%company%': setting('system/company/company_name'), '%amount%': payment.totalAmount|formatCurrency(paymentCurrency)}, 'email') }}
+
+{% if invoice %}
+{{ 'payment_receipt.invoice_number'|trans({}, 'email') }}: {{ invoice.invoiceId }}
+{% endif %}
+{{ 'payment_receipt.date'|trans({}, 'email') }}: {{ paymentDate|ca_date('medium') }}
+{% if payment.method %}
+{{ 'payment_receipt.method'|trans({}, 'email') }}: {{ payment.method.name }}
+{% endif %}
+{% if payment.reference %}
+{{ 'payment_receipt.reference'|trans({}, 'email') }}: {{ payment.reference }}
+{% endif %}
+{{ 'payment_receipt.amount_paid'|trans({}, 'email') }}: {{ payment.totalAmount|formatCurrency(paymentCurrency) }}
+{% if invoice %}
+{{ 'payment_receipt.invoice_total'|trans({}, 'email') }}: {{ invoice.total|formatCurrency(paymentCurrency) }}
+{{ 'payment_receipt.balance_due'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(paymentCurrency) }}
+{% endif %}
+{% if payment.notes %}
+
+{{ 'payment_receipt.notes'|trans({}, 'email') }}:
+{{ payment.notes }}
+{% endif %}

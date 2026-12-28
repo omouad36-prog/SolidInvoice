@@ -18,6 +18,7 @@ use SolidInvoice\SettingsBundle\Config\ProviderInterface;
 use SolidInvoice\SettingsBundle\DTO\Config;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 
 final class ConfigProvider implements ProviderInterface
@@ -31,6 +32,7 @@ final class ConfigProvider implements ProviderInterface
             new Config('quote/watermark', '1', 'Display a watermark on the quote with the status', CheckboxType::class),
             new Config('quote/bcc_address', null, 'Send BCC copy of quote to this address', EmailType::class),
             new Config('quote/email_subject', 'New Quotation - #{id}', 'To include the id of the quote in the subject, add the placeholder {id} where you want the id', TextType::class),
+            new Config('quote/email_message', null, 'Optional message included at the top of outgoing quote emails', TextareaType::class, ['required' => false, 'attr' => ['rows' => 3]]),
             new Config('quote/id_generation/strategy', 'auto_increment', '', BillingIdConfigurationType::class),
             new Config('quote/id_generation/id_prefix', '', 'Example: QUOT-', TextType::class),
             new Config('quote/id_generation/id_suffix', '', 'Example: -QUOT', TextType::class),

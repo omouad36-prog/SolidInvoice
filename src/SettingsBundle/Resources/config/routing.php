@@ -17,12 +17,18 @@ use SolidInvoice\SettingsBundle\Action\CustomField\EditAction as CustomFieldEdit
 use SolidInvoice\SettingsBundle\Action\CustomField\IndexAction as CustomFieldIndexAction;
 use SolidInvoice\SettingsBundle\Action\CustomField\ReorderAction as CustomFieldReorderAction;
 use SolidInvoice\SettingsBundle\Action\Index;
+use SolidInvoice\SettingsBundle\Action\SendTestEmail;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_settings', '/settings')
         ->controller(Index::class);
+
+    $routingConfigurator
+        ->add('_settings_email_test', '/settings/email/test')
+        ->controller(SendTestEmail::class)
+        ->methods(['POST']);
 
     $routingConfigurator
         ->add('_settings_custom_fields', '/settings/custom-fields')

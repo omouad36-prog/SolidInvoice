@@ -129,4 +129,46 @@
             </div>
         </div>
     </div>
+
+    {% if totalExpenses is defined and netProfit is defined %}
+        {% import '@SolidInvoiceDashboard/money.html.twig' as money %}
+        <div class="row row-cards mt-3">
+            <div class="col-md-6">
+                <div class="card card-sm">
+                    <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="avatar bg-red-lt text-red">
+                                {{ ux_icon('tabler:receipt-2', {width: 20, height: 20}) }}
+                            </span>
+                            <div>
+                                <div class="text-secondary small">{{ 'dashboard.hero.total_expenses'|trans }}</div>
+                                <div class="h3 mb-0 font-monospace">{{ money.money(totalExpenses, defaultCurrency, ['total']) }}</div>
+                            </div>
+                        </div>
+                        <a href="{{ path('_expenses_index') }}" class="btn btn-sm btn-outline-secondary text-nowrap">
+                            {{ 'menu.top.expenses'|trans }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card card-sm">
+                    <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="avatar {{ netProfit.isNegative ? 'bg-red-lt text-red' : 'bg-green-lt text-green' }}">
+                                {{ ux_icon('tabler:chart-bar', {width: 20, height: 20}) }}
+                            </span>
+                            <div>
+                                <div class="text-secondary small">{{ 'dashboard.hero.net_profit'|trans }}</div>
+                                <div class="h3 mb-0 font-monospace">{{ money.money(netProfit, defaultCurrency, ['total']) }}</div>
+                            </div>
+                        </div>
+                        <a href="{{ path('_reports_index') }}" class="btn btn-sm btn-outline-primary text-nowrap">
+                            {{ 'menu.top.reports'|trans }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
 </div>

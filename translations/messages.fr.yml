@@ -380,6 +380,7 @@ client.view.actions.edit: 'Modifier le client'
 client.view.currency: 'Devise :'
 client.view.internal_notes: 'Notes internes'
 client.view.more_actions: "Plus d'actions"
+client.view.payments.empty: 'Aucun paiement enregistré pour ce client.'
 client.view.tabs.info: Infos
 client.view.tabs.invoices: Factures
 client.view.tabs.payments: Paiements
@@ -592,9 +593,11 @@ dashboard.error.body: "Nous n'avons pas pu charger ces données; les chiffres af
 dashboard.error.retry: Réessayer
 dashboard.error.title: 'Échec du chargement'
 dashboard.hero.currency_breakdown: '{1} dans 1 devise|]1,Inf] affiché séparément, une ligne par devise'
+dashboard.hero.net_profit: 'Bénéfice net'
 dashboard.hero.outstanding: Impayé
 dashboard.hero.overdue: 'En retard'
 dashboard.hero.this_month: 'Ce mois-ci'
+dashboard.hero.total_expenses: 'Dépenses totales'
 dashboard.hero.total_revenue: 'Revenus totaux'
 dashboard.income_received: 'Revenus reçus'
 dashboard.invoice.actions.created: 'Créée le :'
@@ -706,6 +709,48 @@ exception.generic.text: 'Une erreur inattendue est survenue. Veuillez réessayer
 exception.generic.title: 'Oups, une erreur est survenue'
 exception.not_found.text: "Désolé, la page que vous tentez de consulter n'existe pas."
 exclusive: Excluse
+expense.action.add: 'Ajouter une dépense'
+expense.category.equipment: 'Équipement et matériel'
+expense.category.marketing: 'Marketing et publicité'
+expense.category.meals: 'Repas et représentation'
+expense.category.office: 'Fournitures de bureau'
+expense.category.other: 'Autres dépenses'
+expense.category.professional_fees: 'Honoraires professionnels'
+expense.category.rent: 'Loyer et locaux'
+expense.category.software: 'Logiciels et abonnements'
+expense.category.supplies: 'Matériaux et stock'
+expense.category.travel: 'Déplacements et transport'
+expense.category.utilities: 'Services publics et télécoms'
+expense.create.title: 'Ajouter une dépense'
+expense.delete.confirm: 'Voulez-vous vraiment supprimer cette dépense ?'
+expense.edit.title: 'Modifier la dépense'
+expense.filter.all_categories: 'Toutes les catégories'
+expense.flash.created: 'La dépense a été enregistrée.'
+expense.flash.deleted: 'La dépense a été supprimée.'
+expense.flash.updated: 'La dépense a été mise à jour.'
+expense.form.amount: 'Montant total (CAD)'
+expense.form.category: Catégorie
+expense.form.date: Date
+expense.form.description: Description
+expense.form.notes: 'Notes internes'
+expense.form.payment_method: 'Mode de paiement'
+expense.form.reference: 'Numéro de reçu / référence'
+expense.form.reference_placeholder: 'ex. REC-2026-042'
+expense.form.tax_amount: 'Taxes incluses / payées'
+expense.form.tax_amount_help: 'Optionnel : montant de TPS/TVQ/TVH payé pour le suivi comptable.'
+expense.form.vendor: Fournisseur
+expense.form.vendor_placeholder: 'ex. Hydro-Québec, Bureau en Gros'
+expense.index.empty: 'Aucune dépense enregistrée pour cette période.'
+expense.index.title: Dépenses
+expense.payment_method.bank_transfer: 'Virement bancaire'
+expense.payment_method.card: 'Carte de crédit / débit'
+expense.payment_method.cash: 'Argent comptant'
+expense.payment_method.cheque: Chèque
+expense.payment_method.interac: 'Virement Interac'
+expense.payment_method.other: Autre
+expense.summary.count: 'Nombre de dépenses'
+expense.summary.tax_paid: 'Taxes payées (TPS/TVQ/TVH)'
+expense.summary.total: 'Total des dépenses'
 export.actions: Actions
 export.completed: Terminée
 export.download: Télécharger
@@ -1212,6 +1257,7 @@ menu.top.api: API
 menu.top.clients: Clients
 menu.top.custom_fields: 'Champs personnalisés'
 menu.top.dashboard: 'Tableau de bord'
+menu.top.expenses: Dépenses
 menu.top.integrations: Notifications
 menu.top.invoices: Factures
 menu.top.logout: Déconnexion
@@ -1220,6 +1266,7 @@ menu.top.products: 'Produits et services'
 menu.top.profile: Profil
 menu.top.quotes: Devis
 menu.top.recurring_invoices: 'Factures récurrentes'
+menu.top.reports: Rapports
 menu.top.settings: Paramètres
 menu.top.system: Système
 menu.top.tax: Taxes
@@ -1557,6 +1604,24 @@ payment.offline.instructions_heading: 'Instructions de paiement'
 payment.offline.manual_verification_notice: 'Vérification manuelle requise : les paiements par Virement Interac, virement bancaire ou en espèces sont enregistrés uniquement après confirmation de réception.'
 payment.offline.payment_terms: 'Modalités de paiement'
 payment.offline.recipient_email: 'Courriel Virement Interac'
+payment.receipt.amount: Montant
+payment.receipt.date: 'Date du paiement'
+payment.receipt.description: Description
+payment.receipt.download_pdf: 'Reçu PDF'
+payment.receipt.for_invoice: 'Pour la facture n° %id%'
+payment.receipt.invalid_csrf: 'Jeton de sécurité invalide. Veuillez réessayer.'
+payment.receipt.invoice_total: 'Total de la facture'
+payment.receipt.method: 'Mode de paiement'
+payment.receipt.no_recipients: 'Aucun contact client avec une adresse courriel valide pour envoyer le reçu.'
+payment.receipt.notes: Notes
+payment.receipt.payment_received: 'Paiement reçu'
+payment.receipt.reference: Référence
+payment.receipt.remaining_balance: 'Solde restant'
+payment.receipt.send_email: 'Envoyer le reçu'
+payment.receipt.send_failed: "Échec de l'envoi du reçu : %error%"
+payment.receipt.sent: 'Le reçu de paiement a été envoyé par courriel au client.'
+payment.receipt.thank_you: 'Merci pour votre paiement — %company%'
+payment.receipt.title: 'Reçu de paiement'
 payment.reference.help: 'Numéro de référence facultatif pour ce paiement'
 payment.reference.label: Référence
 payment.reference.placeholder: 'p. ex. ID de transaction, numéro de chèque'
@@ -1574,6 +1639,16 @@ payment.stats.failed: Échoués
 payment.stats.pending: 'En attente'
 payment.stats.this_month: 'Ce mois-ci'
 payment.stats.total_received: 'Total reçu'
+payment.status.authorized: Autorisé
+payment.status.cancelled: Annulé
+payment.status.captured: Reçu
+payment.status.expired: Expiré
+payment.status.failed: Échoué
+payment.status.new: Nouveau
+payment.status.pending: 'En attente'
+payment.status.refunded: Remboursé
+payment.status.suspended: Suspendu
+payment.status.unknown: Inconnu
 payment_made: 'Le paiement a été reçu'
 payment_terms.custom: Personnalisé
 payment_terms.due_on_receipt: 'Payable sur réception'
@@ -1594,6 +1669,8 @@ pdf.status: Statut
 pdf.yes: Oui
 powered_by: 'Propulsé par'
 product.action.add: 'Ajouter un produit / service'
+product.action.export_csv: 'Exporter CSV'
+product.action.import_csv: 'Importer CSV'
 product.create.title: 'Ajouter un produit / service'
 product.delete.confirm: 'Supprimer ce produit ou service?'
 product.edit.title: 'Modifier le produit / service'
@@ -1601,14 +1678,40 @@ product.flash.created: 'Produit/service créé avec succès.'
 product.flash.deleted: 'Produit/service supprimé.'
 product.flash.updated: 'Produit/service mis à jour.'
 product.form.active: 'Actif (disponible sur les factures et devis)'
+product.form.category: Catégorie
+product.form.category_placeholder: 'ex. Services, Vêtements'
+product.form.colour: Couleur
+product.form.colour_placeholder: 'ex. Bleu marine, Noir'
 product.form.default_tax: 'Taxe principale (ex. : TPS / TVH)'
 product.form.description: Description
+product.form.image: 'Image du produit'
+product.form.image_help: 'PNG, JPEG ou WebP (max. 2 Mo).'
 product.form.name: Nom
 product.form.price: 'Prix unitaire'
+product.form.purchase_cost: "Coût d'achat"
+product.form.purchase_cost_help: 'Optionnel : permet de calculer votre profit et votre marge bénéficiaire.'
+product.form.remove_image: "Supprimer l'image actuelle"
 product.form.secondary_tax: 'Taxe secondaire (ex. : TVQ / TVP)'
 product.form.secondary_tax_help: 'Deuxième taxe indépendante facultative (par exemple TVQ 9,975 % au Québec avec TPS 5 %).'
+product.form.size: 'Taille / Format'
+product.form.size_placeholder: 'ex. P, M, G, 500 ml'
+product.form.sku: 'UGS / SKU'
+product.form.sku_placeholder: 'ex. PROD-001'
+product.form.stock_quantity: 'Quantité en stock'
 product.form.tax_placeholder: 'Aucune taxe'
+product.form.track_inventory: 'Activer le suivi des stocks'
+product.form.track_inventory_help: "Laissez décoché pour les services ou articles sans gestion d'inventaire."
+product.import.file_label: 'Fichier CSV'
+product.import.help: 'Colonnes prises en charge : sku, name, category, description, price, purchase_cost, size, colour, track_inventory, stock_quantity, active, default_tax, secondary_tax. Les doublons (même UGS/SKU ou même nom + taille + couleur) sont ignorés automatiquement.'
+product.import.invalid_csrf: 'Jeton de sécurité invalide. Veuillez réessayer.'
+product.import.missing_file: 'Veuillez sélectionner un fichier CSV valide.'
+product.import.submit: 'Importer le catalogue'
+product.import.summary: 'Importation terminée : %imported% produit(s) importé(s), %skipped% doublon(s) ignoré(s).'
+product.import.title: 'Importer des produits depuis un fichier CSV'
+product.import.too_large: 'Le fichier CSV dépasse la limite maximale de 5 Mo.'
+product.index.cost_margin: 'Coût / Marge'
 product.index.empty: 'Aucun produit ou service enregistré. Ajoutez des articles réutilisables pour accélérer votre facturation.'
+product.index.inventory: Stock
 product.index.status: Statut
 product.index.taxes: 'Taxes par défaut'
 product.index.title: 'Produits et services'
@@ -1617,6 +1720,8 @@ product.picker.label: 'Choisir un produit ou service enregistré'
 product.picker.placeholder: 'Ajouter un produit / service...'
 product.status.active: Actif
 product.status.inactive: Inactif
+product.stock.not_tracked: 'Non suivi'
+product.stock.units: '%count% en stock'
 profile.api.create: 'Créer un jeton'
 profile.api.doc_link: "documentation de l'API"
 profile.api.doc_notice: "Pour consulter la documentation de l'API, visitez la page %link%."
@@ -1854,6 +1959,37 @@ quote.withholding: Retenue
 quote_status_update: 'Mise à jour du statut du devis'
 quotes: Devis
 rate: Tarif
+report.empty.payments: 'Aucun paiement encaissé pour cette période.'
+report.export.amount: Montant
+report.export.client: Client
+report.export.csv: 'Exporter CSV'
+report.export.currency: Devise
+report.export.invoice: Facture
+report.export.label: Poste
+report.export.pdf: 'Exporter PDF'
+report.export.section: Section
+report.export.xlsx: 'Exporter Excel'
+report.filter.apply: Filtrer
+report.filter.from: Du
+report.filter.reset: Réinitialiser
+report.filter.to: Au
+report.index.title: 'Rapports financiers'
+report.metric.expenses: Dépenses
+report.metric.expenses_tax: 'Taxes sur dépenses'
+report.metric.invoiced: 'Total facturé'
+report.metric.net_profit: 'Bénéfice net'
+report.metric.outstanding: 'Soldes impayés'
+report.metric.profit_margin: 'Marge nette'
+report.metric.revenue: 'Revenus encaissés'
+report.metric.tax_collected: 'Taxes facturées'
+report.pdf.generated: 'Généré le'
+report.pdf.period: Période
+report.section.expenses: Dépenses
+report.section.expenses_by_category: 'Dépenses par catégorie'
+report.section.invoices: Factures
+report.section.payments: 'Paiements reçus'
+report.section.recent_payments: 'Paiements encaissés'
+report.section.summary: 'Résumé financier'
 required: Obligatoire
 saas.action.back: Retour
 saas.action.contact_support: 'Contacter le soutien'
@@ -2166,6 +2302,8 @@ settings.address.zip: 'Code postal'
 settings.address.zip_placeholder: 'Code postal'
 settings.bcc_address.help: 'Recevez une copie conforme invisible (CCI) de chaque courriel de %type% envoyé.'
 settings.company.timezone.description: "Fuseau horaire de l'entreprise (par défaut : America/Toronto)."
+settings.email_message.help: 'Message facultatif affiché en haut de chaque courriel de %type% envoyé à vos clients.'
+settings.email_message.placeholder: "Merci pour votre confiance! N'hésitez pas à nous contacter si vous avez des questions."
 settings.email_subject.help: 'Utilisez {id} pour inclure le numéro de %type%. Exemple : "Nouveau %type% - #{id}"'
 settings.email_subject.placeholder: 'Nouveau %type% - #{id}'
 settings.logo.help: "Recommandé : image carrée d'au moins 200x200 px. Format PNG ou JPG."
@@ -2212,8 +2350,10 @@ settings.page.domain.dns_value: 'Valeur / Cible'
 settings.page.domain.subtitle: "Utilisez SolidInvoice depuis votre propre domaine (p. ex. factures.votreentreprise.com) au lieu de l'URL par défaut."
 settings.page.domain.title: Domaine
 settings.page.email.bcc: 'Adresse courriel en CCI'
+settings.page.email.delivery.secrets_note: "Les mots de passe et clés API sont chiffrés et masqués pour votre sécurité. Laissez le champ mot de passe vide lors d'une mise à jour pour conserver la valeur enregistrée."
 settings.page.email.delivery.subtitle: "Choisissez et configurez votre service d'envoi de courriels."
 settings.page.email.delivery.title: 'Envoi de courriels'
+settings.page.email.message: 'Message par défaut du courriel'
 settings.page.email.notifications: 'Notifications par courriel'
 settings.page.email.sender.from_address: "Adresse courriel de l'expéditeur"
 settings.page.email.sender.from_address_help: 'Les réponses seront envoyées à cette adresse.'
@@ -2223,6 +2363,14 @@ settings.page.email.sender.from_name_placeholder: 'Nom de votre entreprise'
 settings.page.email.sender.subtitle: 'Configurez la façon dont vos courriels apparaissent aux destinataires.'
 settings.page.email.sender.title: "Renseignements sur l'expéditeur"
 settings.page.email.subject: 'Objet du courriel'
+settings.page.email.test.failed: "Échec de l'envoi du courriel de test : %error%"
+settings.page.email.test.invalid_csrf: 'Jeton de sécurité invalide. Veuillez réessayer.'
+settings.page.email.test.invalid_recipient: 'Veuillez saisir une adresse courriel valide.'
+settings.page.email.test.recipient: 'Adresse courriel du destinataire'
+settings.page.email.test.sent: 'Courriel de test envoyé avec succès à %email%.'
+settings.page.email.test.submit: 'Envoyer un courriel de test'
+settings.page.email.test.subtitle: "Envoyez un courriel de test à l'adresse de votre choix en utilisant l'expéditeur et le fournisseur configurés pour cette entreprise."
+settings.page.email.test.title: 'Tester la configuration courriel'
 settings.page.general.title: 'Paramètres généraux'
 settings.page.numbering.example: 'Exemple :'
 settings.page.numbering.prefix: "Préfixe d'identifiant"
