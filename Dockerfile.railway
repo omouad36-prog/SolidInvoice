@@ -31,7 +31,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 
 WORKDIR /app
 
-COPY composer.json composer.lock symfony.lock ./
+COPY composer.json composer.lock symfony.lock platform.yaml ./
 COPY src ./src
 COPY config ./config
 COPY migrations ./migrations
@@ -52,7 +52,7 @@ FROM oven/bun:1-alpine AS asset-builder
 
 WORKDIR /app
 
-COPY package.json bun.lock webpack.config.js tsconfig.json ./
+COPY package.json bun.lock webpack.config.js tsconfig.json eslint.config.mjs ./
 COPY assets ./assets
 COPY --from=composer-builder /app/vendor ./vendor
 
@@ -66,15 +66,6 @@ LABEL org.opencontainers.image.licenses="MIT"
 
 WORKDIR /app
 
-COPY --from=composer-builder /app /app
-COPY --from=asset-builder /app/public/static /app/public/static
-COPY Caddyfile LICENSE README.md ./
-COPY docker/railway-entrypoint.sh /railway-entrypoint.sh
-
-RUN chmod +x /railway-entrypoint.sh /app/bin/console \
-    && mkdir -p /app/var/cache /app/var/log /app/var/exports /etc/solidinvoice \
-    && SOLIDINVOICE_ENV=prod SOLIDINVOICE_DEBUG=0 php /app/bin/console assets:install public --no-interaction
-
 ENV SOLIDINVOICE_ENV=prod \
     SOLIDINVOICE_DEBUG=0 \
     SOLIDINVOICE_CONFIG_DIR=/etc/solidinvoice \
@@ -87,8 +78,15 @@ ENV SOLIDINVOICE_ENV=prod \
     TZ=America/Toronto \
     AUTO_HTTPS=off
 
-EXPOSE 8765
+COPY --from=composer-builder /app /app
+COPY --from=asset-builder /app/public/static /app/public/static
+COPY Caddyfile LICENSE README.md ./
+COPY docker/railway-entrypoint.sh /railway-entrypoint.sh
 
-VOLUME ["/etc/solidinvoice"]
+RUN chmod +x /railway-entrypoint.sh /app/bin/console \
+    && mkdir -p /app/var/cache /app/var/log /app/var/exports /etc/solidinvoice \
+    && php -d memory_limit=512M /app/bin/console assets:install public --no-interaction
+
+EXPOSE 8765
 
 ENTRYPOINT ["/railway-entrypoint.sh"]
