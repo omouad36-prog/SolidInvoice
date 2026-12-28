@@ -80,6 +80,7 @@ ENV SOLIDINVOICE_ENV=prod \
 
 COPY --from=composer-builder /app /app
 COPY --from=asset-builder /app/public/static /app/public/static
+COPY assets ./assets
 COPY Caddyfile LICENSE README.md ./
 COPY docker/railway-entrypoint.sh /railway-entrypoint.sh
 
