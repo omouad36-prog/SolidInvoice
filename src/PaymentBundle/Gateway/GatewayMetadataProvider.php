@@ -115,6 +115,15 @@ final class GatewayMetadataProvider
                 setupUrlLabel: $key('paypal', 'setup_label'),
             ),
             new GatewayInfo(
+                name: 'interac_etransfer',
+                displayName: $key('interac_etransfer', 'display_name'),
+                tagline: $key('interac_etransfer', 'tagline'),
+                icon: 'tabler:send',
+                category: GatewayCategory::Offline,
+                recommended: true,
+                overview: $key('interac_etransfer', 'overview'),
+            ),
+            new GatewayInfo(
                 name: 'offline',
                 displayName: $key('offline', 'display_name'),
                 tagline: $key('offline', 'tagline'),

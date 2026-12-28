@@ -110,9 +110,9 @@ final readonly class DefaultData
     {
         $paymentMethods = [
             [
-                'name' => 'Cash',
-                'gateway_name' => 'cash',
-                'config' => [],
+                'name' => 'Interac e-Transfer',
+                'gateway_name' => 'interac_etransfer',
+                'config' => ['show_on_invoice' => '1'],
                 'internal' => true,
                 'enabled' => true,
                 'factory' => 'offline',
@@ -120,7 +120,15 @@ final readonly class DefaultData
             [
                 'name' => 'Bank Transfer',
                 'gateway_name' => 'bank_transfer',
-                'config' => [],
+                'config' => ['show_on_invoice' => '1'],
+                'internal' => true,
+                'enabled' => true,
+                'factory' => 'offline',
+            ],
+            [
+                'name' => 'Cash',
+                'gateway_name' => 'cash',
+                'config' => ['show_on_invoice' => '1'],
                 'internal' => true,
                 'enabled' => true,
                 'factory' => 'offline',

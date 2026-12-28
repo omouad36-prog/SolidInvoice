@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidInvoice project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidInvoice\CoreBundle\Listener;
+
+use Carbon\Carbon;
+use DateTimeZone;
+use Locale;
+use SolidInvoice\CoreBundle\Company\CompanySelector;
+use SolidInvoice\CoreBundle\Locale\SupportedLocales;
+use SolidInvoice\SettingsBundle\SystemConfig;
+use SolidInvoice\UserBundle\Entity\User;
+use SolidInvoice\UserBundle\Enum\UserSettingType;
+use SolidInvoice\UserBundle\Repository\UserSettingRepository;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Component\Translation\LocaleSwitcher;
+use Symfony\Component\Uid\Ulid;
+use Throwable;
+use Twig\Environment;
+use Twig\Extension\CoreExtension;
+
+/**
+ * Resolves the active bilingual locale (FR default, EN secondary) and applies
+ * the business's configured Canadian timezone to Twig date rendering.
+ */
+final readonly class LocaleRequestListener implements EventSubscriberInterface
+{
+    public function __construct(
+        private Security $security,
+        private UserSettingRepository $userSettingRepository,
+        private LocaleSwitcher $localeSwitcher,
+        private CompanySelector $companySelector,
+        private SystemConfig $systemConfig,
+        private Environment $twig,
+        #[Autowire('%env(SOLIDINVOICE_LOCALE)%')]
+        private string $defaultLocale = SupportedLocales::DEFAULT_LOCALE,
+        #[Autowire('%env(SOLIDINVOICE_DEFAULT_TIMEZONE)%')]
+        private string $defaultTimezone = SupportedLocales::DEFAULT_TIMEZONE,
+    ) {
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        return [
+            // Run after Firewall (8) and CompanyEventSubscriber (7) so both user
+            // and active company context are available.
+            KernelEvents::REQUEST => ['onKernelRequest', 5],
+        ];
+    }
+
+    public function onKernelRequest(RequestEvent $event): void
+    {
+        if (! $event->isMainRequest()) {
+            return;
+        }
+
+        $request = $event->getRequest();
+        $locale = $this->resolveLocale($request->query->get('lang'), $request->hasSession() ? $request->getSession()->get('_locale') : null);
+
+        $request->setLocale($locale);
+        $this->localeSwitcher->setLocale($locale);
+
+        if (class_exists(Locale::class)) {
+            Locale::setDefault(SupportedLocales::toIcuLocale($locale));
+        }
+
+        Carbon::setLocale($locale);
+
+        $this->applyCompanyTimezone();
+    }
+
+    private function resolveLocale(mixed $queryLang, mixed $sessionLocale): string
+    {
+        if (is_string($queryLang) && SupportedLocales::isSupported($queryLang)) {
+            return SupportedLocales::normalize($queryLang);
+        }
+
+        if (is_string($sessionLocale) && SupportedLocales::isSupported($sessionLocale)) {
+            return SupportedLocales::normalize($sessionLocale);
+        }
+
+        $user = $this->security->getUser();
+        if ($user instanceof User) {
+            try {
+                $setting = $this->userSettingRepository->findOneBy([
+                    'user' => $user,
+                    'key' => UserSettingType::Locale,
+                ]);
+
+                if ($setting !== null && SupportedLocales::isSupported($setting->getValue())) {
+                    return SupportedLocales::normalize($setting->getValue());
+                }
+            } catch (Throwable) {
+                // Ignore during pre-install or schema bootstrap
+            }
+        }
+
+        return SupportedLocales::normalize($this->defaultLocale);
+    }
+
+    private function applyCompanyTimezone(): void
+    {
+        $timezone = $this->defaultTimezone;
+
+        if ($this->companySelector->getCompany() instanceof Ulid) {
+            try {
+                $configured = $this->systemConfig->get('system/company/timezone');
+                if (is_string($configured) && $configured !== '' && in_array($configured, DateTimeZone::listIdentifiers(), true)) {
+                    $timezone = $configured;
+                }
+            } catch (Throwable) {
+                // Fallback to default Canadian timezone
+            }
+        }
+
+        try {
+            $core = $this->twig->getExtension(CoreExtension::class);
+            $core->setTimezone($timezone);
+        } catch (Throwable) {
+            // Safe no-op if extension unavailable
+        }
+    }
+}

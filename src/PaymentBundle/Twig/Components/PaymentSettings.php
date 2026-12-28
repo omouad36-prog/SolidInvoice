@@ -106,8 +106,13 @@ final class PaymentSettings extends AbstractController
         $paymentMethod = $this->paymentMethod();
         $factory = $paymentMethod->getFactoryName();
 
+        $gatewayKey = $paymentMethod->getGatewayName() ?? $this->method;
+
         try {
-            $config = $this->factories->getForm($factory);
+            $config = $this->factories->getForm($gatewayKey) ?? $this->factories->getForm($factory);
+            if ($config === null && $factory === 'offline' && $gatewayKey !== 'credit') {
+                $config = $this->factories->getForm('custom');
+            }
         } catch (InvalidGatewayException) {
             throw $this->createNotFoundException(sprintf('Payment gateway form for "%s" not found', $factory));
         }
@@ -139,12 +144,22 @@ final class PaymentSettings extends AbstractController
 
         /** @var PaymentMethod $paymentMethod */
         $paymentMethod = $form->getData();
+        // Offline payment methods always require manual verification by an authenticated user
+        if ($paymentMethod->isOffline()) {
+            $paymentMethod->setInternal(true);
+        }
+
         // Only set gateway name for new payment methods
         if ($paymentMethod->getId() === null) {
-            $gatewayName = new AsciiSlugger()
-                ->slug($paymentMethod->getName())
-                ->lower()
-                ->toString();
+            $builtInOffline = ['interac_etransfer', 'bank_transfer', 'cash'];
+            if (in_array($this->method, $builtInOffline, true)) {
+                $gatewayName = $this->method;
+            } else {
+                $gatewayName = new AsciiSlugger()
+                    ->slug($paymentMethod->getName())
+                    ->lower()
+                    ->toString();
+            }
 
             // Validate gateway name to prevent XSS - only allow alphanumeric, hyphens, and underscores
             if (! preg_match('/^[a-z0-9_-]+$/', $gatewayName)) {

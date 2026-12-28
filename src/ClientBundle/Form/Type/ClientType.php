@@ -27,6 +27,8 @@ use SolidInvoice\TaxBundle\Form\Type\TaxIdentifierType;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\Extension\Core\Type\TelType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
@@ -50,7 +52,18 @@ class ClientType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add('name', null, ['label' => 'client.form.name.label', 'sanitize_html' => true, 'allow_single_quotes' => true]);
+        $builder->add('phone', TelType::class, [
+            'label' => 'client.form.phone.label',
+            'required' => false,
+            'attr' => ['placeholder' => '(514) 555-0199'],
+        ]);
         $builder->add('website', UrlType::class, ['label' => 'client.form.website.label', 'required' => false, 'default_protocol' => 'http']);
+        $builder->add('notes', TextareaType::class, [
+            'label' => 'client.form.notes.label',
+            'help' => 'client.form.notes.help',
+            'required' => false,
+            'attr' => ['rows' => 3],
+        ]);
 
         if ($this->featureGate->isEnabled(Feature::MultiCurrency->value)) {
             $builder->add(

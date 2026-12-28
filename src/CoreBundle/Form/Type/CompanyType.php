@@ -32,7 +32,8 @@ final class CompanyType extends AbstractType
                 'currency',
                 CurrencyType::class,
                 [
-                    'placeholder' => 'form.placeholder.choose_currency',
+                    'cad_only' => true,
+                    'data' => 'CAD',
                 ]
             );
     }

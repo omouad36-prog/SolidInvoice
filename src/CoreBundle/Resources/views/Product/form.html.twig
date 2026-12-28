@@ -1,0 +1,54 @@
+{#
+ # This file is part of SolidInvoice package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends "@SolidInvoiceCore/Layout/default.html.twig" %}
+
+{% block page_title %}
+    {{ (is_edit ? 'product.edit.title' : 'product.create.title')|trans }}
+{% endblock %}
+
+{% block title %}
+    {{ ux_icon('tabler:package', {width: 24, height: 24, class: 'me-2'}) }}
+    {{ (is_edit ? 'product.edit.title' : 'product.create.title')|trans }}
+{% endblock title %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <twig:Ui:Card>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        {{ form_row(form.name) }}
+                        {{ form_row(form.description) }}
+                        {{ form_row(form.price) }}
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form_row(form.defaultTax) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.secondaryTax) }}
+                            </div>
+                        </div>
+                        {{ form_row(form.active) }}
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{{ path('_products_index') }}" class="btn btn-outline-secondary">
+                                {{ 'action.cancel'|trans }}
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                {{ ux_icon('tabler:device-floppy', {width: 16, height: 16}) }}
+                                {{ 'action.save'|trans }}
+                            </button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </twig:Ui:Card>
+        </div>
+    </div>
+{% endblock %}

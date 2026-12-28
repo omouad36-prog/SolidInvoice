@@ -138,11 +138,28 @@
         <div class="billing-form-main">
             {# Line Items Section #}
             <div class="billing-items-section">
-                <div class="billing-items-header">
-                    <div class="billing-items-icon">
-                        {{ ux_icon('tabler:list-details', {width: 20, height: 20}) }}
+                <div class="billing-items-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="billing-items-icon">
+                            {{ ux_icon('tabler:list-details', {width: 20, height: 20}) }}
+                        </div>
+                        <h2 class="billing-items-title mb-0">{{ 'invoice.items.title'|trans }}</h2>
                     </div>
-                    <h2 class="billing-items-title">{{ 'invoice.items.title'|trans }}</h2>
+                    {% set savedProducts = this.availableProducts %}
+                    {% if savedProducts is not empty %}
+                        <div class="d-flex align-items-center gap-2">
+                            <select class="form-select form-select-sm" style="min-width: 220px;" data-model="norender|selectedProductId" aria-label="{{ 'product.picker.label'|trans }}">
+                                <option value="">{{ 'product.picker.placeholder'|trans }}</option>
+                                {% for product in savedProducts %}
+                                    <option value="{{ product.id }}">{{ product.name }} — {{ product.price|formatCurrency(currency) }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" data-action="live#action" data-live-action-param="addSelectedProduct">
+                                {{ ux_icon('tabler:plus', {width: 14, height: 14}) }}
+                                {{ 'product.picker.add'|trans }}
+                            </button>
+                        </div>
+                    {% endif %}
                 </div>
 
                 <div class="billing-items-body">

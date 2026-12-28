@@ -19,6 +19,7 @@ use SolidInvoice\InvoiceBundle\Entity\BaseInvoice;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\TaxBundle\Calculator\Result\CalculationResult;
 use SolidInvoice\TaxBundle\Calculator\Result\TaxSummaryRow;
+use SolidInvoice\TaxBundle\Enum\RoundingStrategy;
 
 /**
  * Orchestrates {@see LineTaxCalculator} and {@see InvoiceTaxCalculator}, returning a
@@ -38,7 +39,11 @@ final readonly class TaxCalculator implements TaxCalculatorInterface
      */
     public function calculate(BaseInvoice | Quote $document, ?CalculationOptions $options = null): CalculationResult
     {
-        $options ??= CalculationOptions::defaults();
+        if ($options === null) {
+            $options = $document->getCurrencyCode() === 'CAD'
+                ? CalculationOptions::defaults()->withRounding(RoundingStrategy::HalfUp)
+                : CalculationOptions::defaults();
+        }
         $rounder = new Rounder($options->rounding);
 
         $subTotal = BigDecimal::zero();

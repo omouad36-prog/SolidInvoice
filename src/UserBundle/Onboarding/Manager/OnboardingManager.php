@@ -174,7 +174,7 @@ final readonly class OnboardingManager
     {
         $company = new Company();
         $company->setName($data->companyName);
-        $company->currency = $data->companyCurrency ?? 'USD';
+        $company->currency = $data->companyCurrency ?? 'CAD';
 
         $this->companyRepository->save($company);
 

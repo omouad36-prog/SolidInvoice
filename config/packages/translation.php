@@ -16,18 +16,14 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 // Locales SolidInvoice can be translated into. English is the source/reference locale;
 // everything else falls back to it. This single list is what the translation provider
 // pushes/pulls, so adding a language is a one-line change here.
-$locales = [
-    'en',
-    'af', 'ar', 'bg', 'ca', 'cs', 'da', 'de', 'el', 'es', 'fa', 'fi', 'fr',
-    'he', 'hu', 'id', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'pt_BR',
-    'ro', 'ru', 'sk', 'sr', 'sv', 'tr', 'uk', 'vi', 'zh_CN', 'zh_TW',
-];
+$locales = ['fr', 'en'];
 
 return App::config([
     'framework' => [
         'default_locale' => env('SOLIDINVOICE_LOCALE'),
+        'enabled_locales' => $locales,
         'translator' => [
-            'fallbacks' => ['en'],
+            'fallbacks' => ['fr', 'en'],
             // Provider-agnostic push/pull integration. The DSN selects the provider
             // (CrowdIn by default, but any Symfony translation provider works), and is
             // empty by default so self-hosted installs are unaffected — the provider is

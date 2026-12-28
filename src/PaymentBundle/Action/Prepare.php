@@ -159,7 +159,7 @@ final class Prepare
             /** @var PaymentMethod $paymentMethod */
             $paymentMethod = $data['payment_method'];
 
-            if (! $isAuthenticated && $paymentMethod->isInternal()) {
+            if (! $isAuthenticated && ($paymentMethod->isInternal() || $paymentMethod->isOffline())) {
                 throw new AccessDeniedHttpException();
             }
 

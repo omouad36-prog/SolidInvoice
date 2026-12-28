@@ -1,0 +1,95 @@
+{#
+ # This file is part of SolidInvoice package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% extends "@SolidInvoiceCore/Layout/default.html.twig" %}
+
+{% block page_title %}
+    {{ 'commercial_access.platform.title'|trans }}
+{% endblock %}
+
+{% block title %}
+    {{ ux_icon('tabler:shield-check', {width: 24, height: 24, class: 'me-2'}) }}
+    {{ 'commercial_access.platform.title'|trans }}
+{% endblock title %}
+
+{% block content %}
+    <twig:Ui:Card>
+        <div class="card-header">
+            <h3 class="card-title">{{ 'commercial_access.platform.subtitle'|trans }}</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-vcenter card-table">
+                <thead>
+                    <tr>
+                        <th>{{ 'commercial_access.platform.company'|trans }}</th>
+                        <th>{{ 'commercial_access.platform.users'|trans }}</th>
+                        <th>{{ 'commercial_access.platform.status'|trans }}</th>
+                        <th>{{ 'commercial_access.platform.activated_at'|trans }}</th>
+                        <th>{{ 'commercial_access.platform.expires_at'|trans }}</th>
+                        <th>{{ 'commercial_access.platform.reference'|trans }}</th>
+                        <th>{{ 'commercial_access.platform.actions'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for company in companies %}
+                        {% set effectiveStatus = company.effectiveAccessStatus(now) %}
+                        <tr>
+                            <td class="fw-semibold">{{ company.name }}</td>
+                            <td class="small text-secondary">
+                                {% for u in company.users %}
+                                    <div>{{ u.email }}</div>
+                                {% else %}
+                                    —
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% set badgeClass = effectiveStatus.value == 'active' ? 'bg-success-lt' : (effectiveStatus.value == 'pending' ? 'bg-warning-lt' : 'bg-danger-lt') %}
+                                <span class="badge {{ badgeClass }}">{{ effectiveStatus.labelKey|trans }}</span>
+                                {% if company.accessIsPilot %}
+                                    <span class="badge bg-azure-lt ms-1">{{ 'commercial_access.pilot_badge'|trans }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ company.accessActivatedAt ? company.accessActivatedAt|ca_date('iso') : '—' }}</td>
+                            <td class="small">{{ company.accessExpiresAt ? company.accessExpiresAt|ca_date('iso') : '—' }}</td>
+                            <td class="small text-secondary">
+                                {{ company.accessPaymentReference|default('—') }}
+                                {% if company.accessNotes %}
+                                    <div class="text-muted">{{ company.accessNotes }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" action="{{ path('_platform_access_update', {'id': company.id}) }}" class="d-flex flex-wrap gap-1 align-items-center">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('platform_access_' ~ company.id) }}">
+                                    <input type="text" name="payment_reference" class="form-control form-control-sm" style="width: 140px;"
+                                           placeholder="{{ 'commercial_access.platform.reference_placeholder'|trans }}"
+                                           value="{{ company.accessPaymentReference }}">
+                                    <button type="submit" name="action" value="activate" class="btn btn-sm btn-success">
+                                        {{ 'commercial_access.action.activate_12m'|trans }}
+                                    </button>
+                                    <button type="submit" name="action" value="renew" class="btn btn-sm btn-primary">
+                                        {{ 'commercial_access.action.renew_12m'|trans }}
+                                    </button>
+                                    <button type="submit" name="action" value="pilot" class="btn btn-sm btn-outline-info">
+                                        {{ 'commercial_access.action.grant_pilot'|trans }}
+                                    </button>
+                                    <button type="submit" name="action" value="suspend" class="btn btn-sm btn-outline-danger">
+                                        {{ 'commercial_access.action.suspend'|trans }}
+                                    </button>
+                                    <button type="submit" name="action" value="pending" class="btn btn-sm btn-outline-secondary">
+                                        {{ 'commercial_access.action.set_pending'|trans }}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </twig:Ui:Card>
+{% endblock %}

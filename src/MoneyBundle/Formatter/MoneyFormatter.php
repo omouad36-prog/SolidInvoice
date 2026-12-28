@@ -20,7 +20,9 @@ use Money\Currency;
 use Money\Formatter\IntlMoneyFormatter;
 use Money\Money;
 use NumberFormatter;
+use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\SettingsBundle\SystemConfig;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Intl\Currencies;
 use Symfony\Polyfill\Intl\Icu\Exception\MethodArgumentNotImplementedException;
 use Symfony\Polyfill\Intl\Icu\Exception\MethodArgumentValueNotImplementedException;
@@ -34,30 +36,22 @@ final class MoneyFormatter implements MoneyFormatterInterface
 {
     private readonly string $locale;
 
-    private readonly \Money\MoneyFormatter $formatter;
-
-    private NumberFormatter $numberFormatter;
-
     /**
      * @throws MethodArgumentNotImplementedException|MethodArgumentValueNotImplementedException
      */
     public function __construct(
         string $locale,
-        private readonly SystemConfig $systemConfig
+        private readonly SystemConfig $systemConfig,
+        private readonly ?RequestStack $requestStack = null,
     ) {
-        try {
-            $this->numberFormatter = new NumberFormatter($locale, NumberFormatter::CURRENCY);
-        } catch (MethodArgumentValueNotImplementedException | MethodArgumentNotImplementedException) {
-            $this->numberFormatter = new NumberFormatter('en', NumberFormatter::CURRENCY);
-        }
-
-        $this->formatter = new IntlMoneyFormatter($this->numberFormatter, new ISOCurrencies());
         $this->locale = $locale;
     }
 
     public function format(Money $money): string
     {
-        return $this->formatter->format($money);
+        $formatter = new IntlMoneyFormatter($this->createNumberFormatter(), new ISOCurrencies());
+
+        return $formatter->format($money);
     }
 
     /**
@@ -66,7 +60,7 @@ final class MoneyFormatter implements MoneyFormatterInterface
     public function getCurrencySymbol(Currency | string | null $currency = null, bool $catch = false): string
     {
         try {
-            return Currencies::getSymbol($this->getCurrency($currency), $this->locale);
+            return Currencies::getSymbol($this->getCurrency($currency), $this->resolveLocale());
         } catch (Throwable $e) {
             if ($catch) {
                 return '';
@@ -78,18 +72,18 @@ final class MoneyFormatter implements MoneyFormatterInterface
 
     public function getThousandSeparator(): string
     {
-        return $this->numberFormatter->getSymbol(NumberFormatter::GROUPING_SEPARATOR_SYMBOL);
+        return $this->createNumberFormatter()->getSymbol(NumberFormatter::GROUPING_SEPARATOR_SYMBOL);
     }
 
     public function getDecimalSeparator(): string
     {
-        return $this->numberFormatter->getSymbol(NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
+        return $this->createNumberFormatter()->getSymbol(NumberFormatter::DECIMAL_SEPARATOR_SYMBOL);
     }
 
     public function getPattern(): string
     {
         if (extension_loaded('intl')) {
-            $pattern = explode(';', $this->numberFormatter->getPattern());
+            $pattern = explode(';', $this->createNumberFormatter()->getPattern());
 
             // The number placeholder is matched rather than compared against a literal
             // "#,##0.00": the number of decimals in the pattern follows the locale, so a
@@ -105,6 +99,25 @@ final class MoneyFormatter implements MoneyFormatterInterface
         }
 
         return '%s%v';
+    }
+
+    private function resolveLocale(): string
+    {
+        $requestLocale = $this->requestStack?->getCurrentRequest()?->getLocale();
+        if (is_string($requestLocale) && $requestLocale !== '') {
+            return SupportedLocales::toIcuLocale($requestLocale);
+        }
+
+        return $this->locale;
+    }
+
+    private function createNumberFormatter(): NumberFormatter
+    {
+        try {
+            return new NumberFormatter($this->resolveLocale(), NumberFormatter::CURRENCY);
+        } catch (MethodArgumentValueNotImplementedException | MethodArgumentNotImplementedException) {
+            return new NumberFormatter('en', NumberFormatter::CURRENCY);
+        }
     }
 
     /**

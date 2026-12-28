@@ -149,6 +149,8 @@
         {% endapply %}
     {% endif %}
 
+    {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
+
     {% if payments_configured(false) %}
         {{ email.divider('lg') }}
         {{ email.button('invoice.pay_now'|trans([], 'email'), url('_payments_create', {'uuid': invoice.uuid}), 'primary', 'large') }}

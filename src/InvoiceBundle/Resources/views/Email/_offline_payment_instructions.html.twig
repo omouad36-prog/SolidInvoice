@@ -1,0 +1,50 @@
+{#
+ # This file is part of SolidInvoice package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+{% set offlineMethods = offline_payment_instructions() %}
+{% if invoice.status != enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Paid and offlineMethods is not empty %}
+    {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
+    {{ email.divider('md') }}
+    {% apply inky_to_html %}
+        <row>
+            <columns small="12">
+                <p style="font-weight: 600; color: #1e293b; font-size: 14px; margin: 0 0 12px 0; Margin: 0 0 12px 0;">
+                    {{ 'payment.offline.instructions_heading'|trans({}, 'email') }}
+                </p>
+                {% for method in offlineMethods %}
+                    <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 14px; margin-bottom: 10px;">
+                        <p style="font-weight: 600; color: #0f172a; font-size: 14px; margin: 0 0 6px 0; Margin: 0 0 6px 0;">{{ method.name }}</p>
+                        {% if method.recipient_email %}
+                            <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
+                                <strong>{{ 'payment.offline.recipient_email'|trans({}, 'email') }}:</strong> {{ method.recipient_email }}
+                            </p>
+                        {% endif %}
+                        {% if method.bank_details %}
+                            <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
+                                <strong>{{ 'payment.offline.bank_details'|trans({}, 'email') }}:</strong><br>{{ method.bank_details|nl2br }}
+                            </p>
+                        {% endif %}
+                        {% if method.payment_terms %}
+                            <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
+                                <strong>{{ 'payment.offline.payment_terms'|trans({}, 'email') }}:</strong> {{ method.payment_terms }}
+                            </p>
+                        {% endif %}
+                        {% if method.instructions %}
+                            <p style="color: #475569; font-size: 13px; margin: 4px 0 0 0; Margin: 4px 0 0 0;">
+                                {{ method.instructions|nl2br }}
+                            </p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+                <p style="color: #64748b; font-size: 12px; margin: 4px 0 0 0; Margin: 4px 0 0 0;">
+                    {{ 'payment.offline.manual_verification_notice'|trans({}, 'email') }}
+                </p>
+            </columns>
+        </row>
+    {% endapply %}
+{% endif %}

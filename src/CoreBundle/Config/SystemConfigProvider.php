@@ -14,12 +14,15 @@ declare(strict_types=1);
 namespace SolidInvoice\CoreBundle\Config;
 
 use SolidInvoice\CoreBundle\Form\Type\ImageUploadType;
+use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\MoneyBundle\Form\Type\CurrencyType;
 use SolidInvoice\SettingsBundle\Config\ProviderInterface;
 use SolidInvoice\SettingsBundle\DTO\Config;
 use SolidInvoice\SettingsBundle\Form\Type\AddressType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TimezoneType;
 
 final class SystemConfigProvider implements ProviderInterface
 {
@@ -33,8 +36,27 @@ final class SystemConfigProvider implements ProviderInterface
             new Config('system/company/company_name', $data['company_name'] ?? null, null, TextType::class),
             new Config('system/company/contact_details/address', null, null, AddressType::class),
             new Config('system/company/contact_details/email', null, null, EmailType::class),
-            new Config('system/company/contact_details/phone_number', null, null, TextType::class),
-            new Config('system/company/currency', $data['currency'] ?? null, null, CurrencyType::class),
+            new Config(
+                'system/company/contact_details/phone_number',
+                null,
+                null,
+                TextType::class,
+                ['attr' => ['placeholder' => '(514) 555-0199']]
+            ),
+            new Config('system/company/currency', $data['currency'] ?? 'CAD', null, CurrencyType::class),
+            new Config(
+                'system/company/timezone',
+                $data['timezone'] ?? SupportedLocales::DEFAULT_TIMEZONE,
+                'settings.company.timezone.description',
+                TimezoneType::class,
+                ['preferred_choices' => SupportedLocales::CANADIAN_TIMEZONES]
+            ),
+            new Config(
+                'system/tax/exempt',
+                '0',
+                'settings.tax.exempt.description',
+                CheckboxType::class
+            ),
         ];
     }
 }

@@ -27,6 +27,12 @@
                     {{ client_label(client.status) }}
                 </div>
                 <div class="client-hero-meta">
+                    {% if client.phone %}
+                        <a href="tel:{{ client.phone }}" class="client-hero-meta-item">
+                            {{ ux_icon('tabler:phone', {width: 16, height: 16}) }}
+                            <span>{{ client.phone }}</span>
+                        </a>
+                    {% endif %}
                     {% if client.website %}
                         {% set website_url = client.website starts with 'http://' or client.website starts with 'https://' ? client.website : 'https://' ~ client.website %}
                         <a href="{{ website_url }}" class="client-hero-meta-item" rel="external noreferrer noopener" target="_blank">
@@ -48,6 +54,12 @@
                         </span>
                     {% endfor %}
                 </div>
+                {% if client.notes %}
+                    <div class="mt-3 p-2 rounded bg-light border small text-secondary">
+                        <strong>{{ 'client.view.internal_notes'|trans }}:</strong>
+                        <div class="mt-1">{{ client.notes|nl2br }}</div>
+                    </div>
+                {% endif %}
             </div>
 
             {# Quick Actions #}

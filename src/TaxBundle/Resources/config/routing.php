@@ -12,8 +12,10 @@ declare(strict_types=1);
  */
 
 use SolidInvoice\TaxBundle\Action\Add;
+use SolidInvoice\TaxBundle\Action\ApplyCanadianPreset;
 use SolidInvoice\TaxBundle\Action\Edit;
 use SolidInvoice\TaxBundle\Action\Index;
+use SolidInvoice\TaxBundle\Action\ToggleTaxExempt;
 use SolidInvoice\TaxBundle\Action\Validate;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -29,6 +31,16 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_tax_rates_edit', '/rates/edit/{id}')
         ->controller(Edit::class);
+
+    $routingConfigurator
+        ->add('_tax_rates_apply_canadian_preset', '/rates/presets/canada')
+        ->controller(ApplyCanadianPreset::class)
+        ->methods(['POST']);
+
+    $routingConfigurator
+        ->add('_tax_rates_toggle_exempt', '/rates/tax-exempt')
+        ->controller(ToggleTaxExempt::class)
+        ->methods(['POST']);
 
     $routingConfigurator
         ->add('_tax_number_validate', '/number/validate')

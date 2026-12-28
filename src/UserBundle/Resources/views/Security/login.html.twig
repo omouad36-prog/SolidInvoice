@@ -46,6 +46,17 @@
 
     {{ parent() }}
 
+    <div class="text-center mt-3">
+        <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'locale.switch.label'|trans }}">
+            <a href="{{ path('_switch_locale', {'locale': 'fr'}) }}"
+               class="btn {{ current_locale() == 'fr' ? 'btn-primary' : 'btn-light' }}"
+               hreflang="fr-CA">Français</a>
+            <a href="{{ path('_switch_locale', {'locale': 'en'}) }}"
+               class="btn {{ current_locale() == 'en' ? 'btn-primary' : 'btn-light' }}"
+               hreflang="en-CA">English</a>
+        </div>
+    </div>
+
     {% toggle 'allow_registration' %}
         <div class="text-center text-secondary mt-3 bg-white p-2">
             {{ 'security.login.no_account'|trans }}

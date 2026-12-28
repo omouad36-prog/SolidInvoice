@@ -215,10 +215,9 @@ final class CompanyEventSubscriberTest extends TestCase
         $registry = M::mock(ManagerRegistry::class);
         $security = M::mock(Security::class);
         $security->shouldReceive('getToken')->andReturnNull();
+        $security->shouldReceive('getUser')->andReturnNull();
 
         $companySelector = new CompanySelector($registry);
-
-        $security->shouldNotReceive('getUser');
 
         $router->shouldNotReceive('generate');
 
@@ -240,6 +239,43 @@ final class CompanyEventSubscriberTest extends TestCase
         self::assertNull($event->getResponse());
         self::assertSame($company->getId(), $companySelector->getCompany());
         self::assertSame($company->getId()->toHex(), $filter->getParameter('companyId'));
+    }
+
+    public function testItRejectsSessionCompanyThatUserDoesNotBelongTo(): void
+    {
+        $router = M::mock(RouterInterface::class);
+        $router->shouldReceive('generate')->with('_select_company')->once()->andReturn('/select-company');
+
+        $registry = M::mock(ManagerRegistry::class);
+        $security = M::mock(Security::class);
+        $security->shouldReceive('getToken')->andReturnNull();
+
+        $otherCompany = new Company();
+        $this->setCompanyId($otherCompany, new Ulid());
+        $ownCompany = new Company();
+        $this->setCompanyId($ownCompany, new Ulid());
+
+        $user = new User();
+        $user->addCompany($ownCompany);
+        $security->shouldReceive('getUser')->andReturn($user);
+
+        $companySelector = new CompanySelector($registry);
+
+        $session = new Session(new MockArraySessionStorage());
+        $session->set('company', $otherCompany->getId());
+
+        $request = new Request();
+        $request->setSession($session);
+
+        $listener = new CompanyEventSubscriber($router, $companySelector, $security, Carbon::now()->format('Y'));
+
+        $event = new RequestEvent(M::mock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST);
+        $listener->onKernelRequest($event);
+
+        self::assertInstanceOf(RedirectResponse::class, $event->getResponse());
+        self::assertSame('/select-company', $event->getResponse()->getTargetUrl());
+        self::assertFalse($session->has('company'));
+        self::assertNull($companySelector->getCompany());
     }
 
     public function testItSwitchesToTheResolvedCompanyOnACustomDomainForAnAnonymousUserAndSkipsRedirect(): void

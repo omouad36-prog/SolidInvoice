@@ -1,0 +1,94 @@
+# syntax=docker/dockerfile:1
+# Production-compatible Railway build for Canadian Invoicing SaaS V1 (based on SolidInvoice 3.1.4, MIT License)
+#
+# Preserves full compatibility with the existing Railway SolidInvoice 3.1.4 wrapper:
+# - PostgreSQL companion via PG_HOST / PG_PASSWORD or SOLIDINVOICE_DATABASE_URL
+# - Persistent volume at /etc/solidinvoice (SOLIDINVOICE_CONFIG_DIR + .railway-installed marker)
+# - Dynamic $PORT binding via Caddyfile / FrankenPHP
+# - Unauthenticated /health endpoint returning 200 OK
+
+FROM dunglas/frankenphp:1-php8.4-alpine AS php-base
+
+RUN apk add --no-cache \
+        bash \
+        netcat-openbsd \
+        tzdata \
+    && install-php-extensions \
+        bcmath \
+        gd \
+        intl \
+        opcache \
+        pdo_pgsql \
+        pdo_sqlite \
+        soap \
+        xsl \
+        zip
+
+FROM php-base AS composer-builder
+
+COPY --from=composer/composer:2-bin /composer /usr/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
+WORKDIR /app
+
+COPY composer.json composer.lock symfony.lock ./
+COPY src ./src
+COPY config ./config
+COPY migrations ./migrations
+COPY public ./public
+COPY templates ./templates
+COPY translations ./translations
+COPY bin ./bin
+COPY .env.dist ./
+
+RUN composer install \
+        --no-dev \
+        --no-interaction \
+        --no-scripts \
+        --prefer-dist \
+        --optimize-autoloader
+
+FROM oven/bun:1-alpine AS asset-builder
+
+WORKDIR /app
+
+COPY package.json bun.lock webpack.config.js tsconfig.json ./
+COPY assets ./assets
+COPY --from=composer-builder /app/vendor ./vendor
+
+RUN bun install --frozen-lockfile && bun run build
+
+FROM php-base AS runtime
+
+LABEL org.opencontainers.image.title="SolidInvoice Canadian SaaS V1"
+LABEL org.opencontainers.image.description="Bilingual Canadian Invoicing Platform built on SolidInvoice 3.1.4"
+LABEL org.opencontainers.image.licenses="MIT"
+
+WORKDIR /app
+
+COPY --from=composer-builder /app /app
+COPY --from=asset-builder /app/public/static /app/public/static
+COPY Caddyfile LICENSE README.md ./
+COPY docker/railway-entrypoint.sh /railway-entrypoint.sh
+
+RUN chmod +x /railway-entrypoint.sh /app/bin/console \
+    && mkdir -p /app/var/cache /app/var/log /app/var/exports /etc/solidinvoice \
+    && SOLIDINVOICE_ENV=prod SOLIDINVOICE_DEBUG=0 php /app/bin/console assets:install public --no-interaction
+
+ENV SOLIDINVOICE_ENV=prod \
+    SOLIDINVOICE_DEBUG=0 \
+    SOLIDINVOICE_CONFIG_DIR=/etc/solidinvoice \
+    SOLIDINVOICE_LOCALE=fr \
+    SOLIDINVOICE_DEFAULT_TIMEZONE=America/Toronto \
+    SOLIDINVOICE_ALLOW_REGISTRATION=false \
+    SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
+    SOLIDINVOICE_DOCKER=true \
+    APP_PATH=/app \
+    TZ=America/Toronto \
+    AUTO_HTTPS=off
+
+EXPOSE 8765
+
+VOLUME ["/etc/solidinvoice"]
+
+ENTRYPOINT ["/railway-entrypoint.sh"]

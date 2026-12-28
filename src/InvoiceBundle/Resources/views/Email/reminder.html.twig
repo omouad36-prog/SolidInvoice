@@ -82,8 +82,10 @@
 
     {% if invoice.balance %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('Amount Due', invoice.balance|formatCurrency(invoice.currency), true) }}
+        {{ email.info_row('invoice.balance'|trans({}, 'email'), invoice.balance|formatCurrency(invoice.currency), true) }}
     {% endif %}
+
+    {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
 
     {{ email.divider('md') }}
 

@@ -118,6 +118,10 @@ class Address implements Stringable
 {
     final public const string TABLE_NAME = 'addresses';
 
+    final public const string TYPE_BILLING = 'billing';
+
+    final public const string TYPE_SHIPPING = 'shipping';
+
     use TimeStampable;
     use CompanyAware;
 
@@ -127,6 +131,10 @@ class Address implements Stringable
     #[ORM\CustomIdGenerator(class: UlidGenerator::class)]
     #[Groups(['address_api:read'])]
     private ?Ulid $id = null;
+
+    #[ORM\Column(name: 'type', type: Types::STRING, length: 20, nullable: true)]
+    #[Groups(['address_api:read', 'address_api:write'])]
+    private ?string $type = self::TYPE_BILLING;
 
     #[ORM\Column(name: 'street1', type: Types::STRING, nullable: true)]
     #[Groups(['address_api:read', 'address_api:write'])]
@@ -165,6 +173,20 @@ class Address implements Stringable
     public function getId(): ?Ulid
     {
         return $this->id;
+    }
+
+    public function getType(): string
+    {
+        return $this->type ?? self::TYPE_BILLING;
+    }
+
+    public function setType(?string $type): self
+    {
+        $this->type = in_array($type, [self::TYPE_BILLING, self::TYPE_SHIPPING], true)
+            ? $type
+            : self::TYPE_BILLING;
+
+        return $this;
     }
 
     public function getStreet1(): ?string

@@ -13,8 +13,10 @@ declare(strict_types=1);
 
 namespace SolidInvoice\UserBundle\Form\Type;
 
+use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\UserBundle\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -35,6 +37,12 @@ class ProfileType extends AbstractType
             ->add('lastName')
             ->add('email', EmailType::class)
             ->add('mobile')
+            ->add('preferred_locale', ChoiceType::class, [
+                'label' => 'profile.form.preferred_locale',
+                'mapped' => false,
+                'choices' => SupportedLocales::choices(),
+                'data' => SupportedLocales::normalize($options['preferred_locale']),
+            ])
             ->add('current_password', PasswordType::class, [
                 'label' => 'change_password.form.current_password',
                 'mapped' => false,
@@ -53,6 +61,8 @@ class ProfileType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,
             'csrf_token_id' => 'profile',
+            'preferred_locale' => SupportedLocales::DEFAULT_LOCALE,
         ]);
+        $resolver->setAllowedTypes('preferred_locale', ['string', 'null']);
     }
 }

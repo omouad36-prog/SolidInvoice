@@ -42,4 +42,9 @@ final readonly class CompanyTransport implements TransportInterface
     {
         return 'solidinvoice://company';
     }
+
+    public function close(): void
+    {
+        // Transport instances are resolved dynamically per send(); no persistent socket to close.
+    }
 }

@@ -15,6 +15,7 @@ namespace SolidInvoice\UserBundle\Enum;
 
 enum UserSettingType: string
 {
+    case Locale = 'locale';
     case Timezone = 'timezone';
     case Location = 'location';
     case OnboardComplete = 'onboard_complete';

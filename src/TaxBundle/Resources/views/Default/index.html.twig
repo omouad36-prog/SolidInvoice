@@ -27,6 +27,68 @@
 {% endblock title %}
 
 {% block content %}
+    <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+            <twig:Ui:Card>
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'tax.presets.canada.title'|trans }}</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary small mb-3">{{ 'tax.presets.canada.description'|trans }}</p>
+
+                    {% if is_tax_exempt %}
+                        <div class="alert alert-info mb-3" role="alert">
+                            {{ 'tax.exempt.active_notice'|trans }}
+                        </div>
+                    {% endif %}
+
+                    <form method="post" action="{{ path('_tax_rates_apply_canadian_preset') }}" class="row g-2 align-items-end">
+                        <input type="hidden" name="_token" value="{{ csrf_token('canadian_tax_preset') }}">
+                        <div class="col-sm-8">
+                            <label for="canadian_tax_preset" class="form-label">{{ 'tax.presets.canada.select_label'|trans }}</label>
+                            <select id="canadian_tax_preset" name="preset" class="form-select" required>
+                                {% for code, preset in canadian_presets %}
+                                    <option value="{{ code }}">{{ preset.label_key|trans }} — {{ preset.summary }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-sm-4">
+                            <button type="submit" class="btn btn-outline-primary w-100">
+                                {{ ux_icon('tabler:download', {width: 16, height: 16}) }}
+                                {{ 'tax.presets.canada.apply_button'|trans }}
+                            </button>
+                        </div>
+                    </form>
+
+                    <hr class="my-3">
+
+                    <form method="post" action="{{ path('_tax_rates_toggle_exempt') }}" class="d-flex align-items-center justify-content-between gap-3">
+                        <input type="hidden" name="_token" value="{{ csrf_token('toggle_tax_exempt') }}">
+                        <input type="hidden" name="tax_exempt" value="{{ is_tax_exempt ? '0' : '1' }}">
+                        <div>
+                            <div class="fw-semibold">{{ 'tax.exempt.title'|trans }}</div>
+                            <div class="text-secondary small">{{ 'tax.exempt.help'|trans }}</div>
+                        </div>
+                        <button type="submit" class="btn btn-sm {{ is_tax_exempt ? 'btn-success' : 'btn-outline-secondary' }}">
+                            {{ is_tax_exempt ? 'tax.exempt.disable_button'|trans : 'tax.exempt.enable_button'|trans }}
+                        </button>
+                    </form>
+                </div>
+            </twig:Ui:Card>
+        </div>
+        <div class="col-lg-6">
+            <twig:Ui:Card>
+                <div class="card-header">
+                    <h3 class="card-title">{{ 'tax.registration_numbers.title'|trans }}</h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-secondary small mb-3">{{ 'tax.registration_numbers.help'|trans }}</p>
+                    <twig:CompanyTaxIdentifiers />
+                </div>
+            </twig:Ui:Card>
+        </div>
+    </div>
+
     <twig:Ui:Card>
         <twig:DataGrid name="tax_grid" />
     </twig:Ui:Card>

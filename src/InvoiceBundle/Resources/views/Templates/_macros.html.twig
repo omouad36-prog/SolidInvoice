@@ -25,7 +25,7 @@
             {% endfor %}
 
             {% for clientAddress in invoice.client.addresses %}
-                <div>{{ clientAddress|replace({"\n": ", "}) }}</div>
+                <div>{% if invoice.client.addresses|length > 1 or clientAddress.type == 'shipping' %}<span style="font-weight: 600; color: #1e293b;">{{ ('client.address.type.' ~ clientAddress.type)|trans }}:</span> {% endif %}{{ clientAddress|replace({"\n": ", "}) }}</div>
             {% endfor %}
 
             {% set primary = invoice_primary_contact(invoice) %}
@@ -248,7 +248,40 @@
     {% endif %}
 {% endmacro %}
 
+{% macro payment_instructions_block(invoice, palette={}) %}
+    {% set offlineMethods = offline_payment_instructions() %}
+    {% if invoice.status != enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Paid and offlineMethods is not empty %}
+        {% set p = {labelColor: '#64748b', textColor: '#334155', borderColor: '#e2e8f0'}|merge(palette) %}
+        <div style="margin-top: 20px; padding: 14px 16px; background-color: #f8fafc; border: 1px solid {{ p.borderColor }}; border-radius: 4px;">
+            <div style="font-size: 9pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: {{ p.labelColor }}; margin-bottom: 8px;">
+                {{ 'payment.offline.instructions_heading'|trans }}
+            </div>
+            {% for method in offlineMethods %}
+                <div style="margin-bottom: 10px; font-size: 9pt; color: {{ p.textColor }}; line-height: 1.5;">
+                    <div style="font-weight: bold; color: #1e293b;">{{ method.name }}</div>
+                    {% if method.recipient_email %}
+                        <div><strong>{{ 'payment.offline.recipient_email'|trans }}:</strong> {{ method.recipient_email }}</div>
+                    {% endif %}
+                    {% if method.bank_details %}
+                        <div><strong>{{ 'payment.offline.bank_details'|trans }}:</strong><br>{{ method.bank_details|nl2br }}</div>
+                    {% endif %}
+                    {% if method.payment_terms %}
+                        <div><strong>{{ 'payment.offline.payment_terms'|trans }}:</strong> {{ method.payment_terms }}</div>
+                    {% endif %}
+                    {% if method.instructions %}
+                        <div style="margin-top: 2px;">{{ method.instructions|nl2br }}</div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <div style="font-size: 8pt; color: {{ p.labelColor }}; margin-top: 4px;">
+                {{ 'payment.offline.manual_verification_notice'|trans }}
+            </div>
+        </div>
+    {% endif %}
+{% endmacro %}
+
 {% macro payment_cta(invoice, color='#2e963a') %}
+    {{ _self.payment_instructions_block(invoice) }}
     {% if invoice.status != enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Paid and payments_configured(false) > 0 %}
         {% set paymentUrl = url("_payments_create", {"uuid" : invoice.uuid}) %}
         <table cellpadding="0" cellspacing="0" style="margin-top: 16px;">

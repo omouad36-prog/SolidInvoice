@@ -41,12 +41,24 @@ class MainMenu
             ],
         );
 
+        self::products($section);
         self::integrations($section);
         self::tax($section);
         self::api($section);
         self::users($section);
         self::settings($section);
         $this->addCustomFields($section);
+    }
+
+    public static function products(ItemInterface $item): ItemInterface
+    {
+        return $item->addChild(
+            'menu.top.products',
+            [
+                'route' => '_products_index',
+                'extras' => ['icon' => 'package'],
+            ],
+        );
     }
 
     public static function user(ItemInterface $item, User $user): ItemInterface

@@ -14,13 +14,16 @@ declare(strict_types=1);
 namespace SolidInvoice\QuoteBundle\Twig\Components;
 
 use Brick\Math\Exception\MathException;
+use Brick\Math\RoundingMode;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Repository\ClientRepository;
 use SolidInvoice\CoreBundle\Billing\TotalCalculator;
 use SolidInvoice\CoreBundle\Entity\Discount;
+use SolidInvoice\CoreBundle\Entity\Product;
 use SolidInvoice\CoreBundle\Enum\CustomFieldTarget;
+use SolidInvoice\CoreBundle\Repository\ProductRepository;
 use SolidInvoice\CoreBundle\Service\CustomField\CustomFieldFormWriter;
 use SolidInvoice\CoreBundle\Twig\Components\ReordersLines;
 use SolidInvoice\MoneyBundle\Calculator;
@@ -32,6 +35,7 @@ use SolidInvoice\QuoteBundle\Mailer\QuoteMailer;
 use SolidInvoice\QuoteBundle\Manager\QuoteFormManager;
 use SolidInvoice\QuoteBundle\Model\Graph;
 use SolidInvoice\SaasBundle\Feature\Feature;
+use SolidInvoice\SettingsBundle\SystemConfig;
 use SolidInvoice\TaxBundle\Repository\TaxRepository;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
@@ -71,6 +75,9 @@ final class CreateQuote extends AbstractController
     #[LiveProp(writable: true)]
     public ?string $previousClientId = null;
 
+    #[LiveProp(writable: true)]
+    public ?string $selectedProductId = null;
+
     public function __construct(
         private readonly ClientRepository $clientRepository,
         private readonly TotalCalculator $totalCalculator,
@@ -84,6 +91,8 @@ final class CreateQuote extends AbstractController
         private readonly CustomFieldFormWriter $customFieldFormWriter,
         private readonly FeatureGate $featureGate,
         private readonly QuoteMailer $quoteMailer,
+        private readonly ?ProductRepository $productRepository = null,
+        private readonly ?SystemConfig $systemConfig = null,
     ) {
         $this->dto = new QuoteFormDTO();
     }
@@ -396,5 +405,62 @@ final class CreateQuote extends AbstractController
         }
 
         $this->formValues['users'] = $contactIds;
+    }
+
+    /**
+     * @return list<Product>
+     */
+    #[ExposeInTemplate]
+    public function availableProducts(): array
+    {
+        return $this->productRepository?->findActiveOrdered() ?? [];
+    }
+
+    #[LiveAction]
+    public function addSelectedProduct(): void
+    {
+        if ($this->productRepository === null || $this->selectedProductId === null || $this->selectedProductId === '') {
+            return;
+        }
+
+        if (! Ulid::isValid($this->selectedProductId)) {
+            return;
+        }
+
+        $product = $this->productRepository->find(Ulid::fromString($this->selectedProductId));
+        if (! $product instanceof Product) {
+            return;
+        }
+
+        $taxes = [];
+        $isTaxExempt = $this->systemConfig !== null && (string) $this->systemConfig->get('system/tax/exempt') === '1';
+        if (! $isTaxExempt) {
+            foreach ($product->getConfiguredTaxes() as $tax) {
+                $taxes[] = ['tax' => (string) $tax->getId()];
+            }
+        }
+
+        $newLine = [
+            'name' => $product->getName(),
+            'description' => $product->getDescription() ?? '',
+            'price' => $product->getPrice()->toBigDecimal()->dividedBy(100, 2, RoundingMode::HalfUp)->__toString(),
+            'qty' => '1',
+            'taxes' => $taxes,
+        ];
+
+        $lines = $this->formValues['lines'] ?? [];
+        if (
+            count($lines) === 1
+            && trim((string) ($lines[0]['name'] ?? '')) === ''
+            && trim((string) ($lines[0]['description'] ?? '')) === ''
+            && ((float) ($lines[0]['price'] ?? 0)) === 0.0
+        ) {
+            $lines[0] = $newLine;
+        } else {
+            $lines[] = $newLine;
+        }
+
+        $this->formValues['lines'] = $lines;
+        $this->selectedProductId = null;
     }
 }

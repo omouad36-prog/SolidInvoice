@@ -13,9 +13,13 @@ declare(strict_types=1);
 
 namespace SolidInvoice\UserBundle\Action;
 
+use Doctrine\ORM\EntityManagerInterface;
+use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\UserBundle\Entity\User;
+use SolidInvoice\UserBundle\Enum\UserSettingType;
 use SolidInvoice\UserBundle\Form\Type\ProfileType;
 use SolidInvoice\UserBundle\Repository\UserRepositoryInterface;
+use SolidInvoice\UserBundle\Repository\UserSettingRepository;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
@@ -34,7 +38,9 @@ final readonly class EditProfile
         private FormFactoryInterface $formFactory,
         private UserRepositoryInterface $userRepository,
         private TokenStorageInterface $tokenStorage,
-        private RouterInterface $router
+        private RouterInterface $router,
+        private UserSettingRepository $userSettingRepository,
+        private EntityManagerInterface $entityManager,
     ) {
     }
 
@@ -49,14 +55,26 @@ final readonly class EditProfile
             throw new AccessDeniedException('User must be authenticated to edit profile.');
         }
 
-        $form = $this->formFactory->create(ProfileType::class, $user);
+        $localeSetting = $this->userSettingRepository->findOneBy([
+            'user' => $user,
+            'key' => UserSettingType::Locale,
+        ]);
+        $currentPreferredLocale = SupportedLocales::normalize($localeSetting?->getValue() ?? $request->getLocale());
+
+        $form = $this->formFactory->create(ProfileType::class, $user, [
+            'preferred_locale' => $currentPreferredLocale,
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $selectedLocale = SupportedLocales::normalize((string) $form->get('preferred_locale')->getData());
+            $this->userSettingRepository->saveSetting($user, UserSettingType::Locale, $selectedLocale);
             $this->userRepository->save($user);
+            $this->entityManager->flush();
 
             $session = $request->getSession();
             assert($session instanceof Session);
+            $session->set('_locale', $selectedLocale);
             $session->getFlashBag()->add('success', 'profile.edit.success');
 
             return new RedirectResponse($this->router->generate('_profile'));

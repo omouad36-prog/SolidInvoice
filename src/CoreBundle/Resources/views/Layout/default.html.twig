@@ -32,6 +32,12 @@
         {{ ux_icon('tabler:database-export', {width: 16, height: 16}) }}
         {{ 'layout.data_export'|trans }}
     </a>
+    {% if is_platform_owner() %}
+        <a href="{{ path('_platform_access_index') }}" class="dropdown-item">
+            {{ ux_icon('tabler:shield-check', {width: 16, height: 16}) }}
+            {{ 'commercial_access.platform.title'|trans }}
+        </a>
+    {% endif %}
     <a href="{{ feedback_form_url }}" class="dropdown-item" target="_blank" rel="noopener">
         {{ ux_icon('tabler:message-circle', {width: 16, height: 16}) }}
         {{ 'layout.feedback'|trans }}

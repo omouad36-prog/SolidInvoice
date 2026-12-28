@@ -98,7 +98,28 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
         }
 
         if ($session->has('company')) {
-            $this->companySelector->switchCompany($session->get('company'));
+            $sessionCompanyId = $session->get('company');
+            $user = $this->security->getUser();
+
+            if ($user instanceof User && $sessionCompanyId instanceof Ulid) {
+                $belongsToCompany = $user->getCompanies()->exists(
+                    static fn (int $key, Company $company): bool => $company->getId()->equals($sessionCompanyId)
+                );
+
+                if (! $belongsToCompany) {
+                    $session->remove('company');
+                    if (! $this->isOnCompanySelectionRoute($request)) {
+                        $event->setResponse(new RedirectResponse($this->router->generate('_select_company')));
+                        $event->stopPropagation();
+                    }
+
+                    return;
+                }
+            }
+
+            if ($sessionCompanyId instanceof Ulid) {
+                $this->companySelector->switchCompany($sessionCompanyId);
+            }
         } elseif (! $this->isOnCompanySelectionRoute($request) && ($user = $this->security->getUser()) instanceof UserInterface) {
             assert($user instanceof User);
 
@@ -124,6 +145,9 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
                 '_switch_company',
                 '_create_company',
                 '_onboarding',
+                '_platform_access_index',
+                '_platform_access_update',
+                '_switch_locale',
             ],
             true
         );

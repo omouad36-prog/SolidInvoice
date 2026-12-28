@@ -13,17 +13,27 @@ declare(strict_types=1);
 
 namespace SolidInvoice\TaxBundle\Action;
 
+use SolidInvoice\SettingsBundle\SystemConfig;
+use SolidInvoice\TaxBundle\Canada\CanadianTaxPresets;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\HttpFoundation\Request;
 
-final class Index
+final readonly class Index
 {
+    public function __construct(
+        private SystemConfig $systemConfig,
+    ) {
+    }
+
     /**
-     * @return array{}
+     * @return array{canadian_presets: array<string, array<string, mixed>>, is_tax_exempt: bool}
      */
     #[Template('@SolidInvoiceTax/Default/index.html.twig')]
     public function __invoke(Request $request): array
     {
-        return [];
+        return [
+            'canadian_presets' => CanadianTaxPresets::all(),
+            'is_tax_exempt' => (string) $this->systemConfig->get('system/tax/exempt') === '1',
+        ];
     }
 }

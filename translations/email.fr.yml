@@ -1,0 +1,157 @@
+client:
+    create:
+        contacts:
+            heading: Contacts
+            name: Nom
+        details:
+            email: Courriel
+            id: Identifiant
+            name: 'Nom du client'
+            vat_number: 'Numéro de taxe'
+            website: 'Site Web'
+        heading: 'Un nouveau client a été créé.'
+        message: 'Un nouveau client a été ajouté.'
+        subject: 'Un nouveau client a été créé'
+        view_client: 'Voir le client'
+email:
+    confirmation:
+        alternative: "Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :"
+        button: "Confirmer l'adresse courriel"
+        message: 'Veuillez confirmer votre adresse courriel en cliquant sur le bouton ci-dessous afin de sécuriser votre compte.'
+        security: "Si vous n'avez pas créé de compte, vous pouvez ignorer ce courriel."
+        title: 'Veuillez confirmer votre adresse courriel'
+invitation:
+    accept: "Accepter l'invitation"
+    alternative: "Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :"
+    company: Entreprise
+    email: 'Votre courriel'
+    info: "Si vous n'attendiez pas cette invitation, vous pouvez ignorer ce courriel."
+    instructions: "Cliquez sur le bouton ci-dessous pour définir votre mot de passe et rejoindre l'équipe."
+    message: 'Vous avez été invité à rejoindre %company% sur SolidInvoice.'
+    reminder:
+        expires: Expire
+        info: "Si vous ne souhaitez plus rejoindre cet espace, vous pouvez ignorer ce courriel et l'invitation expirera automatiquement."
+        instructions: "Cliquez sur le bouton ci-dessous pour accepter votre invitation avant son expiration."
+        message: 'Votre invitation à rejoindre %company% sur SolidInvoice expirera dans 2 jours.'
+        title: 'Votre invitation à rejoindre %company% arrive à expiration'
+    title: 'Invitation à rejoindre %company%'
+invoice:
+    amount_payable: 'Montant à payer'
+    balance: 'Solde dû'
+    created: 'Date de création'
+    discount: Rabais
+    due: "Date d'échéance"
+    info: 'Vous avez reçu une facture de %company% émise le %created%'
+    line_tax: 'Taxes'
+    notification_overdue:
+        alert: 'Facture marquée en retard'
+        client: Client
+        due_date: "Date d'échéance"
+        heading: 'Alerte de facture en retard'
+        invoice_number: 'Numéro de facture'
+        message: "Une facture a été marquée en retard automatiquement car sa date d'échéance est dépassée sans paiement complet."
+        outstanding_balance: 'Solde impayé'
+        status: Statut
+        view_invoice: 'Voir les détails de la facture'
+    number: 'Facture n°'
+    overdue:
+        action_required: 'Veuillez régler cette facture dès que possible.'
+        alert: 'Paiement de facture en retard'
+        amount_due: 'Montant total'
+        contact_info: 'Si vous avez des questions ou pensez avoir reçu cet avis par erreur, veuillez communiquer avec nous.'
+        due_date: "Date d'échéance initiale"
+        heading: 'Avis de paiement en retard'
+        invoice_number: 'Numéro de facture'
+        message: 'Cette facture est maintenant en retard. Veuillez procéder au paiement dès que possible.'
+        outstanding_balance: 'Solde impayé'
+        view_and_pay: 'Consulter la facture et payer'
+    pay_now: 'Payer maintenant'
+    payment_method: 'Paiement (%method%)'
+    reminder:
+        contact_note: 'Si vous avez des questions concernant cette facture, n’hésitez pas à communiquer avec nous.'
+        manual:
+            body: 'Ceci est un rappel amical concernant la facture %id%. Veuillez consulter les détails ci-dessous et effectuer votre paiement dès que possible.'
+            closing: 'Merci de votre confiance. Nous apprécions votre prompt règlement.'
+            heading: 'Rappel de paiement de facture'
+            title: 'Rappel de paiement'
+        view_and_pay: 'Consulter la facture'
+    status:
+        subject: 'Changement de statut de facture'
+    status_change:
+        client: Client
+        heading: 'Le statut d’une facture a changé'
+        id: Facture
+        message: 'Le statut de la facture a été mis à jour.'
+        new_status: 'Nouveau statut'
+        old_status: 'Ancien statut'
+        status: Statut
+        view_invoice: 'Voir la facture'
+    subtotal: Sous-total
+    tax: Taxes
+    terms: 'Modalités et conditions'
+    title: 'Facture %id%'
+    total: Total
+    view:
+        online: 'Consulter en ligne : %url%'
+    withholding: Retenue
+notification:
+    preferences: 'Préférences de notification'
+    settings:
+        info: 'Vous pouvez modifier vos préférences de notification'
+        link: ici
+payment:
+    capture:
+        subject: 'Un paiement a été enregistré'
+    description: 'Un nouveau paiement a été reçu'
+    details:
+        amount: Montant
+        client: Client
+        currency: Devise
+        date: Date
+        invoice: Facture
+        method: 'Mode de paiement'
+        status: Statut
+    notification:
+        message: 'Un paiement a été enregistré.'
+    offline:
+        bank_details: 'Coordonnées bancaires'
+        instructions_heading: 'Instructions de paiement'
+        manual_verification_notice: 'Remarque : Les paiements par virement Interac, virement bancaire ou en espèces nécessitent une vérification manuelle par notre équipe avant que la facture ne soit marquée comme payée.'
+        payment_terms: 'Modalités de paiement'
+        recipient_email: 'Courriel du destinataire (Virement Interac)'
+    view_invoice: 'Voir la facture'
+powered_by: 'Propulsé par'
+powered_by_cta: 'Envoyez vos propres factures'
+quote:
+    amount_payable: 'Montant à payer'
+    created: 'Date de création'
+    discount: Rabais
+    expires: "Valide jusqu'au"
+    info: 'Vous avez reçu un devis de %company% émis le %created%'
+    number: 'Devis n°'
+    status:
+        subject: 'Changement de statut du devis'
+    status_change:
+        client: Client
+        heading: 'Le statut d’un devis a changé'
+        id: Devis
+        message: 'Le statut du devis a été mis à jour.'
+        new_status: 'Nouveau statut'
+        old_status: 'Ancien statut'
+        status: Statut
+        view_quote: 'Voir le devis'
+    subtotal: Sous-total
+    tax: Taxes
+    terms: 'Modalités et conditions'
+    title: 'Devis %id%'
+    total: Total
+    view: 'Voir le devis'
+    withholding: Retenue
+reset_password:
+    alternative: "Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :"
+    button_text: 'Réinitialiser le mot de passe'
+    expires: 'Ce lien expirera dans %resetTimestamp%.'
+    message_html: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur <strong>%username%</strong>.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, veuillez suivre le lien ci-dessous :\n"
+    message_text: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur %username%.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, copiez et collez ce lien dans votre navigateur :\n\n%confirmationUrl%\n"
+    security: "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez ce message."
+    subject: 'Réinitialisez votre mot de passe pour %username%'

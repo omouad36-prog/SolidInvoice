@@ -13,9 +13,16 @@ declare(strict_types=1);
 
 use SolidInvoice\CoreBundle\Action\CreateCompany;
 use SolidInvoice\CoreBundle\Action\DeleteCompany;
+use SolidInvoice\CoreBundle\Action\Platform\AccessIndex;
+use SolidInvoice\CoreBundle\Action\Platform\UpdateCompanyAccess;
+use SolidInvoice\CoreBundle\Action\Product\Create as CreateProduct;
+use SolidInvoice\CoreBundle\Action\Product\Delete as DeleteProduct;
+use SolidInvoice\CoreBundle\Action\Product\Edit as EditProduct;
+use SolidInvoice\CoreBundle\Action\Product\Index as ListProducts;
 use SolidInvoice\CoreBundle\Action\Search;
 use SolidInvoice\CoreBundle\Action\SearchSuggestions;
 use SolidInvoice\CoreBundle\Action\SelectCompany;
+use SolidInvoice\CoreBundle\Action\SwitchLocale;
 use SolidInvoice\CoreBundle\Action\ViewBilling;
 use SolidInvoice\CoreBundle\Export\Action\DownloadExport;
 use SolidInvoice\CoreBundle\Export\Action\ListExports;
@@ -88,4 +95,40 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_export_download', '/profile/exports/{id}/download')
         ->controller(DownloadExport::class)
         ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_switch_locale', '/locale/{locale}')
+        ->controller(SwitchLocale::class)
+        ->requirements(['locale' => 'fr|en'])
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_products_index', '/products')
+        ->controller(ListProducts::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_products_add', '/products/add')
+        ->controller(CreateProduct::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_products_edit', '/products/edit/{id}')
+        ->controller(EditProduct::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_products_delete', '/products/delete/{id}')
+        ->controller(DeleteProduct::class)
+        ->methods(['POST']);
+
+    $routingConfigurator
+        ->add('_platform_access_index', '/platform/access')
+        ->controller(AccessIndex::class)
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_platform_access_update', '/platform/access/{id}')
+        ->controller(UpdateCompanyAccess::class)
+        ->methods(['POST']);
 };

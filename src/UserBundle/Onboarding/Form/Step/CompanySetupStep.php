@@ -40,6 +40,8 @@ final class CompanySetupStep extends AbstractType
             'label' => 'onboarding.company.fields.currency.label',
             'required' => true,
             'help' => 'onboarding.company.fields.currency.help',
+            'cad_only' => true,
+            'data' => 'CAD',
         ]);
     }
 }

@@ -297,6 +297,32 @@
                             </div>
                         {% endif %}
                     {% endif %}
+                    {% set offlineMethods = offline_payment_instructions() %}
+                    {% if invoice.status != enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Paid and offlineMethods is not empty %}
+                        <div class="card bg-light mt-4">
+                            <div class="card-body">
+                                <h4 class="card-title mb-3">{{ 'payment.offline.instructions_heading'|trans }}</h4>
+                                {% for method in offlineMethods %}
+                                    <div class="mb-3">
+                                        <div class="fw-semibold">{{ method.name }}</div>
+                                        {% if method.recipient_email %}
+                                            <div class="small"><strong>{{ 'payment.offline.recipient_email'|trans }}:</strong> {{ method.recipient_email }}</div>
+                                        {% endif %}
+                                        {% if method.bank_details %}
+                                            <div class="small"><strong>{{ 'payment.offline.bank_details'|trans }}:</strong><br>{{ method.bank_details|nl2br }}</div>
+                                        {% endif %}
+                                        {% if method.payment_terms %}
+                                            <div class="small"><strong>{{ 'payment.offline.payment_terms'|trans }}:</strong> {{ method.payment_terms }}</div>
+                                        {% endif %}
+                                        {% if method.instructions %}
+                                            <div class="small text-secondary mt-1">{{ method.instructions|nl2br }}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endfor %}
+                                <div class="small text-muted">{{ 'payment.offline.manual_verification_notice'|trans }}</div>
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
             {% endif %}

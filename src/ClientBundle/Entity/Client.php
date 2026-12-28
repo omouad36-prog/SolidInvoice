@@ -110,6 +110,15 @@ class Client implements Stringable
     #[Serialize\Groups(['client_api:read', 'client_api:write', 'searchable'])]
     private ?string $website = null;
 
+    #[ORM\Column(name: 'phone', type: Types::STRING, length: 64, nullable: true)]
+    #[Assert\Length(max: 64)]
+    #[Serialize\Groups(['client_api:read', 'client_api:write', 'searchable'])]
+    private ?string $phone = null;
+
+    #[ORM\Column(name: 'notes', type: Types::TEXT, nullable: true)]
+    #[Serialize\Groups(['client_api:read', 'client_api:write'])]
+    private ?string $notes = null;
+
     #[ApiProperty(writable: false, iris: ['https://schema.org/Text'])]
     #[ORM\Column(name: 'status', type: Types::STRING, length: 25, enumType: ClientStatus::class)]
     #[Serialize\Groups(['client_api:read', 'searchable'])]
@@ -285,9 +294,33 @@ class Client implements Stringable
         return $this->website;
     }
 
-    public function setWebsite(string $website): self
+    public function setWebsite(?string $website): self
     {
         $this->website = $website;
+
+        return $this;
+    }
+
+    public function getPhone(): ?string
+    {
+        return $this->phone;
+    }
+
+    public function setPhone(?string $phone): self
+    {
+        $this->phone = $phone;
+
+        return $this;
+    }
+
+    public function getNotes(): ?string
+    {
+        return $this->notes;
+    }
+
+    public function setNotes(?string $notes): self
+    {
+        $this->notes = $notes;
 
         return $this;
     }

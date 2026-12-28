@@ -67,6 +67,14 @@ invoice:
         view_and_pay: 'View Invoice & Make Payment'
     pay_now: 'Pay Now'
     payment_method: 'Payment (%method%)'
+    reminder:
+        contact_note: "If you have any questions or concerns about this invoice, please don't hesitate to contact us."
+        manual:
+            body: 'This is a friendly reminder about invoice %id%. Please review the invoice details below and arrange payment at your earliest convenience.'
+            closing: 'Thank you for your business. We appreciate your prompt attention to this invoice.'
+            heading: 'Invoice Payment Reminder'
+            title: 'Payment Reminder'
+        view_and_pay: 'View Invoice & Pay'
     status:
         subject: 'Invoice Status Change'
     status_change:
@@ -293,6 +301,12 @@ payment:
         status: Status
     notification:
         message: 'A payment has been received.'
+    offline:
+        bank_details: 'Bank Details'
+        instructions_heading: 'Payment Instructions'
+        manual_verification_notice: 'Note: Interac e-Transfer, bank transfer, and cash payments require manual verification upon receipt before the invoice is marked as paid.'
+        payment_terms: 'Payment Terms'
+        recipient_email: 'Recipient Email (Interac e-Transfer)'
     view_invoice: 'View Invoice'
 powered_by: 'Powered by'
 powered_by_cta: 'Send your own invoices free'

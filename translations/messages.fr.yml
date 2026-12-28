@@ -1,0 +1,504 @@
+'yes': Oui
+'no': Non
+save: Enregistrer
+cancel: Annuler
+close: Fermer
+delete: Supprimer
+edit: Modifier
+view: Voir
+add: Ajouter
+create: Créer
+search: Rechercher
+actions: Actions
+required: Obligatoire
+optional: Facultatif
+powered_by: 'Propulsé par'
+action:
+    save: Enregistrer
+    cancel: Annuler
+    edit: Modifier
+    delete: Supprimer
+    confirm: Confirmer
+    close: Fermer
+    view: Voir
+    download: Télécharger
+    print: Imprimer
+    send: Envoyer
+    back: Retour
+    search: Rechercher
+    filter: Filtrer
+    reset: Réinitialiser
+    export: Exporter
+form:
+    placeholder:
+        choose_currency: 'Choisir une devise'
+locale:
+    switch:
+        label: Langue
+layout:
+    profile: Profil
+    api_keys: 'Clés API'
+    data_export: 'Exportation des données'
+    feedback: Commentaires
+    add_company: 'Ajouter une entreprise'
+    aria:
+        open_user_menu: 'Ouvrir le menu utilisateur'
+        open_create_menu: 'Ouvrir le menu de création'
+menu:
+    top:
+        dashboard: 'Tableau de bord'
+        clients: Clients
+        quotes: Devis
+        invoices: Factures
+        recurring_invoices: 'Factures récurrentes'
+        payments: Paiements
+        products: 'Produits et services'
+        system: Système
+        settings: Paramètres
+        tax: Taxes
+        users: Utilisateurs
+        api: API
+        integrations: Notifications
+        custom_fields: 'Champs personnalisés'
+        profile: Profil
+        logout: Déconnexion
+    button:
+        create: Créer
+client:
+    menu:
+        main: Clients
+        add: 'Ajouter un client'
+        list: 'Liste des clients'
+    info: 'Informations du client'
+    form:
+        subtitle: 'Ajoutez les coordonnées, adresses et numéros de taxe du client.'
+        info_description: 'Coordonnées générales et notes internes.'
+        contact_description: 'Personnes-ressources qui recevront les factures et devis.'
+        name:
+            label: 'Nom du client ou de l’entreprise'
+            placeholder: 'Ex. : Construction Laurentides ltée'
+        phone:
+            label: Téléphone
+        website:
+            label: 'Site Web'
+        currency_code:
+            label: Devise
+        currency:
+            empty_value: 'Devise par défaut de l’entreprise (CAD)'
+        payment_terms:
+            label: 'Modalités de paiement'
+            help: 'Remplace les modalités par défaut de l’entreprise pour ce client.'
+            placeholder: 'Par défaut de l’entreprise (%terms%)'
+        notes:
+            label: 'Notes internes'
+            help: 'Usage interne seulement — jamais affiché sur les factures ou courriels envoyés au client.'
+    contact:
+        info: Contacts
+        empty_hint: 'Ajoutez au moins un contact avec adresse courriel.'
+    address:
+        label: Adresse
+        type:
+            label: "Type d'adresse"
+            billing: 'Adresse de facturation'
+            shipping: 'Adresse de livraison'
+        street1: 'Adresse (ligne 1)'
+        street2: 'Appartement, bureau, unité'
+        city: Ville
+        state: 'Province / Territoire'
+        zip: 'Code postal'
+        country:
+            label: Pays
+            select: 'Sélectionner un pays'
+        edit: "Modifier l'adresse"
+        delete: "Supprimer l'adresse"
+        view_map: 'Voir sur la carte'
+        delete_confirm_inline: 'Voulez-vous vraiment supprimer cette adresse?'
+    view:
+        internal_notes: 'Notes internes'
+        actions:
+            create_quote: 'Nouveau devis'
+            create_invoice: 'Nouvelle facture'
+            edit: 'Modifier le client'
+            delete: 'Supprimer le client'
+        more_actions: "Plus d'actions"
+    stats:
+        income: 'Revenus encaissés'
+        outstanding: 'Solde dû'
+        invoices: Factures
+        quotes: Devis
+    create:
+        success: 'Client enregistré avec succès.'
+invoice:
+    menu:
+        main: Factures
+        create: 'Créer une facture'
+        list: 'Liste des factures'
+        recurring: 'Factures récurrentes'
+    label: 'Facture n°'
+    from: De
+    to: 'Facturer à'
+    date: 'Date de facture'
+    due_date: "Date d'échéance"
+    pdf:
+        title: Facture
+    create:
+        title: 'Créer une facture'
+        subtitle: 'Rédigez une facture professionnelle en CAD avec taxes canadiennes.'
+    edit:
+        title: 'Modifier la facture'
+    items:
+        title: 'Articles et services'
+        empty:
+            title: 'Aucun article ajouté'
+            description: 'Ajoutez une ligne ou choisissez un produit/service enregistré.'
+    item:
+        heading:
+            name: 'Article / Service'
+            description: Description
+            price: 'Prix unitaire'
+            qty: Qté
+            tax: Taxes
+            total: Montant
+        tax:
+            add: 'Ajouter une taxe'
+            remove: 'Retirer la taxe'
+        remove: 'Supprimer la ligne'
+    subtotal: Sous-total
+    line_tax: Taxes
+    tax: Taxes
+    discount: Rabais
+    payment:
+        label: 'Paiement reçu'
+    balance: 'Solde dû'
+    total: Total
+    withholding: Retenue
+    amount_payable: 'Montant à payer'
+    terms: 'Modalités et conditions'
+    notes: Notes
+    action:
+        pay_now: 'Payer maintenant'
+        download_pdf: 'Télécharger le PDF'
+        print: Imprimer
+        send: 'Envoyer par courriel'
+        record_payment: 'Enregistrer un paiement'
+    invoice_taxes:
+        informational: Informatif
+    payment_terms:
+        due_help: 'Calculée automatiquement selon les modalités de paiement.'
+        due_on_receipt: 'Payable sur réception'
+        net_7: 'Net 7 jours'
+        net_15: 'Net 15 jours'
+        net_30: 'Net 30 jours'
+        net_45: 'Net 45 jours'
+        net_60: 'Net 60 jours'
+        net_90: 'Net 90 jours'
+        custom: 'Date personnalisée'
+    client:
+        create_new: 'Nouveau client'
+        inline:
+            currency_note: 'La devise par défaut de l’entreprise (CAD) sera utilisée.'
+    id:
+        edit: 'Modifier le numéro'
+        save: 'Enregistrer le numéro'
+        cancel: Annuler
+    external:
+        footer:
+            powered_by: 'Propulsé par'
+            description: 'Facturation simple pour petites entreprises canadiennes.'
+            cta: 'En savoir plus'
+quote:
+    menu:
+        main: Devis
+        create: 'Créer un devis'
+        list: 'Liste des devis'
+    pdf:
+        title: Devis
+        date: 'Date du devis'
+        valid_until: "Valide jusqu'au"
+    create:
+        title: 'Créer un devis'
+    edit:
+        title: 'Modifier le devis'
+    items:
+        title: 'Articles et services'
+        empty:
+            title: 'Aucun article ajouté'
+            description: 'Ajoutez une ligne ou choisissez un produit/service enregistré.'
+    item:
+        heading:
+            name: 'Article / Service'
+            description: Description
+            price: 'Prix unitaire'
+            qty: Qté
+            tax: Taxes
+            total: Montant
+    subtotal: Sous-total
+    tax: Taxes
+    discount: Rabais
+    total: Total
+    terms: 'Modalités et conditions'
+payment:
+    menu:
+        main: Paiements
+        list: 'Liste des paiements'
+        methods: 'Modes de paiement'
+    gateway:
+        interac_etransfer:
+            display_name: 'Virement Interac'
+            tagline: 'Acceptez les paiements par Virement Interac avec vérification manuelle.'
+            overview: 'Configurez votre adresse courriel de réception Virement Interac et vos instructions pour les factures et courriels. Chaque paiement requiert une vérification manuelle avant d’être enregistré.'
+        bank_transfer:
+            display_name: 'Virement bancaire'
+            tagline: 'Acceptez les virements bancaires / TEF avec vérification manuelle.'
+            overview: 'Indiquez vos coordonnées bancaires (institution, transit, compte) pour les afficher sur vos factures.'
+        cash:
+            display_name: 'Argent comptant'
+            tagline: 'Enregistrez les paiements reçus en espèces.'
+            overview: 'Ajoutez des instructions facultatives pour les paiements en personne.'
+        offline:
+            display_name: 'Paiement hors ligne'
+        custom:
+            display_name: 'Autre mode de paiement manuel'
+            tagline: 'Configurez tout autre mode de paiement manuel (chèque, débit sur place, etc.).'
+        field:
+            name:
+                label: 'Nom du mode de paiement'
+                help: 'Nom affiché à vos clients et dans vos rapports.'
+                placeholder: 'Ex. : Virement Interac'
+            enabled:
+                label: Activé
+                help: 'Activer ce mode de paiement pour cette entreprise.'
+    method:
+        updated: 'Mode de paiement enregistré.'
+    offline:
+        field:
+            recipient_email:
+                label: 'Courriel du destinataire (Virement Interac)'
+                help: 'Adresse courriel à laquelle vos clients doivent envoyer le Virement Interac.'
+            bank_details:
+                label: 'Coordonnées bancaires'
+                help: 'Nom de la banque, numéro d’institution, numéro de transit et numéro de compte.'
+            payment_terms:
+                label: 'Modalités de paiement'
+                help: 'Affichées avec les instructions de paiement.'
+                placeholder: 'Ex. : Payable dans les 30 jours. Indiquez le n° de facture en référence.'
+            instructions_fr:
+                label: 'Instructions (français)'
+                help: 'Affichées sur les factures et courriels en français.'
+            instructions_en:
+                label: 'Instructions (anglais)'
+                help: 'Affichées sur les factures et courriels en anglais.'
+            show_on_invoice:
+                label: 'Afficher les instructions sur les factures et courriels clients'
+        instructions_heading: 'Instructions de paiement'
+        recipient_email: 'Courriel Virement Interac'
+        bank_details: 'Coordonnées bancaires'
+        payment_terms: 'Modalités de paiement'
+        manual_verification_notice: 'Vérification manuelle requise : les paiements par Virement Interac, virement bancaire ou en espèces sont enregistrés uniquement après confirmation de réception.'
+dashboard:
+    title: 'Tableau de bord'
+    create:
+        client: 'Nouveau client'
+        quote: 'Nouveau devis'
+        invoice: 'Nouvelle facture'
+    stats:
+        clients: Clients
+        quotes: Devis
+        invoices: Factures
+        income: Revenus
+        outstanding: 'Solde à recevoir'
+        overdue: 'En retard'
+    recent_activity: 'Activité récente'
+    revenue: Revenus
+status:
+    draft: Brouillon
+    new: Nouvelle
+    pending: 'En attente'
+    paid: Payée
+    overdue: 'En retard'
+    cancelled: Annulée
+    archived: Archivée
+    active: Actif
+    inactive: Inactif
+    accepted: Accepté
+    declined: Refusé
+    sent: Envoyée
+    completed: Terminée
+    captured: Reçu
+    failed: Échoué
+    refunded: Remboursé
+security:
+    login:
+        login: Connexion
+        email: 'Adresse courriel'
+        password: 'Mot de passe'
+        remember_me: 'Se souvenir de moi'
+        submit: 'Se connecter'
+        forgot_password: 'Mot de passe oublié?'
+        or: ou
+        login_with_google: 'Continuer avec Google'
+        no_account: 'Pas encore de compte?'
+        register_now: "S'inscrire"
+    register:
+        title: 'Créer un compte'
+        submit: 'Créer mon compte'
+    logout: Déconnexion
+profile:
+    title: 'Mon profil'
+    edit:
+        title: 'Modifier le profil'
+        subtitle: 'Mettez à jour vos coordonnées et votre langue préférée.'
+        section:
+            personal:
+                title: 'Informations personnelles'
+                description: 'Vos informations de compte et préférences linguistiques.'
+        cancel: Annuler
+        submit: 'Enregistrer les modifications'
+        success: 'Votre profil a été mis à jour.'
+    form:
+        preferred_locale: 'Langue préférée'
+change_password:
+    form:
+        current_password: 'Mot de passe actuel'
+company:
+    create:
+        title: 'Créer une entreprise'
+    select:
+        title: 'Sélectionner une entreprise'
+onboarding:
+    company:
+        fields:
+            name:
+                label: "Nom de l'entreprise"
+                placeholder: 'Ex. : Studio Boréal inc.'
+                help: 'Ce nom figurera sur vos factures et devis.'
+            currency:
+                label: 'Devise de facturation'
+                help: 'Dollar canadien (CAD) pour les nouveaux espaces canadiens.'
+add_client: 'Ajouter un client'
+edit_client: 'Modifier le client'
+pdf:
+    status: Statut
+    page: Page
+    of: de
+product:
+    index:
+        title: 'Produits et services'
+        empty: 'Aucun produit ou service enregistré. Ajoutez des articles réutilisables pour accélérer votre facturation.'
+        taxes: 'Taxes par défaut'
+        status: Statut
+    action:
+        add: 'Ajouter un produit / service'
+    create:
+        title: 'Ajouter un produit / service'
+    edit:
+        title: 'Modifier le produit / service'
+    form:
+        name: Nom
+        description: Description
+        price: 'Prix unitaire'
+        default_tax: 'Taxe principale (ex. : TPS / TVH)'
+        secondary_tax: 'Taxe secondaire (ex. : TVQ / TVP)'
+        secondary_tax_help: 'Deuxième taxe indépendante facultative (par exemple TVQ 9,975 % au Québec avec TPS 5 %).'
+        tax_placeholder: 'Aucune taxe'
+        active: 'Actif (disponible sur les factures et devis)'
+    status:
+        active: Actif
+        inactive: Inactif
+    delete:
+        confirm: 'Supprimer ce produit ou service?'
+    flash:
+        created: 'Produit/service créé avec succès.'
+        updated: 'Produit/service mis à jour.'
+        deleted: 'Produit/service supprimé.'
+    picker:
+        label: 'Choisir un produit ou service enregistré'
+        placeholder: 'Ajouter un produit / service...'
+        add: Ajouter
+tax:
+    rates:
+        title: 'Taux de taxes'
+        add: 'Ajouter un taux de taxe'
+        type:
+            select: 'Sélectionner un type'
+    presets:
+        canada:
+            title: 'Préréglages de taxes canadiennes (facultatifs)'
+            description: "Taux officiels vérifiés de l'ARC et des provinces. Les petits fournisseurs non inscrits ne facturent aucune taxe automatiquement."
+            select_label: 'Préréglage par province / territoire'
+            apply_button: Ajouter
+            qc: Québec
+            'on': Ontario
+            bc: Colombie-Britannique
+            mb: Manitoba
+            sk: Saskatchewan
+            ns: Nouvelle-Écosse
+            nb: Nouveau-Brunswick
+            nl: Terre-Neuve-et-Labrador
+            pe: Île-du-Prince-Édouard
+            fed_gst: 'TPS fédérale seulement (AB, NT, NU, YT)'
+            exempt: 'Exonéré / Détaxé (0 %)'
+            applied: 'Les taux de taxes canadiens sélectionnés ont été ajoutés.'
+            already_present: 'Tous les taux de ce préréglage existent déjà.'
+            invalid_csrf: 'Jeton de sécurité invalide. Veuillez réessayer.'
+            invalid_preset: 'Préréglage de taxes canadien inconnu.'
+    exempt:
+        title: 'Mode entreprise exonérée de taxes'
+        help: 'Activez cette option si votre entreprise n’est pas inscrite aux fichiers de la TPS/TVH/TVQ (petit fournisseur).'
+        enable_button: 'Activer le mode exonéré'
+        disable_button: 'Mode exonéré actif (Désactiver)'
+        active_notice: 'Le mode entreprise exonérée est actif. Aucune taxe par défaut ne sera ajoutée automatiquement aux factures.'
+        enabled_flash: 'Mode entreprise exonérée activé.'
+        disabled_flash: 'Mode entreprise exonérée désactivé.'
+    registration_numbers:
+        title: 'Numéros d’inscription aux taxes'
+        help: 'Inscrivez vos numéros de TPS/TVH et de TVQ/TVP afin qu’ils figurent sur vos factures lorsque requis.'
+settings:
+    title: Paramètres
+    company:
+        timezone:
+            description: "Fuseau horaire de l'entreprise (par défaut : America/Toronto)."
+    tax:
+        exempt:
+            description: "Activer si votre entreprise n'est pas inscrite à la TPS/TVH/TVQ (petit fournisseur / exonéré)."
+commercial_access:
+    status:
+        pending: "En attente d'activation"
+        active: Actif
+        expired: Expiré
+        suspended: Suspendu
+    pilot_badge: 'Pilote gratuit'
+    platform:
+        title: 'Gestion des accès plateforme'
+        subtitle: 'Contrôle des accès annuels 12 mois (activation et renouvellement manuels)'
+        company: 'Espace entreprise'
+        users: Utilisateurs
+        status: "Statut d'accès"
+        activated_at: 'Activé le'
+        expires_at: 'Expire le'
+        reference: 'Référence / Notes'
+        reference_placeholder: 'Réf. paiement'
+        actions: Actions
+    action:
+        activate_12m: 'Activer 12 mois'
+        renew_12m: 'Renouveler +12 mois'
+        grant_pilot: 'Pilote gratuit'
+        suspend: Suspendre
+        set_pending: 'En attente'
+    flash:
+        updated: "L'accès commercial de l'entreprise a été mis à jour."
+        invalid_csrf: 'Jeton de sécurité invalide.'
+    restricted:
+        title: "Accès à l'espace restreint"
+        pending:
+            heading: "En attente d'activation"
+            body: 'Votre espace entreprise est en attente d’activation manuelle suite à la vérification du paiement ou de votre accès pilote.'
+        expired:
+            heading: 'Accès annuel expiré'
+            body: 'Votre période d’accès de 12 mois est arrivée à échéance (sans renouvellement automatique). Vous pouvez toujours exporter en toute sécurité toutes les données de votre entreprise.'
+        suspended:
+            heading: 'Espace suspendu'
+            body: 'Cet espace entreprise est présentement suspendu. Veuillez communiquer avec l’administrateur de la plateforme.'
+        export_data: 'Exporter les données de l’entreprise'
+        payment_link_cta: 'Renouveler pour 12 mois'
+        switch_company: "Changer d'entreprise"

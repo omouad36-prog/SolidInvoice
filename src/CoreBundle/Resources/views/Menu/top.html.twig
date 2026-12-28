@@ -33,6 +33,17 @@
     </div>
 {% endif %}
 
+<div class="nav-item me-2">
+    <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'locale.switch.label'|trans }}">
+        <a href="{{ path('_switch_locale', {'locale': 'fr'}) }}"
+           class="btn {{ current_locale() == 'fr' ? 'btn-primary' : 'btn-outline-secondary' }}"
+           hreflang="fr-CA">FR</a>
+        <a href="{{ path('_switch_locale', {'locale': 'en'}) }}"
+           class="btn {{ current_locale() == 'en' ? 'btn-primary' : 'btn-outline-secondary' }}"
+           hreflang="en-CA">EN</a>
+    </div>
+</div>
+
 <div class="nav-item dropdown mx-4">
     <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-label="{{ 'layout.aria.open_create_menu'|trans }}">
         {{ ux_icon('tabler:plus', {width: 16, height: 16}) }}

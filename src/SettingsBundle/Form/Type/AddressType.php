@@ -18,6 +18,7 @@ use SolidInvoice\ClientBundle\Form\Type\AddressType as ParentType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * @extends AbstractType<mixed>
@@ -45,6 +46,11 @@ class AddressType extends AbstractType
                 return json_encode($value, JSON_THROW_ON_ERROR);
             }
         });
+    }
+
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefault('show_type', false);
     }
 
     #[Override]

@@ -71,7 +71,13 @@ final readonly class CreateDatabaseStep implements InstallationStepInterface
             $tmpConnection->close();
         } else {
             $schemaManager = $tmpConnection->createSchemaManager();
-            if (! in_array($dbName, $schemaManager->introspectDatabaseNames(), true)) {
+            $existingDatabases = array_map(
+                static fn (mixed $name): string => is_object($name) && method_exists($name, 'getIdentifier')
+                    ? $name->getIdentifier()->getValue()
+                    : trim((string) $name, '"`[]'),
+                $schemaManager->introspectDatabaseNames(),
+            );
+            if (! in_array($dbName, $existingDatabases, true)) {
                 $schemaManager->createDatabase($dbName);
             }
         }

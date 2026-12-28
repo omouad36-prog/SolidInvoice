@@ -25,8 +25,8 @@
                     {% for addr in invoice.client.addresses %}<div class="text-muted small">{{ addr }}</div>{% endfor %}
                 </div>
                 <div class="col-md-6">
-                    <div><span class="text-muted small">{{ 'invoice.date'|trans }}:</span> <strong>{{ invoice.invoiceDate|date('M j, Y') }}</strong></div>
-                    {% if invoice.due %}<div><span class="text-muted small">{{ 'invoice.due_date'|trans }}:</span> <strong>{{ invoice.due|date('M j, Y') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</strong></div>{% endif %}
+                    <div><span class="text-muted small">{{ 'invoice.date'|trans }}:</span> <strong>{{ invoice.invoiceDate|ca_date('medium') }}</strong></div>
+                    {% if invoice.due %}<div><span class="text-muted small">{{ 'invoice.due_date'|trans }}:</span> <strong>{{ invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</strong></div>{% endif %}
                 </div>
             </div>
 

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\CoreBundle\Entity;
 
 use const PHP_URL_HOST;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -22,6 +23,7 @@ use SolidInvoice\ClientBundle\Entity\Address;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Entity\Contact;
 use SolidInvoice\ClientBundle\Entity\Credit;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Repository\CompanyRepository;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Entity\InvoiceReminder;
@@ -87,6 +89,24 @@ class Company implements Stringable, SubscribableInterface
     #[Assert\Length(max: 253)]
     #[Assert\Hostname(requireTld: true)]
     private ?string $customDomain = null;
+
+    #[ORM\Column(name: 'access_status', type: Types::STRING, length: 20, enumType: CompanyAccessStatus::class, options: ['default' => CompanyAccessStatus::Pending->value])]
+    private CompanyAccessStatus $accessStatus = CompanyAccessStatus::Pending;
+
+    #[ORM\Column(name: 'access_activated_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $accessActivatedAt = null;
+
+    #[ORM\Column(name: 'access_expires_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?DateTimeImmutable $accessExpiresAt = null;
+
+    #[ORM\Column(name: 'access_is_pilot', type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $accessIsPilot = false;
+
+    #[ORM\Column(name: 'access_payment_reference', type: Types::STRING, length: 128, nullable: true)]
+    private ?string $accessPaymentReference = null;
+
+    #[ORM\Column(name: 'access_notes', type: Types::TEXT, nullable: true)]
+    private ?string $accessNotes = null;
 
     // Related entities: Only added here to enable orphan removal
     /**
@@ -322,5 +342,183 @@ class Company implements Stringable, SubscribableInterface
         }
 
         return $value === '' ? null : $value;
+    }
+
+    public function getAccessStatus(): CompanyAccessStatus
+    {
+        return $this->accessStatus;
+    }
+
+    public function setAccessStatus(CompanyAccessStatus $accessStatus): self
+    {
+        $this->accessStatus = $accessStatus;
+
+        return $this;
+    }
+
+    public function getEffectiveAccessStatus(?DateTimeImmutable $now = null): CompanyAccessStatus
+    {
+        $now ??= new DateTimeImmutable('now');
+
+        if (
+            $this->accessStatus === CompanyAccessStatus::Active
+            && $this->accessExpiresAt instanceof DateTimeImmutable
+            && $this->accessExpiresAt <= $now
+        ) {
+            return CompanyAccessStatus::Expired;
+        }
+
+        return $this->accessStatus;
+    }
+
+    public function getAccessActivatedAt(): ?DateTimeImmutable
+    {
+        return $this->accessActivatedAt;
+    }
+
+    public function setAccessActivatedAt(?DateTimeImmutable $accessActivatedAt): self
+    {
+        $this->accessActivatedAt = $accessActivatedAt;
+
+        return $this;
+    }
+
+    public function getAccessExpiresAt(): ?DateTimeImmutable
+    {
+        return $this->accessExpiresAt;
+    }
+
+    public function setAccessExpiresAt(?DateTimeImmutable $accessExpiresAt): self
+    {
+        $this->accessExpiresAt = $accessExpiresAt;
+
+        return $this;
+    }
+
+    public function isAccessIsPilot(): bool
+    {
+        return $this->accessIsPilot;
+    }
+
+    public function setAccessIsPilot(bool $accessIsPilot): self
+    {
+        $this->accessIsPilot = $accessIsPilot;
+
+        return $this;
+    }
+
+    public function getAccessPaymentReference(): ?string
+    {
+        return $this->accessPaymentReference;
+    }
+
+    public function setAccessPaymentReference(?string $accessPaymentReference): self
+    {
+        $this->accessPaymentReference = $accessPaymentReference;
+
+        return $this;
+    }
+
+    public function getAccessNotes(): ?string
+    {
+        return $this->accessNotes;
+    }
+
+    public function setAccessNotes(?string $accessNotes): self
+    {
+        $this->accessNotes = $accessNotes;
+
+        return $this;
+    }
+
+    public function activateAnnual(
+        DateTimeImmutable $now,
+        ?string $paymentReference = null,
+        ?string $notes = null,
+    ): self {
+        $this->accessStatus = CompanyAccessStatus::Active;
+        $this->accessActivatedAt = $now;
+        $this->accessExpiresAt = $now->modify('+12 months');
+        $this->accessIsPilot = false;
+        if ($paymentReference !== null) {
+            $this->accessPaymentReference = $paymentReference;
+        }
+        if ($notes !== null) {
+            $this->accessNotes = $notes;
+        }
+
+        return $this;
+    }
+
+    public function renewAnnual(
+        DateTimeImmutable $now,
+        ?string $paymentReference = null,
+        ?string $notes = null,
+    ): self {
+        $base = ($this->accessExpiresAt instanceof DateTimeImmutable && $this->accessExpiresAt > $now)
+            ? $this->accessExpiresAt
+            : $now;
+
+        $this->accessStatus = CompanyAccessStatus::Active;
+        $this->accessActivatedAt ??= $now;
+        $this->accessExpiresAt = $base->modify('+12 months');
+        $this->accessIsPilot = false;
+        if ($paymentReference !== null) {
+            $this->accessPaymentReference = $paymentReference;
+        }
+        if ($notes !== null) {
+            $this->accessNotes = $notes;
+        }
+
+        return $this;
+    }
+
+    public function grantPilot(
+        DateTimeImmutable $now,
+        ?DateTimeImmutable $expiresAt = null,
+        ?string $notes = null,
+    ): self {
+        $this->accessStatus = CompanyAccessStatus::Active;
+        $this->accessActivatedAt = $now;
+        $this->accessExpiresAt = $expiresAt ?? $now->modify('+12 months');
+        $this->accessIsPilot = true;
+        if ($notes !== null) {
+            $this->accessNotes = $notes;
+        }
+
+        return $this;
+    }
+
+    public function suspend(?string $notes = null): self
+    {
+        $this->accessStatus = CompanyAccessStatus::Suspended;
+        if ($notes !== null) {
+            $this->accessNotes = $notes;
+        }
+
+        return $this;
+    }
+
+    public function markExpired(?DateTimeImmutable $expiredAt = null, ?string $notes = null): self
+    {
+        $this->accessStatus = CompanyAccessStatus::Expired;
+        if ($expiredAt instanceof DateTimeImmutable) {
+            $this->accessExpiresAt = $expiredAt;
+        }
+        if ($notes !== null) {
+            $this->accessNotes = $notes;
+        }
+
+        return $this;
+    }
+
+    public function markPending(?string $notes = null): self
+    {
+        $this->accessStatus = CompanyAccessStatus::Pending;
+        if ($notes !== null) {
+            $this->accessNotes = $notes;
+        }
+
+        return $this;
     }
 }

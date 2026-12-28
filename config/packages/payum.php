@@ -17,10 +17,13 @@ use SolidInvoice\PaymentBundle\Entity\Payment;
 use SolidInvoice\PaymentBundle\Entity\PaymentMethod;
 use SolidInvoice\PaymentBundle\Entity\SecurityToken;
 use SolidInvoice\PaymentBundle\Form\Methods\AuthorizeNetAim;
+use SolidInvoice\PaymentBundle\Form\Methods\BankTransfer;
 use SolidInvoice\PaymentBundle\Form\Methods\Be2billDirect;
 use SolidInvoice\PaymentBundle\Form\Methods\Be2billOffsite;
+use SolidInvoice\PaymentBundle\Form\Methods\InteracETransfer;
 use SolidInvoice\PaymentBundle\Form\Methods\KlarnaCheckout;
 use SolidInvoice\PaymentBundle\Form\Methods\KlarnaInvoice;
+use SolidInvoice\PaymentBundle\Form\Methods\OfflineManual;
 use SolidInvoice\PaymentBundle\Form\Methods\Payex;
 use SolidInvoice\PaymentBundle\Form\Methods\PaypalExpressCheckout;
 use SolidInvoice\PaymentBundle\Form\Methods\PaypalProCheckout;
@@ -59,9 +62,10 @@ return App::config([
     'payment' => [
         'gateways' => [
             ['name' => 'credit', 'factory' => 'offline'],
-            ['name' => 'custom', 'factory' => 'offline'],
-            ['name' => 'cash', 'factory' => 'offline'],
-            ['name' => 'bank_transfer', 'factory' => 'offline'],
+            ['name' => 'interac_etransfer', 'factory' => 'offline', 'form' => InteracETransfer::class],
+            ['name' => 'bank_transfer', 'factory' => 'offline', 'form' => BankTransfer::class],
+            ['name' => 'cash', 'factory' => 'offline', 'form' => OfflineManual::class],
+            ['name' => 'custom', 'factory' => 'offline', 'form' => OfflineManual::class],
             ['name' => 'paypal_express_checkout', 'factory' => 'paypal_express_checkout', 'form' => PaypalExpressCheckout::class],
             ['name' => 'paypal_pro_checkout', 'factory' => 'paypal_pro_checkout', 'form' => PaypalProCheckout::class],
             ['name' => 'stripe_checkout', 'factory' => 'stripe_checkout', 'form' => StripeCheckout::class],

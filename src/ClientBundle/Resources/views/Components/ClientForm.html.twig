@@ -62,6 +62,10 @@
                         </div>
 
                         <div class="form-field">
+                            {{ form_row(form.phone) }}
+                        </div>
+
+                        <div class="form-field">
                             {{ form_row(form.website, {
                                 attr: {
                                     placeholder: 'https://example.com'
@@ -85,6 +89,10 @@
 
                         <div class="form-field">
                             {{ form_row(form.paymentTerms) }}
+                        </div>
+
+                        <div class="form-field form-field-wide">
+                            {{ form_row(form.notes) }}
                         </div>
 
                     </div>

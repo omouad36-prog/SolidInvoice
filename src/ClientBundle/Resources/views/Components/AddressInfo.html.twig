@@ -4,7 +4,7 @@
             <div class="d-flex align-items-center justify-content-between w-100">
                 <span class="d-flex align-items-center gap-2">
                     {{ ux_icon('tabler:map-pin', {width: 16, height: 16, class: 'text-muted'}) }}
-                    <span class="fw-medium">{{ 'client.address.label'|trans }}</span>
+                    <span class="fw-medium">{{ ('client.address.type.' ~ computed.address.type)|trans }}</span>
                 </span>
                 <div class="d-flex gap-1">
                     <button type="button" class="btn btn-ghost-secondary btn-icon btn-icon-sm"

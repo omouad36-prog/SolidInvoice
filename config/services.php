@@ -31,7 +31,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $parameters = $containerConfigurator->parameters();
 
     $parameters->set('env(SOLIDINVOICE_DATABASE_URL)', 'sqlite:///%env(SOLIDINVOICE_CONFIG_DIR)%/db/solidinvoice.db');
-    $parameters->set('env(SOLIDINVOICE_LOCALE)', 'en');
+    $parameters->set('env(SOLIDINVOICE_LOCALE)', 'fr');
+    $parameters->set('env(SOLIDINVOICE_DEFAULT_TIMEZONE)', 'America/Toronto');
+    $parameters->set('env(SOLIDINVOICE_PLATFORM_OWNERS)', '');
+    $parameters->set('env(SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT)', '1');
+    $parameters->set('env(SOLIDINVOICE_PAYMENT_LINK_URL)', '');
     $parameters->set('env(SOLIDINVOICE_APP_SECRET)', null);
     // Fallback until the installer writes SOLIDINVOICE_APP_SECRET; framework.secret only uses it while that env var is unset or empty
     $parameters->set('solidinvoice.fallback_secret', bin2hex(random_bytes(16)));

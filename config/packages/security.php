@@ -127,6 +127,7 @@ $config = LoginExtension::defaultFormLoginConfig([
                 '/install|' .
                 '/verify$|' .
                 '/logout$|' .
+                '/locale/(?:fr|en)$|' .
                 '/invite/accept/[a-zA-Z0-9-]{26}$|' .
                 '/payments/create/[a-zA-Z0-9-]{36}$|' .
                 '/payment/capture/(?:.*)|' .
