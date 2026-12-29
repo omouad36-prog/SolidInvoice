@@ -15,6 +15,7 @@ namespace SolidInvoice\PaymentBundle\Action;
 
 use SolidInvoice\CoreBundle\Company\CompanySelector;
 use SolidInvoice\CoreBundle\Pdf\Generator;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\PaymentBundle\Email\PaymentReceiptEmail;
 use SolidInvoice\PaymentBundle\Entity\Payment;
 use SolidInvoice\SettingsBundle\SystemConfig;
@@ -29,6 +30,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use Twig\Environment;
 use function array_unique;
+use function array_values;
 use function filter_var;
 use function preg_replace;
 use function trim;
@@ -43,6 +45,7 @@ final class SendReceipt extends AbstractController
         private readonly SystemConfig $systemConfig,
         private readonly TranslatorInterface $translator,
         private readonly CompanySelector $companySelector,
+        private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -60,6 +63,13 @@ final class SendReceipt extends AbstractController
 
         if (! $this->isCsrfTokenValid('send_payment_receipt_' . $payment->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('danger', 'payment.receipt.invalid_csrf');
+
+            return $redirect;
+        }
+
+        $blockingReason = $this->centralizedEmailPolicy?->getBlockingReasonKey();
+        if ($blockingReason !== null) {
+            $this->addFlash('warning', $blockingReason);
 
             return $redirect;
         }
@@ -90,10 +100,7 @@ final class SendReceipt extends AbstractController
             return $redirect;
         }
 
-        $companyName = trim((string) ($this->systemConfig->get('system/company/company_name') ?? 'SolidInvoice'));
-        $fromAddress = trim((string) ($this->systemConfig->get('email/from_address') ?? ''));
-        $fromName = trim((string) ($this->systemConfig->get('email/from_name') ?? $companyName));
-
+        $companyName = trim((string) ($this->systemConfig->get('system/company/company_name') ?? CentralizedEmailPolicy::PLATFORM_BRAND));
         $invoiceId = $invoice?->getInvoiceId() ?? (string) $payment->getId();
 
         $email = new PaymentReceiptEmail($payment);
@@ -106,8 +113,12 @@ final class SendReceipt extends AbstractController
             $email->addTo($recipient);
         }
 
-        if ($fromAddress !== '' && filter_var($fromAddress, FILTER_VALIDATE_EMAIL) !== false) {
-            $email->from(new Address($fromAddress, $fromName !== '' ? $fromName : $companyName));
+        if ($this->centralizedEmailPolicy?->isCentralized() !== true) {
+            $fromAddress = trim((string) ($this->systemConfig->get('email/from_address') ?? ''));
+            $fromName = trim((string) ($this->systemConfig->get('email/from_name') ?? $companyName));
+            if ($fromAddress !== '' && filter_var($fromAddress, FILTER_VALIDATE_EMAIL) !== false) {
+                $email->from(new Address($fromAddress, $fromName !== '' ? $fromName : $companyName));
+            }
         }
 
         if ($this->pdfGenerator->canPrintPdf()) {
@@ -123,7 +134,8 @@ final class SendReceipt extends AbstractController
             $this->mailer->send($email);
             $this->addFlash('success', 'payment.receipt.sent');
         } catch (Throwable $e) {
-            $this->addFlash('danger', $this->translator->trans('payment.receipt.send_failed', ['%error%' => $e->getMessage()]));
+            $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+            $this->addFlash('danger', $this->translator->trans('payment.receipt.send_failed', ['%error%' => $safeError]));
         }
 
         return $redirect;

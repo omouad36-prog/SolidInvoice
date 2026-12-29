@@ -144,8 +144,17 @@
 
             {# Hero Action - Changes based on invoice state #}
             {% if workflow_can(invoice, 'pay') %}
+                {% if invoice.status in [enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Pending, enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Overdue] and not invoice.balance.isZero and not invoice.balance.isNegative and invoice.users|length > 0 %}
+                    <button type="button"
+                            class="btn btn-outline-primary btn-hero"
+                            data-bs-toggle="modal"
+                            data-bs-target="#send-reminder-modal">
+                        {{ ux_icon('tabler:mail', {width: 18, height: 18}) }}
+                        {{ 'invoice.payment_request.action'|trans }}
+                    </button>
+                {% endif %}
                 <a href="{{ path('_payments_create', {'uuid' : invoice.uuid}) }}" class="btn btn-primary btn-hero {{ invoice.status == enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Overdue ? 'btn-hero-urgent' : '' }}">
-                    {{ ux_icon('tabler:credit-card', {width: 18, height: 18}) }}
+                    {{ ux_icon('tabler:wallet', {width: 18, height: 18}) }}
                     {{ "invoice.view.toolbar.pay_now"|trans }}
                 </a>
                 {% if is_email_verification_gated() %}
@@ -486,6 +495,12 @@
                                 <span class="summary-value">{{ invoice.paidDate|ca_date('medium') }}</span>
                             </div>
                         {% endif %}
+                        {% if lastPaymentRequest|default(null) is not null %}
+                            <div class="summary-item">
+                                <span class="summary-label">{{ 'invoice.payment_request.last_sent'|trans }}</span>
+                                <span class="summary-value">{{ lastPaymentRequest.sentAt|ca_date('medium') }}</span>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -565,30 +580,54 @@
     </div>
 
     {# ═══════════════════════════════════════════════════════════════════════
-       SEND REMINDER CONFIRMATION MODAL
+       PAYMENT REQUEST CONFIRMATION MODAL
     ═══════════════════════════════════════════════════════════════════════ #}
-    {% if invoice.status in [enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Pending, enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Overdue] and invoice.users|length > 0 %}
-        <twig:Ui:Modal id="send-reminder-modal" title="{{ 'invoice.modal.send_reminder.title'|trans }}" :centered="true">
-            <div class="text-center py-3">
-                <div class="mb-3">
-                    {{ ux_icon('tabler:bell', {width: 48, height: 48, class: 'text-primary'}) }}
+    {% if invoice.status in [enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Pending, enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Overdue] and not invoice.balance.isZero and not invoice.balance.isNegative and invoice.users|length > 0 %}
+        <twig:Ui:Modal id="send-reminder-modal" title="{{ 'invoice.payment_request.modal.title'|trans }}" :centered="true">
+            <div class="py-2">
+                <div class="text-center mb-3">
+                    <div class="mb-2">
+                        {{ ux_icon('tabler:mail', {width: 44, height: 44, class: 'text-primary'}) }}
+                    </div>
+                    <h3 class="mb-1">{{ 'invoice.payment_request.modal.heading'|trans({'%invoice_id%': invoice.invoiceId}) }}</h3>
+                    <div class="fs-2 fw-bold text-primary">{{ invoice.balance|formatCurrency(currency) }} {{ currency.code }}</div>
+                    <p class="text-muted small mb-0">{{ 'invoice.payment_request.modal.subtitle'|trans }}</p>
                 </div>
-                <h3>{{ 'invoice.modal.send_reminder.heading'|trans }}</h3>
-                <p class="text-muted">{{ 'invoice.modal.send_reminder.message'|trans({'%invoice_id%': invoice.invoiceId}) }}</p>
 
-                {% if invoice.users|length > 0 %}
-                    <div class="mt-3">
-                        <p class="text-sm text-muted mb-2">{{ 'invoice.modal.send_reminder.recipients'|trans }}</p>
-                        <div class="d-flex flex-column gap-1 align-items-center">
-                            {% for user in invoice.users %}
-                                <div class="text-sm">
-                                    {{ ux_icon('tabler:mail', {width: 14, height: 14}) }}
-                                    {{ user.email }}
-                                </div>
-                            {% endfor %}
-                        </div>
+                {% if not centralizedEmailReady|default(true) and centralizedEmailBlockingReason|default(null) is not null %}
+                    <div class="alert alert-warning small d-flex align-items-start gap-2 mb-3" role="status">
+                        {{ ux_icon('tabler:alert-triangle', {width: 18, height: 18, class: 'flex-shrink-0 mt-1'}) }}
+                        <div>{{ centralizedEmailBlockingReason|trans }}</div>
                     </div>
                 {% endif %}
+
+                {% set replyToAddress = setting('email/reply_to') ?: setting('system/company/contact_details/email') %}
+                <div class="bg-light rounded-2 p-3 small mb-3">
+                    <div class="d-flex justify-content-between gap-2 mb-1">
+                        <span class="text-muted">{{ 'invoice.modal.send_reminder.recipients'|trans }}</span>
+                        <span class="fw-medium text-end">
+                            {% for user in invoice.users %}
+                                <div>{{ user.email }}</div>
+                            {% endfor %}
+                        </span>
+                    </div>
+                    {% if replyToAddress is not empty %}
+                        <div class="d-flex justify-content-between gap-2 mb-1">
+                            <span class="text-muted">{{ 'settings.page.email.reply_to.label'|trans }}</span>
+                            <span class="fw-medium">{{ replyToAddress }}</span>
+                        </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between gap-2">
+                        <span class="text-muted">{{ 'invoice.payment_request.modal.attachment'|trans }}</span>
+                        <span class="fw-medium">invoice_{{ invoice.invoiceId }}.pdf</span>
+                    </div>
+                    {% if lastPaymentRequest|default(null) is not null %}
+                        <div class="d-flex justify-content-between gap-2 mt-1 pt-1 border-top">
+                            <span class="text-muted">{{ 'invoice.payment_request.last_sent'|trans }}</span>
+                            <span class="fw-medium">{{ lastPaymentRequest.sentAt|ca_date('medium') }}</span>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
 
             <twig:block name="footer">
@@ -597,7 +636,7 @@
                     <input type="hidden" name="_token" value="{{ csrf_token('send_manual_reminder') }}">
                     <button type="submit" class="btn btn-primary">
                         {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
-                        {{ 'invoice.modal.send_reminder.confirm'|trans }}
+                        {{ 'invoice.payment_request.action'|trans }}
                     </button>
                 </form>
             </twig:block>

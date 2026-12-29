@@ -117,4 +117,23 @@ else
     fi
 fi
 
+if [ "${SOLIDINVOICE_ENABLE_BACKGROUND_WORKER:-1}" = "1" ]; then
+    echo "Starting background Messenger & Scheduler worker (async + reminders/overdue/recurring)..."
+    (
+        while true; do
+            php -d memory_limit=192M /app/bin/console messenger:consume \
+                async \
+                scheduler_invoice_reminders \
+                scheduler_mark_invoices_overdue \
+                scheduler_send_recurring_invoices \
+                scheduler_mark_expired_invitations \
+                --memory-limit=128M \
+                --time-limit=3600 \
+                --sleep=5 \
+                --no-interaction --no-ansi || true
+            sleep 5
+        done
+    ) &
+fi
+
 exec frankenphp run --config /app/Caddyfile

@@ -29,6 +29,9 @@ return App::config([
         ],
         'session' => [
             'name' => 'SOLIDINVOICE_APP',
+            'cookie_secure' => 'auto',
+            'cookie_httponly' => true,
+            'cookie_samesite' => 'lax',
         ],
         'secrets' => [
             'enabled' => true,

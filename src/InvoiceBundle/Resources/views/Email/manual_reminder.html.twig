@@ -11,24 +11,31 @@
 {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
 
 {%- block title -%}
-    {{ 'invoice.reminder.manual.title'|trans({}, 'email') }}
+    {{ 'invoice.payment_request.subject'|trans({'%id%': invoice.invoiceId}, 'email') }}
 {%- endblock -%}
 
 {%- block content -%}
     {% apply inky_to_html %}
         <row>
             <columns>
-                <p style="color: #0891b2; font-size: 18px; font-weight: 600; line-height: 1.5; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
-                    {{ 'invoice.reminder.manual.heading'|trans({}, 'email') }}
+                <p style="color: #0f172a; font-size: 18px; font-weight: 700; line-height: 1.4; margin: 0 0 12px 0; Margin: 0 0 12px 0;">
+                    {{ 'invoice.payment_request.subject'|trans({'%id%': invoice.invoiceId}, 'email') }}
                 </p>
-                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
-                    {{ 'invoice.reminder.manual.body'|trans({'%id%': invoice.invoiceId}, 'email') }}
+                <p style="color: #1e293b; font-size: 15px; line-height: 1.5; margin: 0 0 12px 0; Margin: 0 0 12px 0;">
+                    {{ 'invoice.payment_request.greeting'|trans({}, 'email') }}
+                </p>
+                <p style="color: #1e293b; font-size: 15px; line-height: 1.5; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
+                    {{ 'invoice.payment_request.balance_due'|trans({
+                        '%amount%': invoice.balance|formatCurrency(invoice.currency),
+                        '%currency%': invoice.currency.code,
+                        '%id%': invoice.invoiceId
+                    }, 'email') }}
                 </p>
             </columns>
         </row>
     {% endapply %}
 
-    {{ email.spacer('sm') }}
+    {{ email.spacer('xs') }}
 
     {# Invoice details #}
     {{ email.info_row('invoice.number'|trans({}, 'email'), invoice.invoiceId) }}
@@ -45,35 +52,48 @@
 
     {% if invoice.balance %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.balance'|trans({}, 'email'), invoice.balance|formatCurrency(invoice.currency), true) }}
+        {{ email.info_row('invoice.balance'|trans({}, 'email'), invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code, true) }}
     {% endif %}
 
     {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
 
-    {{ email.divider('md') }}
+    {{ email.spacer('sm') }}
 
     {% apply inky_to_html %}
         <row>
             <columns>
                 <p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
-                    {{ 'invoice.reminder.manual.closing'|trans({}, 'email') }}
+                    {{ 'invoice.payment_request.bank_app_hint'|trans({}, 'email') }}
                 </p>
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0 0 16px 0;">
+                    <tr>
+                        <td align="center" style="background-color: #166534; border-radius: 8px; padding: 14px 24px;">
+                            <a href="{{ url('_view_invoice_external', {'uuid': invoice.uuid}) }}"
+                               rel="external"
+                               target="_blank"
+                               style="color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; display: inline-block;">
+                                {{ 'invoice.payment_request.view_invoice'|trans({}, 'email') }}
+                            </a>
+                        </td>
+                    </tr>
+                </table>
             </columns>
         </row>
     {% endapply %}
 
-    {{ email.spacer('sm') }}
-
-    {# View/Pay button #}
-    {{ email.button('invoice.reminder.view_and_pay'|trans({}, 'email'), url("_view_invoice_external", {"uuid" : invoice.uuid}), 'primary', 'large') }}
-
-    {{ email.spacer('md') }}
+    {{ email.divider('sm') }}
 
     {% apply inky_to_html %}
         <row>
             <columns>
-                <p style="color: #64748b; font-size: 13px; line-height: 1.5; margin: 0; Margin: 0;">
-                    {{ 'invoice.reminder.contact_note'|trans({}, 'email') }}
+                <p style="color: #334155; font-size: 14px; line-height: 1.5; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
+                    {{ 'invoice.payment_request.closing'|trans({}, 'email') }}
+                </p>
+                <p style="color: #0f172a; font-size: 14px; font-weight: 600; line-height: 1.5; margin: 0 0 12px 0; Margin: 0 0 12px 0;">
+                    {{ company_name() }}
+                </p>
+                <p style="color: #64748b; font-size: 12px; line-height: 1.4; margin: 0; Margin: 0;">
+                    {{ 'invoice.payment_request.sent_with_zfacture'|trans({}, 'email') }}
                 </p>
             </columns>
         </row>

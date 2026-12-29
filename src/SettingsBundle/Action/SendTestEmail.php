@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\SettingsBundle\Action;
 
 use SolidInvoice\MailerBundle\Factory\MailerConfigFactory;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -21,16 +22,20 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mailer\Transport\NullTransport;
-use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use function filter_var;
+use function htmlspecialchars;
+use function is_array;
 use function json_decode;
+use function nl2br;
 use function str_starts_with;
 use function strtolower;
 use function trim;
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 use const FILTER_VALIDATE_EMAIL;
 
 final class SendTestEmail extends AbstractController
@@ -43,6 +48,7 @@ final class SendTestEmail extends AbstractController
         private readonly string $fallbackMailerDsn = 'null://null',
         #[Autowire(service: 'mailer.transport_factory')]
         private readonly ?object $mailerTransportFactory = null,
+        private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -61,15 +67,20 @@ final class SendTestEmail extends AbstractController
             return $this->redirectToRoute('_settings', ['section' => 'email']);
         }
 
+        $blockingReason = $this->centralizedEmailPolicy?->getBlockingReasonKey();
+        if ($blockingReason !== null) {
+            $this->addFlash('warning', $blockingReason);
+
+            return $this->redirectToRoute('_settings', ['section' => 'email']);
+        }
+
         if ($this->isUsingNullTransport()) {
             $this->addFlash('warning', 'settings.page.email.test.null_transport');
 
             return $this->redirectToRoute('_settings', ['section' => 'email']);
         }
 
-        $companyName = trim((string) ($this->systemConfig->get('system/company/company_name') ?? 'SolidInvoice'));
-        $fromAddress = trim((string) ($this->systemConfig->get('email/from_address') ?? ''));
-        $fromName = trim((string) ($this->systemConfig->get('email/from_name') ?? $companyName));
+        $companyName = trim((string) ($this->systemConfig->get('system/company/company_name') ?? CentralizedEmailPolicy::PLATFORM_BRAND));
 
         $subject = $this->translator->trans('test_email.subject', ['%company%' => $companyName], 'email');
         $bodyText = $this->translator->trans('test_email.body', ['%company%' => $companyName], 'email');
@@ -80,15 +91,20 @@ final class SendTestEmail extends AbstractController
             ->text($bodyText)
             ->html('<p>' . nl2br(htmlspecialchars($bodyText, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</p>');
 
-        if ($fromAddress !== '' && filter_var($fromAddress, FILTER_VALIDATE_EMAIL) !== false) {
-            $email->from(new Address($fromAddress, $fromName !== '' ? $fromName : $companyName));
+        if ($this->centralizedEmailPolicy?->isCentralized() !== true) {
+            $fromAddress = trim((string) ($this->systemConfig->get('email/from_address') ?? ''));
+            $fromName = trim((string) ($this->systemConfig->get('email/from_name') ?? $companyName));
+            if ($fromAddress !== '' && filter_var($fromAddress, FILTER_VALIDATE_EMAIL) !== false) {
+                $email->from(new Address($fromAddress, $fromName !== '' ? $fromName : $companyName));
+            }
         }
 
         try {
             $this->mailer->send($email);
             $this->addFlash('success', $this->translator->trans('settings.page.email.test.sent', ['%email%' => $recipient]));
         } catch (Throwable $e) {
-            $this->addFlash('danger', $this->translator->trans('settings.page.email.test.failed', ['%error%' => $e->getMessage()]));
+            $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+            $this->addFlash('danger', $this->translator->trans('settings.page.email.test.failed', ['%error%' => $safeError]));
         }
 
         return $this->redirectToRoute('_settings', ['section' => 'email']);
@@ -96,17 +112,23 @@ final class SendTestEmail extends AbstractController
 
     private function isUsingNullTransport(): bool
     {
-        $rawProviderConfig = trim((string) ($this->systemConfig->get(MailerConfigFactory::CONFIG_KEY) ?? ''));
-        $hasCompanyProvider = false;
-        if ($rawProviderConfig !== '') {
-            $decoded = json_decode($rawProviderConfig, true);
-            $hasCompanyProvider = is_array($decoded) && trim((string) ($decoded['provider'] ?? '')) !== '';
-        }
-
-        if (! $hasCompanyProvider) {
-            $dsn = strtolower(trim($this->fallbackMailerDsn));
-            if ($dsn === '' || str_starts_with($dsn, 'null://')) {
+        if ($this->centralizedEmailPolicy?->isCentralized() === true) {
+            if (! $this->centralizedEmailPolicy->isTransportConfigured()) {
                 return true;
+            }
+        } else {
+            $rawProviderConfig = trim((string) ($this->systemConfig->get(MailerConfigFactory::CONFIG_KEY) ?? ''));
+            $hasCompanyProvider = false;
+            if ($rawProviderConfig !== '') {
+                $decoded = json_decode($rawProviderConfig, true);
+                $hasCompanyProvider = is_array($decoded) && trim((string) ($decoded['provider'] ?? '')) !== '';
+            }
+
+            if (! $hasCompanyProvider) {
+                $dsn = strtolower(trim($this->fallbackMailerDsn));
+                if ($dsn === '' || str_starts_with($dsn, 'null://')) {
+                    return true;
+                }
             }
         }
 
@@ -117,7 +139,7 @@ final class SendTestEmail extends AbstractController
                     return true;
                 }
             } catch (Throwable) {
-                // Invalid company transport config will surface clearly during send().
+                // Invalid transport config will surface clearly during send().
             }
         }
 

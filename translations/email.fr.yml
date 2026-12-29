@@ -29,6 +29,7 @@ invitation.reminder.title: 'Votre invitation à rejoindre %company% arrive à ex
 invitation.title: 'Invitation à rejoindre %company%'
 invoice.amount_payable: 'Montant à payer'
 invoice.balance: 'Solde dû'
+invoice.client: Client
 invoice.created: 'Date de création'
 invoice.discount: Rabais
 invoice.due: "Date d'échéance"
@@ -56,12 +57,35 @@ invoice.overdue.outstanding_balance: 'Solde impayé'
 invoice.overdue.view_and_pay: 'Consulter la facture et payer'
 invoice.pay_now: 'Payer maintenant'
 invoice.payment_method: 'Paiement (%method%)'
+invoice.payment_request.balance_due: 'Un solde de %amount% %currency% est actuellement dû sur votre facture #%id%.'
+invoice.payment_request.bank_app_hint: 'Veuillez effectuer votre virement depuis votre application bancaire en indiquant le numéro de facture en référence.'
+invoice.payment_request.closing: 'Merci de votre confiance,'
+invoice.payment_request.greeting: 'Bonjour,'
+invoice.payment_request.sent_with_zfacture: 'Envoyé avec ZFacture'
+invoice.payment_request.subject: 'Demande de paiement — Facture #%id%'
+invoice.payment_request.view_invoice: 'Consulter ma facture'
 invoice.reminder.contact_note: 'Si vous avez des questions concernant cette facture, n’hésitez pas à communiquer avec nous.'
 invoice.reminder.manual.body: 'Ceci est un rappel amical concernant la facture %id%. Veuillez consulter les détails ci-dessous et effectuer votre paiement dès que possible.'
 invoice.reminder.manual.closing: 'Merci de votre confiance. Nous apprécions votre prompt règlement.'
 invoice.reminder.manual.heading: 'Rappel de paiement de facture'
 invoice.reminder.manual.title: 'Rappel de paiement'
+invoice.reminder.subject.overdue_1: 'Rappel de paiement — Facture #%id%'
+invoice.reminder.subject.overdue_14: 'URGENT : Facture #%id% — Action immédiate requise'
+invoice.reminder.subject.overdue_7: 'Facture en retard — Facture #%id%'
+invoice.reminder.subject.pre_due: 'Échéance de paiement à venir — Facture #%id%'
 invoice.reminder.view_and_pay: 'Consulter la facture'
+invoice.reminder_stopped.action_contact: 'Contacter le client directement par téléphone ou par courriel'
+invoice.reminder_stopped.action_plan: 'Envisager une entente de paiement si nécessaire'
+invoice.reminder_stopped.action_review: "Consulter l'historique de paiement et l'état du compte du client"
+invoice.reminder_stopped.action_services: "Évaluer s'il convient de poursuivre la prestation des services"
+invoice.reminder_stopped.body: 'Le dernier rappel de paiement automatique a été envoyé pour la facture %id%. Tous les rappels planifiés sont terminés. Un suivi manuel est recommandé.'
+invoice.reminder_stopped.body_with_days: 'Le dernier rappel de paiement automatique a été envoyé pour la facture %id%, actuellement en retard de %days% jours. Tous les rappels planifiés sont terminés. Un suivi manuel est recommandé.'
+invoice.reminder_stopped.days_overdue: 'Jours de retard'
+invoice.reminder_stopped.footer: 'Ceci est une notification automatique. Aucun autre rappel automatique ne sera envoyé au client pour cette facture, sauf déclenchement manuel.'
+invoice.reminder_stopped.heading: 'Dernier rappel envoyé — Suivi manuel requis'
+invoice.reminder_stopped.recommended_actions: 'Actions recommandées :'
+invoice.reminder_stopped.title: 'Suivi manuel requis'
+invoice.reminder_stopped.view_invoice: 'Consulter les détails de la facture'
 invoice.status.subject: 'Changement de statut de facture'
 invoice.status_change.client: Client
 invoice.status_change.heading: 'Le statut d’une facture a changé'
@@ -243,11 +267,13 @@ payment.details.invoice: Facture
 payment.details.method: 'Mode de paiement'
 payment.details.status: Statut
 payment.notification.message: 'Un paiement a été enregistré.'
+payment.offline.amount: Montant
 payment.offline.bank_details: 'Coordonnées bancaires'
 payment.offline.instructions_heading: 'Instructions de paiement'
 payment.offline.manual_verification_notice: 'Remarque : Les paiements par virement Interac, virement bancaire ou en espèces nécessitent une vérification manuelle par notre équipe avant que la facture ne soit marquée comme payée.'
 payment.offline.payment_terms: 'Modalités de paiement'
 payment.offline.recipient_email: 'Courriel du destinataire (Virement Interac)'
+payment.offline.reference: Référence
 payment.view_invoice: 'Voir la facture'
 payment_receipt.amount_paid: 'Montant payé'
 payment_receipt.balance_due: 'Solde restant'
@@ -287,8 +313,20 @@ quote.withholding: Retenue
 reset_password.alternative: 'Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :'
 reset_password.button_text: 'Réinitialiser le mot de passe'
 reset_password.expires: 'Ce lien expirera dans %resetTimestamp%.'
-reset_password.message_html: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur <strong>%username%</strong>.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, veuillez suivre le lien ci-dessous :\n"
-reset_password.message_text: "Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur %username%.\n\nSi vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.\n\nPour réinitialiser votre mot de passe, copiez et collez ce lien dans votre navigateur :\n\n%confirmationUrl%\n"
+reset_password.message_html: |
+    Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur <strong>%username%</strong>.
+
+    Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.
+
+    Pour réinitialiser votre mot de passe, veuillez suivre le lien ci-dessous :
+reset_password.message_text: |
+    Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur %username%.
+
+    Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.
+
+    Pour réinitialiser votre mot de passe, copiez et collez ce lien dans votre navigateur :
+
+    %confirmationUrl%
 reset_password.security: "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez ce message."
 reset_password.subject: 'Réinitialisez votre mot de passe pour %username%'
 test_email.body: "Ceci est un courriel de test envoyé depuis votre espace %company% afin de confirmer que votre configuration d'envoi de courriels fonctionne correctement."

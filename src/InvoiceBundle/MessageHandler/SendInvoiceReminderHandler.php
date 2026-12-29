@@ -24,10 +24,12 @@ use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Entity\InvoiceReminder;
 use SolidInvoice\InvoiceBundle\Entity\ReminderStatus;
 use SolidInvoice\InvoiceBundle\Entity\ReminderType;
+use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
 use SolidInvoice\InvoiceBundle\Message\SendInvoiceReminderMessage;
 use SolidInvoice\InvoiceBundle\Notification\InvoiceReminderNotification;
 use SolidInvoice\InvoiceBundle\Notification\InvoiceReminderStoppedNotification;
 use SolidInvoice\InvoiceBundle\Repository\InvoiceReminderRepository;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\NotificationBundle\Notification\NotificationManager;
 use SolidInvoice\SaasBundle\Feature\Feature;
 use SolidInvoice\SettingsBundle\SystemConfig;
@@ -37,6 +39,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Throwable;
 use function assert;
+use function in_array;
 
 #[AsMessageHandler]
 final readonly class SendInvoiceReminderHandler
@@ -51,6 +54,7 @@ final readonly class SendInvoiceReminderHandler
         private LoggerInterface $logger,
         private InvoiceReminderRepository $reminderRepository,
         private FeatureGate $featureGate,
+        private ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -104,6 +108,17 @@ final readonly class SendInvoiceReminderHandler
 
     private function sendReminder(Invoice $invoice, SendInvoiceReminderMessage $message, EntityManagerInterface $entityManager): void
     {
+        // Stop reminders immediately if the invoice has been fully paid, cancelled, archived, or is still a draft
+        if (! in_array($invoice->getStatus(), [InvoiceStatus::Pending, InvoiceStatus::Overdue], true) || $invoice->getBalance()->isNegativeOrZero()) {
+            $this->logger->info('Invoice is paid, closed, or has zero balance; stopping automated reminder', [
+                'invoice_id' => $invoice->getInvoiceId(),
+                'status' => $invoice->getStatus()->value,
+                'reminder_type' => $message->reminderType->value,
+                'company_id' => $message->companyId->toString(),
+            ]);
+            return;
+        }
+
         // Check if this reminder has already been sent (idempotency guard)
         if ($this->reminderRepository->hasReminderBeenSent($invoice, $message->reminderType)) {
             $this->logger->info('Reminder already sent, skipping duplicate creation', [
@@ -129,23 +144,34 @@ final readonly class SendInvoiceReminderHandler
         $emailSent = false;
         $failureReason = null;
 
-        try {
-            $this->mailer->send($email);
-            $emailSent = true;
+        $blockingReason = $this->centralizedEmailPolicy?->getBlockingReasonKey();
+        if ($blockingReason !== null) {
+            $failureReason = 'Email delivery blocked: ' . $blockingReason;
+            $this->logger->warning('Automated reminder blocked because centralized email transport is not ready', [
+                'invoice_id' => $invoice->getInvoiceId(),
+                'reminder_type' => $message->reminderType->value,
+                'company_id' => $message->companyId->toString(),
+                'reason' => $blockingReason,
+            ]);
+        } else {
+            try {
+                $this->mailer->send($email);
+                $emailSent = true;
 
-            $this->logger->info('Sent reminder email to client', [
-                'invoice_id' => $invoice->getInvoiceId(),
-                'reminder_type' => $message->reminderType->value,
-                'company_id' => $message->companyId->toString(),
-            ]);
-        } catch (TransportExceptionInterface $e) {
-            $failureReason = $e->getMessage();
-            $this->logger->error('Failed to send reminder email to client', [
-                'invoice_id' => $invoice->getInvoiceId(),
-                'reminder_type' => $message->reminderType->value,
-                'company_id' => $message->companyId->toString(),
-                'exception' => $failureReason,
-            ]);
+                $this->logger->info('Reminder email accepted by mail provider for client', [
+                    'invoice_id' => $invoice->getInvoiceId(),
+                    'reminder_type' => $message->reminderType->value,
+                    'company_id' => $message->companyId->toString(),
+                ]);
+            } catch (TransportExceptionInterface $e) {
+                $failureReason = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+                $this->logger->error('Failed to send reminder email to client', [
+                    'invoice_id' => $invoice->getInvoiceId(),
+                    'reminder_type' => $message->reminderType->value,
+                    'company_id' => $message->companyId->toString(),
+                    'error' => $failureReason,
+                ]);
+            }
         }
 
         // Create reminder record with appropriate status

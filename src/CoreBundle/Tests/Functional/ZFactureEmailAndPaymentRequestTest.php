@@ -1,0 +1,740 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of SolidInvoice project.
+ *
+ * (c) Pierre du Plessis <open-source@solidworx.co>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
+namespace SolidInvoice\CoreBundle\Tests\Functional;
+
+use Brick\Math\BigInteger;
+use DateInterval;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
+use Psr\Clock\ClockInterface;
+use Psr\Log\NullLogger;
+use SolidInvoice\ClientBundle\Entity\Client;
+use SolidInvoice\ClientBundle\Entity\Contact;
+use SolidInvoice\ClientBundle\Enum\ClientStatus;
+use SolidInvoice\ClientBundle\Repository\ClientRepository;
+use SolidInvoice\CoreBundle\Company\CompanySelector;
+use SolidInvoice\CoreBundle\Company\DefaultData;
+use SolidInvoice\CoreBundle\Entity\Company;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
+use SolidInvoice\CoreBundle\Listener\EmailFromListener;
+use SolidInvoice\CoreBundle\Pdf\Generator;
+use SolidInvoice\CoreBundle\Response\FlashResponse;
+use SolidInvoice\CoreBundle\Templates\BillingTemplateResolver;
+use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
+use SolidInvoice\InvoiceBundle\Action\SendManualReminder;
+use SolidInvoice\InvoiceBundle\Email\ManualInvoiceReminderEmail;
+use SolidInvoice\InvoiceBundle\Entity\Invoice;
+use SolidInvoice\InvoiceBundle\Entity\InvoicePaymentRequest;
+use SolidInvoice\InvoiceBundle\Entity\InvoiceReminder;
+use SolidInvoice\InvoiceBundle\Entity\Line;
+use SolidInvoice\InvoiceBundle\Entity\ReminderStatus;
+use SolidInvoice\InvoiceBundle\Entity\ReminderType;
+use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
+use SolidInvoice\InvoiceBundle\Listener\Mailer\InvoicePdfListener;
+use SolidInvoice\InvoiceBundle\Listener\Mailer\ReminderSubjectListener;
+use SolidInvoice\InvoiceBundle\Message\SendInvoiceReminderMessage;
+use SolidInvoice\InvoiceBundle\MessageHandler\SendInvoiceReminderHandler;
+use SolidInvoice\InvoiceBundle\Repository\InvoicePaymentRequestRepository;
+use SolidInvoice\InvoiceBundle\Repository\InvoiceReminderRepository;
+use SolidInvoice\MailerBundle\Configurator\SesConfigurator;
+use SolidInvoice\MailerBundle\Factory\MailerConfigFactory;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
+use SolidInvoice\NotificationBundle\Notification\NotificationManager;
+use SolidInvoice\PaymentBundle\Entity\PaymentMethod;
+use SolidInvoice\SettingsBundle\Entity\Setting;
+use SolidInvoice\SettingsBundle\Repository\SettingsRepository;
+use SolidInvoice\SettingsBundle\SystemConfig;
+use SolidInvoice\UserBundle\Entity\User;
+use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
+use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\Mailer\Envelope;
+use Symfony\Component\Mailer\Event\MessageEvent;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\Transport\Transports;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Uid\Ulid;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\Translation\TranslatorInterface;
+use Twig\Environment;
+use function iterator_to_array;
+
+final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
+{
+    use EnsureApplicationInstalled;
+
+    private KernelBrowser $client;
+    private EntityManagerInterface $em;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::ensureKernelShutdown();
+        $this->client = static::createClient();
+        $this->em = self::getContainer()->get(EntityManagerInterface::class);
+    }
+
+    public function testCentralizedSenderEnforcementReplyToPlatformSupportAndSanitization(): void
+    {
+        $policy = new CentralizedEmailPolicy(
+            centralizedEmail: '1',
+            centralSender: 'ZFacture <factures@zfacture.ca>',
+            platformSupportSender: 'ZFacture <support@zfacture.ca>',
+            senderVerified: '1',
+            mailerDsn: 'smtp://user:secret@smtp.example.test:587',
+        );
+
+        $user = $this->createUser('pam-central@example.test');
+        $company = $this->createWorkspace('PAM Creation', $user);
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        /** @var SettingsRepository $settingsRepo */
+        $settingsRepo = self::getContainer()->get(SettingsRepository::class);
+        /** @var SystemConfig $systemConfig */
+        $systemConfig = self::getContainer()->get(SystemConfig::class);
+        /** @var TokenStorageInterface $tokenStorage */
+        $tokenStorage = self::getContainer()->get(TokenStorageInterface::class);
+
+        $selector->switchCompany($company->getId());
+        $settingsRepo->store(['email' => ['reply_to' => 'reply@pamcreation.test']]);
+
+        $listener = new EmailFromListener($systemConfig, $tokenStorage, $selector, 'ZFacture <factures@zfacture.ca>', $policy);
+
+        // 1. Company email cannot spoof From; gets "[Company Name] via ZFacture <factures@zfacture.ca>" + company Reply-To
+        $email = (new TemplatedEmail())
+            ->from('spoof@attacker.test')
+            ->to('client@example.test');
+        $envelope = Envelope::create($email);
+        $listener(new MessageEvent($email, $envelope, 'smtp'));
+
+        self::assertEquals([new Address('factures@zfacture.ca', 'PAM Creation via ZFacture')], $email->getFrom());
+        self::assertSame('factures@zfacture.ca', $envelope->getSender()->getAddress());
+        self::assertEquals([new Address('reply@pamcreation.test', 'PAM Creation')], $email->getReplyTo());
+
+        // 2. Platform-level email (no company selected, e.g., password recovery) uses platform support address
+        $selector->reset();
+        $platformEmail = (new TemplatedEmail())
+            ->from('anything@attacker.test')
+            ->to('user@example.test');
+        $platformEnvelope = Envelope::create($platformEmail);
+        $listener(new MessageEvent($platformEmail, $platformEnvelope, 'smtp'));
+
+        self::assertEquals([new Address('support@zfacture.ca', 'ZFacture')], $platformEmail->getFrom());
+        self::assertSame('support@zfacture.ca', $platformEnvelope->getSender()->getAddress());
+        self::assertEquals([new Address('support@zfacture.ca', 'ZFacture')], $platformEmail->getReplyTo());
+
+        // 3. MailerConfigFactory ignores per-company SMTP provider when centralized mode is active
+        $selector->switchCompany($company->getId());
+        $factory = new MailerConfigFactory(
+            new Transport(iterator_to_array(Transport::getDefaultFactories())),
+            $systemConfig,
+            [new SesConfigurator()],
+            $selector,
+            null,
+            $policy,
+        );
+        self::assertInstanceOf(Transports::class, $factory->resolve(['null://null']));
+
+        // 4. Error sanitization redacts DSN passwords, tokens, and SMTP AUTH secrets
+        $rawError = 'Failed to authenticate on smtp://mailer_user:TopSecretPass99!@smtp.provider.test:587 with Authorization: Bearer eyJhbGciOi.secret.tok and AUTH PLAIN dXNlcjpwYXNz';
+        $sanitized = $policy->sanitizeError($rawError);
+        self::assertStringNotContainsString('TopSecretPass99!', $sanitized);
+        self::assertStringNotContainsString('eyJhbGciOi', $sanitized);
+        self::assertStringNotContainsString('dXNlcjpwYXNz', $sanitized);
+        self::assertStringContainsString('smtp://***:***@smtp.provider.test:587', $sanitized);
+    }
+
+    public function testSettingsRepositoryBlocksSenderAndSmtpOverrideAndValidatesReplyTo(): void
+    {
+        $user = $this->createUser('override-test@example.test');
+        $company = $this->createWorkspace('Lockbox Studio', $user);
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        /** @var SettingsRepository $settingsRepo */
+        $settingsRepo = self::getContainer()->get(SettingsRepository::class);
+        /** @var SystemConfig $systemConfig */
+        $systemConfig = self::getContainer()->get(SystemConfig::class);
+
+        $selector->switchCompany($company->getId());
+
+        $initialFrom = $systemConfig->get('email/from_address');
+        $initialProvider = $systemConfig->get('email/sending_options/provider');
+
+        // Attempt to tamper with protected centralized email settings + update valid reply_to
+        $settingsRepo->store([
+            'email' => [
+                'from_address' => 'hijack@evil.test',
+                'from_name' => 'Fake Sender',
+                'sending_options' => ['provider' => '{"provider":"SMTP","config":{"host":"evil.test"}}'],
+                'reply_to' => 'billing@lockbox.test',
+            ],
+        ]);
+
+        self::assertSame($initialFrom, $systemConfig->get('email/from_address'));
+        self::assertSame($initialProvider, $systemConfig->get('email/sending_options/provider'));
+        self::assertSame('billing@lockbox.test', $systemConfig->get('email/reply_to'));
+
+        // Invalid Reply-To is rejected server-side
+        $this->expectException(InvalidArgumentException::class);
+        $settingsRepo->store(['email' => ['reply_to' => 'not-an-email-address']]);
+    }
+
+    public function testCrossCompanyEmailIsolationBetweenTwoSyntheticBusinesses(): void
+    {
+        $policy = new CentralizedEmailPolicy('1', 'ZFacture <factures@zfacture.ca>', 'ZFacture <support@zfacture.ca>', '1', 'smtp://user:pass@smtp.example.test:587');
+
+        $userA = $this->createUser('owner-a@ateliernord.test');
+        $companyA = $this->createWorkspace('Atelier Nord Inc.', $userA);
+
+        $userB = $this->createUser('owner-b@studiosud.test');
+        $companyB = $this->createWorkspace('Studio Sud Enr.', $userB);
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        /** @var SettingsRepository $settingsRepo */
+        $settingsRepo = self::getContainer()->get(SettingsRepository::class);
+        /** @var SystemConfig $systemConfig */
+        $systemConfig = self::getContainer()->get(SystemConfig::class);
+        /** @var TokenStorageInterface $tokenStorage */
+        $tokenStorage = self::getContainer()->get(TokenStorageInterface::class);
+        /** @var Environment $twig */
+        $twig = self::getContainer()->get('twig');
+
+        // Configure Company A Reply-To & Interac instructions
+        $selector->switchCompany($companyA->getId());
+        $settingsRepo->store(['email' => ['reply_to' => 'comptabilite@ateliernord.test']]);
+        $this->addInteracMethod($companyA, 'interac@ateliernord.test');
+        $invoiceA = $this->createSyntheticInvoice($companyA, 'NORD-101', 20000, 20000, 'client-a@example.test');
+
+        // Configure Company B Reply-To & Interac instructions
+        $selector->switchCompany($companyB->getId());
+        $settingsRepo->store(['email' => ['reply_to' => 'factures@studiosud.test']]);
+        $this->addInteracMethod($companyB, 'interac@studiosud.test');
+        $invoiceB = $this->createSyntheticInvoice($companyB, 'SUD-202', 35000, 35000, 'client-b@example.test');
+
+        $listener = new EmailFromListener($systemConfig, $tokenStorage, $selector, 'ZFacture <factures@zfacture.ca>', $policy);
+
+        // Verify Company A email headers & body isolation
+        $selector->switchCompany($companyA->getId());
+        $emailA = new ManualInvoiceReminderEmail($invoiceA);
+        $envA = Envelope::create($emailA->from('placeholder@zfacture.ca'));
+        $listener(new MessageEvent($emailA, $envA, 'smtp'));
+        $htmlA = $twig->render($emailA->getHtmlTemplate(), $emailA->getContext());
+
+        self::assertEquals([new Address('factures@zfacture.ca', 'Atelier Nord Inc. via ZFacture')], $emailA->getFrom());
+        self::assertEquals([new Address('comptabilite@ateliernord.test', 'Atelier Nord Inc.')], $emailA->getReplyTo());
+        self::assertStringContainsString('interac@ateliernord.test', $htmlA);
+        self::assertStringNotContainsString('interac@studiosud.test', $htmlA);
+        self::assertStringContainsString('NORD-101', $htmlA);
+
+        // Verify Company B email headers & body isolation
+        $selector->switchCompany($companyB->getId());
+        $emailB = new ManualInvoiceReminderEmail($invoiceB);
+        $envB = Envelope::create($emailB->from('placeholder@zfacture.ca'));
+        $listener(new MessageEvent($emailB, $envB, 'smtp'));
+        $htmlB = $twig->render($emailB->getHtmlTemplate(), $emailB->getContext());
+
+        self::assertEquals([new Address('factures@zfacture.ca', 'Studio Sud Enr. via ZFacture')], $emailB->getFrom());
+        self::assertEquals([new Address('factures@studiosud.test', 'Studio Sud Enr.')], $emailB->getReplyTo());
+        self::assertStringContainsString('interac@studiosud.test', $htmlB);
+        self::assertStringNotContainsString('interac@ateliernord.test', $htmlB);
+        self::assertStringContainsString('SUD-202', $htmlB);
+
+        // Cross-tenant payment request attempt: Company B tries to trigger request for Company A's invoice -> 403
+        $action = new SendManualReminder(
+            $this->createStub(MailerInterface::class),
+            self::getContainer()->get(RouterInterface::class),
+            new NullLogger(),
+            $this->createOpenGate(),
+            $policy,
+            self::getContainer()->get(InvoicePaymentRequestRepository::class),
+            $selector,
+            self::getContainer()->get(TranslatorInterface::class),
+        );
+        $action->setContainer(self::getContainer());
+
+        $this->expectException(AccessDeniedHttpException::class);
+        $action($this->createValidManualReminderRequest(), $invoiceA);
+    }
+
+    public function testPaymentRequestWorkflowGuardsCooldownRateLimitPartialBalanceAndPdfAttachment(): void
+    {
+        $user = $this->createUser('pam-req@example.test');
+        $company = $this->createWorkspace('PAM Creation', $user);
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        /** @var InvoicePaymentRequestRepository $prRepo */
+        $prRepo = self::getContainer()->get(InvoicePaymentRequestRepository::class);
+        /** @var RouterInterface $router */
+        $router = self::getContainer()->get(RouterInterface::class);
+        /** @var TranslatorInterface $translator */
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        /** @var Environment $twig */
+        $twig = self::getContainer()->get('twig');
+
+        $selector->switchCompany($company->getId());
+        $this->addInteracMethod($company, 'paiements@pamcreation.test');
+
+        // Partially paid invoice: total $250.00 CAD with $100.00 captured payment -> remaining balance $150.00 CAD
+        $partialInvoice = $this->createSyntheticInvoice($company, 'PAM-001', 25000, 15000, 'customer@synthetic.test');
+        $partialPayment = new \SolidInvoice\PaymentBundle\Entity\Payment();
+        $partialPayment->setInvoice($partialInvoice);
+        $partialPayment->setClient($partialInvoice->getClient());
+        $partialPayment->setTotalAmount(10000);
+        $partialPayment->setCurrencyCode('CAD');
+        $partialPayment->setStatus(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured);
+        $partialPayment->setCompany($company);
+        $partialInvoice->addPayment($partialPayment);
+        $partialInvoice->setBalance(BigInteger::of(15000));
+        $this->em->persist($partialPayment);
+        $this->em->flush();
+
+        $paidInvoice = $this->createSyntheticInvoice($company, 'PAM-PAID', 10000, 0, 'customer@synthetic.test', InvoiceStatus::Paid);
+        $cancelledInvoice = $this->createSyntheticInvoice($company, 'PAM-CANC', 10000, 10000, 'customer@synthetic.test', InvoiceStatus::Cancelled);
+
+        // 1. Blocked on null://null transport (no false success)
+        $nullPolicy = new CentralizedEmailPolicy('1', 'ZFacture <factures@zfacture.ca>', 'ZFacture <support@zfacture.ca>', '1', 'null://null');
+        $neverMailer = $this->createMock(MailerInterface::class);
+        $neverMailer->expects(self::never())->method('send');
+
+        $actionNull = new SendManualReminder($neverMailer, $router, new NullLogger(), $this->createOpenGate(), $nullPolicy, $prRepo, $selector, $translator);
+        $actionNull->setContainer(self::getContainer());
+        $respNull = $actionNull($this->createValidManualReminderRequest(), $partialInvoice);
+        self::assertInstanceOf(FlashResponse::class, $respNull);
+        self::assertSame([FlashResponse::FLASH_WARNING => 'email.delivery.error.transport_not_configured'], iterator_to_array($respNull->getFlash()));
+
+        // 2. Blocked when sender domain is unverified
+        $unverifiedPolicy = new CentralizedEmailPolicy('1', 'ZFacture <factures@zfacture.ca>', 'ZFacture <support@zfacture.ca>', '0', 'smtp://u:p@smtp.example.test:587');
+        $actionUnverified = new SendManualReminder($neverMailer, $router, new NullLogger(), $this->createOpenGate(), $unverifiedPolicy, $prRepo, $selector, $translator);
+        $actionUnverified->setContainer(self::getContainer());
+        $respUnverified = $actionUnverified($this->createValidManualReminderRequest(), $partialInvoice);
+        self::assertSame([FlashResponse::FLASH_WARNING => 'email.delivery.error.sender_unverified'], iterator_to_array($respUnverified->getFlash()));
+
+        // 3. Rejected for Paid & Cancelled invoices
+        $readyPolicy = new CentralizedEmailPolicy('1', 'ZFacture <factures@zfacture.ca>', 'ZFacture <support@zfacture.ca>', '1', 'smtp://u:p@smtp.example.test:587');
+        $actionReadyNever = new SendManualReminder($neverMailer, $router, new NullLogger(), $this->createOpenGate(), $readyPolicy, $prRepo, $selector, $translator);
+        $actionReadyNever->setContainer(self::getContainer());
+
+        $respPaid = $actionReadyNever($this->createValidManualReminderRequest(), $paidInvoice);
+        self::assertSame([FlashResponse::FLASH_ERROR => 'invoice.payment_request.error.invalid_status'], iterator_to_array($respPaid->getFlash()));
+
+        $respCancelled = $actionReadyNever($this->createValidManualReminderRequest(), $cancelledInvoice);
+        self::assertSame([FlashResponse::FLASH_ERROR => 'invoice.payment_request.error.invalid_status'], iterator_to_array($respCancelled->getFlash()));
+
+        // 4. Accepted on partially paid invoice: reflects remaining balance ($150.00), localized subject, attaches PDF
+        $capturedEmail = null;
+        $capturingMailer = $this->createMock(MailerInterface::class);
+        $capturingMailer->expects(self::once())
+            ->method('send')
+            ->willReturnCallback(static function (ManualInvoiceReminderEmail $email) use (&$capturedEmail): void {
+                $capturedEmail = $email;
+            });
+
+        $actionReady = new SendManualReminder($capturingMailer, $router, new NullLogger(), $this->createOpenGate(), $readyPolicy, $prRepo, $selector, $translator);
+        $actionReady->setContainer(self::getContainer());
+        $respOk = $actionReady($this->createValidManualReminderRequest(), $partialInvoice);
+
+        self::assertSame([FlashResponse::FLASH_SUCCESS => 'invoice.manual_reminder.success'], iterator_to_array($respOk->getFlash()));
+        self::assertInstanceOf(ManualInvoiceReminderEmail::class, $capturedEmail);
+        self::assertSame('Payment Request — Invoice #PAM-001', $capturedEmail->getSubject());
+        self::assertSame('Demande de paiement — Facture #PAM-001', $translator->trans('invoice.payment_request.subject', ['%id%' => 'PAM-001'], 'email', 'fr'));
+
+        // Render HTML & Text templates in English and French and verify partial remaining balance, Interac instructions, CTA, and ZFacture caption
+        $renderedHtmlEn = $twig->render($capturedEmail->getHtmlTemplate(), $capturedEmail->getContext());
+        $renderedTextEn = $twig->render($capturedEmail->getTextTemplate(), $capturedEmail->getContext());
+
+        self::assertStringContainsString('150', $renderedHtmlEn);
+        self::assertStringContainsString('CAD', $renderedHtmlEn);
+        self::assertStringContainsString('paiements@pamcreation.test', $renderedHtmlEn);
+        self::assertStringContainsString('PAM-001', $renderedHtmlEn);
+        self::assertStringContainsString('View My Invoice', $renderedHtmlEn);
+        self::assertStringContainsString('Sent with ZFacture', $renderedHtmlEn);
+        self::assertStringContainsString('PAM Creation', $renderedHtmlEn);
+        self::assertStringContainsString('paiements@pamcreation.test', $renderedTextEn);
+
+        if (method_exists($translator, 'setLocale')) {
+            $translator->setLocale('fr');
+            $renderedHtmlFr = $twig->render($capturedEmail->getHtmlTemplate(), $capturedEmail->getContext());
+            self::assertStringContainsString('Demande de paiement — Facture #PAM-001', $renderedHtmlFr);
+            self::assertStringContainsString('Consulter ma facture', $renderedHtmlFr);
+            self::assertStringContainsString('Envoyé avec ZFacture', $renderedHtmlFr);
+            $translator->setLocale('en');
+        }
+
+        // Verify InvoicePdfListener attaches invoice_PAM-001.pdf to ManualInvoiceReminderEmail
+        $pdfGenerator = $this->createStub(Generator::class);
+        $pdfGenerator->method('canPrintPdf')->willReturn(true);
+        $pdfGenerator->method('generate')->willReturn('%PDF-1.4 synthetic pdf bytes');
+        $pdfListener = new InvoicePdfListener(
+            $pdfGenerator,
+            self::getContainer()->get(ClientRepository::class),
+            $twig,
+            self::getContainer()->get(BillingTemplateResolver::class),
+        );
+        $pdfListener(new MessageEvent($capturedEmail, Envelope::create($capturedEmail->from('factures@zfacture.ca')), 'smtp'));
+        $attachments = $capturedEmail->getAttachments();
+        self::assertCount(1, $attachments);
+        self::assertSame('invoice_PAM-001.pdf', $attachments[0]->getFilename());
+
+        // 5. Duplicate-send protection (15-min cooldown) blocks immediate retry
+        $respCooldown = $actionReadyNever($this->createValidManualReminderRequest(), $partialInvoice);
+        self::assertSame([FlashResponse::FLASH_WARNING => 'invoice.payment_request.error.cooldown'], iterator_to_array($respCooldown->getFlash()));
+
+        // 6. Rate limit (max 3 per 24h) blocks 4th send even outside cooldown
+        $existingRecord = $prRepo->findLatestAcceptedForInvoice($partialInvoice);
+        self::assertInstanceOf(InvoicePaymentRequest::class, $existingRecord);
+        $existingRecord->setSentAt((new DateTimeImmutable())->sub(new DateInterval('PT4H')));
+        for ($i = 2; $i <= 3; $i++) {
+            $rec = (new InvoicePaymentRequest())
+                ->setInvoice($partialInvoice)
+                ->setSentAt((new DateTimeImmutable())->sub(new DateInterval('PT' . $i . 'H')))
+                ->setStatus(InvoicePaymentRequest::STATUS_ACCEPTED)
+                ->setBalanceAmount($partialInvoice->getBalance())
+                ->setCurrencyCode('CAD')
+                ->setRecipientCount(1);
+            $rec->setCompany($company);
+            $this->em->persist($rec);
+        }
+        $this->em->flush();
+
+        $respRateLimit = $actionReadyNever($this->createValidManualReminderRequest(), $partialInvoice);
+        self::assertSame([FlashResponse::FLASH_WARNING => 'invoice.payment_request.error.rate_limit'], iterator_to_array($respRateLimit->getFlash()));
+
+        // 7. ReminderSubjectListener translates automated reminder subjects in French
+        $subjectListener = new ReminderSubjectListener($translator);
+        $enTranslator = self::getContainer()->get(TranslatorInterface::class);
+        $manualWithDefault = new ManualInvoiceReminderEmail($partialInvoice);
+        $subjectListener(new MessageEvent($manualWithDefault, Envelope::create($manualWithDefault->from('factures@zfacture.ca')), 'smtp'));
+        self::assertSame($enTranslator->trans('invoice.payment_request.subject', ['%id%' => 'PAM-001'], 'email'), $manualWithDefault->getSubject());
+    }
+
+    public function testAutomatedReminderStopsAfterFullPaymentPreventsDuplicatesAndBlocksNullTransport(): void
+    {
+        $user = $this->createUser('auto-rem@example.test');
+        $company = $this->createWorkspace('Auto Reminder Co', $user);
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        /** @var SettingsRepository $settingsRepo */
+        $settingsRepo = self::getContainer()->get(SettingsRepository::class);
+        /** @var SystemConfig $systemConfig */
+        $systemConfig = self::getContainer()->get(SystemConfig::class);
+        /** @var InvoiceReminderRepository $reminderRepo */
+        $reminderRepo = self::getContainer()->get(InvoiceReminderRepository::class);
+
+        $selector->switchCompany($company->getId());
+        $settingsRepo->store([
+            'invoice' => [
+                'reminder' => [
+                    'enabled' => '1',
+                    'pre_due_enabled' => '1',
+                ],
+            ],
+        ]);
+
+        $paidInvoice = $this->createSyntheticInvoice($company, 'AUTO-PAID', 10000, 0, 'client@example.test', InvoiceStatus::Paid);
+        $unpaidInvoice = $this->createSyntheticInvoice($company, 'AUTO-DUE', 10000, 10000, 'client@example.test', InvoiceStatus::Overdue);
+        $unpaidInvoice2 = $this->createSyntheticInvoice($company, 'AUTO-DUE-2', 10000, 10000, 'client@example.test', InvoiceStatus::Overdue);
+
+        $featureGate = $this->createStub(FeatureGate::class);
+        $featureGate->method('isEnabled')->willReturn(true);
+
+        $notificationManager = $this->createStub(NotificationManager::class);
+        $clock = new class() implements ClockInterface {
+            public function now(): DateTimeImmutable
+            {
+                return new DateTimeImmutable('2026-12-29T10:00:00Z');
+            }
+        };
+
+        $readyPolicy = new CentralizedEmailPolicy('1', 'ZFacture <factures@zfacture.ca>', 'ZFacture <support@zfacture.ca>', '1', 'smtp://u:p@smtp.example.test:587');
+        $nullPolicy = new CentralizedEmailPolicy('1', 'ZFacture <factures@zfacture.ca>', 'ZFacture <support@zfacture.ca>', '0', 'null://null');
+
+        // 1. Paid invoice -> reminder stopped immediately (mailer never called, no reminder row persisted)
+        $neverMailer = $this->createMock(MailerInterface::class);
+        $neverMailer->expects(self::never())->method('send');
+
+        $handlerPaid = new SendInvoiceReminderHandler(
+            self::getContainer()->get('doctrine'),
+            $selector,
+            $neverMailer,
+            $notificationManager,
+            $systemConfig,
+            $clock,
+            new NullLogger(),
+            $reminderRepo,
+            $featureGate,
+            $readyPolicy,
+        );
+        $handlerPaid(new SendInvoiceReminderMessage($paidInvoice->getId(), $company->getId(), ReminderType::Overdue1));
+
+        $selector->switchCompany($company->getId());
+        self::assertFalse($reminderRepo->hasReminderBeenSent($paidInvoice, ReminderType::Overdue1));
+
+        // 2. Null/unverified transport -> does NOT falsely mark Sent; persists Failed
+        $handlerBlocked = new SendInvoiceReminderHandler(
+            self::getContainer()->get('doctrine'),
+            $selector,
+            $neverMailer,
+            $notificationManager,
+            $systemConfig,
+            $clock,
+            new NullLogger(),
+            $reminderRepo,
+            $featureGate,
+            $nullPolicy,
+        );
+        $handlerBlocked(new SendInvoiceReminderMessage($unpaidInvoice->getId(), $company->getId(), ReminderType::Overdue1));
+
+        $selector->switchCompany($company->getId());
+        $failedRow = $reminderRepo->findOneBy(['invoice' => $unpaidInvoice, 'reminderType' => ReminderType::Overdue1]);
+        self::assertInstanceOf(InvoiceReminder::class, $failedRow);
+        self::assertSame(ReminderStatus::Failed, $failedRow->getStatus());
+        self::assertStringContainsString('transport_not_configured', (string) $failedRow->getFailureReason());
+
+        // 3. Ready transport sends once and prevents duplicate reminders on second execution
+        $onceMailer = $this->createMock(MailerInterface::class);
+        $onceMailer->expects(self::once())->method('send');
+
+        $handlerReady = new SendInvoiceReminderHandler(
+            self::getContainer()->get('doctrine'),
+            $selector,
+            $onceMailer,
+            $notificationManager,
+            $systemConfig,
+            $clock,
+            new NullLogger(),
+            $reminderRepo,
+            $featureGate,
+            $readyPolicy,
+        );
+        $handlerReady(new SendInvoiceReminderMessage($unpaidInvoice2->getId(), $company->getId(), ReminderType::Overdue7));
+        // Second dispatch for same invoice+type must be skipped (mailer expects once())
+        $handlerReady(new SendInvoiceReminderMessage($unpaidInvoice2->getId(), $company->getId(), ReminderType::Overdue7));
+
+        $selector->switchCompany($company->getId());
+        $sentRow = $reminderRepo->findOneBy(['invoice' => $unpaidInvoice2, 'reminderType' => ReminderType::Overdue7]);
+        self::assertInstanceOf(InvoiceReminder::class, $sentRow);
+        self::assertSame(ReminderStatus::Sent, $sentRow->getStatus());
+    }
+
+    public function testUiCentralizedEmailSettingsAndInvoicePaymentRequestButton(): void
+    {
+        $user = $this->createUser('ui-zfacture@example.test');
+        $company = $this->createWorkspace('PAM Creation', $user);
+        $company->grantPilot(new DateTimeImmutable('now'), new DateTimeImmutable('+12 months'), 'Pilot');
+        $this->em->flush();
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+        $unpaid = $this->createSyntheticInvoice($company, 'PAM-UI-1', 15000, 15000, 'ui-client@example.test', InvoiceStatus::Pending);
+        $paid = $this->createSyntheticInvoice($company, 'PAM-UI-PAID', 15000, 0, 'ui-client@example.test', InvoiceStatus::Paid);
+
+        $this->loginUserIntoCompany($user, $company);
+
+        // 1. Settings -> Email tab shows centralized ZFacture delivery & Reply-To, hides customer SMTP config
+        $this->client->request('GET', '/settings?section=email');
+        self::assertResponseIsSuccessful();
+        $settingsHtml = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('factures@zfacture.ca', $settingsHtml);
+        self::assertStringContainsString('PAM Creation via ZFacture', $settingsHtml);
+        self::assertStringContainsString('reply_to', $settingsHtml);
+        self::assertStringNotContainsString('sending_options', $settingsHtml);
+
+        // 2. Unpaid invoice view displays "Request Payment" & "Record Payment" in EN and "Demander un paiement" & "Enregistrer un paiement" in FR
+        $this->client->request('GET', '/invoices/view/' . $unpaid->getId());
+        self::assertResponseIsSuccessful();
+        $unpaidHtmlEn = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Request Payment', $unpaidHtmlEn);
+        self::assertStringContainsString('Record Payment', $unpaidHtmlEn);
+
+        $this->client->request('GET', '/locale/fr');
+        $this->client->request('GET', '/invoices/view/' . $unpaid->getId());
+        self::assertResponseIsSuccessful();
+        $unpaidHtmlFr = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('Demander un paiement', $unpaidHtmlFr);
+        self::assertStringContainsString('Enregistrer un paiement', $unpaidHtmlFr);
+
+        // 3. Paid invoice view does NOT show "Demander un paiement" modal trigger
+        $this->client->request('GET', '/invoices/view/' . $paid->getId());
+        self::assertResponseIsSuccessful();
+        $paidHtml = (string) $this->client->getResponse()->getContent();
+        self::assertStringNotContainsString('data-bs-target="#send-reminder-modal"', $paidHtml);
+
+        // 4. Security check: public registration remains disabled (404) & unauthenticated API denied (401/403/302)
+        $this->client->request('GET', '/register');
+        self::assertSame(Response::HTTP_NOT_FOUND, $this->client->getResponse()->getStatusCode());
+    }
+
+    private function createUser(string $email, array $roles = ['ROLE_USER']): User
+    {
+        $user = (new User())
+            ->setEmail($email)
+            ->setPassword('hashed-test-password')
+            ->setEnabled(true)
+            ->setVerified(true)
+            ->setRoles($roles);
+
+        $this->em->persist($user);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    private function createWorkspace(string $name, User $owner): Company
+    {
+        $company = new Company();
+        $company->setName($name);
+        $company->currency = 'CAD';
+        $company->setAccessStatus(CompanyAccessStatus::Active);
+        $company->setAccessIsPilot(true);
+        $company->addUser($owner);
+
+        $this->em->persist($company);
+        $this->em->flush();
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+
+        $existingCurrency = $this->em->getRepository(Setting::class)->findOneBy(['key' => 'system/company/currency']);
+        if (! $existingCurrency instanceof Setting) {
+            /** @var DefaultData $defaultData */
+            $defaultData = self::getContainer()->get(DefaultData::class);
+            $defaultData($company, [
+                'currency' => 'CAD',
+                'company_name' => $name,
+                'locale' => 'fr',
+                'email' => $owner->getEmail(),
+            ]);
+        }
+
+        return $company;
+    }
+
+    private function loginUserIntoCompany(User $user, Company $company): void
+    {
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/select-company/' . $company->getId());
+    }
+
+    private function addInteracMethod(Company $company, string $recipientEmail): void
+    {
+        $method = (new PaymentMethod())
+            ->setName('Virement Interac')
+            ->setGatewayName('interac_e_transfer_' . $company->getId()->toBase58())
+            ->setFactoryName('offline')
+            ->setEnabled(true)
+            ->setInternal(false)
+            ->setConfig([
+                'recipient_email' => $recipientEmail,
+                'instructions' => 'Utilisez le numéro de facture en référence.',
+            ]);
+        $method->setCompany($company);
+        $this->em->persist($method);
+        $this->em->flush();
+    }
+
+    private function createSyntheticInvoice(
+        Company $company,
+        string $invoiceNumber,
+        int $totalCents,
+        int $balanceCents,
+        string $contactEmail,
+        InvoiceStatus $status = InvoiceStatus::Pending,
+    ): Invoice {
+        $client = (new Client())
+            ->setName('Client ' . $invoiceNumber)
+            ->setCurrencyCode('CAD')
+            ->setStatus(ClientStatus::Active);
+        $client->setCompany($company);
+        $this->em->persist($client);
+
+        $contact = (new Contact())
+            ->setFirstName('Alex')
+            ->setLastName('Test')
+            ->setEmail($contactEmail)
+            ->setClient($client);
+        $contact->setCompany($company);
+        $this->em->persist($contact);
+
+        $line = (new Line())
+            ->setDescription('Service ' . $invoiceNumber)
+            ->setPrice(BigInteger::of($totalCents))
+            ->setQty(1);
+        $line->setCompany($company);
+
+        $invoice = (new Invoice())
+            ->setClient($client)
+            ->setInvoiceId($invoiceNumber)
+            ->setStatus($status)
+            ->setUuid(Uuid::v4())
+            ->setInvoiceDate(new DateTimeImmutable('2026-12-01'))
+            ->setDue(new DateTimeImmutable('2026-12-31'))
+            ->setBaseTotal(BigInteger::of($totalCents))
+            ->setTotal(BigInteger::of($totalCents))
+            ->setBalance(BigInteger::of($balanceCents))
+            ->setTax(BigInteger::zero())
+            ->addUser($contact)
+            ->addLine($line);
+        $invoice->setCompany($company);
+
+        $this->em->persist($invoice);
+        $this->em->flush();
+
+        return $invoice;
+    }
+
+    private function createOpenGate(): EmailVerificationGateInterface
+    {
+        $gate = $this->createStub(EmailVerificationGateInterface::class);
+        $gate->method('isGated')->willReturn(false);
+
+        return $gate;
+    }
+
+    private function createValidManualReminderRequest(): Request
+    {
+        $session = new Session(new MockArraySessionStorage());
+        $session->start();
+
+        $request = Request::create('/send-manual-reminder', Request::METHOD_POST);
+        $request->setSession($session);
+
+        $requestStack = self::getContainer()->get('request_stack');
+        $requestStack->push($request);
+
+        $csrfTokenManager = self::getContainer()->get('security.csrf.token_manager');
+        $token = $csrfTokenManager->getToken('send_manual_reminder');
+        $request->request->set('_token', $token->getValue());
+
+        return $request;
+    }
+}

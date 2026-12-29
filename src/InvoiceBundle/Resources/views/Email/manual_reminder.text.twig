@@ -6,26 +6,43 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
+{% set offlineMethods = offline_payment_instructions() %}
+{{ 'invoice.payment_request.subject'|trans({'%id%': invoice.invoiceId}, 'email') }}
 
-INVOICE PAYMENT REMINDER
+{{ 'invoice.payment_request.greeting'|trans({}, 'email') }}
 
-This is a friendly reminder about invoice {{ invoice.invoiceId }}. We kindly ask you to review the invoice details below and arrange payment at your earliest convenience.
+{{ 'invoice.payment_request.balance_due'|trans({'%amount%': invoice.balance|formatCurrency(invoice.currency), '%currency%': invoice.currency.code, '%id%': invoice.invoiceId}, 'email') }}
 
-Invoice Details:
-----------------
-Invoice Number: {{ invoice.invoiceId }}
+{{ 'invoice.number'|trans({}, 'email') }}: {{ invoice.invoiceId }}
 {% if invoice.invoiceDate %}
-Invoice Date: {{ invoice.invoiceDate|date('Y-m-d') }}
+{{ 'invoice.created'|trans({}, 'email') }}: {{ invoice.invoiceDate|ca_date('iso') }}
 {% endif %}
 {% if invoice.due %}
-Due Date: {{ invoice.due|date('Y-m-d') }}
+{{ 'invoice.due'|trans({}, 'email') }}: {{ invoice.due|ca_date('iso') }}
 {% endif %}
 {% if invoice.balance %}
-Amount Due: {{ invoice.balance|formatCurrency(invoice.currency) }}
+{{ 'invoice.balance'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}
+{% endif %}
+{% if offlineMethods is not empty %}
+
+{{ 'payment.offline.instructions_heading'|trans({}, 'email') }}
+{% for method in offlineMethods %}
+- {{ method.name }}
+{% if method.recipient_email %}  {{ 'payment.offline.recipient_email'|trans({}, 'email') }}: {{ method.recipient_email }}
+{% endif %}  {{ 'payment.offline.amount'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}
+  {{ 'payment.offline.reference'|trans({}, 'email') }}: {{ invoice.invoiceId }}
+{% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
+{% endif %}{% if method.payment_terms %}  {{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms }}
+{% endif %}{% if method.instructions %}  {{ method.instructions }}
+{% endif %}{% endfor %}
+{{ 'payment.offline.manual_verification_notice'|trans({}, 'email') }}
 {% endif %}
 
-Thank you for your business. We appreciate your prompt attention to this invoice.
+{{ 'invoice.payment_request.bank_app_hint'|trans({}, 'email') }}
 
-View Invoice & Pay: {{ url("_view_invoice_external", {"uuid" : invoice.uuid}) }}
+{{ 'invoice.payment_request.view_invoice'|trans({}, 'email') }}: {{ url("_view_invoice_external", {"uuid" : invoice.uuid}) }}
 
-If you have any questions or concerns about this invoice, please don't hesitate to contact us.
+{{ 'invoice.payment_request.closing'|trans({}, 'email') }}
+{{ company_name() }}
+
+{{ 'invoice.payment_request.sent_with_zfacture'|trans({}, 'email') }}

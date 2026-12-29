@@ -690,6 +690,8 @@ delete_client: 'Supprimer le client'
 edit: Modifier
 edit_client: 'Modifier le client'
 email: Courriel
+email.delivery.error.sender_unverified: "Le domaine expéditeur centralisé de la plateforme n'est pas encore vérifié. L'envoi externe de courriels est désactivé jusqu'à la vérification DNS (SPF/DKIM)."
+email.delivery.error.transport_not_configured: "Aucun service d'envoi de courriel n'est configuré sur la plateforme (transport null://null). Aucun courriel n'a été envoyé."
 email_verification.banner.message: "Certaines fonctionnalités (envoi de factures, activation de factures récurrentes) sont désactivées tant que vous n'avez pas vérifié votre adresse courriel. Consultez votre boîte de réception pour trouver le lien de vérification."
 email_verification.banner.title: 'Vérifiez votre courriel'
 email_verification.flash.send_invoice: "Veuillez vérifier votre adresse courriel avant d'envoyer des factures. Consultez votre boîte de réception pour trouver le lien de vérification."
@@ -779,7 +781,10 @@ feature.upgrade_required: 'Cette fonctionnalité nécessite une mise à niveau'
 feature.upgrade_to: 'Passer au forfait %plan%'
 feature.view_all_plans: 'Voir tous les forfaits'
 flash.company_deleted: 'Entreprise supprimée avec succès.'
-forgot_password.check_email.content: "Un courriel a été envoyé. Il contient un lien sur lequel vous devez cliquer pour réinitialiser votre mot de passe.\n\nSi vous ne recevez pas de courriel, vérifiez votre dossier de courriels indésirables ou réessayez.\n"
+forgot_password.check_email.content: |
+    Un courriel a été envoyé. Il contient un lien sur lequel vous devez cliquer pour réinitialiser votre mot de passe.
+
+    Si vous ne recevez pas de courriel, vérifiez votre dossier de courriels indésirables ou réessayez.
 forgot_password.check_email.expiry: 'Ce lien expirera dans %tokenLifetime%'
 forgot_password.check_email.heading: 'Vérifiez vos courriels'
 forgot_password.check_email.title: 'Courriel envoyé'
@@ -1000,7 +1005,7 @@ invoice.list.title: Factures
 invoice.manual_reminder.error.invalid_csrf: 'Jeton CSRF invalide'
 invoice.manual_reminder.error.no_contacts: "Impossible d'envoyer le rappel : la facture n'a aucun contact"
 invoice.manual_reminder.error.send_failed: "Échec de l'envoi du rappel de paiement"
-invoice.manual_reminder.success: 'Rappel de paiement envoyé avec succès'
+invoice.manual_reminder.success: 'Demande de paiement acceptée par le fournisseur de courriel.'
 invoice.mark_paid: 'Marquer comme payée'
 invoice.menu.create: 'Créer une facture'
 invoice.menu.list: 'Liste des factures'
@@ -1026,6 +1031,15 @@ invoice.number_prefix: N°
 invoice.paid_date: 'Date de paiement'
 invoice.payment.capture: 'Voulez-vous enregistrer un paiement pour cette facture?'
 invoice.payment.label: 'Paiement reçu'
+invoice.payment_request.action: 'Demander un paiement'
+invoice.payment_request.error.cooldown: "Une demande de paiement a déjà été envoyée récemment pour cette facture. Veuillez patienter 15 minutes avant d'en envoyer une autre."
+invoice.payment_request.error.invalid_status: 'Impossible de demander un paiement pour une facture payée, annulée, archivée, brouillon ou dont le solde est nul.'
+invoice.payment_request.error.rate_limit: 'Limite quotidienne atteinte : un maximum de 3 demandes de paiement par période de 24 heures est autorisé pour cette facture.'
+invoice.payment_request.last_sent: 'Dernière demande de paiement'
+invoice.payment_request.modal.attachment: 'Pièce jointe'
+invoice.payment_request.modal.heading: 'Demande de paiement — Facture #%invoice_id%'
+invoice.payment_request.modal.subtitle: 'Les instructions de paiement configurées pour votre entreprise et le PDF de la facture seront inclus dans ce courriel.'
+invoice.payment_request.modal.title: 'Demander un paiement'
 invoice.payment_terms.custom: 'Date personnalisée'
 invoice.payment_terms.due_help: 'Calculée automatiquement selon les modalités de paiement.'
 invoice.payment_terms.due_on_receipt: 'Payable sur réception'
@@ -1173,7 +1187,7 @@ invoice.transition.action.new: 'La facture est maintenant en brouillon'
 invoice.transition.action.overdue: 'La facture est maintenant en retard'
 invoice.transition.action.pay: 'La facture a été payée'
 invoice.transition.action.reopen: 'La facture a été rouverte'
-invoice.transition.action.sent: 'La facture a été envoyée'
+invoice.transition.action.sent: 'Facture acceptée par le fournisseur de courriel pour envoi.'
 invoice.transition.exception.accept: 'La facture ne peut pas être acceptée'
 invoice.transition.exception.archive: 'La facture ne peut pas être archivée'
 invoice.transition.exception.cancel: 'La facture ne peut pas être annulée'
@@ -1197,11 +1211,11 @@ invoice.view.toolbar.clone: Dupliquer
 invoice.view.toolbar.edit: Modifier
 invoice.view.toolbar.mark_paid: 'Marquer comme payée'
 invoice.view.toolbar.more_actions: "Plus d'actions"
-invoice.view.toolbar.pay_now: 'Payer maintenant'
+invoice.view.toolbar.pay_now: 'Enregistrer un paiement'
 invoice.view.toolbar.publish_and_send: 'Publier et envoyer'
 invoice.view.toolbar.reopen: Rouvrir
 invoice.view.toolbar.send: Envoyer
-invoice.view.toolbar.send_reminder: 'Envoyer un rappel'
+invoice.view.toolbar.send_reminder: 'Demander un paiement'
 invoice.view.toolbar.toggle_dropdown: 'Ouvrir le menu déroulant'
 invoice.view.toolbar.view_quote: 'Voir le devis'
 invoice.withholding: Retenue
@@ -1354,7 +1368,11 @@ notifications.notify_via: 'Notifier par :'
 notifications.save_preferences: 'Enregistrer les préférences'
 notifications.subtitle: 'Choisissez quels événements déclenchent des notifications et où vous les recevez'
 notifications.title: 'Préférences de notification'
-onboarding.client.benefits: "Créez votre première facture à l'étape suivante\nGardez tous les renseignements de vos clients organisés au même endroit\nSuivez l'historique des paiements et les factures impayées\nEnvoyez des factures directement par courriel\n"
+onboarding.client.benefits: |
+    Créez votre première facture à l'étape suivante
+    Gardez tous les renseignements de vos clients organisés au même endroit
+    Suivez l'historique des paiements et les factures impayées
+    Envoyez des factures directement par courriel
 onboarding.client.description: 'À qui enverrez-vous des factures? Cette étape est facultative, mais recommandée'
 onboarding.client.fields.email.help: 'Nous utiliserons cette adresse pour lui envoyer des factures'
 onboarding.client.fields.email.label: 'Adresse courriel'
@@ -1364,7 +1382,10 @@ onboarding.client.fields.name.label: 'Nom du client'
 onboarding.client.fields.name.placeholder: 'Jean Tremblay ou Entreprises Acme'
 onboarding.client.title: 'Ajoutez votre premier client'
 onboarding.client.why_title: 'Pourquoi ajouter un client maintenant?'
-onboarding.company.benefits: "Les coordonnées de votre entreprise - Elles figurent sur toutes vos factures\nVotre premier client - Facultatif, mais vous permet de démarrer plus rapidement\nVotre première facture - Découvrez à quel point il est simple de vous faire payer\n"
+onboarding.company.benefits: |
+    Les coordonnées de votre entreprise - Elles figurent sur toutes vos factures
+    Votre premier client - Facultatif, mais vous permet de démarrer plus rapidement
+    Votre première facture - Découvrez à quel point il est simple de vous faire payer
 onboarding.company.description: "Tout d'abord, nous aurons besoin de quelques renseignements sur votre entreprise. Cela nous permet de personnaliser votre expérience et de donner une allure professionnelle à vos factures."
 onboarding.company.fields.currency.help: 'Dollar canadien (CAD) pour les nouveaux espaces canadiens.'
 onboarding.company.fields.currency.label: 'Devise de facturation'
@@ -1384,7 +1405,11 @@ onboarding.complete.need_help: "Besoin d'aide? Consultez :"
 onboarding.complete.next_add_client: 'Ajouter votre premier client'
 onboarding.complete.next_connect_payment: 'Connecter une passerelle de paiement'
 onboarding.complete.next_send_invoice: 'Envoyer votre première facture'
-onboarding.complete.next_steps: "Créez et envoyez des factures professionnelles\nSuivez les paiements et les soldes impayés\nGérez vos clients et vos contacts\nGénérez des rapports sur votre entreprise\n"
+onboarding.complete.next_steps: |
+    Créez et envoyez des factures professionnelles
+    Suivez les paiements et les soldes impayés
+    Gérez vos clients et vos contacts
+    Générez des rapports sur votre entreprise
 onboarding.complete.next_steps_title: 'Voici les prochaines étapes :'
 onboarding.complete.next_title: 'Et maintenant?'
 onboarding.complete.pro_tip_text: 'Vous pouvez personnaliser vos modèles de facture, ajouter votre logo et configurer vos passerelles de paiement dans les Paramètres.'
@@ -1395,7 +1420,11 @@ onboarding.complete.title: 'Tout est prêt!'
 onboarding.flash.invoice_created: "🎉 Votre première facture est prête! Vous pouvez la modifier, l'envoyer à votre client ou la télécharger en PDF."
 onboarding.flash.onboarding_complete: 'Bienvenue dans SolidInvoice! Votre compte est configuré et prêt à être utilisé.'
 onboarding.invoice.aha_title: 'Envoyez votre première facture :'
-onboarding.invoice.benefits: "Voyez exactement à quoi ressembleront vos factures\nEnvoyez-la immédiatement ou enregistrez-la comme brouillon\nSuivez le moment où elle est payée\nRecevez vos paiements plus rapidement grâce au paiement en ligne\n"
+onboarding.invoice.benefits: |
+    Voyez exactement à quoi ressembleront vos factures
+    Envoyez-la immédiatement ou enregistrez-la comme brouillon
+    Suivez le moment où elle est payée
+    Recevez vos paiements plus rapidement grâce au paiement en ligne
 onboarding.invoice.description: 'Découvrez à quel point il est simple de vous faire payer.'
 onboarding.invoice.fields.amount.help: 'Ne vous inquiétez pas de la perfection, vous pourrez modifier cela plus tard'
 onboarding.invoice.fields.amount.label: Montant
@@ -1619,7 +1648,7 @@ payment.receipt.reference: Référence
 payment.receipt.remaining_balance: 'Solde restant'
 payment.receipt.send_email: 'Envoyer le reçu'
 payment.receipt.send_failed: "Échec de l'envoi du reçu : %error%"
-payment.receipt.sent: 'Le reçu de paiement a été envoyé par courriel au client.'
+payment.receipt.sent: 'Reçu de paiement accepté par le fournisseur de courriel pour envoi au client.'
 payment.receipt.thank_you: 'Merci pour votre paiement — %company%'
 payment.receipt.title: 'Reçu de paiement'
 payment.reference.help: 'Numéro de référence facultatif pour ce paiement'
@@ -1938,7 +1967,7 @@ quote.transition.action.new: 'Le devis est maintenant un brouillon'
 quote.transition.action.publish: 'Le devis a été publié'
 quote.transition.action.reopen: 'Le devis a été rouvert'
 quote.transition.action.send: 'Le devis a été envoyé'
-quote.transition.action.sent: 'Le devis a été envoyé'
+quote.transition.action.sent: 'Devis accepté par le fournisseur de courriel pour envoi.'
 quote.transition.exception.accept: 'Le devis ne peut pas être accepté'
 quote.transition.exception.archive: 'Le devis ne peut pas être archivé'
 quote.view.online: "Consultez ce devis en ligne à l'adresse : %url%"
@@ -2350,6 +2379,14 @@ settings.page.domain.dns_value: 'Valeur / Cible'
 settings.page.domain.subtitle: "Utilisez SolidInvoice depuis votre propre domaine (p. ex. factures.votreentreprise.com) au lieu de l'URL par défaut."
 settings.page.domain.title: Domaine
 settings.page.email.bcc: 'Adresse courriel en CCI'
+settings.page.email.centralized.domain_pending: 'Domaine en attente de vérification'
+settings.page.email.centralized.domain_verified: 'Domaine vérifié'
+settings.page.email.centralized.platform_support_label: 'Adresse de soutien de la plateforme'
+settings.page.email.centralized.sender_label: 'Expéditeur affiché aux clients'
+settings.page.email.centralized.subtitle: "ZFacture gère l'envoi des courriels transactionnels de façon centralisée. Vous n'avez besoin d'aucun mot de passe d'application Gmail ni de serveur SMTP externe."
+settings.page.email.centralized.title: 'Envoi de courriels géré par ZFacture'
+settings.page.email.centralized.transport_missing: 'Transport non configuré'
+settings.page.email.centralized.transport_ready: 'Transport prêt'
 settings.page.email.delivery.secrets_note: "Les mots de passe et clés API sont chiffrés et masqués pour votre sécurité. Laissez le champ mot de passe vide lors d'une mise à jour pour conserver la valeur enregistrée."
 settings.page.email.delivery.subtitle: "Choisissez et configurez votre service d'envoi de courriels."
 settings.page.email.delivery.title: 'Envoi de courriels'
@@ -2366,6 +2403,10 @@ settings.page.email.guide.smtp.title: 'Configuration avec un serveur SMTP'
 settings.page.email.guide.title: 'Guide de configuration Gmail et SMTP'
 settings.page.email.message: 'Message par défaut du courriel'
 settings.page.email.notifications: 'Notifications par courriel'
+settings.page.email.reply_to.help: 'Lorsque votre client répond à une facture, un devis, un reçu ou une demande de paiement, sa réponse est acheminée à cette adresse.'
+settings.page.email.reply_to.label: 'Adresse courriel de réponse (Répondre à)'
+settings.page.email.reply_to.subtitle: "Définissez l'adresse de votre entreprise qui recevra les réponses de vos clients."
+settings.page.email.reply_to.title: 'Adresse de réponse (Reply-To)'
 settings.page.email.sender.from_address: "Adresse courriel de l'expéditeur"
 settings.page.email.sender.from_address_help: 'Les réponses seront envoyées à cette adresse.'
 settings.page.email.sender.from_name: "Nom de l'expéditeur"
@@ -2379,7 +2420,7 @@ settings.page.email.test.invalid_csrf: 'Jeton de sécurité invalide. Veuillez r
 settings.page.email.test.invalid_recipient: 'Veuillez saisir une adresse courriel valide.'
 settings.page.email.test.null_transport: "Aucun fournisseur de courriel externe n'est configuré (transport null://null actif). Aucun courriel n'a été livré. Configurez Gmail ou SMTP ci-dessus, enregistrez, puis réessayez."
 settings.page.email.test.recipient: 'Adresse courriel du destinataire'
-settings.page.email.test.sent: 'Courriel de test envoyé avec succès à %email%.'
+settings.page.email.test.sent: 'Courriel de test accepté par le fournisseur de courriel pour %email% (la réception finale dépend du serveur du destinataire).'
 settings.page.email.test.submit: 'Envoyer un courriel de test'
 settings.page.email.test.subtitle: "Envoyez un courriel de test à l'adresse de votre choix en utilisant l'expéditeur et le fournisseur configurés pour cette entreprise."
 settings.page.email.test.title: 'Tester la configuration courriel'
@@ -2500,7 +2541,10 @@ tax.rates.add: 'Ajouter un taux de taxe'
 tax.rates.cancel: Annuler
 tax.rates.details: 'Détails de la taxe'
 tax.rates.edit: 'Modifier le taux de taxe'
-tax.rates.explanation: "<b>Incluse</b> : La taxe est déjà comprise dans le prix de l'article<br />\n<b>Exclue</b> : La taxe est calculée en sus du prix de l'article<br />\n<b>Taux fixe</b> : Un montant fixe est facturé quel que soit le prix de l'article<br />\n"
+tax.rates.explanation: |
+    <b>Incluse</b> : La taxe est déjà comprise dans le prix de l'article<br />
+    <b>Exclue</b> : La taxe est calculée en sus du prix de l'article<br />
+    <b>Taux fixe</b> : Un montant fixe est facturé quel que soit le prix de l'article<br />
 tax.rates.form.description: 'Configurez les détails du taux de taxe et la méthode de calcul'
 tax.rates.form.subtitle: 'Configurez les taux de taxe pour les factures et les devis'
 tax.rates.save: Enregistrer

@@ -23,12 +23,21 @@ use Symfony\Component\Mime\Address;
  */
 final class ManualInvoiceReminderEmail extends TemplatedEmail
 {
+    private bool $usingDefaultSubject = false;
+
     public function __construct(
-        private readonly Invoice $invoice
+        private readonly Invoice $invoice,
+        ?string $subject = null,
     ) {
         parent::__construct();
 
-        $this->subject('Payment Reminder: Invoice ' . $invoice->getInvoiceId());
+        if ($subject === null || trim($subject) === '') {
+            $this->subject('Payment Reminder: Invoice ' . $invoice->getInvoiceId());
+            $this->usingDefaultSubject = true;
+        } else {
+            $this->subject($subject);
+        }
+
         $this->htmlTemplate('@SolidInvoiceInvoice/Email/manual_reminder.html.twig');
         $this->textTemplate('@SolidInvoiceInvoice/Email/manual_reminder.text.twig');
         $this->context(['invoice' => $this->invoice]);
@@ -38,5 +47,10 @@ final class ManualInvoiceReminderEmail extends TemplatedEmail
     public function getInvoice(): Invoice
     {
         return $this->invoice;
+    }
+
+    public function usesDefaultSubject(): bool
+    {
+        return $this->usingDefaultSubject;
     }
 }

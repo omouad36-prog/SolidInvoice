@@ -690,6 +690,8 @@ delete_client: 'Delete Client'
 edit: edit
 edit_client: 'Edit Client'
 email: Email
+email.delivery.error.sender_unverified: 'The platform centralized sender domain is not verified yet. External email sending remains disabled until DNS verification (SPF/DKIM) is complete.'
+email.delivery.error.transport_not_configured: 'No platform email transport is configured (null://null transport active). No email was sent.'
 email_verification.banner.message: 'Some features (sending invoices, activating recurring invoices) are disabled until you verify your email address. Check your inbox for the verification link.'
 email_verification.banner.title: 'Verify your email'
 email_verification.flash.send_invoice: 'Please verify your email address before sending invoices. Check your inbox for the verification link.'
@@ -779,7 +781,10 @@ feature.upgrade_required: 'This feature requires an upgrade'
 feature.upgrade_to: 'Upgrade to %plan%'
 feature.view_all_plans: 'View all plans'
 flash.company_deleted: 'Company deleted successfully.'
-forgot_password.check_email.content: "An email has been sent. It contains a link you must click to reset your password.\n\nIf you don't get an email check your spam folder or try again.\n"
+forgot_password.check_email.content: |
+    An email has been sent. It contains a link you must click to reset your password.
+
+    If you don't get an email check your spam folder or try again.
 forgot_password.check_email.expiry: 'This link will expire in %tokenLifetime%'
 forgot_password.check_email.heading: 'Check your email'
 forgot_password.check_email.title: 'Email Sent'
@@ -1000,7 +1005,7 @@ invoice.list.title: Invoices
 invoice.manual_reminder.error.invalid_csrf: 'Invalid CSRF token'
 invoice.manual_reminder.error.no_contacts: 'Cannot send reminder: invoice has no contacts'
 invoice.manual_reminder.error.send_failed: 'Failed to send payment reminder'
-invoice.manual_reminder.success: 'Payment reminder sent successfully'
+invoice.manual_reminder.success: 'Payment request accepted by the email provider.'
 invoice.mark_paid: 'Mark Paid'
 invoice.menu.create: 'Create Invoice'
 invoice.menu.list: 'List Invoices'
@@ -1026,6 +1031,15 @@ invoice.number_prefix: No.
 invoice.paid_date: 'Paid Date'
 invoice.payment.capture: 'Do you want to capture a payment for this invoice?'
 invoice.payment.label: Payment
+invoice.payment_request.action: 'Request Payment'
+invoice.payment_request.error.cooldown: 'A payment request was already sent recently for this invoice. Please wait 15 minutes before sending another one.'
+invoice.payment_request.error.invalid_status: 'Cannot send a payment request for a paid, cancelled, archived, draft, or zero-balance invoice.'
+invoice.payment_request.error.rate_limit: 'Daily limit reached: up to 3 payment requests per 24 hours are allowed for this invoice.'
+invoice.payment_request.last_sent: 'Last Payment Request'
+invoice.payment_request.modal.attachment: Attachment
+invoice.payment_request.modal.heading: 'Payment Request — Invoice #%invoice_id%'
+invoice.payment_request.modal.subtitle: 'Your business payment instructions and the invoice PDF will be included in this email.'
+invoice.payment_request.modal.title: 'Request Payment'
 invoice.payment_terms.custom: 'Custom date'
 invoice.payment_terms.due_help: 'Calculated from the payment terms. Choose Custom to pick your own date.'
 invoice.payment_terms.due_on_receipt: 'Due on receipt'
@@ -1173,7 +1187,7 @@ invoice.transition.action.new: 'Invoice is now a draft'
 invoice.transition.action.overdue: 'Invoice is now overdue'
 invoice.transition.action.pay: 'Invoice has been paid'
 invoice.transition.action.reopen: 'Invoice has been re-opened'
-invoice.transition.action.sent: 'Invoice has been sent'
+invoice.transition.action.sent: 'Invoice accepted by the email provider for delivery.'
 invoice.transition.exception.accept: 'Invoice cannot be accepted'
 invoice.transition.exception.archive: 'Invoice cannot be archived'
 invoice.transition.exception.cancel: 'Invoice cannot be cancelled'
@@ -1197,11 +1211,11 @@ invoice.view.toolbar.clone: Clone
 invoice.view.toolbar.edit: Edit
 invoice.view.toolbar.mark_paid: 'Mark Paid'
 invoice.view.toolbar.more_actions: 'More Actions'
-invoice.view.toolbar.pay_now: 'Pay Now'
+invoice.view.toolbar.pay_now: 'Record Payment'
 invoice.view.toolbar.publish_and_send: 'Publish and Send'
 invoice.view.toolbar.reopen: Re-Open
 invoice.view.toolbar.send: Send
-invoice.view.toolbar.send_reminder: 'Send Reminder'
+invoice.view.toolbar.send_reminder: 'Request Payment'
 invoice.view.toolbar.toggle_dropdown: 'Toggle Dropdown'
 invoice.view.toolbar.view_quote: 'View Quote'
 invoice.withholding: Withholding
@@ -1354,7 +1368,11 @@ notifications.notify_via: 'Notify via:'
 notifications.save_preferences: 'Save Preferences'
 notifications.subtitle: 'Choose which events trigger notifications and where you receive them'
 notifications.title: 'Notification Preferences'
-onboarding.client.benefits: "Create your first invoice in the next step\nKeep all client info organized in one place\nTrack payment history and outstanding invoices\nSend invoices directly via email\n"
+onboarding.client.benefits: |
+    Create your first invoice in the next step
+    Keep all client info organized in one place
+    Track payment history and outstanding invoices
+    Send invoices directly via email
 onboarding.client.description: 'Who will you be invoicing? This step is optional, but recommended'
 onboarding.client.fields.email.help: "We'll use this to send them invoices"
 onboarding.client.fields.email.label: 'Email Address'
@@ -1364,7 +1382,10 @@ onboarding.client.fields.name.label: 'Client Name'
 onboarding.client.fields.name.placeholder: 'John Doe or Acme Corp'
 onboarding.client.title: 'Add your first client'
 onboarding.client.why_title: 'Why add a client now?'
-onboarding.company.benefits: "Your business details - This appears on all your invoices\nYour first client - Optional, but gets you started faster\nYour first invoice - See how easy it is to get paid\n"
+onboarding.company.benefits: |
+    Your business details - This appears on all your invoices
+    Your first client - Optional, but gets you started faster
+    Your first invoice - See how easy it is to get paid
 onboarding.company.description: "First, we'll need a bit of information about your business. This helps us customize your experience and ensures your invoices look professional."
 onboarding.company.fields.currency.help: "The currency you'll use for invoices and quotes"
 onboarding.company.fields.currency.label: Currency
@@ -1384,7 +1405,11 @@ onboarding.complete.need_help: 'Need help? Check out our'
 onboarding.complete.next_add_client: 'Add your first client'
 onboarding.complete.next_connect_payment: 'Connect a payment gateway'
 onboarding.complete.next_send_invoice: 'Send your first invoice'
-onboarding.complete.next_steps: "Create and send professional invoices\nTrack payments and outstanding balances\nManage your clients and contacts\nGenerate reports on your business\n"
+onboarding.complete.next_steps: |
+    Create and send professional invoices
+    Track payments and outstanding balances
+    Manage your clients and contacts
+    Generate reports on your business
 onboarding.complete.next_steps_title: "Here's what to do next:"
 onboarding.complete.next_title: 'What happens next?'
 onboarding.complete.pro_tip_text: 'You can customize your invoice templates, add your logo, and configure payment gateways in Settings.'
@@ -1395,7 +1420,11 @@ onboarding.complete.title: "You're all set!"
 onboarding.flash.invoice_created: '🎉 Your first invoice is ready! You can edit it, send it to your client, or download a PDF.'
 onboarding.flash.onboarding_complete: "Welcome to SolidInvoice! You're all set up and ready to go."
 onboarding.invoice.aha_title: 'Send your first invoice:'
-onboarding.invoice.benefits: "See exactly what your invoices will look like\nSend it immediately or save as draft\nTrack when it's paid\nGet paid faster with online payments\n"
+onboarding.invoice.benefits: |
+    See exactly what your invoices will look like
+    Send it immediately or save as draft
+    Track when it's paid
+    Get paid faster with online payments
 onboarding.invoice.description: 'Experience how easy it is to get paid.'
 onboarding.invoice.fields.amount.help: "Don't worry about perfection - you can edit this later"
 onboarding.invoice.fields.amount.label: Amount
@@ -1619,7 +1648,7 @@ payment.receipt.reference: Reference
 payment.receipt.remaining_balance: 'Remaining Balance'
 payment.receipt.send_email: 'Send Receipt'
 payment.receipt.send_failed: 'Failed to send receipt email: %error%'
-payment.receipt.sent: 'Payment receipt email has been sent to the customer.'
+payment.receipt.sent: 'Payment receipt accepted by the email provider for delivery to the customer.'
 payment.receipt.thank_you: 'Thank you for your payment — %company%'
 payment.receipt.title: 'Payment Receipt'
 payment.reference.help: 'Optional reference number for this payment'
@@ -1938,7 +1967,7 @@ quote.transition.action.new: 'Quote is now a draft'
 quote.transition.action.publish: 'Quote has been published'
 quote.transition.action.reopen: 'Quote has been re-opened'
 quote.transition.action.send: 'Quote has been sent'
-quote.transition.action.sent: 'Quote has been sent'
+quote.transition.action.sent: 'Quote accepted by the email provider for delivery.'
 quote.transition.exception.accept: 'Quote cannot be accepted'
 quote.transition.exception.archive: 'Quote cannot be archived'
 quote.view.online: 'View this quote online at: %url%'
@@ -2350,6 +2379,14 @@ settings.page.domain.dns_value: 'Value / Target'
 settings.page.domain.subtitle: 'Serve SolidInvoice from your own domain (e.g. invoices.yourcompany.com) instead of the default URL.'
 settings.page.domain.title: Domain
 settings.page.email.bcc: 'BCC Email Address'
+settings.page.email.centralized.domain_pending: 'Domain pending verification'
+settings.page.email.centralized.domain_verified: 'Domain verified'
+settings.page.email.centralized.platform_support_label: 'Platform support address'
+settings.page.email.centralized.sender_label: 'Sender shown to customers'
+settings.page.email.centralized.subtitle: 'ZFacture handles transactional email delivery centrally. You do not need Gmail app passwords or external SMTP credentials.'
+settings.page.email.centralized.title: 'Platform-Managed Email Delivery'
+settings.page.email.centralized.transport_missing: 'Transport not configured'
+settings.page.email.centralized.transport_ready: 'Transport ready'
 settings.page.email.delivery.secrets_note: 'Passwords and API keys are encrypted at rest and masked for security. Leave the password field blank when saving changes to keep your stored credential.'
 settings.page.email.delivery.subtitle: 'Choose and configure your email delivery service.'
 settings.page.email.delivery.title: 'Email Delivery'
@@ -2366,6 +2403,10 @@ settings.page.email.guide.smtp.title: 'SMTP Setup'
 settings.page.email.guide.title: 'Gmail & SMTP Setup Guide'
 settings.page.email.message: 'Default Email Message'
 settings.page.email.notifications: 'Email Notifications'
+settings.page.email.reply_to.help: 'When your customer replies to an invoice, quote, receipt, or payment request, their reply is delivered directly to this address.'
+settings.page.email.reply_to.label: 'Reply-To Email Address'
+settings.page.email.reply_to.subtitle: 'Set your business email address that should receive customer replies.'
+settings.page.email.reply_to.title: 'Reply-To Address'
 settings.page.email.sender.from_address: 'From Email Address'
 settings.page.email.sender.from_address_help: 'Replies will be sent to this address.'
 settings.page.email.sender.from_name: 'From Name'
@@ -2379,7 +2420,7 @@ settings.page.email.test.invalid_csrf: 'Invalid security token. Please try again
 settings.page.email.test.invalid_recipient: 'Please enter a valid email address.'
 settings.page.email.test.null_transport: 'No external email provider is configured (null://null transport is active). No email was delivered. Configure Gmail or SMTP above, save your settings, and try again.'
 settings.page.email.test.recipient: 'Recipient Email Address'
-settings.page.email.test.sent: 'Test email sent successfully to %email%.'
+settings.page.email.test.sent: 'Test email accepted by the email provider for %email% (final inbox delivery depends on the recipient server).'
 settings.page.email.test.submit: 'Send Test Email'
 settings.page.email.test.subtitle: "Send a test email to any address using this company's configured sender identity and mail provider."
 settings.page.email.test.title: 'Test Email Configuration'
@@ -2500,7 +2541,10 @@ tax.rates.add: 'Add Tax Rate'
 tax.rates.cancel: Cancel
 tax.rates.details: 'Tax Details'
 tax.rates.edit: 'Edit Tax Rate'
-tax.rates.explanation: "<b>Inclusive</b>: The Tax is already included in the item price<br />\n<b>Exclusive</b>: Tax is calculated on top of the item price<br />\n<b>Flat Rate</b>: A fixed amount is charged regardless of the item price<br />\n"
+tax.rates.explanation: |
+    <b>Inclusive</b>: The Tax is already included in the item price<br />
+    <b>Exclusive</b>: Tax is calculated on top of the item price<br />
+    <b>Flat Rate</b>: A fixed amount is charged regardless of the item price<br />
 tax.rates.form.description: 'Set up the tax rate details and calculation method'
 tax.rates.form.subtitle: 'Configure tax rates for invoices and quotes'
 tax.rates.save: Save

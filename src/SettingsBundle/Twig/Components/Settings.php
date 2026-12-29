@@ -15,12 +15,15 @@ namespace SolidInvoice\SettingsBundle\Twig\Components;
 
 use Generator;
 use SolidInvoice\CoreBundle\Response\FlashResponse;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\SaasBundle\Service\SubscriptionService;
 use SolidInvoice\SettingsBundle\Entity\Setting;
 use SolidInvoice\SettingsBundle\Form\Type\SettingsType;
 use SolidInvoice\SettingsBundle\Repository\SettingsRepository;
+use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -33,8 +36,10 @@ use Symfony\UX\LiveComponent\DefaultActionTrait;
 use Symfony\UX\TwigComponent\Attribute\ExposeInTemplate;
 use Symfony\UX\TwigComponent\Attribute\PreMount;
 use Throwable;
+use function array_key_exists;
 use function array_key_first;
 use function str_replace;
+use function trim;
 
 /**
  * @see \SolidInvoice\SettingsBundle\Tests\Twig\Components\SettingsTest
@@ -66,6 +71,8 @@ final class Settings extends AbstractController
         private readonly PropertyAccessorInterface $propertyAccessor,
         private readonly ?SubscriptionService $subscriptionService = null,
         private readonly string $customDomainDnsRecord = '',
+        private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
+        private readonly ?SystemConfig $systemConfig = null,
     ) {
     }
 
@@ -73,6 +80,54 @@ final class Settings extends AbstractController
     public function getCustomDomainDnsRecord(): string
     {
         return $this->customDomainDnsRecord;
+    }
+
+    #[ExposeInTemplate('centralized_email_enabled')]
+    public function isCentralizedEmailEnabled(): bool
+    {
+        return $this->centralizedEmailPolicy?->isCentralized() ?? false;
+    }
+
+    #[ExposeInTemplate('centralized_sender_display')]
+    public function getCentralizedSenderDisplay(): string
+    {
+        if (! $this->centralizedEmailPolicy instanceof CentralizedEmailPolicy) {
+            return '';
+        }
+
+        $companyName = trim((string) ($this->systemConfig?->get('system/company/company_name') ?? ''));
+
+        return $this->centralizedEmailPolicy->formatCompanyFrom($companyName)->toString();
+    }
+
+    #[ExposeInTemplate('centralized_sender_address')]
+    public function getCentralizedSenderAddress(): string
+    {
+        return $this->centralizedEmailPolicy?->getCentralSenderAddress() ?? 'factures@zfacture.ca';
+    }
+
+    #[ExposeInTemplate('centralized_platform_support')]
+    public function getCentralizedPlatformSupport(): string
+    {
+        return $this->centralizedEmailPolicy?->getPlatformSupportSender()->toString() ?? 'ZFacture <support@zfacture.ca>';
+    }
+
+    #[ExposeInTemplate('centralized_transport_configured')]
+    public function isCentralizedTransportConfigured(): bool
+    {
+        return $this->centralizedEmailPolicy?->isTransportConfigured() ?? false;
+    }
+
+    #[ExposeInTemplate('centralized_sender_verified')]
+    public function isCentralizedSenderVerified(): bool
+    {
+        return $this->centralizedEmailPolicy?->isSenderDomainVerified() ?? false;
+    }
+
+    #[ExposeInTemplate('centralized_ready_to_send')]
+    public function isCentralizedReadyToSend(): bool
+    {
+        return $this->centralizedEmailPolicy?->isReadyToSend() ?? false;
     }
 
     #[PreMount()]
@@ -111,6 +166,16 @@ final class Settings extends AbstractController
             );
         }
 
+        if ($this->isCentralizedEmailEnabled() && isset($settings['email']) && is_array($settings['email'])) {
+            if (! array_key_exists('reply_to', $settings['email'])) {
+                $fallbackEmail = trim((string) ($this->systemConfig?->get('system/company/contact_details/email') ?? ''));
+                $fallbackValue = $fallbackEmail !== '' ? $fallbackEmail : null;
+                $settings['email']['reply_to'] = $useObject
+                    ? (new Setting())->setKey('email/reply_to')->setValue($fallbackValue)->setType(EmailType::class)
+                    : $fallbackValue;
+            }
+        }
+
         return $settings;
     }
 
@@ -121,16 +186,25 @@ final class Settings extends AbstractController
     {
         $isTrialSubscription = $this->subscriptionService?->isTrialSubscription() ?? false;
         $appSettings = $this->getAppSettings(false);
+        $objectSettings = $this->getAppSettings(true);
 
         if (! isset($appSettings[$this->section])) {
             $this->section = (string) array_key_first($appSettings);
         }
 
+        $sectionData = $appSettings[$this->section];
+        $sectionObjects = $objectSettings[$this->section];
+
+        if ($this->section === 'email' && $this->isCentralizedEmailEnabled() && is_array($sectionData) && is_array($sectionObjects)) {
+            $sectionData = array_key_exists('reply_to', $sectionData) ? ['reply_to' => $sectionData['reply_to']] : [];
+            $sectionObjects = array_key_exists('reply_to', $sectionObjects) ? ['reply_to' => $sectionObjects['reply_to']] : [];
+        }
+
         return $this->createForm(
             SettingsType::class,
-            $appSettings[$this->section],
+            $sectionData,
             [
-                'settings' => $this->getAppSettings(true)[$this->section],
+                'settings' => $sectionObjects,
                 'subscription_in_trial' => $isTrialSubscription,
             ]
         );

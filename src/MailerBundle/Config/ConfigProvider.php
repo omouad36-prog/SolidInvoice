@@ -27,9 +27,10 @@ final class ConfigProvider implements ProviderInterface
     public function provide(array $data): array
     {
         return [
+            new Config('email/reply_to', $data['email'] ?? null, null, EmailType::class),
             new Config(
                 'email/from_address',
-                'no-reply@solidinvoice.co',
+                'factures@zfacture.ca',
                 null,
                 EmailType::class,
                 ['trial_restricted' => true]

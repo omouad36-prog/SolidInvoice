@@ -58,7 +58,10 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $parameters->set('env(SOLIDINVOICE_SENTRY_HTTP_CONNECT_TIMEOUT)', '2');
     $parameters->set('env(SOLIDINVOICE_MAILER_DSN)', 'null://null');
     $parameters->set('env(SOLIDINVOICE_LOG_LEVEL)', 'info');
-    $parameters->set('env(SOLIDINVOICE_MAILER_SENDER)', 'SolidInvoice <no-reply@solidinvoice.co>');
+    $parameters->set('env(SOLIDINVOICE_MAILER_SENDER)', 'ZFacture <factures@zfacture.ca>');
+    $parameters->set('env(SOLIDINVOICE_CENTRALIZED_EMAIL)', '1');
+    $parameters->set('env(SOLIDINVOICE_PLATFORM_SUPPORT_EMAIL)', 'ZFacture <support@zfacture.ca>');
+    $parameters->set('env(SOLIDINVOICE_SENDER_VERIFIED)', '0');
     $parameters->set('env(SOLIDINVOICE_TRANSLATION_DSN)', '');
     $parameters->set('env(SOLIDINVOICE_MESSENGER_DSN)', 'doctrine://default?queue_name=async');
     $parameters->set('env(SOLIDINVOICE_PLATFORM)', null);
@@ -71,7 +74,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $parameters->set('env(SOLIDINVOICE_TELEMETRY_URL)', 'https://insights.solidworx.co');
     $parameters->set('env(SOLIDINVOICE_ENABLE_TELEMETRY)', '0'); // default OFF; '1' enables
     $parameters->set('env(SOLIDINVOICE_INSTALL_TYPE)', '');       // '' → auto-detect (docker vs manual)
-    $parameters->set('env(SOLIDINVOICE_AFFILIATE_PROGRAM_ENABLED)', '1');
+    $parameters->set('env(SOLIDINVOICE_AFFILIATE_PROGRAM_ENABLED)', '0');
     $parameters->set('env(SOLIDINVOICE_AFFILIATE_SIGNUP_URL)', 'https://billing.solidinvoice.co/affiliates');
     $parameters->set('env(SOLIDINVOICE_AFFILIATE_TERMS_URL)', '');
     $parameters->set('env(SOLIDINVOICE_AFFILIATE_COMMISSION)', '20%');

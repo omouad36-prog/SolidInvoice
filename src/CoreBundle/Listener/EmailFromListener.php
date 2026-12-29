@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\CoreBundle\Listener;
 
 use SolidInvoice\CoreBundle\Company\CompanySelectorInterface;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use SolidInvoice\UserBundle\Entity\User;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -24,6 +25,10 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Uid\Ulid;
+use function assert;
+use function filter_var;
+use function trim;
+use const FILTER_VALIDATE_EMAIL;
 
 /**
  * @see \SolidInvoice\CoreBundle\Tests\Listener\EmailFromListenerTest
@@ -36,6 +41,7 @@ final readonly class EmailFromListener implements EventSubscriberInterface
         private CompanySelectorInterface $companySelector,
         #[Autowire(env: 'SOLIDINVOICE_MAILER_SENDER')]
         private string $defaultSender,
+        private ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -44,6 +50,12 @@ final readonly class EmailFromListener implements EventSubscriberInterface
         $message = $event->getMessage();
 
         if (! $message instanceof Email) {
+            return;
+        }
+
+        if ($this->centralizedEmailPolicy?->isCentralized() === true) {
+            $this->applyCentralizedPolicy($event, $message);
+
             return;
         }
 
@@ -77,6 +89,41 @@ final readonly class EmailFromListener implements EventSubscriberInterface
                 $event->getEnvelope()->setSender($from);
                 $message->getHeaders()->remove('Sender');
             }
+        }
+    }
+
+    private function applyCentralizedPolicy(MessageEvent $event, Email $message): void
+    {
+        assert($this->centralizedEmailPolicy instanceof CentralizedEmailPolicy);
+
+        // Platform-level messages (password recovery, 2FA, platform onboarding) have no company scope.
+        if (! $this->companySelector->getCompany() instanceof Ulid) {
+            $supportSender = $this->centralizedEmailPolicy->getPlatformSupportSender();
+            $message->from($supportSender);
+            $event->getEnvelope()->setSender($supportSender);
+            $message->getHeaders()->remove('Sender');
+
+            if ([] === $message->getReplyTo()) {
+                $message->replyTo($supportSender);
+            }
+
+            return;
+        }
+
+        $companyName = trim((string) ($this->config->get('system/company/company_name') ?? ''));
+        $from = $this->centralizedEmailPolicy->formatCompanyFrom($companyName);
+
+        $message->from($from);
+        $event->getEnvelope()->setSender($from);
+        $message->getHeaders()->remove('Sender');
+
+        $replyTo = trim((string) ($this->config->get('email/reply_to') ?? ''));
+        if ($replyTo === '' || filter_var($replyTo, FILTER_VALIDATE_EMAIL) === false) {
+            $replyTo = trim((string) ($this->config->get('system/company/contact_details/email') ?? ''));
+        }
+
+        if ($replyTo !== '' && filter_var($replyTo, FILTER_VALIDATE_EMAIL) !== false) {
+            $message->replyTo(new Address($replyTo, $companyName));
         }
     }
 

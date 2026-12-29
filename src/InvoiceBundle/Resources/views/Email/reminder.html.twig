@@ -106,7 +106,7 @@
     {{ email.spacer('sm') }}
 
     {# View/Pay button #}
-    {{ email.button('View Invoice & Pay', url("_view_invoice_external", {"uuid" : invoice.uuid}), 'primary', 'large') }}
+    {{ email.button('invoice.reminder.view_and_pay'|trans({}, 'email'), url("_view_invoice_external", {"uuid" : invoice.uuid}), 'primary', 'large') }}
 
     {{ email.spacer('md') }}
 

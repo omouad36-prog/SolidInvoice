@@ -415,54 +415,128 @@
 
             {% elseif section == 'email' %}
                 {# Email Settings - Custom Layout #}
-
-                {# Sender Information #}
-                <div class="mb-4 pb-4 border-bottom">
-                    <h3 class="d-flex align-items-center gap-2 mb-3">
-                        {{ ux_icon('tabler:user', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
-                        {{ 'settings.page.email.sender.title'|trans }}
-                    </h3>
-                    <p class="text-muted small mb-3">
-                        {{ 'settings.page.email.sender.subtitle'|trans }}
-                    </p>
-                    <div class="row g-3">
-                        {% if form.from_name is defined %}
-                            <div class="col-md-6">
-                                {{ form_row(form.from_name, {
-                                    label: 'settings.page.email.sender.from_name'|trans,
-                                    help: 'settings.page.email.sender.from_name_help'|trans,
-                                    attr: {placeholder: 'settings.page.email.sender.from_name_placeholder'|trans}
-                                }) }}
+                {% if centralized_email_enabled %}
+                    <div class="mb-4 pb-4 border-bottom">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <h3 class="d-flex align-items-center gap-2 mb-0">
+                                {{ ux_icon('tabler:shield-check', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                                {{ 'settings.page.email.centralized.title'|trans }}
+                            </h3>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% if centralized_transport_configured %}
+                                    <span class="badge bg-success-lt text-success">{{ 'settings.page.email.centralized.transport_ready'|trans }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning-lt text-warning">{{ 'settings.page.email.centralized.transport_missing'|trans }}</span>
+                                {% endif %}
+                                {% if centralized_sender_verified %}
+                                    <span class="badge bg-success-lt text-success">{{ 'settings.page.email.centralized.domain_verified'|trans }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning-lt text-warning">{{ 'settings.page.email.centralized.domain_pending'|trans }}</span>
+                                {% endif %}
                             </div>
-                        {% endif %}
-                        {% if form.from_address is defined %}
-                            <div class="col-md-6">
-                                {{ form_row(form.from_address, {
-                                    label: 'settings.page.email.sender.from_address'|trans,
-                                    help: 'settings.page.email.sender.from_address_help'|trans,
-                                    attr: {placeholder: 'no-reply@yourcompany.com'}
-                                }) }}
+                        </div>
+
+                        <p class="text-muted small mb-3">
+                            {{ 'settings.page.email.centralized.subtitle'|trans }}
+                        </p>
+
+                        <div class="card bg-light border-0 mb-3">
+                            <div class="card-body py-3">
+                                <div class="row g-3 small">
+                                    <div class="col-md-6">
+                                        <div class="text-muted mb-1">{{ 'settings.page.email.centralized.sender_label'|trans }}</div>
+                                        <div class="fw-semibold text-break">{{ centralized_sender_display }}</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="text-muted mb-1">{{ 'settings.page.email.centralized.platform_support_label'|trans }}</div>
+                                        <div class="fw-semibold text-break">{{ centralized_platform_support }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if not centralized_ready_to_send %}
+                            <div class="alert alert-warning d-flex align-items-start gap-2 mb-0" role="status">
+                                {{ ux_icon('tabler:alert-triangle', {width: 20, height: 20, class: 'flex-shrink-0 mt-1', 'aria-hidden': 'true'}) }}
+                                <div class="small">
+                                    {% if not centralized_transport_configured %}
+                                        {{ 'email.delivery.error.transport_not_configured'|trans }}
+                                    {% else %}
+                                        {{ 'email.delivery.error.sender_unverified'|trans }}
+                                    {% endif %}
+                                </div>
                             </div>
                         {% endif %}
                     </div>
-                </div>
 
-                {# Mail Provider Settings #}
-                {% if form.sending_options is defined %}
                     <div>
-                        <h3 class="d-flex align-items-center gap-2 mb-3">
-                            {{ ux_icon('tabler:server', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
-                            {{ 'settings.page.email.delivery.title'|trans }}
+                        <h3 class="d-flex align-items-center gap-2 mb-2">
+                            {{ ux_icon('tabler:mail-forward', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                            {{ 'settings.page.email.reply_to.title'|trans }}
                         </h3>
                         <p class="text-muted small mb-3">
-                            {{ 'settings.page.email.delivery.subtitle'|trans }}
+                            {{ 'settings.page.email.reply_to.subtitle'|trans }}
                         </p>
-                        <div class="alert alert-info py-2 px-3 small mb-3">
-                            {{ ux_icon('tabler:shield-lock', {width: 16, height: 16, class: 'me-1'}) }}
-                            {{ 'settings.page.email.delivery.secrets_note'|trans }}
-                        </div>
-                        {{ form_widget(form.sending_options) }}
+                        {% if form.reply_to is defined %}
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    {{ form_row(form.reply_to, {
+                                        label: 'settings.page.email.reply_to.label'|trans,
+                                        help: 'settings.page.email.reply_to.help'|trans,
+                                        attr: {placeholder: 'contact@votreentreprise.ca'}
+                                    }) }}
+                                </div>
+                            </div>
+                        {% endif %}
                     </div>
+                {% else %}
+                    {# Legacy Self-Hosted SMTP Settings #}
+                    <div class="mb-4 pb-4 border-bottom">
+                        <h3 class="d-flex align-items-center gap-2 mb-3">
+                            {{ ux_icon('tabler:user', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                            {{ 'settings.page.email.sender.title'|trans }}
+                        </h3>
+                        <p class="text-muted small mb-3">
+                            {{ 'settings.page.email.sender.subtitle'|trans }}
+                        </p>
+                        <div class="row g-3">
+                            {% if form.from_name is defined %}
+                                <div class="col-md-6">
+                                    {{ form_row(form.from_name, {
+                                        label: 'settings.page.email.sender.from_name'|trans,
+                                        help: 'settings.page.email.sender.from_name_help'|trans,
+                                        attr: {placeholder: 'settings.page.email.sender.from_name_placeholder'|trans}
+                                    }) }}
+                                </div>
+                            {% endif %}
+                            {% if form.from_address is defined %}
+                                <div class="col-md-6">
+                                    {{ form_row(form.from_address, {
+                                        label: 'settings.page.email.sender.from_address'|trans,
+                                        help: 'settings.page.email.sender.from_address_help'|trans,
+                                        attr: {placeholder: 'no-reply@yourcompany.com'}
+                                    }) }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if form.sending_options is defined %}
+                        <div>
+                            <h3 class="d-flex align-items-center gap-2 mb-3">
+                                {{ ux_icon('tabler:server', {width: 22, height: 22, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                                {{ 'settings.page.email.delivery.title'|trans }}
+                            </h3>
+                            <p class="text-muted small mb-3">
+                                {{ 'settings.page.email.delivery.subtitle'|trans }}
+                            </p>
+                            <div class="alert alert-info py-2 px-3 small mb-3">
+                                {{ ux_icon('tabler:shield-lock', {width: 16, height: 16, class: 'me-1'}) }}
+                                {{ 'settings.page.email.delivery.secrets_note'|trans }}
+                            </div>
+                            {{ form_widget(form.sending_options) }}
+                        </div>
+                    {% endif %}
                 {% endif %}
 
             {% elseif section == 'design' and form.template is defined %}
@@ -501,40 +575,42 @@
 
     {{ form_end(form) }}
 
-    {# Gmail & SMTP Setup Guide + Send Test Email - Only for Email Section #}
+    {# Send Test Email - Only for Email Section #}
     {% if section is same as('email') %}
-        <div class="card settings-content-card mt-4">
-            <div class="card-body">
-                <h3 class="d-flex align-items-center gap-2 mb-3">
-                    {{ ux_icon('tabler:info-circle', {width: 20, height: 20, class: 'text-primary', 'aria-hidden': 'true'}) }}
-                    {{ 'settings.page.email.guide.title'|trans }}
-                </h3>
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="border rounded-2 p-3 h-100 bg-light-subtle">
-                            <h4 class="h5 mb-2">{{ 'settings.page.email.guide.gmail.title'|trans }}</h4>
-                            <ol class="small text-secondary ps-3 mb-0">
-                                <li class="mb-1">{{ 'settings.page.email.guide.gmail.step1'|trans }}</li>
-                                <li class="mb-1">{{ 'settings.page.email.guide.gmail.step2'|trans }}</li>
-                                <li class="mb-1">{{ 'settings.page.email.guide.gmail.step3'|trans }}</li>
-                                <li>{{ 'settings.page.email.guide.gmail.step4'|trans }}</li>
-                            </ol>
+        {% if not centralized_email_enabled %}
+            <div class="card settings-content-card mt-4">
+                <div class="card-body">
+                    <h3 class="d-flex align-items-center gap-2 mb-3">
+                        {{ ux_icon('tabler:info-circle', {width: 20, height: 20, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                        {{ 'settings.page.email.guide.title'|trans }}
+                    </h3>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="border rounded-2 p-3 h-100 bg-light-subtle">
+                                <h4 class="h5 mb-2">{{ 'settings.page.email.guide.gmail.title'|trans }}</h4>
+                                <ol class="small text-secondary ps-3 mb-0">
+                                    <li class="mb-1">{{ 'settings.page.email.guide.gmail.step1'|trans }}</li>
+                                    <li class="mb-1">{{ 'settings.page.email.guide.gmail.step2'|trans }}</li>
+                                    <li class="mb-1">{{ 'settings.page.email.guide.gmail.step3'|trans }}</li>
+                                    <li>{{ 'settings.page.email.guide.gmail.step4'|trans }}</li>
+                                </ol>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="border rounded-2 p-3 h-100 bg-light-subtle">
-                            <h4 class="h5 mb-2">{{ 'settings.page.email.guide.smtp.title'|trans }}</h4>
-                            <ol class="small text-secondary ps-3 mb-0">
-                                <li class="mb-1">{{ 'settings.page.email.guide.smtp.step1'|trans }}</li>
-                                <li class="mb-1">{{ 'settings.page.email.guide.smtp.step2'|trans }}</li>
-                                <li class="mb-1">{{ 'settings.page.email.guide.smtp.step3'|trans }}</li>
-                                <li>{{ 'settings.page.email.guide.smtp.step4'|trans }}</li>
-                            </ol>
+                        <div class="col-md-6">
+                            <div class="border rounded-2 p-3 h-100 bg-light-subtle">
+                                <h4 class="h5 mb-2">{{ 'settings.page.email.guide.smtp.title'|trans }}</h4>
+                                <ol class="small text-secondary ps-3 mb-0">
+                                    <li class="mb-1">{{ 'settings.page.email.guide.smtp.step1'|trans }}</li>
+                                    <li class="mb-1">{{ 'settings.page.email.guide.smtp.step2'|trans }}</li>
+                                    <li class="mb-1">{{ 'settings.page.email.guide.smtp.step3'|trans }}</li>
+                                    <li>{{ 'settings.page.email.guide.smtp.step4'|trans }}</li>
+                                </ol>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
+        {% endif %}
 
         <div class="card settings-content-card mt-4">
             <div class="card-body">

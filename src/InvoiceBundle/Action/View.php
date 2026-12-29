@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace SolidInvoice\InvoiceBundle\Action;
 
+use DateInterval;
+use DateTimeImmutable;
 use Mpdf\MpdfException;
 use SolidInvoice\ClientBundle\Repository\ClientRepository;
 use SolidInvoice\CoreBundle\Pdf\Generator;
@@ -20,6 +22,9 @@ use SolidInvoice\CoreBundle\Response\PdfResponse;
 use SolidInvoice\CoreBundle\Templates\BillingTemplateChannel;
 use SolidInvoice\CoreBundle\Templates\BillingTemplateResolver;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
+use SolidInvoice\InvoiceBundle\Entity\InvoicePaymentRequest;
+use SolidInvoice\InvoiceBundle\Repository\InvoicePaymentRequestRepository;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\PaymentBundle\Repository\PaymentRepository;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\HttpFoundation\Request;
@@ -40,11 +45,21 @@ final readonly class View
         private Generator $pdfGenerator,
         private Environment $twig,
         private BillingTemplateResolver $templateResolver,
+        private ?InvoicePaymentRequestRepository $paymentRequestRepository = null,
+        private ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
     /**
-     * @return array{invoice: Invoice, payments: array<string, mixed>, documentTemplate: string|null}|Response
+     * @return array{
+     *     invoice: Invoice,
+     *     payments: array<string, mixed>,
+     *     documentTemplate: string|null,
+     *     lastPaymentRequest: InvoicePaymentRequest|null,
+     *     paymentRequestCount24h: int,
+     *     centralizedEmailReady: bool,
+     *     centralizedEmailBlockingReason: string|null
+     * }|Response
      * @throws LoaderError
      * @throws MpdfException
      * @throws RuntimeError
@@ -59,10 +74,20 @@ final readonly class View
             return new PdfResponse($this->pdfGenerator->generate($this->twig->render($this->templateResolver->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice])), sprintf('invoice_%s.pdf', $invoice->getInvoiceId()));
         }
 
+        $lastPaymentRequest = $this->paymentRequestRepository?->findLatestAcceptedForInvoice($invoice);
+        $paymentRequestCount24h = $this->paymentRequestRepository?->countAcceptedSince(
+            $invoice,
+            (new DateTimeImmutable())->sub(new DateInterval('PT24H'))
+        ) ?? 0;
+
         return [
             'invoice' => $invoice,
             'payments' => $this->paymentRepository->getPaymentsForInvoice($invoice),
             'documentTemplate' => $this->templateResolver->customTemplate($invoice, BillingTemplateChannel::View),
+            'lastPaymentRequest' => $lastPaymentRequest,
+            'paymentRequestCount24h' => $paymentRequestCount24h,
+            'centralizedEmailReady' => $this->centralizedEmailPolicy?->isReadyToSend() ?? true,
+            'centralizedEmailBlockingReason' => $this->centralizedEmailPolicy?->getBlockingReasonKey(),
         ];
     }
 }

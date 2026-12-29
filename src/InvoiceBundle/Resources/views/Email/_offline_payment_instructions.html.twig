@@ -24,6 +24,16 @@
                                 <strong>{{ 'payment.offline.recipient_email'|trans({}, 'email') }}:</strong> {{ method.recipient_email }}
                             </p>
                         {% endif %}
+                        {% if invoice.balance is defined and invoice.balance is not null %}
+                            <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
+                                <strong>{{ 'payment.offline.amount'|trans({}, 'email') }}:</strong> {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}
+                            </p>
+                        {% endif %}
+                        {% if invoice.invoiceId is not empty %}
+                            <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
+                                <strong>{{ 'payment.offline.reference'|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}
+                            </p>
+                        {% endif %}
                         {% if method.bank_details %}
                             <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
                                 <strong>{{ 'payment.offline.bank_details'|trans({}, 'email') }}:</strong><br>{{ method.bank_details|nl2br }}

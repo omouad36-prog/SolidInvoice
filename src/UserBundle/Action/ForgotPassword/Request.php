@@ -15,6 +15,7 @@ namespace SolidInvoice\UserBundle\Action\ForgotPassword;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\UserBundle\Email\ResetPasswordEmail;
 use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Form\Type\ResetPasswordRequestFormType;
@@ -37,6 +38,7 @@ final class Request extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
+        private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -71,28 +73,25 @@ final class Request extends AbstractController
             return $this->redirectToRoute('_user_forgot_password_check_email');
         }
 
+        if ($this->centralizedEmailPolicy !== null && ! $this->centralizedEmailPolicy->isReadyToSend()) {
+            $this->logger->warning('Password reset email skipped because centralized email transport is not ready.', [
+                'reason' => $this->centralizedEmailPolicy->getBlockingReasonKey(),
+            ]);
+
+            return $this->redirectToRoute('_user_forgot_password_check_email');
+        }
+
         try {
             $resetToken = $this->resetPasswordHelper->generateResetToken($user);
         } catch (ResetPasswordExceptionInterface $e) {
-            // If you want to tell the user why a reset email was not sent, uncomment
-            // the lines below and change the redirect to 'app_forgot_password_request'.
-            // Caution: This may reveal if a user is registered or not.
-            //
-            // $this->addFlash('reset_password_error', sprintf(
-            //     '%s - %s',
-            //     $this->translator->trans(ResetPasswordExceptionInterface::MESSAGE_PROBLEM_HANDLE, [], 'ResetPasswordBundle'),
-            //     $this->translator->trans($e->getReason(), [], 'ResetPasswordBundle')
-            // ));
-
             return $this->redirectToRoute('_user_forgot_password_check_email');
         }
 
         try {
             $this->mailer->send(new ResetPasswordEmail($user, $resetToken));
         } catch (TransportExceptionInterface $e) {
-            $this->logger->error('Failed to send password reset email: ' . $e->getMessage(), [
-                'exception' => $e,
-            ]);
+            $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+            $this->logger->error('Failed to send password reset email: ' . $safeError);
 
             // Do not reveal transport failures to the user to prevent account enumeration
             return $this->redirectToRoute('_user_forgot_password_check_email');

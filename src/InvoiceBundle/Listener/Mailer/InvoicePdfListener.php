@@ -19,6 +19,7 @@ use SolidInvoice\CoreBundle\Pdf\Generator;
 use SolidInvoice\CoreBundle\Templates\BillingTemplateChannel;
 use SolidInvoice\CoreBundle\Templates\BillingTemplateResolver;
 use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
+use SolidInvoice\InvoiceBundle\Email\ManualInvoiceReminderEmail;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Twig\Environment;
@@ -44,17 +45,17 @@ readonly class InvoicePdfListener implements EventSubscriberInterface
      */
     public function __invoke(MessageEvent $event): void
     {
-        /** @var InvoiceEmail $message */
         $message = $event->getMessage();
 
-        if ($message instanceof InvoiceEmail && $this->generator->canPrintPdf()) {
-            $this->clientRepository->initializeArchived($message->getInvoice()->getClient());
+        if (($message instanceof InvoiceEmail || $message instanceof ManualInvoiceReminderEmail) && $this->generator->canPrintPdf()) {
+            $invoice = $message->getInvoice();
+            $this->clientRepository->initializeArchived($invoice->getClient());
 
             $content = $this->generator->generate(
-                $this->twig->render($this->templateResolver->resolve($message->getInvoice(), BillingTemplateChannel::Pdf), ['invoice' => $message->getInvoice()])
+                $this->twig->render($this->templateResolver->resolve($invoice, BillingTemplateChannel::Pdf), ['invoice' => $invoice])
             );
 
-            $message->attach($content, sprintf('invoice_%s.pdf', $message->getInvoice()->getInvoiceId()), 'application/pdf');
+            $message->attach($content, sprintf('invoice_%s.pdf', $invoice->getInvoiceId()), 'application/pdf');
         }
     }
 

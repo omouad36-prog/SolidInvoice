@@ -21,6 +21,7 @@ use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
 use SolidInvoice\InvoiceBundle\Model\Graph;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -45,6 +46,7 @@ final class Send
         private readonly EmailVerificationGateInterface $emailVerificationGate,
         private readonly LoggerInterface $logger,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
+        private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -79,6 +81,23 @@ final class Send
             };
         }
 
+        $blockingReason = $this->centralizedEmailPolicy?->getBlockingReasonKey();
+        if ($blockingReason !== null) {
+            return new class($route, $blockingReason) extends RedirectResponse implements FlashResponse {
+                public function __construct(
+                    string $route,
+                    private readonly string $reasonKey,
+                ) {
+                    parent::__construct($route);
+                }
+
+                public function getFlash(): Generator
+                {
+                    yield FlashResponse::FLASH_WARNING => $this->reasonKey;
+                }
+            };
+        }
+
         if (InvoiceStatus::Pending !== $invoice->getStatus() && $this->invoiceStateMachine->can($invoice, Graph::TRANSITION_ACCEPT)) {
             $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
         }
@@ -88,7 +107,8 @@ final class Send
         try {
             $this->mailer->send(new InvoiceEmail($invoice));
         } catch (TransportExceptionInterface $e) {
-            $this->logger->error('Failed to send invoice email: ' . $e->getMessage(), ['exception' => $e]);
+            $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+            $this->logger->error('Failed to send invoice email: ' . $safeError);
 
             return new class($route) extends RedirectResponse implements FlashResponse {
                 public function getFlash(): Generator

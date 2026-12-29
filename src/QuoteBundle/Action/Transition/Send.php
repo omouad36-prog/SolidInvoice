@@ -16,6 +16,7 @@ namespace SolidInvoice\QuoteBundle\Action\Transition;
 use Generator;
 use JsonException;
 use SolidInvoice\CoreBundle\Response\FlashResponse;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Exception\InvalidTransitionException;
 use SolidInvoice\QuoteBundle\Mailer\QuoteMailer;
@@ -31,6 +32,7 @@ final readonly class Send
         private QuoteMailer $mailer,
         private RouterInterface $router,
         private EmailVerificationGateInterface $emailVerificationGate,
+        private ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -47,10 +49,31 @@ final readonly class Send
             };
         }
 
+        $blockingReason = $this->centralizedEmailPolicy?->getBlockingReasonKey();
+        if ($blockingReason !== null) {
+            return new class($route, $blockingReason) extends RedirectResponse implements FlashResponse {
+                public function __construct(
+                    string $route,
+                    private readonly string $reasonKey,
+                ) {
+                    parent::__construct($route);
+                }
+
+                public function getFlash(): Generator
+                {
+                    yield self::FLASH_WARNING => $this->reasonKey;
+                }
+            };
+        }
+
         try {
             $this->mailer->send($quote);
         } catch (JsonException | InvalidTransitionException | TransportExceptionInterface $e) {
-            return new class($route, $e->getMessage()) extends RedirectResponse implements FlashResponse {
+            $safeMessage = $e instanceof TransportExceptionInterface && $this->centralizedEmailPolicy !== null
+                ? $this->centralizedEmailPolicy->sanitizeError($e->getMessage())
+                : $e->getMessage();
+
+            return new class($route, $safeMessage) extends RedirectResponse implements FlashResponse {
                 public function __construct(
                     string $route,
                     private readonly string $message

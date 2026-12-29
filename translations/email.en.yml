@@ -29,6 +29,7 @@ invitation.reminder.title: 'Your invitation to join %company% is about to expire
 invitation.title: 'Invitation to join %company%'
 invoice.amount_payable: 'Amount payable'
 invoice.balance: 'Balance Due'
+invoice.client: Client
 invoice.created: Created
 invoice.discount: Discount
 invoice.due: 'Due Date'
@@ -56,12 +57,35 @@ invoice.overdue.outstanding_balance: 'Outstanding Balance'
 invoice.overdue.view_and_pay: 'View Invoice & Make Payment'
 invoice.pay_now: 'Pay Now'
 invoice.payment_method: 'Payment (%method%)'
+invoice.payment_request.balance_due: 'A balance of %amount% %currency% is currently due on your invoice #%id%.'
+invoice.payment_request.bank_app_hint: 'Please send your transfer from your banking app using the invoice number as the reference.'
+invoice.payment_request.closing: 'Thank you for your business,'
+invoice.payment_request.greeting: 'Hello,'
+invoice.payment_request.sent_with_zfacture: 'Sent with ZFacture'
+invoice.payment_request.subject: 'Payment Request — Invoice #%id%'
+invoice.payment_request.view_invoice: 'View My Invoice'
 invoice.reminder.contact_note: "If you have any questions or concerns about this invoice, please don't hesitate to contact us."
 invoice.reminder.manual.body: 'This is a friendly reminder about invoice %id%. Please review the invoice details below and arrange payment at your earliest convenience.'
 invoice.reminder.manual.closing: 'Thank you for your business. We appreciate your prompt attention to this invoice.'
 invoice.reminder.manual.heading: 'Invoice Payment Reminder'
 invoice.reminder.manual.title: 'Payment Reminder'
+invoice.reminder.subject.overdue_1: 'Payment Reminder — Invoice #%id%'
+invoice.reminder.subject.overdue_14: 'URGENT: Invoice #%id% — Immediate Action Required'
+invoice.reminder.subject.overdue_7: 'Payment Overdue — Invoice #%id%'
+invoice.reminder.subject.pre_due: 'Upcoming Payment Due — Invoice #%id%'
 invoice.reminder.view_and_pay: 'View Invoice & Pay'
+invoice.reminder_stopped.action_contact: 'Contact the client directly by phone or email'
+invoice.reminder_stopped.action_plan: 'Consider setting up a payment arrangement if needed'
+invoice.reminder_stopped.action_review: "Review the client's payment history and account status"
+invoice.reminder_stopped.action_services: 'Evaluate whether further services should be provided'
+invoice.reminder_stopped.body: 'The final automated payment reminder has been sent for invoice %id%. All scheduled reminders are complete. Manual follow-up is recommended.'
+invoice.reminder_stopped.body_with_days: 'The final automated payment reminder has been sent for invoice %id%, which is now %days% days overdue. All scheduled reminders are complete. Manual follow-up is recommended.'
+invoice.reminder_stopped.days_overdue: 'Days Overdue'
+invoice.reminder_stopped.footer: 'This is an automated notification. No further automated reminders will be sent to the client for this invoice unless triggered manually.'
+invoice.reminder_stopped.heading: 'Final Reminder Sent — Manual Follow-up Required'
+invoice.reminder_stopped.recommended_actions: 'Recommended Actions:'
+invoice.reminder_stopped.title: 'Manual Follow-up Required'
+invoice.reminder_stopped.view_invoice: 'View Invoice Details'
 invoice.status.subject: 'Invoice Status Change'
 invoice.status_change.client: Client
 invoice.status_change.heading: 'An Invoice status has changed'
@@ -243,11 +267,13 @@ payment.details.invoice: Invoice
 payment.details.method: 'Payment Method'
 payment.details.status: Status
 payment.notification.message: 'A payment has been received.'
+payment.offline.amount: Amount
 payment.offline.bank_details: 'Bank Details'
 payment.offline.instructions_heading: 'Payment Instructions'
 payment.offline.manual_verification_notice: 'Note: Interac e-Transfer, bank transfer, and cash payments require manual verification upon receipt before the invoice is marked as paid.'
 payment.offline.payment_terms: 'Payment Terms'
 payment.offline.recipient_email: 'Recipient Email (Interac e-Transfer)'
+payment.offline.reference: Reference
 payment.view_invoice: 'View Invoice'
 payment_receipt.amount_paid: 'Amount Paid'
 payment_receipt.balance_due: 'Remaining Balance'
@@ -287,8 +313,20 @@ quote.withholding: Withholding
 reset_password.alternative: "If the button above doesn't work, copy and paste this link into your browser:"
 reset_password.button_text: 'Reset Password'
 reset_password.expires: 'This link will expire in %resetTimestamp%.'
-reset_password.message_html: "A password reset was requested for user <strong>%username%</strong>.\n\nIf you did not request your password to be reset, you can safely ignore this message.\n\nTo reset your password, please follow the link below\n"
-reset_password.message_text: "A password reset was requested for user %username%.\n\nIf you did not request your password to be reset, you can safely ignore this message.\n\nTo reset your password, please copy and paste the below link in your browser\n\n%confirmationUrl%\n"
+reset_password.message_html: |
+    A password reset was requested for user <strong>%username%</strong>.
+
+    If you did not request your password to be reset, you can safely ignore this message.
+
+    To reset your password, please follow the link below
+reset_password.message_text: |
+    A password reset was requested for user %username%.
+
+    If you did not request your password to be reset, you can safely ignore this message.
+
+    To reset your password, please copy and paste the below link in your browser
+
+    %confirmationUrl%
 reset_password.security: "If you didn't request a password reset, you can safely ignore this email. Your password won't be changed."
 reset_password.subject: 'Reset your password for %username%'
 test_email.body: 'This is a test email sent from your %company% workspace to confirm that your email delivery configuration is working properly.'

@@ -18,11 +18,16 @@ use InvalidArgumentException;
 use SolidInvoice\CoreBundle\Company\CompanySelector;
 use SolidInvoice\CoreBundle\Entity\Company;
 use SolidInvoice\CoreBundle\Repository\CompanyRepository;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\SettingsBundle\Entity\Setting;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Throwable;
 use function assert;
+use function filter_var;
 use function is_array;
+use function trim;
+use const FILTER_VALIDATE_EMAIL;
 
 /**
  * @extends EntityRepository<Setting>
@@ -32,6 +37,7 @@ class SettingsRepository extends EntityRepository
     public function __construct(
         ManagerRegistry $registry,
         private readonly CompanySelector $companySelector,
+        private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
         parent::__construct($registry, Setting::class);
     }
@@ -47,15 +53,26 @@ class SettingsRepository extends EntityRepository
         $entityManager = $this->getEntityManager();
 
         try {
-            $entityManager->wrapInTransaction(function () use ($settings): void {
+            $entityManager->wrapInTransaction(function () use ($settings, $entityManager): void {
                 foreach ($settings as $key => $value) {
+                    if ($this->centralizedEmailPolicy?->isProtectedSettingKey($key) === true) {
+                        continue;
+                    }
+
+                    if ('email/reply_to' === $key) {
+                        $value = trim((string) $value);
+                        if ($value !== '' && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
+                            throw new InvalidArgumentException('Invalid Reply-To email address.');
+                        }
+                    }
+
                     if ('system/domain/custom_domain' === $key) {
                         $companyRepository = $this->getEntityManager()->getRepository(Company::class);
                         assert($companyRepository instanceof CompanyRepository);
                         $value = $companyRepository->updateCustomDomain(empty($value) ? null : $value);
                     }
 
-                    $this->createQueryBuilder('s')
+                    $updated = $this->createQueryBuilder('s')
                         ->update()
                         ->set('s.value', ':val')
                         ->where('s.key = :key')
@@ -63,6 +80,22 @@ class SettingsRepository extends EntityRepository
                         ->setParameter('val', empty($value) ? null : $value)
                         ->getQuery()
                         ->execute();
+
+                    if ('email/reply_to' === $key && $updated === 0) {
+                        $companyId = $this->companySelector->getCompany();
+                        if ($companyId !== null) {
+                            $company = $entityManager->find(Company::class, $companyId);
+                            if ($company instanceof Company) {
+                                $setting = (new Setting())
+                                    ->setKey('email/reply_to')
+                                    ->setValue($value !== '' ? $value : null)
+                                    ->setType(EmailType::class);
+                                $setting->setCompany($company);
+                                $entityManager->persist($setting);
+                                $entityManager->flush();
+                            }
+                        }
+                    }
 
                     if ('system/company/company_name' === $key) {
                         $this->getEntityManager()->getRepository(Company::class)->updateCompanyName($value);

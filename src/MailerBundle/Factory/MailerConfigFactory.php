@@ -18,6 +18,7 @@ use RuntimeException;
 use SolidInvoice\CoreBundle\Company\CompanySelectorInterface;
 use SolidInvoice\MailerBundle\Configurator\ConfiguratorInterface;
 use SolidInvoice\MailerBundle\Security\MailerCredentialProtector;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\MailerBundle\Transport\CompanyTransport;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Component\Mailer\Transport;
@@ -48,6 +49,7 @@ final class MailerConfigFactory
         private readonly iterable $transports,
         private readonly CompanySelectorInterface $companySelector,
         private readonly ?MailerCredentialProtector $credentialProtector = null,
+        private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
     ) {
     }
 
@@ -64,6 +66,10 @@ final class MailerConfigFactory
      */
     public function resolve(array $dsns = []): TransportInterface
     {
+        if ($this->centralizedEmailPolicy?->isCentralized() === true) {
+            return $this->resolved['centralized' . "\0" . implode(',', $dsns)] ??= $this->inner->fromStrings($dsns);
+        }
+
         // Mail settings belong to a company. Without one selected the settings
         // query is unscoped and would return whichever company's row comes first.
         $mailerConfig = $this->companySelector->getCompany() instanceof Ulid ? $this->config->get(self::CONFIG_KEY) : null;
