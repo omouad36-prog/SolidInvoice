@@ -380,6 +380,32 @@ final class CanadianSaasV1CompletionTest extends WebTestCase
         self::assertContains($this->client->getResponse()->getStatusCode(), [Response::HTTP_NOT_FOUND, Response::HTTP_FORBIDDEN]);
     }
 
+    public function testSendTestEmailRejectsNullTransport(): void
+    {
+        $user = $this->createUser('mailtest@quebec.ca');
+        $company = $this->createWorkspace('Courriel Test Inc.', $user);
+        $this->loginUserIntoCompany($user, $company);
+
+        $crawler = $this->client->request('GET', '/settings?section=email');
+        self::assertResponseIsSuccessful();
+
+        $token = (string) $crawler->filter('form[action="/settings/email/test"] input[name="_token"]')->attr('value');
+        self::assertNotSame('', $token);
+
+        $this->client->request('POST', '/settings/email/test', [
+            '_token' => $token,
+            'recipient_email' => 'mailtest@quebec.ca',
+        ]);
+        self::assertResponseRedirects('/settings?section=email');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+
+        $content = (string) $this->client->getResponse()->getContent();
+        self::assertStringContainsString('null://null', $content);
+        self::assertStringNotContainsString('Test email sent successfully', $content);
+        self::assertStringNotContainsString('Courriel de test envoyé avec succès', $content);
+    }
+
     public function testSimpleXlsxWriterHandlesSpecialCharactersAndMultipleSheets(): void
     {
         $writer = new SimpleXlsxWriter();

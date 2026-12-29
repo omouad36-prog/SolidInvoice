@@ -13,8 +13,8 @@
     <div class="col">
         <h1 class="page-title">{{ 'product.index.title'|trans }}</h1>
     </div>
-    <div class="col-auto ms-auto d-print-none">
-        <div class="btn-list">
+    <div class="col-12 col-sm-auto ms-sm-auto mt-2 mt-sm-0 d-print-none">
+        <div class="btn-list flex-wrap">
             <a class="btn btn-outline-secondary" href="{{ path('_products_export_csv') }}">
                 {{ ux_icon('tabler:download', {width: 18, height: 18}) }}
                 {{ 'product.action.export_csv'|trans }}

@@ -2353,6 +2353,17 @@ settings.page.email.bcc: 'Adresse courriel en CCI'
 settings.page.email.delivery.secrets_note: "Les mots de passe et clés API sont chiffrés et masqués pour votre sécurité. Laissez le champ mot de passe vide lors d'une mise à jour pour conserver la valeur enregistrée."
 settings.page.email.delivery.subtitle: "Choisissez et configurez votre service d'envoi de courriels."
 settings.page.email.delivery.title: 'Envoi de courriels'
+settings.page.email.guide.gmail.step1: 'Activez la validation en deux étapes dans votre compte Google (myaccount.google.com/security).'
+settings.page.email.guide.gmail.step2: "Créez un mot de passe d'application de 16 caractères (myaccount.google.com/apppasswords). Votre mot de passe Gmail habituel ne fonctionnera pas."
+settings.page.email.guide.gmail.step3: "Sélectionnez « Gmail » comme fournisseur ci-dessus (ou « SMTP » avec hôte smtp.gmail.com et port 587), puis saisissez votre adresse Gmail et le mot de passe d'application."
+settings.page.email.guide.gmail.step4: "Indiquez cette même adresse Gmail dans « Adresse de l'expéditeur », enregistrez, puis cliquez sur « Envoyer un courriel de test »."
+settings.page.email.guide.gmail.title: 'Configuration avec Gmail'
+settings.page.email.guide.smtp.step1: 'Sélectionnez « SMTP » dans la liste des fournisseurs ci-dessus.'
+settings.page.email.guide.smtp.step2: 'Saisissez le serveur hôte SMTP de votre fournisseur (ex. smtp.office365.com, smtp.mail.me.com, mail.votredomaine.ca) et le port (587 STARTTLS recommandé ou 465 SSL/TLS).'
+settings.page.email.guide.smtp.step3: "Entrez votre nom d'utilisateur SMTP et votre mot de passe (ou mot de passe d'application)."
+settings.page.email.guide.smtp.step4: "Définissez « Adresse de l'expéditeur » avec une adresse autorisée par votre fournisseur, enregistrez, puis testez l'envoi ci-dessous."
+settings.page.email.guide.smtp.title: 'Configuration avec un serveur SMTP'
+settings.page.email.guide.title: 'Guide de configuration Gmail et SMTP'
 settings.page.email.message: 'Message par défaut du courriel'
 settings.page.email.notifications: 'Notifications par courriel'
 settings.page.email.sender.from_address: "Adresse courriel de l'expéditeur"
@@ -2366,6 +2377,7 @@ settings.page.email.subject: 'Objet du courriel'
 settings.page.email.test.failed: "Échec de l'envoi du courriel de test : %error%"
 settings.page.email.test.invalid_csrf: 'Jeton de sécurité invalide. Veuillez réessayer.'
 settings.page.email.test.invalid_recipient: 'Veuillez saisir une adresse courriel valide.'
+settings.page.email.test.null_transport: "Aucun fournisseur de courriel externe n'est configuré (transport null://null actif). Aucun courriel n'a été livré. Configurez Gmail ou SMTP ci-dessus, enregistrez, puis réessayez."
 settings.page.email.test.recipient: 'Adresse courriel du destinataire'
 settings.page.email.test.sent: 'Courriel de test envoyé avec succès à %email%.'
 settings.page.email.test.submit: 'Envoyer un courriel de test'

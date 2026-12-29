@@ -501,8 +501,41 @@
 
     {{ form_end(form) }}
 
-    {# Send Test Email - Only for Email Section #}
+    {# Gmail & SMTP Setup Guide + Send Test Email - Only for Email Section #}
     {% if section is same as('email') %}
+        <div class="card settings-content-card mt-4">
+            <div class="card-body">
+                <h3 class="d-flex align-items-center gap-2 mb-3">
+                    {{ ux_icon('tabler:info-circle', {width: 20, height: 20, class: 'text-primary', 'aria-hidden': 'true'}) }}
+                    {{ 'settings.page.email.guide.title'|trans }}
+                </h3>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="border rounded-2 p-3 h-100 bg-light-subtle">
+                            <h4 class="h5 mb-2">{{ 'settings.page.email.guide.gmail.title'|trans }}</h4>
+                            <ol class="small text-secondary ps-3 mb-0">
+                                <li class="mb-1">{{ 'settings.page.email.guide.gmail.step1'|trans }}</li>
+                                <li class="mb-1">{{ 'settings.page.email.guide.gmail.step2'|trans }}</li>
+                                <li class="mb-1">{{ 'settings.page.email.guide.gmail.step3'|trans }}</li>
+                                <li>{{ 'settings.page.email.guide.gmail.step4'|trans }}</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="border rounded-2 p-3 h-100 bg-light-subtle">
+                            <h4 class="h5 mb-2">{{ 'settings.page.email.guide.smtp.title'|trans }}</h4>
+                            <ol class="small text-secondary ps-3 mb-0">
+                                <li class="mb-1">{{ 'settings.page.email.guide.smtp.step1'|trans }}</li>
+                                <li class="mb-1">{{ 'settings.page.email.guide.smtp.step2'|trans }}</li>
+                                <li class="mb-1">{{ 'settings.page.email.guide.smtp.step3'|trans }}</li>
+                                <li>{{ 'settings.page.email.guide.smtp.step4'|trans }}</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="card settings-content-card mt-4">
             <div class="card-body">
                 <h3 class="d-flex align-items-center gap-2 mb-2">
