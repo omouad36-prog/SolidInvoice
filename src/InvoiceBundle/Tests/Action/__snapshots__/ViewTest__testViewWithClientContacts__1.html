@@ -45,7 +45,7 @@
                             <li>
                                 <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#send-reminder-modal">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"></path></svg>
-                                    Send Reminder
+                                    Request Payment
                                 </a>
                             </li>
                         
@@ -70,9 +70,13 @@
                 </div>
             </div>
 
-                                        <a href="/payments/create/181aaf4a-0097-11ef-9b64-5a2cf21a5680" class="btn btn-primary btn-hero ">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm0 2h18M7 15h.01M11 15h2"></path></svg>
-                    Pay Now
+                                                            <button type="button" class="btn btn-outline-primary btn-hero" data-bs-toggle="modal" data-bs-target="#send-reminder-modal">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="m3 7l9 6l9-6"></path></g></svg>
+                        Request Payment
+                    </button>
+                                <a href="/payments/create/181aaf4a-0097-11ef-9b64-5a2cf21a5680" class="btn btn-primary btn-hero ">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M17 8V5a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6"></path><path d="M20 12v4h-4a2 2 0 0 1 0-4z"></path></g></svg>
+                    Record Payment
                 </a>
                                     <form method="post" action="/invoices/action/send/0R3AQMM04Q27QSPS2T5KS1MNM0" class="d-inline">
                         <input type="hidden" name="_token" value="send_invoice">
@@ -126,9 +130,9 @@
                         <tbody>
                                                             <tr>
                                     <td class="column-description" data-label="Description">Test Item</td>
-                                    <td class="column-price" data-label="Price">$1.00</td>
+                                    <td class="column-price" data-label="Price">US$1.00</td>
                                     <td class="column-qty" data-label="Qty">1</td>
-                                                                        <td class="column-total" data-label="Total">$1.00</td>
+                                                                        <td class="column-total" data-label="Total">US$1.00</td>
                                 </tr>
                                                     </tbody>
                     </table>
@@ -138,7 +142,7 @@
                     <div class="doc-totals-grid">
                         <div class="totals-row">
                             <span class="totals-label">Sub-Total</span>
-                            <span class="totals-value">$1.00</span>
+                            <span class="totals-value">US$1.00</span>
                         </div>
 
                                                                                                 
@@ -149,7 +153,7 @@
                                 Total
                             </span>
                             <span class="totals-value">
-                                $1.00
+                                US$1.00
                             </span>
                         </div>
                                             </div>
@@ -216,7 +220,7 @@
                         </div>
                         <div class="summary-item">
                             <span class="summary-label">Total</span>
-                            <span class="summary-value summary-value-amount">$1.00</span>
+                            <span class="summary-value summary-value-amount">US$1.00</span>
                         </div>
                                                 <div class="summary-item">
                             <span class="summary-label">Invoice Date</span>
@@ -226,7 +230,7 @@
                                 <span class="summary-label">Due Date</span>
                                 <span class="summary-value">Sep 30, 2021</span>
                             </div>
-                                                                    </div>
+                                                                                            </div>
                 </div>
             </div>
 
@@ -244,29 +248,36 @@
         <div class="modal-content">
             
                                                 <div class="modal-header">
-                                                            <h5 class="modal-title">Send Payment Reminder</h5>
+                                                            <h5 class="modal-title">Request Payment</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             
                                             </div>
                 
                 <div class="modal-body">
-                                            <div class="text-center py-3">
-                <div class="mb-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="48" height="48" class="text-primary" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1"></path></svg>
-                </div>
-                <h3>Send payment reminder?</h3>
-                <p class="text-muted">This will send a payment reminder email for invoice INV-2021-0001 to the contacts listed below.</p>
-
-                                    <div class="mt-3">
-                        <p class="text-sm text-muted mb-2">Email will be sent to:</p>
-                        <div class="d-flex flex-column gap-1 align-items-center">
-                                                            <div class="text-sm">
-                                    <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="m3 7l9 6l9-6"></path></g></svg>
-                                    john.doe@example.com
-                                </div>
-                                                    </div>
+                                            <div class="py-2">
+                <div class="text-center mb-3">
+                    <div class="mb-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="44" height="44" class="text-primary" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="m3 7l9 6l9-6"></path></g></svg>
                     </div>
-                            </div>
+                    <h3 class="mb-1">Payment Request — Invoice #INV-2021-0001</h3>
+                    <div class="fs-2 fw-bold text-primary">US$1.00 USD</div>
+                    <p class="text-muted small mb-0">Your business payment instructions and the invoice PDF will be included in this email.</p>
+                </div>
+
+                
+                                <div class="bg-light rounded-2 p-3 small mb-3">
+                    <div class="d-flex justify-content-between gap-2 mb-1">
+                        <span class="text-muted">Email will be sent to:</span>
+                        <span class="fw-medium text-end">
+                                                            <div>john.doe@example.com</div>
+                                                    </span>
+                    </div>
+                                        <div class="d-flex justify-content-between gap-2">
+                        <span class="text-muted">Attachment</span>
+                        <span class="fw-medium">invoice_INV-2021-0001.pdf</span>
+                    </div>
+                                    </div>
+            </div>
 
                                                 </div>
 
@@ -276,7 +287,7 @@
                     <input type="hidden" name="_token" value="send_manual_reminder">
                     <button type="submit" class="btn btn-primary">
                         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14L21 3m0 0l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"></path></svg>
-                        Send Reminder
+                        Request Payment
                     </button>
                 </form>
                                 </div>

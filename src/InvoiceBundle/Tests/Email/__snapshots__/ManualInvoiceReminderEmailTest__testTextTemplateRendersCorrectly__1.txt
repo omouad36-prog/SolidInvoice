@@ -1,17 +1,17 @@
+Payment Request — Invoice #INV-2024-001
 
-INVOICE PAYMENT REMINDER
+Hello,
 
-This is a friendly reminder about invoice INV-2024-001. We kindly ask you to review the invoice details below and arrange payment at your earliest convenience.
+A balance of US$250.00 USD is currently due on your invoice #INV-2024-001.
 
-Invoice Details:
-----------------
-Invoice Number: INV-2024-001
+Invoice #: INV-2024-001
 Invoice Date: 2024-01-15
 Due Date: 2024-02-15
-Amount Due: $250.00
+Balance Due: US$250.00 USD
+Please reply to this email for payment details. Do not send a transfer to an unconfirmed address.
 
-Thank you for your business. We appreciate your prompt attention to this invoice.
+View My Invoice: http://localhost/view/invoice/181aaf4a-0097-11ef-9b64-5a2cf21a5680
 
-View Invoice & Pay: http://localhost/view/invoice/181aaf4a-0097-11ef-9b64-5a2cf21a5680
+Thank you for your business,
+SolidInvoice
 
-If you have any questions or concerns about this invoice, please don't hesitate to contact us.

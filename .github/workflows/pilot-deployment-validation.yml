@@ -145,25 +145,10 @@ jobs:
           mkdir -p build/logs var/log
           chmod 777 var/log
           bin/paratest --log-junit build/logs/pilot-full.xml
-      # This is evidence only. The original test step remains failed and no
-      # snapshot is changed in GitHub automatically. Review the candidate diff
-      # before committing any intentionally changed rendering expectations.
-      - name: Generate candidate snapshot patch for review
-        if: failure()
-        run: |
-          result=0
-          UPDATE_SNAPSHOTS=true bin/paratest --filter 'ClientFormTest|ViewTest|TemplateEmailSnapshotTest|CreateQuoteTest|PaymentSettingsTest|PaymentMethodsTest|NotificationTransportConfigurationTest|SettingsTest|ManualInvoiceReminderEmailTest|CreateInvoiceTest|TwoFactorSettingsTest' || result=$?
-          git diff --binary -- ':(glob)**/__snapshots__/**' > build/logs/candidate-snapshots.patch
-          git diff --stat -- ':(glob)**/__snapshots__/**' > build/logs/candidate-snapshots-summary.txt
-          test -s build/logs/candidate-snapshots.patch
-          exit "$result"
       - name: Preserve full suite evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pilot-full-suite
-          path: |
-            build/logs/pilot-full.xml
-            build/logs/candidate-snapshots.patch
-            build/logs/candidate-snapshots-summary.txt
+          path: build/logs/pilot-full.xml
           retention-days: 7

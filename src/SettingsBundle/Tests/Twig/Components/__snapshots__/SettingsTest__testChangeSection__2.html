@@ -1,5 +1,5 @@
 <html><body>
-<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value="{&quot;section&quot;:{&quot;name&quot;:&quot;section&quot;}}" data-live-props-value="{&quot;section&quot;:&quot;invoice&quot;,&quot;formName&quot;:&quot;settings&quot;,&quot;settings&quot;:{&quot;watermark&quot;:&quot;1&quot;,&quot;bcc_address&quot;:&quot;&quot;,&quot;email_subject&quot;:&quot;New Invoice - #{id}&quot;,&quot;payment_terms&quot;:&quot;net_30&quot;,&quot;id_generation&quot;:{&quot;strategy&quot;:&quot;auto_increment&quot;,&quot;id_prefix&quot;:&quot;&quot;,&quot;id_suffix&quot;:&quot;&quot;},&quot;reminder&quot;:{&quot;enabled&quot;:&quot;1&quot;,&quot;pre_due_enabled&quot;:&quot;1&quot;,&quot;pre_due_days&quot;:&quot;3&quot;},&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
+<div class="settings-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="Settings" data-live-url-value="/_components/Settings" data-live-query-mapping-value="{&quot;section&quot;:{&quot;name&quot;:&quot;section&quot;}}" data-live-props-value="{&quot;section&quot;:&quot;invoice&quot;,&quot;formName&quot;:&quot;settings&quot;,&quot;settings&quot;:{&quot;watermark&quot;:&quot;1&quot;,&quot;bcc_address&quot;:&quot;&quot;,&quot;email_subject&quot;:&quot;New Invoice - #{id}&quot;,&quot;email_message&quot;:&quot;&quot;,&quot;payment_terms&quot;:&quot;net_30&quot;,&quot;id_generation&quot;:{&quot;strategy&quot;:&quot;auto_increment&quot;,&quot;id_prefix&quot;:&quot;&quot;,&quot;id_suffix&quot;:&quot;&quot;},&quot;reminder&quot;:{&quot;enabled&quot;:&quot;1&quot;,&quot;pre_due_enabled&quot;:&quot;1&quot;,&quot;pre_due_days&quot;:&quot;3&quot;},&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
         <ul class="nav nav-underline mb-4" role="tablist">
                                 <li class="nav-item">
                 <a href="/settings?section=system" class="nav-link">
@@ -35,7 +35,7 @@
             </li>
             </ul>
 
-    <form name="settings" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-model="norender|*" data-live-action-param="prevent|files|save">
+    <form name="settings" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-solidworx--platform--loading-text-value="Loading..." data-model="norender|*" data-live-action-param="prevent|files|save">
 
         <div class="card settings-content-card">
         <div class="card-body">
@@ -87,6 +87,12 @@
                                                     <div class="col-12">
                                                 <div class="mb-3">    
             <label class="control-label form-label" for="settings_email_subject">Email Subject Line</label><input type="text" id="settings_email_subject" name="settings[email_subject]" placeholder="New Invoice - #{id}" aria-describedby="settings_email_subject_help" class="form-control" value="New Invoice - #{id}"><div class="form-text text-muted mb-0" id="settings_email_subject_help">Use {id} to include the Invoice number. Example: "New Invoice - #{id}"</div>
+</div>
+    
+                            </div>
+                                                                            <div class="col-12">
+                                                <div class="mb-3">    
+            <label class="control-label form-label" for="settings_email_message">Default Email Message</label><textarea id="settings_email_message" name="settings[email_message]" rows="3" placeholder="Thank you for your business! Please reach out if you have any questions." aria-describedby="settings_email_message_help" class="form-control"></textarea><div class="form-text text-muted mb-0" id="settings_email_message_help">Optional message displayed at the top of outgoing Invoice emails sent to your customers.</div>
 </div>
     
                             </div>
@@ -253,6 +259,7 @@
     <input type="hidden" id="settings__token" name="settings[_token]" data-controller="csrf-protection">
 </form>
 
+        
         
         </div>
 </body></html>

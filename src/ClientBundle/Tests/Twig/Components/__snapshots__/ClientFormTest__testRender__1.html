@@ -1,6 +1,6 @@
 <html><body>
-<div class="form-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="ClientForm" data-live-url-value="/_components/ClientForm" data-live-props-value="{&quot;formData&quot;:null,&quot;formName&quot;:&quot;client&quot;,&quot;client&quot;:{&quot;name&quot;:&quot;&quot;,&quot;website&quot;:&quot;&quot;,&quot;currencyCode&quot;:&quot;&quot;,&quot;paymentTerms&quot;:&quot;&quot;,&quot;contacts&quot;:[{&quot;firstName&quot;:&quot;&quot;,&quot;lastName&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;,&quot;customFields&quot;:{&quot;additional_email&quot;:&quot;&quot;,&quot;phone&quot;:&quot;&quot;,&quot;mobile&quot;:&quot;&quot;}}],&quot;addresses&quot;:[{&quot;street1&quot;:&quot;&quot;,&quot;street2&quot;:&quot;&quot;,&quot;city&quot;:&quot;&quot;,&quot;state&quot;:&quot;&quot;,&quot;zip&quot;:&quot;&quot;,&quot;country&quot;:&quot;&quot;}],&quot;taxIdentifiers&quot;:[],&quot;customFields&quot;:[],&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
-    <form name="client" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-model="on(change)|*" data-live-action-param="save" class="client-form">
+<div class="form-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="ClientForm" data-live-url-value="/_components/ClientForm" data-live-props-value="{&quot;formData&quot;:null,&quot;liveCollectionRemovedKeys&quot;:[],&quot;formName&quot;:&quot;client&quot;,&quot;client&quot;:{&quot;name&quot;:&quot;&quot;,&quot;phone&quot;:&quot;&quot;,&quot;website&quot;:&quot;&quot;,&quot;notes&quot;:&quot;&quot;,&quot;currencyCode&quot;:&quot;&quot;,&quot;paymentTerms&quot;:&quot;&quot;,&quot;contacts&quot;:[{&quot;firstName&quot;:&quot;&quot;,&quot;lastName&quot;:&quot;&quot;,&quot;email&quot;:&quot;&quot;,&quot;customFields&quot;:{&quot;additional_email&quot;:&quot;&quot;,&quot;phone&quot;:&quot;&quot;,&quot;mobile&quot;:&quot;&quot;}}],&quot;addresses&quot;:[{&quot;type&quot;:&quot;billing&quot;,&quot;street1&quot;:&quot;&quot;,&quot;street2&quot;:&quot;&quot;,&quot;city&quot;:&quot;&quot;,&quot;state&quot;:&quot;&quot;,&quot;zip&quot;:&quot;&quot;,&quot;country&quot;:&quot;&quot;}],&quot;taxIdentifiers&quot;:[],&quot;customFields&quot;:[],&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
+    <form name="client" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-solidworx--platform--loading-text-value="Loading..." data-model="on(change)|*" data-live-action-param="save" class="client-form">
 
     
 
@@ -35,6 +35,12 @@
                         <div class="form-field form-field-wide">
                             <div class="mb-3">    
                                 <label class="control-label required form-label required" for="client_name">Name</label><input type="text" id="client_name" name="client[name]" data-required="required" maxlength="125" placeholder="Acme Corporation" class="form-control">
+</div>
+                        </div>
+
+                        <div class="form-field">
+                            <div class="mb-3">    
+            <label class="control-label form-label" for="client_phone">Phone</label><input type="tel" id="client_phone" name="client[phone]" placeholder="(514) 555-0199" class="form-control">
 </div>
                         </div>
 
@@ -236,6 +242,12 @@
 </div>
                         </div>
 
+                        <div class="form-field form-field-wide">
+                            <div class="mb-3">    
+            <label class="control-label form-label" for="client_notes">Internal Notes</label><textarea id="client_notes" name="client[notes]" rows="3" aria-describedby="client_notes_help" class="form-control"></textarea><div class="form-text text-muted mb-0" id="client_notes_help">Internal only — never shown on customer invoices or emails.</div>
+</div>
+                        </div>
+
                     </div>
                 </div>
             </section>
@@ -404,18 +416,19 @@
                 </div>
                 <div class="address-field address-field-state">
                     <div class="mb-3">    
-            <label class="control-label form-label" for="client_addresses_0_state">State</label><input type="text" id="client_addresses_0_state" name="client[addresses][0][state]" placeholder="State/Province" class="form-control">
+            <label class="control-label form-label" for="client_addresses_0_state">Province / Territory</label><input type="text" id="client_addresses_0_state" name="client[addresses][0][state]" placeholder="State/Province" class="form-control">
 </div>
                 </div>
                 <div class="address-field address-field-zip">
                     <div class="mb-3">    
-            <label class="control-label form-label" for="client_addresses_0_zip">Zip</label><input type="text" id="client_addresses_0_zip" name="client[addresses][0][zip]" placeholder="Postal Code" class="form-control">
+            <label class="control-label form-label" for="client_addresses_0_zip">Postal Code</label><input type="text" id="client_addresses_0_zip" name="client[addresses][0][zip]" placeholder="Postal Code" class="form-control">
 </div>
                 </div>
                 <div class="address-field address-field-country">
                     <div class="mb-3">    
-            <label class="control-label form-label" for="client_addresses_0_country">Country</label><select id="client_addresses_0_country" name="client[addresses][0][country]" data-controller="symfony--ux-autocomplete--autocomplete" data-symfony--ux-autocomplete--autocomplete-max-results-value="10" data-symfony--ux-autocomplete--autocomplete-loading-more-text-value="Loading more results..." data-symfony--ux-autocomplete--autocomplete-no-results-found-text-value="No results found" data-symfony--ux-autocomplete--autocomplete-no-more-results-text-value="No more results" data-symfony--ux-autocomplete--autocomplete-create-option-text-value="Add %placeholder%..." data-symfony--ux-autocomplete--autocomplete-preload-value="focus" class="form-select"><option value="">Select Country</option>
-<option value="AF">Afghanistan</option>
+            <label class="control-label form-label" for="client_addresses_0_country">Country</label><select id="client_addresses_0_country" name="client[addresses][0][country]" data-controller="solidworx--platform--country-select" data-solidworx--platform--country-select-no-results-value="No results found" class="form-select"><option value="">Select Country</option>            <option value="CA">Canada</option>
+<option disabled>-------------------</option>
+                <option value="AF">Afghanistan</option>
 <option value="AX">Åland Islands</option>
 <option value="AL">Albania</option>
 <option value="DZ">Algeria</option>
@@ -424,7 +437,7 @@
 <option value="AO">Angola</option>
 <option value="AI">Anguilla</option>
 <option value="AQ">Antarctica</option>
-<option value="AG">Antigua &amp; Barbuda</option>
+<option value="AG">Antigua and Barbuda</option>
 <option value="AR">Argentina</option>
 <option value="AM">Armenia</option>
 <option value="AW">Aruba</option>
@@ -442,7 +455,7 @@
 <option value="BM">Bermuda</option>
 <option value="BT">Bhutan</option>
 <option value="BO">Bolivia</option>
-<option value="BA">Bosnia &amp; Herzegovina</option>
+<option value="BA">Bosnia and Herzegovina</option>
 <option value="BW">Botswana</option>
 <option value="BV">Bouvet Island</option>
 <option value="BR">Brazil</option>
@@ -495,7 +508,7 @@
 <option value="FR">France</option>
 <option value="GF">French Guiana</option>
 <option value="PF">French Polynesia</option>
-<option value="TF">French Southern Territories</option>
+<option value="TF">French Southern and Antarctic Lands</option>
 <option value="GA">Gabon</option>
 <option value="GM">Gambia</option>
 <option value="GE">Georgia</option>
@@ -513,7 +526,7 @@
 <option value="GW">Guinea-Bissau</option>
 <option value="GY">Guyana</option>
 <option value="HT">Haiti</option>
-<option value="HM">Heard &amp; McDonald Islands</option>
+<option value="HM">Heard and McDonald Islands</option>
 <option value="HN">Honduras</option>
 <option value="HK">Hong Kong SAR China</option>
 <option value="HU">Hungary</option>
@@ -584,7 +597,7 @@
 <option value="OM">Oman</option>
 <option value="PK">Pakistan</option>
 <option value="PW">Palau</option>
-<option value="PS">Palestinian Territories</option>
+<option value="PS">Palestinian territories</option>
 <option value="PA">Panama</option>
 <option value="PG">Papua New Guinea</option>
 <option value="PY">Paraguay</option>
@@ -599,9 +612,16 @@
 <option value="RO">Romania</option>
 <option value="RU">Russia</option>
 <option value="RW">Rwanda</option>
+<option value="SH">Saint Helena, Ascension &amp; Tristan da Cunha</option>
+<option value="KN">Saint Kitts and Nevis</option>
+<option value="LC">Saint Lucia</option>
+<option value="MF">Saint Martin</option>
+<option value="VC">Saint Vincent and the Grenadines</option>
+<option value="BL">Saint-Barthélemy</option>
+<option value="PM">Saint-Pierre-et-Miquelon</option>
 <option value="WS">Samoa</option>
 <option value="SM">San Marino</option>
-<option value="ST">São Tomé &amp; Príncipe</option>
+<option value="ST">São Tomé and Príncipe</option>
 <option value="SA">Saudi Arabia</option>
 <option value="SN">Senegal</option>
 <option value="RS">Serbia</option>
@@ -614,21 +634,14 @@
 <option value="SB">Solomon Islands</option>
 <option value="SO">Somalia</option>
 <option value="ZA">South Africa</option>
-<option value="GS">South Georgia &amp; South Sandwich Islands</option>
+<option value="GS">South Georgia and South Sandwich Islands</option>
 <option value="KR">South Korea</option>
 <option value="SS">South Sudan</option>
 <option value="ES">Spain</option>
 <option value="LK">Sri Lanka</option>
-<option value="BL">St. Barthélemy</option>
-<option value="SH">St. Helena</option>
-<option value="KN">St. Kitts &amp; Nevis</option>
-<option value="LC">St. Lucia</option>
-<option value="MF">St. Martin</option>
-<option value="PM">St. Pierre &amp; Miquelon</option>
-<option value="VC">St. Vincent &amp; Grenadines</option>
 <option value="SD">Sudan</option>
 <option value="SR">Suriname</option>
-<option value="SJ">Svalbard &amp; Jan Mayen</option>
+<option value="SJ">Svalbard and Jan Mayen</option>
 <option value="SE">Sweden</option>
 <option value="CH">Switzerland</option>
 <option value="SY">Syria</option>
@@ -640,26 +653,26 @@
 <option value="TG">Togo</option>
 <option value="TK">Tokelau</option>
 <option value="TO">Tonga</option>
-<option value="TT">Trinidad &amp; Tobago</option>
+<option value="TT">Trinidad and Tobago</option>
 <option value="TN">Tunisia</option>
 <option value="TR">Türkiye</option>
 <option value="TM">Turkmenistan</option>
-<option value="TC">Turks &amp; Caicos Islands</option>
+<option value="TC">Turks and Caicos Islands</option>
 <option value="TV">Tuvalu</option>
-<option value="UM">U.S. Outlying Islands</option>
-<option value="VI">U.S. Virgin Islands</option>
 <option value="UG">Uganda</option>
 <option value="UA">Ukraine</option>
 <option value="AE">United Arab Emirates</option>
 <option value="GB">United Kingdom</option>
 <option value="US">United States</option>
 <option value="UY">Uruguay</option>
+<option value="UM">US Outlying Islands</option>
+<option value="VI">US Virgin Islands</option>
 <option value="UZ">Uzbekistan</option>
 <option value="VU">Vanuatu</option>
 <option value="VA">Vatican City</option>
 <option value="VE">Venezuela</option>
 <option value="VN">Vietnam</option>
-<option value="WF">Wallis &amp; Futuna</option>
+<option value="WF">Wallis and Futuna</option>
 <option value="EH">Western Sahara</option>
 <option value="YE">Yemen</option>
 <option value="ZM">Zambia</option>

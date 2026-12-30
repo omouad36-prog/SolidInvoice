@@ -1,6 +1,6 @@
 <html><body>
-<div class="form-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="ClientForm" data-live-url-value="/_components/ClientForm" data-live-props-value="{&quot;formData&quot;:null,&quot;formName&quot;:&quot;client&quot;,&quot;client&quot;:{&quot;name&quot;:&quot;Foo Bar&quot;,&quot;website&quot;:&quot;https:\/\/example.com&quot;,&quot;currencyCode&quot;:&quot;SBD&quot;,&quot;paymentTerms&quot;:&quot;&quot;,&quot;contacts&quot;:[],&quot;addresses&quot;:[],&quot;taxIdentifiers&quot;:[],&quot;customFields&quot;:[],&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
-    <form name="client" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-model="on(change)|*" data-live-action-param="save" class="client-form">
+<div class="form-page" id="in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed" data-controller="live" data-live-name-value="ClientForm" data-live-url-value="/_components/ClientForm" data-live-props-value="{&quot;formData&quot;:null,&quot;liveCollectionRemovedKeys&quot;:[],&quot;formName&quot;:&quot;client&quot;,&quot;client&quot;:{&quot;name&quot;:&quot;Foo Bar&quot;,&quot;phone&quot;:&quot;&quot;,&quot;website&quot;:&quot;https:\/\/example.com&quot;,&quot;notes&quot;:&quot;&quot;,&quot;currencyCode&quot;:&quot;SBD&quot;,&quot;paymentTerms&quot;:&quot;&quot;,&quot;contacts&quot;:[],&quot;addresses&quot;:[],&quot;taxIdentifiers&quot;:[],&quot;customFields&quot;:[],&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;in-a-real-scenario-it-would-already-have-one---provide-one-yourself-if-needed&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
+    <form name="client" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-solidworx--platform--loading-text-value="Loading..." data-model="on(change)|*" data-live-action-param="save" class="client-form">
 
     
 
@@ -35,6 +35,12 @@
                         <div class="form-field form-field-wide">
                             <div class="mb-3">    
                                 <label class="control-label required form-label required" for="client_name">Name</label><input type="text" id="client_name" name="client[name]" data-required="required" maxlength="125" placeholder="Acme Corporation" class="form-control" value="Foo Bar">
+</div>
+                        </div>
+
+                        <div class="form-field">
+                            <div class="mb-3">    
+            <label class="control-label form-label" for="client_phone">Phone</label><input type="tel" id="client_phone" name="client[phone]" placeholder="(514) 555-0199" class="form-control">
 </div>
                         </div>
 
@@ -233,6 +239,12 @@
 <option value="end_of_month">End of month</option>
 <option value="end_of_next_month">End of next month</option>
 <option value="custom">Custom</option></select><div class="form-text text-muted mb-0" id="client_paymentTerms_help">Sets the due date on new invoices for this client.</div>
+</div>
+                        </div>
+
+                        <div class="form-field form-field-wide">
+                            <div class="mb-3">    
+            <label class="control-label form-label" for="client_notes">Internal Notes</label><textarea id="client_notes" name="client[notes]" rows="3" aria-describedby="client_notes_help" class="form-control"></textarea><div class="form-text text-muted mb-0" id="client_notes_help">Internal only — never shown on customer invoices or emails.</div>
 </div>
                         </div>
 

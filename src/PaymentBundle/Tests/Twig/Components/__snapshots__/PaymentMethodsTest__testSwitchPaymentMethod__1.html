@@ -12,9 +12,10 @@
                                 Add Payment Method
                             </a>
                             <div class="dropdown-menu w-100">
-                                                                    <a class="dropdown-item" href="?method=custom">Custom</a>
-                                                                    <a class="dropdown-item" href="?method=cash">Cash</a>
+                                                                    <a class="dropdown-item" href="?method=interac_etransfer">Interac Etransfer</a>
                                                                     <a class="dropdown-item" href="?method=bank_transfer">Bank Transfer</a>
+                                                                    <a class="dropdown-item" href="?method=cash">Cash</a>
+                                                                    <a class="dropdown-item" href="?method=custom">Custom</a>
                                                                     <a class="dropdown-item" href="?method=paypal_express_checkout">Paypal Express Checkout</a>
                                                                     <a class="dropdown-item" href="?method=paypal_pro_checkout">Paypal Pro Checkout</a>
                                                                     <a class="dropdown-item" href="?method=stripe_checkout">Stripe Checkout</a>
@@ -48,13 +49,19 @@
                                                                         Credit
                                 </a>
                             </li>
+                                                    <li class="nav-item">
+                                <a href="?method=interac_etransfer" aria-controls="interac_etransfer" data-method="interac_etransfer" class="nav-link">
+                                                                            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" class="text-success" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"></path><path d="m9 12l2 2l4-4"></path></g></svg>
+                                                                        Interac e-Transfer
+                                </a>
+                            </li>
                                             </ul>
                 </div>
             </div>
         </aside>
         <section class="col-md-9">
                             
-<div data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" id="live-1194922066-0" data-live-query-mapping-value="{&quot;method&quot;:{&quot;name&quot;:&quot;method&quot;}}" data-live-fingerprint-value="REPLACED_FINGERPRINT" data-live-props-value="{&quot;method&quot;:&quot;cash&quot;,&quot;showDeleteConfirmation&quot;:false,&quot;formName&quot;:&quot;payment_methods&quot;,&quot;payment_methods&quot;:{&quot;name&quot;:&quot;Cash&quot;,&quot;enabled&quot;:&quot;1&quot;,&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;live-1194922066-0&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
+<div data-controller="live" data-live-name-value="PaymentSettings" data-live-url-value="/_components/PaymentSettings" id="live-1194922066-0" data-live-query-mapping-value="{&quot;method&quot;:{&quot;name&quot;:&quot;method&quot;}}" data-live-fingerprint-value="REPLACED_FINGERPRINT" data-live-props-value="{&quot;method&quot;:&quot;cash&quot;,&quot;showDeleteConfirmation&quot;:false,&quot;formName&quot;:&quot;payment_methods&quot;,&quot;payment_methods&quot;:{&quot;name&quot;:&quot;Cash&quot;,&quot;enabled&quot;:&quot;1&quot;,&quot;config&quot;:{&quot;recipient_email&quot;:&quot;&quot;,&quot;bank_details&quot;:&quot;&quot;,&quot;payment_terms&quot;:&quot;&quot;,&quot;instructions_fr&quot;:&quot;&quot;,&quot;instructions_en&quot;:&quot;&quot;,&quot;show_on_invoice&quot;:&quot;1&quot;},&quot;_token&quot;:&quot;&quot;},&quot;isValidated&quot;:false,&quot;validatedFields&quot;:[],&quot;@attributes&quot;:{&quot;id&quot;:&quot;live-1194922066-0&quot;},&quot;@checksum&quot;:&quot;REPLACED_CHECKSUM&quot;}">
     
 
 
@@ -86,6 +93,7 @@
                 
 
 
+
 <div class="alert alert-info" role="alert">
     <div class="d-flex">
                     <div class="alert-icon">
@@ -103,7 +111,7 @@
 </div>
             </div>
         
-        <form name="payment_methods" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-model="on(change)|*" data-live-action-param="save">
+        <form name="payment_methods" method="post" data-controller="solidworx--platform--loading" data-action="live#action:prevent" data-solidworx--platform--loading-text-value="Loading..." data-model="on(change)|*" data-live-action-param="save">
                         
 
                         <section class="mb-4">
@@ -126,7 +134,43 @@
     
                             </section>
 
-                        
+                                        <section class="mb-4">
+                    <h4 class="d-flex align-items-center gap-2 mb-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" class="text-muted" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1-4.069 0l-.301-.301l-6.558 6.558a2 2 0 0 1-1.239.578L5.172 21H4a1 1 0 0 1-.993-.883L3 20v-1.172a2 2 0 0 1 .467-1.284l.119-.13L4 17h2v-2h2v-2l2.144-2.144l-.301-.301a2.877 2.877 0 0 1 0-4.069l2.643-2.643a2.877 2.877 0 0 1 4.069 0M15 9h.01"></path></svg>
+                        Credentials
+                    </h4>
+                    <p class="text-muted small mb-3">Connect your account. You'll find these keys in your provider's dashboard.</p>
+
+                                        
+                    <div id="payment_methods_config">
+<div class="mb-3">    
+            <label class="control-label form-label" for="payment_methods_config_recipient_email">Recipient Email (Interac e-Transfer)</label>    <div class="input-group input-icon-group">
+        <span class="input-group-text">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="m3 7l9 6l9-6"></path></g></svg>
+        </span>
+        <input type="email" id="payment_methods_config_recipient_email" name="payment_methods[config][recipient_email]" class="form-control" value="">
+    </div>
+</div>
+<div class="mb-3">    
+            <label class="control-label form-label" for="payment_methods_config_bank_details">Bank Transfer Details</label><textarea id="payment_methods_config_bank_details" name="payment_methods[config][bank_details]" rows="3" class="form-control"></textarea>
+</div>
+<div class="mb-3">    
+            <label class="control-label form-label" for="payment_methods_config_payment_terms">Payment Terms</label><input type="text" id="payment_methods_config_payment_terms" name="payment_methods[config][payment_terms]" placeholder="e.g. Due within 30 days. Include invoice # in memo." class="form-control">
+</div>
+<div class="mb-3">    
+            <label class="control-label form-label" for="payment_methods_config_instructions_fr">Instructions (French)</label><textarea id="payment_methods_config_instructions_fr" name="payment_methods[config][instructions_fr]" rows="3" class="form-control"></textarea>
+</div>
+<div class="mb-3">    
+            <label class="control-label form-label" for="payment_methods_config_instructions_en">Instructions (English)</label><textarea id="payment_methods_config_instructions_en" name="payment_methods[config][instructions_en]" rows="3" class="form-control"></textarea>
+</div>
+<div class="mb-3">    
+            <label class="control-label form-label" for="payment_methods_config_show_on_invoice">Display instructions on invoices &amp; customer emails</label><select id="payment_methods_config_show_on_invoice" name="payment_methods[config][show_on_invoice]" data-controller="symfony--ux-autocomplete--autocomplete" data-symfony--ux-autocomplete--autocomplete-max-results-value="10" data-symfony--ux-autocomplete--autocomplete-loading-more-text-value="Loading more results..." data-symfony--ux-autocomplete--autocomplete-no-results-found-text-value="No results found" data-symfony--ux-autocomplete--autocomplete-no-more-results-text-value="No more results" data-symfony--ux-autocomplete--autocomplete-create-option-text-value="Add %placeholder%..." data-symfony--ux-autocomplete--autocomplete-preload-value="focus" class="form-select"><option value=""></option>
+<option value="1" selected>yes</option>
+<option value="0">no</option></select>
+</div>
+</div>
+                </section>
+            
             <input type="hidden" id="payment_methods__token" name="payment_methods[_token]" data-controller="csrf-protection">
         </form>
 
