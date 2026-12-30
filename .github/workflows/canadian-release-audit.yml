@@ -92,6 +92,21 @@ jobs:
       - name: Validate patched dependencies
         run: |
           composer install --no-progress
+          # The upgraded PHP packages expose local JavaScript packages through
+          # file: dependencies. Resolve their new manifests in this isolated
+          # checkout instead of reusing the old frozen frontend dependency graph.
+          node -e 'const p=require("./vendor/solidworx/platform/assets/package.json"); console.log("Platform build dependencies:",JSON.stringify({...p.dependencies,...p.devDependencies,...p.peerDependencies}));'
+          bun install
+          if ! bun -e 'import("postcss-rtlcss")' >/dev/null 2>&1; then
+            # The upgraded platform imports this build plugin directly.
+            # Resolve its declared range where present; otherwise record a
+            # candidate version and lock it for subsequent review.
+            range=$(node -e 'const p=require("./vendor/solidworx/platform/assets/package.json"); console.log(p.dependencies?.["postcss-rtlcss"] ?? p.devDependencies?.["postcss-rtlcss"] ?? p.peerDependencies?.["postcss-rtlcss"] ?? "")')
+            bun add --dev --exact "postcss-rtlcss${range:+@$range}"
+          fi
+          cp package.json audit-output/candidate-package.json
+          cp bun.lock audit-output/candidate-bun.lock
+          git diff -- package.json bun.lock > audit-output/frontend-dependency.patch
           bun install --frozen-lockfile
           bun run build
           mkdir -p build/logs var/log
