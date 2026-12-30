@@ -1,0 +1,89 @@
+name: Preserve Tested Pilot Dependencies
+on:
+  push:
+    branches: ['audit/canadian-billing-release']
+    paths: ['.github/workflows/preserve-tested-dependencies.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOLIDINVOICE_ENV: test
+      SOLIDINVOICE_DEBUG: '0'
+      SOLIDINVOICE_APP_SECRET: 'isolated-ci-test-secret-not-used-in-production'
+      SOLIDINVOICE_MAILER_DSN: 'null://null'
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: '719c20cacc99319d3c00bc02b82105100d6c601b'
+          persist-credentials: false
+      - name: Retrieve the exact tested dependency artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 52670828295 --repo 'omouad36-prog/SolidInvoice' --name canadian-dependency-review --dir /tmp/pilot-locks
+          cp /tmp/pilot-locks/candidate-composer.lock composer.lock
+          cp /tmp/pilot-locks/candidate-package.json package.json
+          cp /tmp/pilot-locks/candidate-bun.lock bun.lock
+      - name: Record immutable file digests
+        id: digest
+        run: echo "digest=$(sha256sum composer.lock package.json bun.lock | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, bcmath, pdo_sqlite, pdo_mysql, pdo_pgsql, soap, xsl, zip
+          ini-values: date.timezone=America/Toronto, memory_limit=-1, opcache.jit=disable
+          coverage: none
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: Verify security advisory status separately from maintenance status
+        run: |
+          composer audit --locked --format=json > /tmp/pilot-audit.json || true
+          php -r '$a=json_decode(file_get_contents("/tmp/pilot-audit.json"),true,512,JSON_THROW_ON_ERROR); if(!isset($a["advisories"])) exit(2); echo "Advisory packages: ",count($a["advisories"]),PHP_EOL; echo "Abandoned packages requiring review: ",json_encode($a["abandoned"]??[]),PHP_EOL; if(count($a["advisories"])!==0) exit(1);'
+      - name: Build and run regression tests with exact locks
+        run: |
+          composer install --no-interaction --no-progress
+          bun install --frozen-lockfile
+          bun run build
+          mkdir -p build/logs var/log
+          bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views --env=test
+          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest'
+      - name: Ensure install did not modify tested files
+        env:
+          EXPECTED: ${{ steps.digest.outputs.digest }}
+        run: test "$(sha256sum composer.lock package.json bun.lock | sha256sum | cut -d' ' -f1)" = "$EXPECTED"
+  preserve:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: 'release/canadian-billing-pilot'
+          persist-credentials: false
+      - name: Preserve validated dependency files on isolated release branch only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.verify.outputs.digest }}
+        run: |
+          test "$(git rev-parse HEAD)" = '719c20cacc99319d3c00bc02b82105100d6c601b'
+          gh run download 52670828295 --repo 'omouad36-prog/SolidInvoice' --name canadian-dependency-review --dir /tmp/pilot-locks
+          cp /tmp/pilot-locks/candidate-composer.lock composer.lock
+          cp /tmp/pilot-locks/candidate-package.json package.json
+          cp /tmp/pilot-locks/candidate-bun.lock bun.lock
+          test "$(sha256sum composer.lock package.json bun.lock | sha256sum | cut -d' ' -f1)" = "$EXPECTED"
+          git add -- composer.lock package.json bun.lock
+          git diff --cached --stat
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Preserve verified security and frontend dependency locks for pilot review'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/release/canadian-billing-pilot
+          git rev-parse HEAD
