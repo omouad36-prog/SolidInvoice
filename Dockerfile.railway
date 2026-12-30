@@ -22,7 +22,8 @@ RUN apk add --no-cache \
         pdo_sqlite \
         soap \
         xsl \
-        zip
+        zip \
+    && printf 'memory_limit = 256M\n' > /usr/local/etc/php/conf.d/99-solidinvoice.ini
 
 FROM php-base AS composer-builder
 

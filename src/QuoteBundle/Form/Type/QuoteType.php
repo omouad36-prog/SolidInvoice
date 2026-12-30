@@ -76,7 +76,11 @@ class QuoteType extends AbstractType
             [
                 'class' => QuoteClientMode::class,
                 'expanded' => true,
-                'label' => false,
+                'label' => 'billing.client_mode.label',
+                'choice_label' => static fn (QuoteClientMode $mode): string => match ($mode) {
+                    QuoteClientMode::Existing => 'billing.client_mode.existing',
+                    QuoteClientMode::NewClient => 'billing.client_mode.new',
+                },
                 'choice_attr' => fn () => ['data-action' => 'live#$render'],
             ]
         );

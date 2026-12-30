@@ -355,10 +355,20 @@
                         </div>
 
                         {% if hasTax %}
-                            <div class="totals-row">
-                                <span class="totals-label">{{ 'billing.tax'|trans }}</span>
-                                <span class="totals-value">{{ dto.tax|formatCurrency(currency) }}</span>
-                            </div>
+                            {% if this.taxBreakdown is not empty %}
+                                {% for taxRow in this.taxBreakdown %}
+                                    {% set cleanRate = '.' in taxRow.rate ? taxRow.rate|trim('0', 'right')|trim('.', 'right') : taxRow.rate %}
+                                    <div class="totals-row totals-row-tax">
+                                        <span class="totals-label">{{ taxRow.name }} ({{ taxRow.type.value == 'Flat Rate' ? cleanRate : cleanRate ~ '%' }})</span>
+                                        <span class="totals-value">{{ taxRow.amount|formatCurrency(currency) }}</span>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="totals-row">
+                                    <span class="totals-label">{{ 'billing.tax'|trans }}</span>
+                                    <span class="totals-value">{{ dto.tax|formatCurrency(currency) }}</span>
+                                </div>
+                            {% endif %}
                         {% endif %}
 
                         <div class="totals-row totals-row-discount">

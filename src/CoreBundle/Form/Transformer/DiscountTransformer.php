@@ -54,7 +54,17 @@ class DiscountTransformer implements DataTransformerInterface
             return BigNumber::of('0.0');
         }
 
-        $value = is_float($value) ? (string) $value : $value;
+        $value = (string) $value;
+        $value = trim(str_replace(["\xc2\xa0", "\xe2\x80\xaf", ' '], '', $value));
+        $value = (string) preg_replace('/^(?:[$€£¥]|CAD|USD|EUR|GBP)+/i', '', $value);
+        $value = (string) preg_replace('/(?:[$€£¥%]|CAD|USD|EUR|GBP)+$/i', '', $value);
+        $value = trim($value);
+
+        if ($value === '') {
+            return BigNumber::of('0.0');
+        }
+
+        $value = str_replace(',', '.', $value);
 
         try {
             return BigNumber::of($value)

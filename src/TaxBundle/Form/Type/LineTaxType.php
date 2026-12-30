@@ -17,6 +17,7 @@ use Override;
 use SolidInvoice\TaxBundle\Entity\LineTax;
 use SolidInvoice\TaxBundle\Entity\Tax;
 use SolidInvoice\TaxBundle\Enum\TaxCategory;
+use SolidInvoice\TaxBundle\Repository\TaxRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -30,33 +31,44 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class LineTaxType extends AbstractType
 {
+    public function __construct(
+        private readonly ?TaxRepository $taxRepository = null,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder
-            ->add('tax', EntityType::class, [
-                'class' => Tax::class,
-                'placeholder' => 'tax.line_tax.tax.placeholder',
-                'required' => false,
-                'choice_label' => static function (Tax $tax): string {
-                    $rate = $tax->getRate() ?? 0;
-                    $category = $tax->getCategory();
-                    $compound = $tax->isCompound() ? ', compound' : '';
-                    $rateLabel = $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%';
-                    $base = sprintf('%s (%s%s)', $tax->getName() ?? '', $rateLabel, $compound);
+        $taxOptions = [
+            'class' => Tax::class,
+            'placeholder' => 'tax.line_tax.tax.placeholder',
+            'required' => false,
+            'choice_label' => static function (Tax $tax): string {
+                $rate = $tax->getRate() ?? 0;
+                $category = $tax->getCategory();
+                $compound = $tax->isCompound() ? ', compound' : '';
+                $rateLabel = $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%';
+                $base = sprintf('%s (%s%s)', $tax->getName() ?? '', $rateLabel, $compound);
 
-                    return match ($category) {
-                        TaxCategory::Exempt => $base . ' [exempt]',
-                        TaxCategory::OutOfScope => $base . ' [out of scope]',
-                        TaxCategory::ZeroRated => $base . ' [zero-rated]',
-                        TaxCategory::ReverseCharge => $base . ' [reverse charge]',
-                        TaxCategory::Standard => $base,
-                    };
-                },
-                'attr' => [
-                    'class' => 'line-tax-select',
-                    'data-line-tax-target' => 'tax',
-                ],
-            ])
+                return match ($category) {
+                    TaxCategory::Exempt => $base . ' [exempt]',
+                    TaxCategory::OutOfScope => $base . ' [out of scope]',
+                    TaxCategory::ZeroRated => $base . ' [zero-rated]',
+                    TaxCategory::ReverseCharge => $base . ' [reverse charge]',
+                    TaxCategory::Standard => $base,
+                };
+            },
+            'attr' => [
+                'class' => 'line-tax-select',
+                'data-line-tax-target' => 'tax',
+            ],
+        ];
+
+        if ($this->taxRepository instanceof TaxRepository) {
+            $taxOptions['choices'] = $this->taxRepository->findAll();
+        }
+
+        $builder
+            ->add('tax', EntityType::class, $taxOptions)
             ->add('sequence', HiddenType::class, [
                 'required' => false,
                 'empty_data' => '0',
@@ -65,21 +77,20 @@ final class LineTaxType extends AbstractType
                 ],
             ]);
 
-        // Populate snapshot fields (name/rate/category/type/compound) from the selected
-        // Tax entity so newly-bound LineTax rows pass NotBlank validation and persist
-        // with the rate frozen at the time of selection.
+        // Populate/refresh snapshot fields (name/rate/category/type/compound) from the
+        // selected Tax entity whenever the LineTax is not yet frozen (snapshottedAt === null).
         $builder->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event): void {
             $lineTax = $event->getData();
             if (! $lineTax instanceof LineTax) {
                 return;
             }
 
-            $tax = $lineTax->getTax();
-            if (! $tax instanceof Tax) {
+            if ($lineTax->getSnapshottedAt() !== null) {
                 return;
             }
 
-            if ($lineTax->getNameSnapshot() !== null && $lineTax->getNameSnapshot() !== '') {
+            $tax = $lineTax->getTax();
+            if (! $tax instanceof Tax) {
                 return;
             }
 

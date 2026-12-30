@@ -19,6 +19,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use SolidInvoice\CoreBundle\Company\CompanySelector;
+use SolidInvoice\CoreBundle\Entity\Company;
+use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\InvoiceBundle\Email\InvoiceReminderEmail;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Entity\InvoiceReminder;
@@ -33,13 +35,18 @@ use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\NotificationBundle\Notification\NotificationManager;
 use SolidInvoice\SaasBundle\Feature\Feature;
 use SolidInvoice\SettingsBundle\SystemConfig;
+use SolidInvoice\UserBundle\Entity\UserSetting;
+use SolidInvoice\UserBundle\Enum\UserSettingType;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Throwable;
 use function assert;
 use function in_array;
+use function is_string;
+use function trim;
 
 #[AsMessageHandler]
 final readonly class SendInvoiceReminderHandler
@@ -55,6 +62,7 @@ final readonly class SendInvoiceReminderHandler
         private InvoiceReminderRepository $reminderRepository,
         private FeatureGate $featureGate,
         private ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
+        private ?LocaleSwitcher $localeSwitcher = null,
     ) {
     }
 
@@ -63,9 +71,18 @@ final readonly class SendInvoiceReminderHandler
         $entityManager = $this->registry->getManagerForClass(Invoice::class);
         assert($entityManager instanceof EntityManagerInterface);
 
+        $previousLocale = $this->localeSwitcher?->getLocale() ?? \Locale::getDefault();
+
         try {
             // Set company context for this invoice
             $this->companySelector->switchCompany($message->companyId);
+
+            // Switch to the company's configured language (defaulting to Canadian French)
+            $companyLocale = $this->resolveCompanyLocale($entityManager, $message);
+            if ($this->localeSwitcher instanceof LocaleSwitcher) {
+                $this->localeSwitcher->setLocale($companyLocale);
+            }
+            \Locale::setDefault($companyLocale);
 
             // Skip (and log) when the SaaS automated_reminders feature is disabled for the
             // current plan — discard the message instead of letting it retry.
@@ -101,15 +118,47 @@ final readonly class SendInvoiceReminderHandler
 
             $this->sendReminder($invoice, $message, $entityManager);
         } finally {
-            // Always reset company context, even if an error occurred
+            // Always restore previous locale and company context, even if an error occurred
+            if ($this->localeSwitcher instanceof LocaleSwitcher) {
+                $this->localeSwitcher->setLocale($previousLocale);
+            } else {
+                \Locale::setDefault($previousLocale);
+            }
             $this->companySelector->reset();
         }
+    }
+
+    private function resolveCompanyLocale(EntityManagerInterface $entityManager, SendInvoiceReminderMessage $message): string
+    {
+        $configured = $this->systemConfig->get('system/company/locale');
+        if (is_string($configured) && trim($configured) !== '') {
+            return SupportedLocales::normalize($configured);
+        }
+
+        try {
+            $company = $entityManager->find(Company::class, $message->companyId);
+            if ($company instanceof Company) {
+                foreach ($company->getUsers() as $user) {
+                    $setting = $entityManager->getRepository(UserSetting::class)->findOneBy([
+                        'user' => $user,
+                        'key' => UserSettingType::Locale,
+                    ]);
+                    if ($setting instanceof UserSetting && trim($setting->getValue()) !== '') {
+                        return SupportedLocales::normalize($setting->getValue());
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Fall back cleanly to default Canadian French locale
+        }
+
+        return SupportedLocales::DEFAULT_LOCALE;
     }
 
     private function sendReminder(Invoice $invoice, SendInvoiceReminderMessage $message, EntityManagerInterface $entityManager): void
     {
         // Stop reminders immediately if the invoice has been fully paid, cancelled, archived, or is still a draft
-        if (! in_array($invoice->getStatus(), [InvoiceStatus::Pending, InvoiceStatus::Overdue], true) || $invoice->getBalance()->isNegativeOrZero()) {
+        if (! in_array($invoice->getStatus(), [InvoiceStatus::Pending, InvoiceStatus::Overdue], true) || ($invoice->getTotal()->isPositive() && $invoice->getBalance()->isNegativeOrZero())) {
             $this->logger->info('Invoice is paid, closed, or has zero balance; stopping automated reminder', [
                 'invoice_id' => $invoice->getInvoiceId(),
                 'status' => $invoice->getStatus()->value,

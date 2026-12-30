@@ -57,14 +57,14 @@ wait_for_postgres() {
 
 run_migrations() {
     echo "Applying database migrations..."
-    if ! php /app/bin/console doctrine:migrations:migrate \
+    if ! php -d memory_limit=512M /app/bin/console doctrine:migrations:migrate \
         --no-interaction --allow-no-migration --no-ansi; then
         echo "ERROR: Database migrations failed; aborting startup before serving traffic." >&2
         exit 1
     fi
 }
 
-if [ -f "$MARKER" ] || php /app/bin/console solidinvoice:is-installed --no-ansi --no-interaction >/dev/null 2>&1; then
+if [ -f "$MARKER" ] || php -d memory_limit=512M /app/bin/console solidinvoice:is-installed --no-ansi --no-interaction >/dev/null 2>&1; then
     echo "SolidInvoice already installed; preserving existing state and applying additive migrations..."
     export SOLIDINVOICE_INSTALLED=1
     wait_for_postgres
@@ -85,7 +85,7 @@ else
     installed=0
     while [ "$attempt" -le 15 ]; do
         # shellcheck disable=SC2086
-        if php /app/bin/console solidinvoice:install \
+        if php -d memory_limit=512M /app/bin/console solidinvoice:install \
             --database-driver=pdo_pgsql \
             --database-host="${PG_HOST:-postgres}" \
             --database-port="${PG_PORT:-5432}" \
@@ -98,7 +98,7 @@ else
             --disable-telemetry \
             $APP_URL_ARG \
             --no-interaction --no-ansi && \
-        php /app/bin/console solidinvoice:is-installed \
+        php -d memory_limit=512M /app/bin/console solidinvoice:is-installed \
             --no-ansi --no-interaction >/dev/null 2>&1; then
             echo "SolidInvoice CLI installer succeeded."
             export SOLIDINVOICE_INSTALLED=1

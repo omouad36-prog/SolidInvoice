@@ -76,6 +76,7 @@ class RecurringInvoiceLineType extends AbstractType
             [
                 'attr' => [
                     'class' => 'input-small invoice-item-price',
+                    'inputmode' => 'decimal',
                 ],
                 'currency' => $options['currency'],
             ]
@@ -88,6 +89,7 @@ class RecurringInvoiceLineType extends AbstractType
                 'empty_data' => '1',
                 'attr' => [
                     'class' => 'input-mini invoice-item-qty',
+                    'inputmode' => 'decimal',
                 ],
             ]
         );

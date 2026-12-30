@@ -64,7 +64,12 @@ final class LocaleExtension extends AbstractExtension
 
     public function getCurrentLocale(): string
     {
-        return SupportedLocales::normalize($this->requestStack->getCurrentRequest()?->getLocale());
+        $requestLocale = $this->requestStack->getCurrentRequest()?->getLocale();
+        if (is_string($requestLocale) && $requestLocale !== '') {
+            return SupportedLocales::normalize($requestLocale);
+        }
+
+        return SupportedLocales::normalize(\Locale::getDefault());
     }
 
     /**

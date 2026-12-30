@@ -21,6 +21,9 @@ use SolidInvoice\InvoiceBundle\Entity\RecurringInvoice;
 use SolidInvoice\InvoiceBundle\Enum\PaymentTerms;
 use SolidInvoice\InvoiceBundle\Form\Type\RecurringInvoiceType;
 use SolidInvoice\SettingsBundle\SystemConfig;
+use SolidInvoice\TaxBundle\Calculator\Result\TaxSummaryRow;
+use SolidInvoice\TaxBundle\Calculator\TaxCalculatorInterface;
+use SolidInvoice\TaxBundle\Entity\Tax;
 use SolidInvoice\TaxBundle\Repository\TaxRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -40,8 +43,15 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 final class CreateRecurringInvoice extends AbstractController
 {
     use DefaultActionTrait;
-    use LiveCollectionTrait;
+    use LiveCollectionTrait {
+        submitFormOnRender as private baseSubmitFormOnRender;
+    }
     use ReordersLines;
+
+    /**
+     * @var list<TaxSummaryRow>
+     */
+    private array $taxBreakdown = [];
 
     #[LiveProp(writable: true, fieldName: 'formData')]
     public RecurringInvoice $invoice;
@@ -57,6 +67,7 @@ final class CreateRecurringInvoice extends AbstractController
         private readonly TotalCalculator $totalCalculator,
         private readonly TaxRepository $taxRepository,
         private readonly SystemConfig $systemConfig,
+        private readonly ?TaxCalculatorInterface $taxCalculator = null,
     ) {
     }
 
@@ -64,6 +75,7 @@ final class CreateRecurringInvoice extends AbstractController
     public function trackClient(): void
     {
         $this->previousClientId = $this->invoice->getClient()?->getId()?->toString();
+        $this->preRender();
     }
 
     /**
@@ -84,12 +96,43 @@ final class CreateRecurringInvoice extends AbstractController
     }
 
     /**
+     * Submit the LiveComponent form and ALWAYS recalculate live totals afterward,
+     * even when form validation fails (HTTP 422).
+     *
      * @throws MathException
      */
-    #[PreReRender(priority: -10)]
+    #[PreReRender]
+    public function submitFormOnRender(): void
+    {
+        try {
+            $this->baseSubmitFormOnRender();
+        } finally {
+            $this->preRender();
+        }
+    }
+
+    /**
+     * @throws MathException
+     */
     public function preRender(): void
     {
+        foreach ($this->invoice->getLines() as $line) {
+            foreach ($line->getTaxes() as $lineTax) {
+                $tax = $lineTax->getTax();
+                if ($lineTax->getSnapshottedAt() === null && $tax instanceof Tax) {
+                    $lineTax->snapshotFrom($tax);
+                }
+            }
+            $line->updateTotal();
+        }
+
         $this->totalCalculator->calculateTotals($this->invoice);
+
+        if ($this->taxCalculator instanceof TaxCalculatorInterface) {
+            $this->taxBreakdown = $this->taxCalculator->calculate($this->invoice)->summaryRows;
+        } else {
+            $this->taxBreakdown = [];
+        }
     }
 
     /**
@@ -110,12 +153,21 @@ final class CreateRecurringInvoice extends AbstractController
     #[LiveAction]
     public function clearClient(): void
     {
-        $this->formValues['client'] = null;
+        $this->formValues['client'] = '';
     }
 
     #[ExposeInTemplate]
     public function hasTax(): bool
     {
         return $this->taxRepository->taxRatesConfigured();
+    }
+
+    /**
+     * @return list<TaxSummaryRow>
+     */
+    #[ExposeInTemplate]
+    public function getTaxBreakdown(): array
+    {
+        return $this->taxBreakdown;
     }
 }

@@ -76,6 +76,7 @@ class ItemType extends AbstractType
             [
                 'attr' => [
                     'class' => 'input-small quote-item-price',
+                    'inputmode' => 'decimal',
                 ],
                 'currency' => $options['currency'],
             ]
@@ -88,6 +89,7 @@ class ItemType extends AbstractType
                 'empty_data' => '1',
                 'attr' => [
                     'class' => 'input-mini quote-item-qty',
+                    'inputmode' => 'decimal',
                 ],
             ]
         );

@@ -228,6 +228,9 @@ affiliate.pitch.steps.share: 'Partagez votre lien de recommandation'
 affiliate.pitch.title: "Gagnez jusqu'à %earnings% par année pour chaque client que vous recommandez"
 affiliate.prompt.not_now: 'Pas maintenant'
 all_clients: 'Tous les clients'
+billing.client_mode.existing: 'Client existant'
+billing.client_mode.label: 'Mode client'
+billing.client_mode.new: 'Nouveau client'
 billing.discount: Rabais
 billing.due_date: "Date d'échéance"
 billing.notes_help: 'Les notes ne seront pas visibles par le client'

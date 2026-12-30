@@ -36,9 +36,6 @@ final class MoneyFormatter implements MoneyFormatterInterface
 {
     private readonly string $locale;
 
-    /**
-     * @throws MethodArgumentNotImplementedException|MethodArgumentValueNotImplementedException
-     */
     public function __construct(
         string $locale,
         private readonly SystemConfig $systemConfig,
@@ -103,9 +100,16 @@ final class MoneyFormatter implements MoneyFormatterInterface
 
     private function resolveLocale(): string
     {
-        $requestLocale = $this->requestStack?->getCurrentRequest()?->getLocale();
-        if (is_string($requestLocale) && $requestLocale !== '') {
-            return SupportedLocales::toIcuLocale($requestLocale);
+        if ($this->requestStack !== null) {
+            $requestLocale = $this->requestStack->getCurrentRequest()?->getLocale();
+            if (is_string($requestLocale) && $requestLocale !== '') {
+                return SupportedLocales::toIcuLocale($requestLocale);
+            }
+
+            $defaultLocale = \Locale::getDefault();
+            if (is_string($defaultLocale) && $defaultLocale !== '') {
+                return SupportedLocales::toIcuLocale($defaultLocale);
+            }
         }
 
         return $this->locale;

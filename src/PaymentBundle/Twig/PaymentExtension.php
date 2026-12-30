@@ -83,7 +83,7 @@ class PaymentExtension extends AbstractExtension
      */
     public function getOfflinePaymentInstructions(?string $locale = null, ?Invoice $invoice = null): array
     {
-        $activeLocale = SupportedLocales::normalize($locale ?? $this->requestStack?->getCurrentRequest()?->getLocale());
+        $activeLocale = SupportedLocales::normalize($locale ?? $this->requestStack?->getCurrentRequest()?->getLocale() ?? \Locale::getDefault());
 
         $criteria = ['enabled' => true, 'factoryName' => PaymentMethod::FACTORY_OFFLINE];
         if ($invoice !== null) {

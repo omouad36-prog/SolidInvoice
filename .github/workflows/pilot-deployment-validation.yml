@@ -54,6 +54,11 @@ jobs:
             sleep 3
           done
           exit 1
+      - name: Capture container logs on failure
+        if: failure()
+        run: |
+          docker ps -a || true
+          docker logs --tail 200 pilot-app || true
       - name: Dispose isolated containers and volumes
         if: always()
         run: |

@@ -27,6 +27,7 @@ use SolidInvoice\CoreBundle\Repository\ProductRepository;
 use SolidInvoice\CoreBundle\Service\CustomField\CustomFieldFormWriter;
 use SolidInvoice\CoreBundle\Twig\Components\ReordersLines;
 use SolidInvoice\MoneyBundle\Calculator;
+use SolidInvoice\MoneyBundle\Form\Extension\MoneyExtension;
 use SolidInvoice\QuoteBundle\DTO\QuoteFormDTO;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Enum\QuoteClientMode;
@@ -36,6 +37,8 @@ use SolidInvoice\QuoteBundle\Manager\QuoteFormManager;
 use SolidInvoice\QuoteBundle\Model\Graph;
 use SolidInvoice\SaasBundle\Feature\Feature;
 use SolidInvoice\SettingsBundle\SystemConfig;
+use SolidInvoice\TaxBundle\Calculator\Result\TaxSummaryRow;
+use SolidInvoice\TaxBundle\Calculator\TaxCalculatorInterface;
 use SolidInvoice\TaxBundle\Repository\TaxRepository;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
@@ -61,10 +64,17 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 final class CreateQuote extends AbstractController
 {
     use DefaultActionTrait;
-    use LiveCollectionTrait;
+    use LiveCollectionTrait {
+        submitFormOnRender as private baseSubmitFormOnRender;
+    }
     use ReordersLines;
 
     public QuoteFormDTO $dto;
+
+    /**
+     * @var list<TaxSummaryRow>
+     */
+    private array $taxBreakdown = [];
 
     #[LiveProp(writable: false)]
     public bool $isEdit = false;
@@ -93,6 +103,7 @@ final class CreateQuote extends AbstractController
         private readonly QuoteMailer $quoteMailer,
         private readonly ?ProductRepository $productRepository = null,
         private readonly ?SystemConfig $systemConfig = null,
+        private readonly ?TaxCalculatorInterface $taxCalculator = null,
     ) {
         $this->dto = new QuoteFormDTO();
     }
@@ -119,6 +130,17 @@ final class CreateQuote extends AbstractController
     }
 
     /**
+     * Compute initial line and quote totals on mount.
+     *
+     * @throws MathException
+     */
+    #[PostMount(priority: -10)]
+    public function initializeTotals(): void
+    {
+        $this->calculateTotals();
+    }
+
+    /**
      * Auto-select contacts when client changes during re-render.
      * Priority 10 ensures this runs BEFORE submitFormOnRender() (priority 0)
      * so the contacts are included in the form submission.
@@ -130,13 +152,26 @@ final class CreateQuote extends AbstractController
     }
 
     /**
-     * Calculate totals after form submission.
-     * Priority -10 ensures this runs AFTER submitFormOnRender() (priority 0)
-     * so the DTO has been updated with the new form values.
+     * Submit the LiveComponent form and ALWAYS recalculate live totals afterward,
+     * even when form validation fails (HTTP 422, e.g. before a customer is selected).
      *
      * @throws MathException
      */
-    #[PreReRender(priority: -10)]
+    #[PreReRender]
+    public function submitFormOnRender(): void
+    {
+        try {
+            $this->baseSubmitFormOnRender();
+        } finally {
+            $this->calculateTotals();
+        }
+    }
+
+    /**
+     * Calculate line and quote preview totals from the current DTO.
+     *
+     * @throws MathException
+     */
     public function calculateTotals(): void
     {
         /** @var QuoteFormDTO $dto */
@@ -147,12 +182,19 @@ final class CreateQuote extends AbstractController
             $this->dto->total = '0';
             $this->dto->baseTotal = '0';
             $this->dto->tax = '0';
+            $this->taxBreakdown = [];
             return;
         }
 
-        // Create temporary quote from DTO to calculate totals
+        // Create temporary quote from DTO to calculate totals even before a client is selected
         $tempQuote = $this->formManager->createQuoteFromDTO($this->dto, true);
         $this->totalCalculator->calculateTotals($tempQuote);
+
+        if ($this->taxCalculator instanceof TaxCalculatorInterface) {
+            $this->taxBreakdown = $this->taxCalculator->calculate($tempQuote)->summaryRows;
+        } else {
+            $this->taxBreakdown = [];
+        }
 
         // Copy calculated totals back to DTO (convert BigNumber to string)
         $this->dto->total = (string) $tempQuote->getTotal();
@@ -185,7 +227,7 @@ final class CreateQuote extends AbstractController
     #[LiveAction]
     public function clearClient(): void
     {
-        $this->formValues['client'] = null;
+        $this->formValues['client'] = '';
         $this->formValues['users'] = [];
         $this->previousClientId = null;
     }
@@ -240,6 +282,7 @@ final class CreateQuote extends AbstractController
             assert($this->quote instanceof Quote);
 
             $this->formManager->updateQuoteFromDTO($this->quote, $dto);
+            $this->totalCalculator->calculateTotals($this->quote);
 
             if ('send' === $action) {
                 $this->quoteMailer->send($this->quote);
@@ -268,6 +311,7 @@ final class CreateQuote extends AbstractController
         }
 
         $quote = $this->formManager->createQuoteFromDTO($dto);
+        $this->totalCalculator->calculateTotals($quote);
 
         // Apply state transitions
         if (! $quote->getId() instanceof Ulid) {
@@ -312,6 +356,15 @@ final class CreateQuote extends AbstractController
         return $this->taxRepository->taxRatesConfigured();
     }
 
+    /**
+     * @return list<TaxSummaryRow>
+     */
+    #[ExposeInTemplate]
+    public function getTaxBreakdown(): array
+    {
+        return $this->taxBreakdown;
+    }
+
     #[ExposeInTemplate]
     public function hasTermsOrNotes(): bool
     {
@@ -343,6 +396,8 @@ final class CreateQuote extends AbstractController
         // Create temporary quote to leverage Calculator
         try {
             $tempQuote = $this->formManager->createQuoteFromDTO($this->dto, true);
+            $this->totalCalculator->calculateTotals($tempQuote);
+
             return (string) $this->calculator->calculateDiscount($tempQuote);
         } catch (InvalidArgumentException) {
             // Client data incomplete during mode switching
@@ -432,20 +487,22 @@ final class CreateQuote extends AbstractController
             }
         }
 
+        $decimalPrice = $product->getPrice()->toBigDecimal()->dividedBy(100, 2, RoundingMode::HalfUp)->__toString();
         $newLine = [
             'name' => $product->getDisplayLabel(),
             'description' => $product->getDescription() ?? '',
-            'price' => $product->getPrice()->toBigDecimal()->dividedBy(100, 2, RoundingMode::HalfUp)->__toString(),
+            'price' => MoneyExtension::normalizeSubmittedAmount($decimalPrice),
             'qty' => '1',
             'taxes' => $taxes,
         ];
 
         $lines = $this->formValues['lines'] ?? [];
+        $firstPriceNormalized = str_replace(',', '.', MoneyExtension::normalizeSubmittedAmount((string) ($lines[0]['price'] ?? '0')));
         if (
             count($lines) === 1
             && trim((string) ($lines[0]['name'] ?? '')) === ''
             && trim((string) ($lines[0]['description'] ?? '')) === ''
-            && ((float) ($lines[0]['price'] ?? 0)) === 0.0
+            && ((float) $firstPriceNormalized) === 0.0
         ) {
             $lines[0] = $newLine;
         } else {

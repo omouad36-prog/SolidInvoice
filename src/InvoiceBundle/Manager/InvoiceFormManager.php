@@ -57,7 +57,9 @@ final readonly class InvoiceFormManager
         $invoice->setInvoiceDate($dto->invoiceDate ?? CarbonImmutable::now());
         $invoice->setDue($dto->due);
         $invoice->setPaymentTerms($dto->paymentTerms);
-        $invoice->setDiscount($dto->discount);
+        if ($dto->discount instanceof \SolidInvoice\CoreBundle\Entity\Discount) {
+            $invoice->setDiscount($dto->discount);
+        }
         $invoice->setTerms($dto->terms);
         $invoice->setNotes($dto->notes);
         $invoice->setTotal($dto->total);
@@ -65,7 +67,81 @@ final readonly class InvoiceFormManager
         $invoice->setTax($dto->tax);
 
         // Sync lines collection
+        if ($preview) {
+            foreach ($dto->lines as $sourceLine) {
+                foreach ($sourceLine->getTaxes() as $lineTax) {
+                    $tax = $lineTax->getTax();
+                    if ($lineTax->getSnapshottedAt() === null && $tax instanceof Tax) {
+                        $lineTax->snapshotFrom($tax);
+                    }
+                }
+                $sourceLine->updateTotal();
+
+                $previewLine = (new \SolidInvoice\InvoiceBundle\Entity\Line())
+                    ->setName($sourceLine->getName())
+                    ->setDescription($sourceLine->getDescription())
+                    ->setPrice($sourceLine->getPrice())
+                    ->setQty($sourceLine->getQty());
+
+                foreach ($sourceLine->getTaxes() as $lineTax) {
+                    $tax = $lineTax->getTax();
+                    $previewTax = new \SolidInvoice\TaxBundle\Entity\LineTax();
+                    if ($tax instanceof Tax) {
+                        $previewTax->snapshotFrom($tax);
+                    } elseif ($lineTax->getNameSnapshot() !== null && $lineTax->getNameSnapshot() !== '') {
+                        $previewTax
+                            ->setNameSnapshot($lineTax->getNameSnapshot())
+                            ->setRateSnapshot($lineTax->getRateSnapshot())
+                            ->setCategorySnapshot($lineTax->getCategorySnapshot())
+                            ->setTypeSnapshot($lineTax->getTypeSnapshot())
+                            ->setCompound($lineTax->isCompound());
+                    } else {
+                        continue;
+                    }
+
+                    $previewTax->setSequence($lineTax->getSequence());
+                    $previewLine->addTax($previewTax);
+                }
+
+                $previewLine->updateTotal();
+                $invoice->addLine($previewLine);
+            }
+
+            foreach ($dto->invoiceTaxes as $sourceInvoiceTax) {
+                $this->ensureInvoiceTaxSnapshot($sourceInvoiceTax);
+                $tax = $sourceInvoiceTax->getTax();
+                $previewInvoiceTax = new InvoiceTax();
+                if ($tax instanceof Tax) {
+                    $previewInvoiceTax->snapshotFrom($tax);
+                } elseif ($sourceInvoiceTax->getNameSnapshot() !== null && $sourceInvoiceTax->getNameSnapshot() !== '') {
+                    $previewInvoiceTax
+                        ->setNameSnapshot($sourceInvoiceTax->getNameSnapshot())
+                        ->setRateSnapshot($sourceInvoiceTax->getRateSnapshot())
+                        ->setCategorySnapshot($sourceInvoiceTax->getCategorySnapshot())
+                        ->setTypeSnapshot($sourceInvoiceTax->getTypeSnapshot());
+                } else {
+                    continue;
+                }
+
+                $previewInvoiceTax
+                    ->setDirection($sourceInvoiceTax->getDirection())
+                    ->setSequence($sourceInvoiceTax->getSequence())
+                    ->setNote($sourceInvoiceTax->getNote());
+
+                $invoice->addInvoiceTax($previewInvoiceTax);
+            }
+
+            return $invoice;
+        }
+
         foreach ($dto->lines as $line) {
+            foreach ($line->getTaxes() as $lineTax) {
+                $tax = $lineTax->getTax();
+                if ($lineTax->getSnapshottedAt() === null && $tax instanceof Tax) {
+                    $lineTax->snapshotFrom($tax);
+                }
+            }
+            $line->updateTotal();
             $invoice->addLine($line);
         }
 
@@ -73,10 +149,6 @@ final readonly class InvoiceFormManager
         foreach ($dto->invoiceTaxes as $invoiceTax) {
             $this->ensureInvoiceTaxSnapshot($invoiceTax);
             $invoice->addInvoiceTax($invoiceTax);
-        }
-
-        if ($preview) {
-            return $invoice;
         }
 
         // Sync users collection
@@ -120,6 +192,13 @@ final readonly class InvoiceFormManager
         // otherwise the positions they arrived with would decide, and a reorder would not stick.
         $invoice->getLines()->clear();
         foreach ($dto->lines as $line) {
+            foreach ($line->getTaxes() as $lineTax) {
+                $tax = $lineTax->getTax();
+                if ($lineTax->getSnapshottedAt() === null && $tax instanceof Tax) {
+                    $lineTax->snapshotFrom($tax);
+                }
+            }
+            $line->updateTotal();
             $invoice->addLine($line->setPosition(LineInterface::UNPLACED));
         }
 
@@ -145,7 +224,7 @@ final readonly class InvoiceFormManager
 
     private function ensureInvoiceTaxSnapshot(InvoiceTax $invoiceTax): void
     {
-        if ($invoiceTax->getNameSnapshot() !== null && $invoiceTax->getNameSnapshot() !== '') {
+        if ($invoiceTax->getSnapshottedAt() instanceof \DateTimeInterface) {
             return;
         }
 

@@ -62,6 +62,7 @@
     <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension" />
     <bootstrap class="Symfony\Component\Panther\ServerExtension"/>
     <bootstrap class="Zenstruck\Browser\Test\BrowserExtension"/>
+    <bootstrap class="SolidInvoice\Test\PHPUnit\FoundrySkippedTestCleanupExtension"/>
     <bootstrap class="Zenstruck\Foundry\PHPUnit\FoundryExtension">
       <parameter name="enabled-auto-reset" value="true"/>
     </bootstrap>

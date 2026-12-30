@@ -37,8 +37,11 @@ use SolidInvoice\InvoiceBundle\Form\Type\InvoiceType;
 use SolidInvoice\InvoiceBundle\Manager\InvoiceFormManager;
 use SolidInvoice\InvoiceBundle\Model\Graph;
 use SolidInvoice\MoneyBundle\Calculator;
+use SolidInvoice\MoneyBundle\Form\Extension\MoneyExtension;
 use SolidInvoice\SaasBundle\Feature\Feature;
 use SolidInvoice\SettingsBundle\SystemConfig;
+use SolidInvoice\TaxBundle\Calculator\Result\TaxSummaryRow;
+use SolidInvoice\TaxBundle\Calculator\TaxCalculatorInterface;
 use SolidInvoice\TaxBundle\Repository\TaxRepository;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
@@ -65,10 +68,17 @@ use Symfony\UX\TwigComponent\Attribute\PostMount;
 final class CreateInvoice extends AbstractController
 {
     use DefaultActionTrait;
-    use LiveCollectionTrait;
+    use LiveCollectionTrait {
+        submitFormOnRender as private baseSubmitFormOnRender;
+    }
     use ReordersLines;
 
     public InvoiceFormDTO $dto;
+
+    /**
+     * @var list<TaxSummaryRow>
+     */
+    private array $taxBreakdown = [];
 
     #[LiveProp(writable: false)]
     public bool $isEdit = false;
@@ -97,6 +107,7 @@ final class CreateInvoice extends AbstractController
         private readonly FeatureGate $featureGate,
         private readonly SystemConfig $systemConfig,
         private readonly ?ProductRepository $productRepository = null,
+        private readonly ?TaxCalculatorInterface $taxCalculator = null,
     ) {
         $this->dto = new InvoiceFormDTO();
     }
@@ -123,6 +134,17 @@ final class CreateInvoice extends AbstractController
     }
 
     /**
+     * Compute initial line and invoice totals on mount (e.g. when editing or pre-populated).
+     *
+     * @throws MathException
+     */
+    #[PostMount(priority: -10)]
+    public function initializeTotals(): void
+    {
+        $this->calculateTotals();
+    }
+
+    /**
      * Auto-select contacts when client changes during re-render.
      * Priority 10 ensures this runs BEFORE submitFormOnRender() (priority 0)
      * so the contacts are included in the form submission.
@@ -135,13 +157,26 @@ final class CreateInvoice extends AbstractController
     }
 
     /**
-     * Calculate totals after form submission.
-     * Priority -10 ensures this runs AFTER submitFormOnRender() (priority 0)
-     * so the DTO has been updated with the new form values.
+     * Submit the LiveComponent form and ALWAYS recalculate live totals afterward,
+     * even when form validation fails (HTTP 422, e.g. before a customer is selected).
      *
      * @throws MathException
      */
-    #[PreReRender(priority: -10)]
+    #[PreReRender]
+    public function submitFormOnRender(): void
+    {
+        try {
+            $this->baseSubmitFormOnRender();
+        } finally {
+            $this->calculateTotals();
+        }
+    }
+
+    /**
+     * Calculate line and invoice preview totals from the current DTO.
+     *
+     * @throws MathException
+     */
     public function calculateTotals(): void
     {
         /** @var InvoiceFormDTO $dto */
@@ -152,12 +187,19 @@ final class CreateInvoice extends AbstractController
             $this->dto->total = '0';
             $this->dto->baseTotal = '0';
             $this->dto->tax = '0';
+            $this->taxBreakdown = [];
             return;
         }
 
-        // Create temporary invoice from DTO to calculate totals
+        // Create temporary invoice from DTO to calculate totals even before a client is selected
         $tempInvoice = $this->formManager->createInvoiceFromDTO($this->dto, true);
         $this->totalCalculator->calculateTotals($tempInvoice);
+
+        if ($this->taxCalculator instanceof TaxCalculatorInterface) {
+            $this->taxBreakdown = $this->taxCalculator->calculate($tempInvoice)->summaryRows;
+        } else {
+            $this->taxBreakdown = [];
+        }
 
         // Copy calculated totals back to DTO (convert BigNumber to string)
         $this->dto->total = (string) $tempInvoice->getTotal();
@@ -190,7 +232,7 @@ final class CreateInvoice extends AbstractController
     #[LiveAction]
     public function clearClient(): void
     {
-        $this->formValues['client'] = null;
+        $this->formValues['client'] = '';
         $this->formValues['users'] = [];
         $this->previousClientId = null;
     }
@@ -245,6 +287,7 @@ final class CreateInvoice extends AbstractController
             assert($this->invoice instanceof Invoice);
 
             $this->formManager->updateInvoiceFromDTO($this->invoice, $dto);
+            $this->totalCalculator->calculateTotals($this->invoice);
 
             if (('send' === $action || 'publish' === $action) && $this->invoiceStateMachine->can($this->invoice, Graph::TRANSITION_ACCEPT)) {
                 $this->invoiceStateMachine->apply($this->invoice, Graph::TRANSITION_ACCEPT);
@@ -277,6 +320,7 @@ final class CreateInvoice extends AbstractController
         }
 
         $invoice = $this->formManager->createInvoiceFromDTO($dto);
+        $this->totalCalculator->calculateTotals($invoice);
 
         // Apply state transitions
         if (! $invoice->getId() instanceof Ulid) {
@@ -325,6 +369,15 @@ final class CreateInvoice extends AbstractController
         return $this->taxRepository->taxRatesConfigured();
     }
 
+    /**
+     * @return list<TaxSummaryRow>
+     */
+    #[ExposeInTemplate]
+    public function getTaxBreakdown(): array
+    {
+        return $this->taxBreakdown;
+    }
+
     #[ExposeInTemplate]
     public function hasTermsOrNotes(): bool
     {
@@ -356,6 +409,8 @@ final class CreateInvoice extends AbstractController
         // Create temporary invoice to leverage Calculator
         try {
             $tempInvoice = $this->formManager->createInvoiceFromDTO($this->dto, true);
+            $this->totalCalculator->calculateTotals($tempInvoice);
+
             return (string) $this->calculator->calculateDiscount($tempInvoice);
         } catch (InvalidArgumentException) {
             // Client data incomplete during mode switching
@@ -469,20 +524,22 @@ final class CreateInvoice extends AbstractController
             }
         }
 
+        $decimalPrice = $product->getPrice()->toBigDecimal()->dividedBy(100, 2, RoundingMode::HalfUp)->__toString();
         $newLine = [
             'name' => $product->getDisplayLabel(),
             'description' => $product->getDescription() ?? '',
-            'price' => $product->getPrice()->toBigDecimal()->dividedBy(100, 2, RoundingMode::HalfUp)->__toString(),
+            'price' => MoneyExtension::normalizeSubmittedAmount($decimalPrice),
             'qty' => '1',
             'taxes' => $taxes,
         ];
 
         $lines = $this->formValues['lines'] ?? [];
+        $firstPriceNormalized = str_replace(',', '.', MoneyExtension::normalizeSubmittedAmount((string) ($lines[0]['price'] ?? '0')));
         if (
             count($lines) === 1
             && trim((string) ($lines[0]['name'] ?? '')) === ''
             && trim((string) ($lines[0]['description'] ?? '')) === ''
-            && ((float) ($lines[0]['price'] ?? 0)) === 0.0
+            && ((float) $firstPriceNormalized) === 0.0
         ) {
             $lines[0] = $newLine;
         } else {

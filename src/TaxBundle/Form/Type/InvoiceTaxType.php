@@ -18,6 +18,7 @@ use SolidInvoice\TaxBundle\Entity\InvoiceTax;
 use SolidInvoice\TaxBundle\Entity\Tax;
 use SolidInvoice\TaxBundle\Enum\TaxCategory;
 use SolidInvoice\TaxBundle\Enum\TaxDirection;
+use SolidInvoice\TaxBundle\Repository\TaxRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -33,32 +34,43 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class InvoiceTaxType extends AbstractType
 {
+    public function __construct(
+        private readonly ?TaxRepository $taxRepository = null,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        $builder
-            ->add('tax', EntityType::class, [
-                'class' => Tax::class,
-                'placeholder' => 'tax.invoice_tax.tax.placeholder',
-                'required' => true,
-                'choice_label' => static function (Tax $tax): string {
-                    $rate = $tax->getRate() ?? 0;
-                    $category = $tax->getCategory();
-                    $rateLabel = $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%';
-                    $base = sprintf('%s (%s)', $tax->getName() ?? '', $rateLabel);
+        $taxOptions = [
+            'class' => Tax::class,
+            'placeholder' => 'tax.invoice_tax.tax.placeholder',
+            'required' => true,
+            'choice_label' => static function (Tax $tax): string {
+                $rate = $tax->getRate() ?? 0;
+                $category = $tax->getCategory();
+                $rateLabel = $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%';
+                $base = sprintf('%s (%s)', $tax->getName() ?? '', $rateLabel);
 
-                    return match ($category) {
-                        TaxCategory::Exempt => $base . ' [exempt]',
-                        TaxCategory::OutOfScope => $base . ' [out of scope]',
-                        TaxCategory::ZeroRated => $base . ' [zero-rated]',
-                        TaxCategory::ReverseCharge => $base . ' [reverse charge]',
-                        TaxCategory::Standard => $base,
-                    };
-                },
-                'attr' => [
-                    'class' => 'invoice-tax-select',
-                    'data-invoice-tax-target' => 'tax',
-                ],
-            ])
+                return match ($category) {
+                    TaxCategory::Exempt => $base . ' [exempt]',
+                    TaxCategory::OutOfScope => $base . ' [out of scope]',
+                    TaxCategory::ZeroRated => $base . ' [zero-rated]',
+                    TaxCategory::ReverseCharge => $base . ' [reverse charge]',
+                    TaxCategory::Standard => $base,
+                };
+            },
+            'attr' => [
+                'class' => 'invoice-tax-select',
+                'data-invoice-tax-target' => 'tax',
+            ],
+        ];
+
+        if ($this->taxRepository instanceof TaxRepository) {
+            $taxOptions['choices'] = $this->taxRepository->findAll();
+        }
+
+        $builder
+            ->add('tax', EntityType::class, $taxOptions)
             ->add('direction', EnumType::class, [
                 'class' => TaxDirection::class,
                 'required' => true,
@@ -85,21 +97,20 @@ final class InvoiceTaxType extends AbstractType
                 ],
             ]);
 
-        // Populate snapshot fields (name/rate/category) from the selected Tax
-        // entity so newly-bound InvoiceTax rows pass NotBlank validation and
-        // persist with the rate frozen at the time of selection.
+        // Populate/refresh snapshot fields (name/rate/category/type) from the selected Tax
+        // entity whenever the InvoiceTax is not yet frozen (snapshottedAt === null).
         $builder->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event): void {
             $invoiceTax = $event->getData();
             if (! $invoiceTax instanceof InvoiceTax) {
                 return;
             }
 
-            $tax = $invoiceTax->getTax();
-            if (! $tax instanceof Tax) {
+            if ($invoiceTax->getSnapshottedAt() !== null) {
                 return;
             }
 
-            if ($invoiceTax->getNameSnapshot() !== null && $invoiceTax->getNameSnapshot() !== '') {
+            $tax = $invoiceTax->getTax();
+            if (! $tax instanceof Tax) {
                 return;
             }
 
