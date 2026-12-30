@@ -421,6 +421,29 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             $translator->setLocale('en');
         }
 
+        // Automatic reminders must use the same configured offline instructions,
+        // remaining balance and invoice-number reference as manual payment requests.
+        $automaticEmail = new \SolidInvoice\InvoiceBundle\Email\InvoiceReminderEmail($partialInvoice, ReminderType::PreDue, 3);
+        foreach (['en', 'fr'] as $locale) {
+            if (method_exists($translator, 'setLocale')) {
+                $translator->setLocale($locale);
+            }
+            foreach ([$automaticEmail->getHtmlTemplate(), $automaticEmail->getTextTemplate()] as $template) {
+                $rendered = $twig->render($template, $automaticEmail->getContext());
+                self::assertStringContainsString('150', $rendered);
+                self::assertStringContainsString('CAD', $rendered);
+                self::assertStringContainsString('PAM-001', $rendered);
+                self::assertStringContainsString('paiements@pamcreation.test', $rendered);
+                self::assertStringNotContainsString('/view/invoice/', $rendered);
+                self::assertStringNotContainsString('View My Invoice', $rendered);
+                self::assertStringNotContainsString('Consulter ma facture', $rendered);
+                self::assertStringContainsString($locale === 'fr' ? 'Instructions de paiement' : 'Payment Instructions', $rendered);
+            }
+        }
+        if (method_exists($translator, 'setLocale')) {
+            $translator->setLocale('en');
+        }
+
         // Verify InvoicePdfListener attaches invoice_PAM-001.pdf to ManualInvoiceReminderEmail
         $pdfGenerator = $this->createStub(Generator::class);
         $pdfGenerator->method('canPrintPdf')->willReturn(true);
