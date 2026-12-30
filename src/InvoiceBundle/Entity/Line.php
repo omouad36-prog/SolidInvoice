@@ -422,6 +422,11 @@ class Line implements LineInterface, Stringable
     {
         $total = $this->getPrice()->toBigDecimal()->multipliedBy($this->qty->toBigDecimal());
 
+        $owner = $this instanceof RecurringInvoiceLine ? $this->getRecurringInvoice() : $this->getInvoice();
+        if ($owner?->usesCanadianSaleDiscount()) {
+            $total = $total->toScale(0, \Brick\Math\RoundingMode::HalfUp);
+        }
+
         if (! $this->total->isEqualTo($total)) {
             $this->total = $total;
         }

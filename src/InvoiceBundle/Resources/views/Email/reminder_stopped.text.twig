@@ -19,7 +19,7 @@
 {{ 'invoice.client'|trans({}, 'email') }}: {{ invoice.client.name }}
 {% endif %}
 {% if invoice.due %}
-{{ 'invoice.due'|trans({}, 'email') }}: {{ invoice.due|ca_date('iso') }}
+{{ 'invoice.due'|trans({}, 'email') }}: {{ invoice.due|ca_calendar_date('iso') }}
 {% endif %}
 {% if days_overdue %}
 {{ 'invoice.reminder_stopped.days_overdue'|trans({}, 'email') }}: {{ days_overdue }}

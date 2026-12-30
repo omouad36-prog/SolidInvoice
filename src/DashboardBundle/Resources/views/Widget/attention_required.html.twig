@@ -54,7 +54,7 @@
                                         </span>
                                         {% if invoice.due %}
                                             <span class="attention-item-date text-danger">
-                                                {{ invoice.due|date('M j') }}
+                                                {{ invoice.due|date('M j', false) }}
                                             </span>
                                         {% endif %}
                                     </div>
@@ -152,7 +152,7 @@
                                         <span class="attention-item-amount">
                                             {{ money.money(recurring.total, recurring.currency) }}
                                         </span>
-                                        <span class="attention-item-date">{{ recurring.dateStart|date('M j') }}</span>
+                                        <span class="attention-item-date">{{ recurring.dateStart|date('M j', false) }}</span>
                                     </div>
                                 </a>
                             {% endfor %}

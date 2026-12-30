@@ -48,6 +48,7 @@ use SolidInvoice\CoreBundle\Entity\LineInterface;
 use SolidInvoice\CoreBundle\Traits\Entity\Archivable;
 use SolidInvoice\CoreBundle\Traits\Entity\CompanyAware;
 use SolidInvoice\CoreBundle\Traits\Entity\HasFrozenCurrency;
+use SolidInvoice\CoreBundle\Traits\Entity\HasCanadianSaleDiscount;
 use SolidInvoice\CoreBundle\Traits\Entity\LinePositions;
 use SolidInvoice\CoreBundle\Traits\Entity\TimeStampable;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
@@ -134,6 +135,7 @@ class Quote implements HasFrozenCurrencyInterface
     use TimeStampable;
     use CompanyAware;
     use HasFrozenCurrency;
+    use HasCanadianSaleDiscount;
 
     #[ORM\Column(name: 'id', type: UlidType::NAME)]
     #[ORM\Id]

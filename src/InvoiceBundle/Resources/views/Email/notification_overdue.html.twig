@@ -43,7 +43,7 @@
 
     {% if invoice.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.notification_overdue.due_date'|trans({}, 'email'), invoice.due|date('Y-m-d')) }}
+        {{ email.info_row('invoice.notification_overdue.due_date'|trans({}, 'email'), invoice.due|ca_calendar_date('iso')) }}
     {% endif %}
 
     {% if invoice.balance %}

@@ -58,12 +58,12 @@
                                     <div style="font-size: 7pt; letter-spacing: 2px; text-transform: uppercase; color: #6b6b6b; margin-bottom: 4px;">
                                         {{ 'invoice.date'|trans }}
                                     </div>
-                                    <div style="font-size: 11pt; color: #1a1a1a;">{{ invoice.invoiceDate|ca_date('long') }}</div>
+                                    <div style="font-size: 11pt; color: #1a1a1a;">{{ invoice.invoiceDate|ca_calendar_date('long') }}</div>
                                     {% if invoice.due %}
                                         <div style="font-size: 7pt; letter-spacing: 2px; text-transform: uppercase; color: #6b6b6b; margin: 10px 0 4px 0;">
                                             {{ 'invoice.due_date'|trans }}
                                         </div>
-                                        <div style="font-size: 11pt; color: #1a1a1a;">{{ invoice.due|ca_date('long') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</div>
+                                        <div style="font-size: 11pt; color: #1a1a1a;">{{ invoice.due|ca_calendar_date('long') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</div>
                                     {% endif %}
                                     {{ inv.status_pair(invoice.status, {labelColor: '#6b6b6b', ink: '#1a1a1a'}) }}
                                 </td>

@@ -80,6 +80,7 @@ class DiscountType extends AbstractType
                 'attr' => [
                     'class' => 'discount-value',
                 ],
+                'property_path' => $options['currency']->getCode() === 'CAD' ? 'cadFormValue' : 'value',
             ]
         );
 

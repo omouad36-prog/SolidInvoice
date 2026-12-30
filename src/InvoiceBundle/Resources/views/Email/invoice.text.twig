@@ -4,12 +4,12 @@
 {% set offlineMethods = offline_payment_instructions(null, invoice) %}
 {{ 'invoice.title'|trans({'%id%': invoice.invoiceId}, 'email') }} — {{ company_name() }}
 
-{{ 'invoice.info'|trans({'%company%': company_name(), '%created%': invoice.invoiceDate|ca_date('medium')}, 'email') }}
+{{ 'invoice.info'|trans({'%company%': company_name(), '%created%': invoice.invoiceDate|ca_calendar_date('medium')}, 'email') }}
 {% if setting('invoice/email_message') is not empty %}
 {{ setting('invoice/email_message') }}
 {% endif %}
 {{ 'invoice.number'|trans({}, 'email') }}: {{ invoice.invoiceId }}
-{% if invoice.due %}{{ 'invoice.due'|trans({}, 'email') }}: {{ invoice.due|ca_date('medium') }}
+{% if invoice.due %}{{ 'invoice.due'|trans({}, 'email') }}: {{ invoice.due|ca_calendar_date('medium') }}
 {% endif %}
 {% for line in invoice.lines %}
 - {{ line.name }}: {{ line.qty }} × {{ line.price|formatCurrency(invoice.currency) }} — {{ line.total|formatCurrency(invoice.currency) }}

@@ -227,8 +227,8 @@ final class CanadianSaasV1Test extends WebTestCase
             ->setCurrencyCode('CAD')
             ->setInvoiceId('INV-QC-001')
             ->setUuid(Uuid::v4())
-            ->setInvoiceDate(new DateTimeImmutable('2026-12-28T15:00:00Z'))
-            ->setDue(new DateTimeImmutable('2027-01-27T15:00:00Z'))
+            ->setInvoiceDate(new DateTimeImmutable('2026-12-30T00:00:00Z'))
+            ->setDue(new DateTimeImmutable('2027-01-29T00:00:00Z'))
             ->setStatus(InvoiceStatus::Pending)
             ->addUser($contact);
 
@@ -278,6 +278,11 @@ final class CanadianSaasV1Test extends WebTestCase
         $this->em->flush();
         self::assertSame('6498', (string) $invoice->getBalance());
 
+        // These are persisted SQL DATE values, not instants converted to the business timezone.
+        $this->em->refresh($invoice);
+        self::assertSame('2026-12-30', $invoice->getInvoiceDate()->format('Y-m-d'));
+        self::assertSame('2027-01-29', $invoice->getDue()?->format('Y-m-d'));
+
         // 8. Render French and English Invoice PDF HTML & generate real mPDF binaries
         $twig = self::getContainer()->get(Environment::class);
         $pdfGenerator = self::getContainer()->get(Generator::class);
@@ -292,6 +297,8 @@ final class CanadianSaasV1Test extends WebTestCase
 
         $htmlFr = $twig->render('@SolidInvoiceInvoice/Templates/classic/pdf.html.twig', ['invoice' => $invoice]);
         self::assertStringContainsString('Facture', $htmlFr);
+        self::assertStringContainsString('30 décembre 2026', $htmlFr);
+        self::assertStringContainsString('29 janvier 2027', $htmlFr);
         self::assertStringContainsString('123456789RT0001', $htmlFr);
         self::assertStringContainsString('1234567890TQ0001', $htmlFr);
         self::assertStringContainsString('paiements@atelierqc.ca', $htmlFr);
@@ -306,6 +313,8 @@ final class CanadianSaasV1Test extends WebTestCase
         $emailHtmlFr = $twig->render('@SolidInvoiceInvoice/Templates/classic/email.html.twig', ['invoice' => $invoice]);
         self::assertStringContainsString('paiements@atelierqc.ca', $emailHtmlFr);
         self::assertStringContainsString('Envoyez votre Virement Interac', $emailHtmlFr);
+        self::assertMatchesRegularExpression('/30\s+déc(?:embre|\.)?\s+2026/u', $emailHtmlFr);
+        self::assertMatchesRegularExpression('/29\s+janv(?:ier|\.)?\s+2027/u', $emailHtmlFr);
         $requestStack->pop();
 
         // English PDF + Email
@@ -316,6 +325,8 @@ final class CanadianSaasV1Test extends WebTestCase
 
         $htmlEn = $twig->render('@SolidInvoiceInvoice/Templates/classic/pdf.html.twig', ['invoice' => $invoice]);
         self::assertStringContainsString('Invoice', $htmlEn);
+        self::assertStringContainsString('December 30, 2026', $htmlEn);
+        self::assertStringContainsString('January 29, 2027', $htmlEn);
         self::assertStringContainsString('paiements@atelierqc.ca', $htmlEn);
         self::assertStringContainsString('Send your Interac e-Transfer', $htmlEn);
         self::assertStringContainsString('Outstanding Balance', $htmlEn);
@@ -327,6 +338,8 @@ final class CanadianSaasV1Test extends WebTestCase
 
         $emailHtmlEn = $twig->render('@SolidInvoiceInvoice/Templates/classic/email.html.twig', ['invoice' => $invoice]);
         self::assertStringContainsString('Send your Interac e-Transfer', $emailHtmlEn);
+        self::assertMatchesRegularExpression('/Dec(?:ember|\.)?\s+30,?\s+2026/u', $emailHtmlEn);
+        self::assertMatchesRegularExpression('/Jan(?:uary|\.)?\s+29,?\s+2027/u', $emailHtmlEn);
         $requestStack->pop();
 
         // 9. Verify Historical Non-CAD Invoice Currency Is Preserved Untouched

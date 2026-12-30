@@ -41,7 +41,7 @@ final readonly class Edit
     #[Template('@SolidInvoiceClient/Default/edit.html.twig')]
     public function __invoke(Request $request, Client $client): array | Response
     {
-        $form = $this->formFactory->create(ClientType::class, $client);
+        $form = $this->formFactory->create(ClientType::class, $client, ['existing_client' => true]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {

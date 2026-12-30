@@ -25,7 +25,7 @@
                 </div>
                 <div class="col-md-6">
                     <div><span class="text-muted small">{{ 'quote.pdf.date'|trans }}:</span> <strong>{{ quote.created|ca_date('medium') }}</strong></div>
-                    {% if quote.due %}<div><span class="text-muted small">{{ 'quote.pdf.valid_until'|trans }}:</span> <strong>{{ quote.due|ca_date('medium') }}</strong></div>{% endif %}
+                    {% if quote.due %}<div><span class="text-muted small">{{ 'quote.pdf.valid_until'|trans }}:</span> <strong>{{ quote.due|ca_calendar_date('medium') }}</strong></div>{% endif %}
                 </div>
             </div>
 

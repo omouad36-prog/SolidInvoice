@@ -27,6 +27,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Constraints\Image;
 use Throwable;
 
@@ -109,12 +110,14 @@ final class ProductType extends AbstractType
             ])
             ->add('defaultTax', EntityType::class, [
                 'class' => Tax::class,
+                'choice_label' => $this->taxChoiceLabel(...),
                 'label' => 'product.form.default_tax',
                 'placeholder' => 'product.form.tax_placeholder',
                 'required' => false,
             ])
             ->add('secondaryTax', EntityType::class, [
                 'class' => Tax::class,
+                'choice_label' => $this->taxChoiceLabel(...),
                 'label' => 'product.form.secondary_tax',
                 'help' => 'product.form.secondary_tax_help',
                 'placeholder' => 'product.form.tax_placeholder',
@@ -130,6 +133,17 @@ final class ProductType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Product::class,
+        ]);
+    }
+
+    private function taxChoiceLabel(Tax $tax): TranslatableMessage
+    {
+        $rate = $tax->getRate() ?? 0;
+
+        return new TranslatableMessage('tax.choice.product', [
+            '%rate%' => $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%',
+            '%name%' => $tax->getName() ?? '',
+            '%type%' => new TranslatableMessage((string) $tax->getType()),
         ]);
     }
 

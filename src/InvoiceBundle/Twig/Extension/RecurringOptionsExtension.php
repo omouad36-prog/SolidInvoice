@@ -13,18 +13,22 @@ declare(strict_types=1);
 
 namespace SolidInvoice\InvoiceBundle\Twig\Extension;
 
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Override;
 use SolidInvoice\CronBundle\Enum\ScheduleEndType;
 use SolidInvoice\CronBundle\Enum\ScheduleRecurringType;
 use SolidInvoice\InvoiceBundle\Entity\RecurringOptions;
 use SolidInvoice\InvoiceBundle\Recurring\RecurringSchedule;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
 final class RecurringOptionsExtension extends AbstractExtension
 {
     public function __construct(
-        private readonly RecurringSchedule $schedule
+        private readonly RecurringSchedule $schedule,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -54,22 +58,26 @@ final class RecurringOptionsExtension extends AbstractExtension
             default => 'd F Y',
         };
 
-        /*if (! isset($this->endType) || ! $this->recurringInvoice->getDateStart() instanceof DateTimeInterface) {
-            return $frequency;
-        }*/
-
-        if (! $recurringOptions->hasEndType()) {
+        if (! $recurringOptions->hasEndType() || ! $includeStartEndDates) {
             return $frequency;
         }
 
-        if (! $includeStartEndDates) {
-            return $frequency;
-        }
+        $start = $this->formatCalendarDate($recurringOptions->getRecurringInvoice()->getDateStart(), $format);
+        $end = $this->formatCalendarDate($this->schedule->getEndDate($recurringOptions), $format);
+        $count = $recurringOptions->getEndOccurrence() ?? 0;
 
         return $frequency . match ($recurringOptions->getEndType()) {
-            ScheduleEndType::ON => sprintf(' from %s to %s', $recurringOptions->getRecurringInvoice()->getDateStart()?->format($format), $this->schedule->getEndDate($recurringOptions)?->format($format)),
-            ScheduleEndType::AFTER => sprintf(' from %s to %s (%d occurrences)', $recurringOptions->getRecurringInvoice()->getDateStart()?->format($format), $this->schedule->getEndDate($recurringOptions)?->format($format), $recurringOptions->getEndOccurrence()),
-            ScheduleEndType::NEVER => sprintf(' from %s', $recurringOptions->getRecurringInvoice()->getDateStart()?->format($format)),
+            ScheduleEndType::ON => $this->translator->trans('invoice.recurring.frequency.range', ['%start%' => $start, '%end%' => $end]),
+            ScheduleEndType::AFTER => $this->translator->trans(
+                $count === 1 ? 'invoice.recurring.frequency.range_one' : 'invoice.recurring.frequency.range_count',
+                ['%start%' => $start, '%end%' => $end, '%count%' => $count],
+            ),
+            ScheduleEndType::NEVER => $this->translator->trans('invoice.recurring.frequency.from', ['%start%' => $start]),
         };
+    }
+
+    private function formatCalendarDate(?DateTimeInterface $date, string $format): string
+    {
+        return $date === null ? '' : CarbonImmutable::instance($date)->locale($this->translator->getLocale())->translatedFormat($format);
     }
 }

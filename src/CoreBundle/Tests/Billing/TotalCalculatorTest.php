@@ -116,6 +116,29 @@ final class TotalCalculatorTest extends KernelTestCase
         }
     }
 
+    public function testCanadianPilotHistoricalIssuedInvoiceDoesNotRepriceOnRecalculation(): void
+    {
+        $invoice = new Invoice();
+        $invoice->setClient(ClientFactory::createOne(['currencyCode' => 'CAD']));
+        $invoice->setCurrencyCode('CAD');
+        $invoice->setCanadianSaleDiscountPolicy(false);
+        $invoice->setStatus(InvoiceStatus::Pending);
+        $invoice->setBaseTotal(10000);
+        $invoice->setTax(1498);
+        $invoice->setTotal(10923);
+        $invoice->setBalance(10923);
+        $invoice->setDiscount((new Discount())->setType(Discount::TYPE_PERCENTAGE)->setValue(5));
+        $invoice->addLine((new Line())->setName('Historic record')->setPrice(10000)->setQty(1));
+
+        $updater = new TotalCalculator($this->em->getRepository(Payment::class), new Calculator(), new TaxCalculator(new LineTaxCalculator(), new InvoiceTaxCalculator()));
+        $updater->calculateTotals($invoice);
+
+        self::assertTrue($invoice->getBaseTotal()->isEqualTo(BigDecimal::of(10000)));
+        self::assertTrue($invoice->getTax()->isEqualTo(BigDecimal::of(1498)));
+        self::assertTrue($invoice->getTotal()->isEqualTo(BigDecimal::of(10923)));
+        self::assertTrue($invoice->getBalance()->isEqualTo(BigDecimal::of(10923)));
+    }
+
     public function testUpdateWithSingleItemAndMultipleQtys(): void
     {
         $updater = new TotalCalculator($this->em->getRepository(Payment::class), new Calculator(), new TaxCalculator(new LineTaxCalculator(), new InvoiceTaxCalculator()));

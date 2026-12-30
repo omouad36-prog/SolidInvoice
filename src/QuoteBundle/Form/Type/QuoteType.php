@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\QuoteBundle\Form\Type;
 
 use Doctrine\ORM\EntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use JsonException;
 use Money\Currency;
 use Override;
@@ -21,7 +22,7 @@ use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Entity\Contact;
-use SolidInvoice\ClientBundle\Form\ClientAutocompleteType;
+use SolidInvoice\CoreBundle\Company\CompanySelectorInterface;
 use SolidInvoice\CoreBundle\Enum\CustomFieldTarget;
 use SolidInvoice\CoreBundle\Form\Type\CustomFieldValueCollectionType;
 use SolidInvoice\CoreBundle\Form\Type\DiscountType;
@@ -58,6 +59,7 @@ class QuoteType extends AbstractType
         private readonly SystemConfig $systemConfig,
         private readonly BillingIdGenerator $billingIdGenerator,
         private readonly FeatureGate $featureGate,
+        private readonly CompanySelectorInterface $companySelector,
     ) {
     }
 
@@ -85,16 +87,27 @@ class QuoteType extends AbstractType
             ]
         );
 
-        // Existing client selection (mode='existing')
-        $builder->addDependent('client', 'clientMode', function (DependentField $field, ?QuoteClientMode $mode): void {
+        // Bind selectable clients directly to the active company. Local autocomplete
+        // (as in the recurring invoice editor) avoids a remote-choice/render race.
+        $companyId = $this->companySelector->getCompany();
+        $builder->addDependent('client', 'clientMode', function (DependentField $field, ?QuoteClientMode $mode) use ($companyId): void {
             if ($mode === QuoteClientMode::Existing) {
                 $field->add(
-                    ClientAutocompleteType::class,
+                    EntityType::class,
                     [
+                        'class' => Client::class,
+                        'choice_label' => 'name',
                         'attr' => [
                             'class' => 'client-select',
                         ],
                         'placeholder' => 'quote.client.choose',
+                        'query_builder' => static function (EntityRepository $repo) use ($companyId): QueryBuilder {
+                            $qb = $repo->createQueryBuilder('c')->orderBy('c.name', 'ASC');
+
+                            return $companyId instanceof Ulid
+                                ? $qb->andWhere('c.company = :company')->setParameter('company', $companyId, UlidType::NAME)
+                                : $qb->andWhere('1 = 0');
+                        },
                     ]
                 );
             }
@@ -202,8 +215,12 @@ class QuoteType extends AbstractType
         $builder->add('baseTotal', HiddenMoneyType::class, ['currency' => $options['currency']]);
         $builder->add('tax', HiddenMoneyType::class, ['currency' => $options['currency']]);
 
-        $builder->addDependent('users', 'client', function (DependentField $field, ?Client $client): void {
-            if (! $client instanceof Client || ! $client->getId() instanceof Ulid) {
+        $builder->addDependent('users', 'client', function (DependentField $field, ?Client $client) use ($companyId): void {
+            if (! $companyId instanceof Ulid
+                || ! $client instanceof Client
+                || ! $client->getId() instanceof Ulid
+                || $client->getCompanyId() !== $companyId->toBase58()
+            ) {
                 return;
             }
 
@@ -216,7 +233,9 @@ class QuoteType extends AbstractType
                     'multiple' => true,
                     'query_builder' => fn (EntityRepository $repo) => $repo->createQueryBuilder('c')
                         ->where('c.client = :client')
-                        ->setParameter('client', $clientId, UlidType::NAME),
+                        ->setParameter('client', $clientId, UlidType::NAME)
+                        ->andWhere('c.company = :company')
+                        ->setParameter('company', $companyId, UlidType::NAME),
                 ]
             );
         });

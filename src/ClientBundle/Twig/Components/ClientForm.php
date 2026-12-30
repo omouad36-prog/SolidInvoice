@@ -57,7 +57,7 @@ class ClientForm extends AbstractController
             $this->client ?? new Client()
                 ->addContact(new Contact())
                 ->addAddress(new Address()),
-            ['validation_groups' => ['Default', 'form']]
+            ['validation_groups' => ['Default', 'form'], 'existing_client' => $this->client !== null]
         );
     }
 

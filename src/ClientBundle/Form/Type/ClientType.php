@@ -65,7 +65,31 @@ class ClientType extends AbstractType
             'attr' => ['rows' => 3],
         ]);
 
-        if ($this->featureGate->isEnabled(Feature::MultiCurrency->value)) {
+        $defaultCurrency = $this->resolveDefaultCurrencyCode();
+        $existingClient = $options['existing_client'];
+        $client = $options['data'] ?? null;
+        $legacyCurrency = $existingClient && $client instanceof Client
+            && $client->getCurrencyCode() !== null && $client->getCurrencyCode() !== 'CAD';
+
+        if ($defaultCurrency === 'CAD') {
+            // Canadian V1 permits CAD on new client workflows. Never overwrite
+            // historical non-CAD currencies when editing an existing client.
+            $currencyOptions = [
+                'label' => 'client.form.currency_code.label',
+                'cad_only' => ! $legacyCurrency,
+                'disabled' => $legacyCurrency,
+                'required' => ! $existingClient,
+                'placeholder' => $existingClient ? 'client.form.currency.empty_value' : false,
+            ];
+            if (! $existingClient) {
+                $currencyOptions['data'] = 'CAD';
+                $currencyOptions['empty_data'] = 'CAD';
+            }
+            if ($legacyCurrency) {
+                $currencyOptions['help'] = 'client.form.currency.legacy_help';
+            }
+            $builder->add('currencyCode', CurrencyType::class, $currencyOptions);
+        } elseif ($this->featureGate->isEnabled(Feature::MultiCurrency->value)) {
             $builder->add(
                 'currencyCode',
                 CurrencyType::class,
@@ -76,30 +100,29 @@ class ClientType extends AbstractType
                 ]
             );
         } else {
-            $defaultCurrency = $this->resolveDefaultCurrencyCode();
+            $currencyOptions = [
+                'label' => 'client.form.currency_code.label',
+                'placeholder' => 'client.form.currency.empty_value',
+                'required' => false,
+                'disabled' => true,
+                'feature_gated' => Feature::MultiCurrency->value,
+            ];
 
-            $builder->add(
-                'currencyCode',
-                CurrencyType::class,
-                [
-                    'label' => 'client.form.currency_code.label',
-                    'placeholder' => 'client.form.currency.empty_value',
-                    'required' => false,
-                    'disabled' => true,
-                    'data' => $defaultCurrency,
-                    'feature_gated' => Feature::MultiCurrency->value,
-                ]
-            );
+            // A disabled feature applies the company currency to new clients only.
+            // Existing records retain their original currency even when the plan changes.
+            if (! $existingClient && $defaultCurrency !== null) {
+                $currencyOptions['data'] = $defaultCurrency;
+            }
+            $builder->add('currencyCode', CurrencyType::class, $currencyOptions);
 
-            $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use ($defaultCurrency): void {
-                $client = $event->getData();
-
-                // Only override when a concrete default currency is available — passing null
-                // would clear the existing currency on the entity when editing.
-                if ($client instanceof Client && null !== $defaultCurrency) {
-                    $client->setCurrencyCode($defaultCurrency);
-                }
-            });
+            if (! $existingClient) {
+                $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event) use ($defaultCurrency): void {
+                    $client = $event->getData();
+                    if ($client instanceof Client && $defaultCurrency !== null) {
+                        $client->setCurrencyCode($defaultCurrency);
+                    }
+                });
+            }
         }
 
         $builder->add('paymentTerms', EnumType::class, [
@@ -166,7 +189,9 @@ class ClientType extends AbstractType
         $resolver->setDefaults([
             'data_class' => Client::class,
             'validation_groups' => ['Default', 'form'],
+            'existing_client' => false,
         ]);
+        $resolver->setAllowedTypes('existing_client', 'bool');
     }
 
     #[Override]

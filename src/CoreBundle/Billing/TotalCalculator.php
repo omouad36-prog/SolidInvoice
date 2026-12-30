@@ -45,7 +45,11 @@ class TotalCalculator
      */
     public function calculateTotals(BaseInvoice | Quote $entity): void
     {
-        $this->updateTotal($entity);
+        // Do not silently reprice existing issued documents when status, payment or
+        // unrelated metadata changes. Existing legacy tax snapshots stay in force.
+        if ($entity->hasCanadianSaleDiscountPolicy() || in_array($entity->getStatusValue(), [null, 'new', 'draft'], true)) {
+            $this->updateTotal($entity);
+        }
 
         if ($entity instanceof Invoice) {
             $totalPaid = $this->paymentRepository->getTotalPaidForInvoice($entity);
@@ -70,7 +74,7 @@ class TotalCalculator
 
         $entity->setBaseTotal($subTotal);
 
-        if ($entity->getDiscount()->getValue()) {
+        if ($result->saleDiscount === null && $entity->getDiscount()->getValue()) {
             $total = $this->applyDiscount($entity, $total);
         }
 

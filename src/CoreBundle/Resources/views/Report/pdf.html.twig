@@ -107,7 +107,7 @@
             <tbody>
                 {% for expense in report.expenses %}
                     <tr>
-                        <td>{{ expense.expenseDate|ca_date('medium') }}</td>
+                        <td>{{ expense.expenseDate|ca_calendar_date('medium') }}</td>
                         <td>{{ expense.description }}</td>
                         <td>{{ expense.vendor|default('—') }}</td>
                         <td>{{ expense.categoryLabelKey|trans }}</td>

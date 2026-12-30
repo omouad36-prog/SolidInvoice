@@ -70,7 +70,7 @@
     {{ email.info_row('quote.created'|trans({}, 'email'), quote.created|ca_date('medium')) }}
     {% if quote.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('quote.expires'|trans({}, 'email'), quote.due|ca_date('medium')) }}
+        {{ email.info_row('quote.expires'|trans({}, 'email'), quote.due|ca_calendar_date('medium')) }}
     {% endif %}
 
     {{ email.divider('md') }}

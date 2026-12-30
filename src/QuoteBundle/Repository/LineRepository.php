@@ -60,7 +60,6 @@ class LineRepository extends EntityRepository
             ->getQuery();
 
         foreach ($query->toIterable() as $quote) {
-            $quote->setTax(0);
             $this->calculator->calculateTotals($quote);
 
             $em->persist($quote);

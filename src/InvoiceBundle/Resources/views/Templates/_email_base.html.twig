@@ -41,7 +41,7 @@
                     "price": {{ invoice.total|formatCurrency(invoice.currency)|json_encode(jsonFlags)|raw }}
                 },
                 {% if invoice.due %}
-                "paymentDue": {{ invoice.due|date('c', 'UTC')|json_encode(jsonFlags)|raw }},
+                "paymentDue": {{ invoice.due|date('c', false)|json_encode(jsonFlags)|raw }},
                 {% endif %}
                 "paymentStatus": {{ (isPaid ? 'PaymentComplete' : 'PaymentDue')|json_encode(jsonFlags)|raw }},
                 "provider": {
@@ -77,7 +77,7 @@
             <row>
                 <columns>
                     <p style="color: #1e293b; font-size: 16px; line-height: 1.5; font-family: {{ headingFont }}; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
-                        {{ 'invoice.info'|trans({'%company%': company_name(), '%created%': invoice.invoiceDate|ca_date('medium')}, 'email') }}
+                        {{ 'invoice.info'|trans({'%company%': company_name(), '%created%': invoice.invoiceDate|ca_calendar_date('medium')}, 'email') }}
                     </p>
                     {% set customEmailMessage = setting('invoice/email_message') %}
                     {% if customEmailMessage is not empty %}
@@ -94,10 +94,10 @@
 
     {{ email.info_row('invoice.number'|trans({}, 'email'), invoice.invoiceId) }}
     {{ email.spacer('xs') }}
-    {{ email.info_row('invoice.created'|trans({}, 'email'), invoice.created|ca_date('medium')) }}
+    {{ email.info_row('invoice.date'|trans({}, 'messages'), invoice.invoiceDate|ca_calendar_date('medium')) }}
     {% if invoice.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans({}, 'messages') : '')) }}
+        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_calendar_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans({}, 'messages') : '')) }}
     {% endif %}
 
     {{ email.divider('md') }}

@@ -41,6 +41,33 @@ class Discount
     #[Serialize\Groups(['invoice_api', 'quote_api', 'client_api'])]
     private ?string $type = self::TYPE_PERCENTAGE;
 
+    // Historical UI stored percentage values in hundredths of a percent.
+    // New API/domain values are ordinary percentages; CAD forms mark their unit explicitly.
+    #[ORM\Column(name: 'percentage_basis_points', type: Types::BOOLEAN, options: ['default' => true])]
+    private bool $percentageBasisPoints = false;
+
+    public function isPercentageInBasisPoints(): bool
+    {
+        return $this->percentageBasisPoints;
+    }
+
+    public function getCadFormValue(): float | BigNumber
+    {
+        if ($this->getType() === self::TYPE_PERCENTAGE && ! $this->percentageBasisPoints) {
+            return BigDecimal::of((string) ($this->valuePercentage ?? 0.0))->multipliedBy(100);
+        }
+
+        return $this->getValue();
+    }
+
+    public function setCadFormValue(BigNumber | float | int | string $value): self
+    {
+        $this->setValue($value);
+        $this->percentageBasisPoints = $this->getType() === self::TYPE_PERCENTAGE;
+
+        return $this;
+    }
+
     public function __construct()
     {
         $this->valueMoney = BigInteger::zero();
@@ -81,6 +108,7 @@ class Discount
     public function setValuePercentage(float $valuePercentage): self
     {
         $this->valuePercentage = $valuePercentage;
+        $this->percentageBasisPoints = false;
 
         return $this;
     }

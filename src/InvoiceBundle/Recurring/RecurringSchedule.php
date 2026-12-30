@@ -25,6 +25,7 @@ use NumberFormatter;
 use Psr\Clock\ClockInterface;
 use SolidInvoice\CronBundle\Enum\ScheduleRecurringType;
 use SolidInvoice\InvoiceBundle\Entity\RecurringOptions;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_slice;
 use function array_sum;
 
@@ -34,7 +35,7 @@ use function array_sum;
 readonly class RecurringSchedule
 {
     public function __construct(
-        private string $locale,
+        private TranslatorInterface $translator,
         private ClockInterface $clock
     ) {
     }
@@ -148,13 +149,24 @@ readonly class RecurringSchedule
             return '';
         }
 
-        $formatter = new NumberFormatter($this->locale, NumberFormatter::ORDINAL);
+        $formatter = new NumberFormatter($this->translator->getLocale(), NumberFormatter::ORDINAL);
+        $join = $this->translator->trans('invoice.recurring.frequency.join');
 
-        return ($options->getType()->isDaily() || [] !== $options->getDays()) ? 'Every ' . match ($options->getType()) {
-            ScheduleRecurringType::DAILY => 'day',
-            ScheduleRecurringType::WEEKLY => Arr::join(array_map(static fn (WeekDay $day) => $day->name, array_map(WeekDay::from(...), $options->getDays())), ', ', ' and '),
-            ScheduleRecurringType::MONTHLY => sprintf('%s of the month', Arr::join(array_map(static fn ($day) => $formatter->format((int) $day), $options->getDays()), ', ', ' and ')),
-            ScheduleRecurringType::YEARLY => Arr::join(array_map(static fn ($month) => CarbonImmutable::create(null, $month)?->format('F'), $options->getDays()), ', ', ' and '),
-        } : '';
+        if (! $options->getType()->isDaily() && $options->getDays() === []) {
+            return '';
+        }
+
+        return match ($options->getType()) {
+            ScheduleRecurringType::DAILY => $this->translator->trans('invoice.recurring.frequency.daily'),
+            ScheduleRecurringType::WEEKLY => $this->translator->trans('invoice.recurring.frequency.weekly', [
+                '%days%' => Arr::join(array_map(fn (WeekDay $day): string => $this->translator->trans('invoice.recurring.days.' . strtolower($day->name)), array_map(WeekDay::from(...), $options->getDays())), ', ', $join),
+            ]),
+            ScheduleRecurringType::MONTHLY => $this->translator->trans('invoice.recurring.frequency.monthly', [
+                '%days%' => Arr::join(array_map(static fn ($day): string => (string) $formatter->format((int) $day), $options->getDays()), ', ', $join),
+            ]),
+            ScheduleRecurringType::YEARLY => $this->translator->trans('invoice.recurring.frequency.yearly', [
+                '%months%' => Arr::join(array_map(fn ($month): string => CarbonImmutable::create(null, $month)?->locale($this->translator->getLocale())->translatedFormat('F') ?? '', $options->getDays()), ', ', $join),
+            ]),
+        };
     }
 }

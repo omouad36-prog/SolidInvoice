@@ -53,9 +53,9 @@ final class LineTaxCalculator
     /**
      * @throws MathException
      */
-    public function calculateLine(LineInterface $line, Rounder $rounder): LineBreakdown
+    public function calculateLine(LineInterface $line, Rounder $rounder, ?BigDecimal $grossOverride = null): LineBreakdown
     {
-        $gross = BigNumber::of($line->getTotal())->toBigDecimal();
+        $gross = $grossOverride ?? BigNumber::of($line->getTotal())->toBigDecimal();
         $subtotal = $gross;
         $lineTotal = $gross;
         $totalTax = BigDecimal::zero();
@@ -104,6 +104,56 @@ final class LineTaxCalculator
             }
 
             $totalTax = $totalTax->plus($amount);
+            $taxRows[] = $this->summary($lineTax, $amount);
+        }
+
+        return new LineBreakdown($subtotal, $lineTotal, $totalTax, $taxRows);
+    }
+
+    /**
+     * Recompute taxes on the line's discounted tax-exclusive selling price.
+     * Inclusive taxes remain part of the line gross; fixed fees are not prorated.
+     */
+    public function calculateDiscountedLine(
+        LineInterface $line,
+        LineBreakdown $original,
+        BigDecimal $discount,
+        Rounder $rounder,
+    ): LineBreakdown {
+        if ($discount->isZero()) {
+            return $original;
+        }
+
+        $subtotal = $original->lineSubtotal->minus($discount);
+        $lineTotal = $subtotal;
+        $totalTax = BigDecimal::zero();
+        $accumulatedNonCompound = BigDecimal::zero();
+        $taxRows = [];
+
+        foreach ($this->orderedTaxes($line) as $lineTax) {
+            $category = $lineTax->getCategorySnapshot();
+            if ($category === TaxCategory::Exempt) {
+                continue;
+            }
+            if ($category !== TaxCategory::Standard) {
+                $taxRows[] = $this->summary($lineTax, BigDecimal::zero());
+                continue;
+            }
+
+            $type = $lineTax->getTypeSnapshot();
+            $rate = BigDecimal::of($lineTax->getRateSnapshot());
+            $base = $lineTax->isCompound() ? $subtotal->plus($accumulatedNonCompound) : $subtotal;
+            $amount = match ($type) {
+                TaxType::Inclusive => $this->applyExclusive($subtotal, $rate, $rounder),
+                TaxType::Exclusive => $this->applyExclusive($base, $rate, $rounder),
+                TaxType::FlatRate => $this->applyFlatRate($rate, $rounder),
+            };
+
+            if ($type !== TaxType::Inclusive && ! $lineTax->isCompound()) {
+                $accumulatedNonCompound = $accumulatedNonCompound->plus($amount);
+            }
+            $totalTax = $totalTax->plus($amount);
+            $lineTotal = $lineTotal->plus($amount);
             $taxRows[] = $this->summary($lineTax, $amount);
         }
 

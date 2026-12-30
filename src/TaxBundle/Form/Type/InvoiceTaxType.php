@@ -28,6 +28,7 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * @extends AbstractType<InvoiceTax>
@@ -45,19 +46,24 @@ final class InvoiceTaxType extends AbstractType
             'class' => Tax::class,
             'placeholder' => 'tax.invoice_tax.tax.placeholder',
             'required' => true,
-            'choice_label' => static function (Tax $tax): string {
+            'choice_label' => static function (Tax $tax): string | TranslatableMessage {
                 $rate = $tax->getRate() ?? 0;
                 $category = $tax->getCategory();
                 $rateLabel = $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%';
                 $base = sprintf('%s (%s)', $tax->getName() ?? '', $rateLabel);
 
-                return match ($category) {
-                    TaxCategory::Exempt => $base . ' [exempt]',
-                    TaxCategory::OutOfScope => $base . ' [out of scope]',
-                    TaxCategory::ZeroRated => $base . ' [zero-rated]',
-                    TaxCategory::ReverseCharge => $base . ' [reverse charge]',
-                    TaxCategory::Standard => $base,
+                $categoryKey = match ($category) {
+                    TaxCategory::Exempt => 'tax.choice.exempt',
+                    TaxCategory::OutOfScope => 'tax.choice.out_of_scope',
+                    TaxCategory::ZeroRated => 'tax.choice.zero_rated',
+                    TaxCategory::ReverseCharge => 'tax.choice.reverse_charge',
+                    TaxCategory::Standard => null,
                 };
+
+                return $categoryKey === null ? $base : new TranslatableMessage('tax.choice.category_label', [
+                    '%label%' => $base,
+                    '%category%' => new TranslatableMessage($categoryKey),
+                ]);
             },
             'attr' => [
                 'class' => 'invoice-tax-select',

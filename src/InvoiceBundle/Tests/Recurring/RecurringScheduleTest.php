@@ -23,7 +23,10 @@ use SolidInvoice\CronBundle\Enum\ScheduleRecurringType;
 use SolidInvoice\InvoiceBundle\Entity\RecurringInvoice;
 use SolidInvoice\InvoiceBundle\Entity\RecurringOptions;
 use SolidInvoice\InvoiceBundle\Recurring\RecurringSchedule;
+use SolidInvoice\InvoiceBundle\Twig\Extension\RecurringOptionsExtension;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Translation\Loader\YamlFileLoader;
+use Symfony\Component\Translation\Translator;
 use function iterator_to_array;
 
 final class RecurringScheduleTest extends TestCase
@@ -31,7 +34,7 @@ final class RecurringScheduleTest extends TestCase
     #[DataProvider('getEndDateDataProvider')]
     public function testGetEndDate(RecurringOptions $options, ?string $expected): void
     {
-        $scheduleFormatter = new RecurringSchedule('en', $this->createStub(ClockInterface::class));
+        $scheduleFormatter = new RecurringSchedule(new Translator('en'), $this->createStub(ClockInterface::class));
 
         self::assertEquals($expected, $scheduleFormatter->getEndDate($options)?->format('Y-m-d'));
     }
@@ -42,11 +45,32 @@ final class RecurringScheduleTest extends TestCase
     #[DataProvider('getOccurrencesProvider')]
     public function testGetOccurrences(RecurringOptions $options, array $expected): void
     {
-        $scheduleFormatter = new RecurringSchedule('en', new MockClock('2024-01-01'));
+        $scheduleFormatter = new RecurringSchedule(new Translator('en'), new MockClock('2024-01-01'));
 
         $occurrences = array_map(static fn (DateTimeInterface $date) => $date->format('Y-m-d'), iterator_to_array($scheduleFormatter->getOccurrences($options)));
 
         self::assertSame($expected, $occurrences);
+    }
+
+    public function testFrenchRecurringFrequencyAndCalendarDate(): void
+    {
+        $translator = new Translator('fr');
+        $translator->addLoader('yaml', new YamlFileLoader());
+        $translator->addResource('yaml', __DIR__ . '/../../../../translations/messages.fr.yml', 'fr');
+        $schedule = new RecurringSchedule($translator, new MockClock('2026-12-30'));
+        $extension = new RecurringOptionsExtension($schedule, $translator);
+
+        $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse('2026-12-30', 'UTC'));
+        $options = new RecurringOptions();
+        $options->setRecurringInvoice($invoice);
+        $options->setType(ScheduleRecurringType::MONTHLY);
+        $options->setDays([30]);
+        $options->setEndType(ScheduleEndType::NEVER);
+
+        self::assertSame('Mensuelle', ScheduleRecurringType::MONTHLY->trans($translator, 'fr'));
+        self::assertSame('Jamais', $translator->trans(ScheduleEndType::NEVER->formLabel()));
+        self::assertSame('Tous les 30e du mois', $schedule->getFrequency($options));
+        self::assertSame('Tous les 30e du mois à compter du 30 décembre 2026', $extension->getRecurringFrequency($options));
     }
 
     /**

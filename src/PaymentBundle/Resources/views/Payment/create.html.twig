@@ -87,13 +87,13 @@
                                     </div>
                                     <div class="detail-item">
                                         <span class="detail-label">{{ 'payment.create.invoice_date'|trans }}</span>
-                                        <span class="detail-value">{{ invoice.invoiceDate|ca_date('medium') }}</span>
+                                        <span class="detail-value">{{ invoice.invoiceDate|ca_calendar_date('medium') }}</span>
                                     </div>
                                     {% if invoice.due is not empty %}
                                         <div class="detail-item">
                                             <span class="detail-label">{{ 'billing.due_date'|trans }}</span>
-                                            <span class="detail-value{% if invoice.due < date() %} text-danger{% endif %}">
-                                                {{ invoice.due|ca_date('medium') }}
+                                            <span class="detail-value{% if invoice.due|ca_calendar_days_until < 0 %} text-danger{% endif %}">
+                                                {{ invoice.due|ca_calendar_date('medium') }}
                                             </span>
                                         </div>
                                     {% endif %}

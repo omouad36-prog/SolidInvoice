@@ -20,6 +20,7 @@ use InvalidArgumentException;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Repository\ClientRepository;
 use SolidInvoice\CoreBundle\Billing\TotalCalculator;
+use SolidInvoice\CoreBundle\Company\CompanySelectorInterface;
 use SolidInvoice\CoreBundle\Entity\Discount;
 use SolidInvoice\CoreBundle\Entity\Product;
 use SolidInvoice\CoreBundle\Enum\CustomFieldTarget;
@@ -42,6 +43,7 @@ use SolidInvoice\TaxBundle\Calculator\TaxCalculatorInterface;
 use SolidInvoice\TaxBundle\Repository\TaxRepository;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -82,7 +84,7 @@ final class CreateQuote extends AbstractController
     #[LiveProp(writable: false, fieldName: 'quoteEntity')]
     public ?Quote $quote = null;
 
-    #[LiveProp(writable: true)]
+    #[LiveProp(writable: false)]
     public ?string $previousClientId = null;
 
     #[LiveProp(writable: true)]
@@ -101,6 +103,7 @@ final class CreateQuote extends AbstractController
         private readonly CustomFieldFormWriter $customFieldFormWriter,
         private readonly FeatureGate $featureGate,
         private readonly QuoteMailer $quoteMailer,
+        private readonly CompanySelectorInterface $companySelector,
         private readonly ?ProductRepository $productRepository = null,
         private readonly ?SystemConfig $systemConfig = null,
         private readonly ?TaxCalculatorInterface $taxCalculator = null,
@@ -118,14 +121,20 @@ final class CreateQuote extends AbstractController
     {
         $client = $this->dto->client;
 
-        // Auto-select all contacts if client is set but no users are selected
-        if ($client instanceof Client && $this->dto->users->isEmpty()) {
-            foreach ($client->getContacts() as $contact) {
-                $this->dto->users->add($contact);
-            }
+        $companyId = $this->companySelector->getCompany();
+        if (! $companyId instanceof Ulid || ! $client instanceof Client || $client->getCompanyId() !== $companyId->toBase58()) {
+            return;
+        }
 
-            // Track the client so we don't re-select on subsequent renders
-            $this->previousClientId = (string) $client->getId();
+        // Track a preselected client even when editing a draft with existing recipients,
+        // so later renders do not overwrite the user's explicit recipient selection.
+        $this->previousClientId = (string) $client->getId();
+        if ($this->dto->users->isEmpty()) {
+            foreach ($client->getContacts() as $contact) {
+                if ($contact->getCompanyId() === $client->getCompanyId()) {
+                    $this->dto->users->add($contact);
+                }
+            }
         }
     }
 
@@ -209,12 +218,13 @@ final class CreateQuote extends AbstractController
     {
         $options = [];
 
-        // Set currency based on client (existing or from DTO) or use system default
-        if ($this->dto->client instanceof Client) {
-            $options['currency'] = $this->dto->client->getCurrency();
-        } elseif (($this->formValues['client'] ?? '') !== '') {
-            $client = $this->clientRepository->find($this->formValues['client']);
-            $options['currency'] = $client?->getCurrency();
+        // Prefer the currently selected, company-scoped client over stale DTO data.
+        $companyId = $this->companySelector->getCompany();
+        $client = isset($this->formValues['client'])
+            ? $this->findCompanyClient($this->formValues['client'])
+            : $this->dto->client;
+        if ($companyId instanceof Ulid && $client instanceof Client && $client->getCompanyId() === $companyId->toBase58()) {
+            $options['currency'] = $client->getCurrency();
         }
 
         if ($this->isEdit && $this->quote instanceof Quote && $this->quote->getId() instanceof Ulid) {
@@ -263,6 +273,8 @@ final class CreateQuote extends AbstractController
 
     private function saveQuote(string $action): ?Response
     {
+        // A save may be the first request after changing the client.
+        $this->maybeAutoSelectContacts();
         $this->submitForm();
 
         $form = $this->getForm();
@@ -420,38 +432,58 @@ final class CreateQuote extends AbstractController
     {
         $currentClientId = $this->formValues['client'] ?? null;
 
-        // Skip if no client selected
-        if ($currentClientId === null || $currentClientId === '') {
+        if (! is_string($currentClientId) || $currentClientId === ''
+            || ($this->formValues['clientMode'] ?? QuoteClientMode::Existing->value) !== QuoteClientMode::Existing->value
+        ) {
+            $this->previousClientId = null;
+            // The dynamic contacts field does not exist in new-client mode.
+            unset($this->formValues['users']);
+
             return;
         }
 
-        // Skip if client hasn't changed (already processed)
         if ($this->previousClientId === $currentClientId) {
             return;
         }
 
-        // Update tracking and auto-select contacts
-        $this->previousClientId = $currentClientId;
-        $this->autoSelectContacts($currentClientId);
-    }
-
-    /**
-     * Auto-select all contacts for the given client.
-     */
-    private function autoSelectContacts(string $clientId): void
-    {
-        $client = $this->clientRepository->find($clientId);
+        $client = $this->findCompanyClient($currentClientId);
+        $this->previousClientId = $client instanceof Client ? $currentClientId : null;
+        $this->formValues['users'] = [];
         if (! $client instanceof Client) {
             return;
         }
 
-        // Auto-select all contacts
-        $contactIds = [];
         foreach ($client->getContacts() as $contact) {
-            $contactIds[] = (string) $contact->getId();
+            if ($contact->getCompanyId() === $client->getCompanyId()) {
+                $this->formValues['users'][] = (string) $contact->getId();
+            }
+        }
+    }
+
+    private function findCompanyClient(mixed $value): ?Client
+    {
+        $companyId = $this->companySelector->getCompany();
+        if (! $companyId instanceof Ulid || ! is_string($value) || $value === '') {
+            return null;
         }
 
-        $this->formValues['users'] = $contactIds;
+        try {
+            $clientId = Ulid::fromString($value);
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+
+        // Use a query (not find()) so an identity-map object from a different
+        // company cannot bypass the current tenant filter.
+        $client = $this->clientRepository->createQueryBuilder('c')
+            ->where('c.id = :id')
+            ->andWhere('c.company = :company')
+            ->setParameter('id', $clientId, UlidType::NAME)
+            ->setParameter('company', $companyId, UlidType::NAME)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $client instanceof Client ? $client : null;
     }
 
     /**

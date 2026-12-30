@@ -19,6 +19,8 @@ use Mockery as M;
 use Money\Currency;
 use Override;
 use SolidInvoice\ClientBundle\Test\Factory\ClientFactory;
+use SolidInvoice\ClientBundle\Test\Factory\ContactFactory;
+use SolidInvoice\CoreBundle\Company\CompanySelector;
 use SolidInvoice\CoreBundle\Entity\Discount;
 use SolidInvoice\CoreBundle\Form\Type\CustomFieldValueCollectionType;
 use SolidInvoice\CoreBundle\Form\Type\DiscountType;
@@ -26,6 +28,7 @@ use SolidInvoice\CoreBundle\Generator\BillingIdGenerator;
 use SolidInvoice\CoreBundle\Repository\CustomFieldRepository;
 use SolidInvoice\CoreBundle\Repository\CustomFieldValueRepository;
 use SolidInvoice\CoreBundle\Service\CustomField\CustomFieldTypeResolver;
+use SolidInvoice\CoreBundle\Test\Factory\CompanyFactory;
 use SolidInvoice\CoreBundle\Tests\FormTestCase;
 use SolidInvoice\QuoteBundle\DTO\QuoteFormDTO;
 use SolidInvoice\QuoteBundle\Enum\QuoteClientMode;
@@ -133,6 +136,30 @@ final class QuoteTypeTest extends FormTestCase
         $this->assertFormData($this->factory->create(QuoteType::class, new QuoteFormDTO()), $formData, $dto);
     }
 
+    public function testCanadianPilotQuoteRejectsForeignClientAndContact(): void
+    {
+        $local = ClientFactory::createOne(['company' => $this->company, 'name' => 'Local QA Client', 'currencyCode' => 'CAD']);
+        $otherCompany = CompanyFactory::createOne();
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($otherCompany->getId());
+        $foreign = ClientFactory::createOne(['company' => $otherCompany, 'name' => 'Foreign QA Client', 'currencyCode' => 'CAD']);
+        $foreignContact = ContactFactory::createOne(['company' => $otherCompany, 'client' => $foreign, 'email' => 'foreign-pilot@example.com']);
+        $selector->switchCompany($this->company->getId());
+
+        $form = $this->factory->create(QuoteType::class, new QuoteFormDTO());
+        $form->submit(['clientMode' => 'existing', 'client' => (string) $foreign->getId()], false);
+        self::assertFalse($form->get('client')->isSynchronized());
+
+        $form = $this->factory->create(QuoteType::class, new QuoteFormDTO());
+        $form->submit([
+            'clientMode' => 'existing',
+            'client' => (string) $local->getId(),
+            'users' => [(string) $foreignContact->getId()],
+        ], false);
+        self::assertTrue($form->get('client')->isSynchronized());
+        self::assertFalse($form->get('users')->isSynchronized());
+    }
+
     /**
      * @return array<FormExtensionInterface>
      */
@@ -160,7 +187,7 @@ final class QuoteTypeTest extends FormTestCase
             {
                 return '10';
             }
-        }]), $systemConfig), $featureGate);
+        }]), $systemConfig), $featureGate, self::getContainer()->get(CompanySelector::class));
         $itemType = new ItemType($this->registry);
 
         $customFieldsType = new CustomFieldValueCollectionType(

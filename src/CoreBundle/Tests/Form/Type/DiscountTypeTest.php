@@ -61,6 +61,21 @@ final class DiscountTypeTest extends FormTestCase
         }
     }
 
+    public function testCanadianPilotPercentageFormKeepsBasisPointUnit(): void
+    {
+        $form = $this->factory->create(DiscountType::class, new Discount(), ['currency' => new Currency('CAD')]);
+        $form->submit(['type' => Discount::TYPE_PERCENTAGE, 'value' => '1']);
+        self::assertTrue($form->isSynchronized());
+        $discount = $form->getData();
+        self::assertInstanceOf(Discount::class, $discount);
+        self::assertTrue($discount->isPercentageInBasisPoints());
+        self::assertSame(100.0, $discount->getValuePercentage());
+
+        $canonical = (new Discount())->setType(Discount::TYPE_PERCENTAGE)->setValue(10);
+        $form = $this->factory->create(DiscountType::class, $canonical, ['currency' => new Currency('CAD')]);
+        self::assertEquals('10', $form->createView()->children['value']->vars['value']);
+    }
+
     public function discountProvider(): Generator
     {
         yield [Discount::TYPE_PERCENTAGE, $this->faker->numberBetween(0, 100)];

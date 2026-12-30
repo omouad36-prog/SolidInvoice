@@ -19,8 +19,10 @@ use SolidInvoice\ClientBundle\Test\Factory\ContactFactory;
 use SolidInvoice\CoreBundle\Test\LiveComponentTest;
 use SolidInvoice\QuoteBundle\DTO\QuoteFormDTO;
 use SolidInvoice\QuoteBundle\Entity\Line;
+use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Twig\Components\CreateQuote;
 use SolidInvoice\TaxBundle\Entity\Tax;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 final class CreateQuoteTest extends LiveComponentTest
 {
@@ -45,6 +47,44 @@ final class CreateQuoteTest extends LiveComponentTest
         $component->set('quote.lines.0.price', '125');
         $crawler = $component->render()->crawler();
         self::assertMatchesRegularExpression('/250[.,]00/', $crawler->filter('.totals-value')->first()->text());
+    }
+
+    public function testCanadianPilotQuoteCustomerSelectionSavesDraftAndContacts(): void
+    {
+        $client = ClientFactory::createOne([
+            'company' => $this->company,
+            'name' => 'Pilot QA Client',
+            'currencyCode' => 'CAD',
+        ]);
+        $contact = ContactFactory::createOne([
+            'company' => $this->company,
+            'client' => $client,
+            'firstName' => 'Pilot',
+            'lastName' => 'Recipient',
+            'email' => 'pilot-quote@example.com',
+        ]);
+
+        $dto = new QuoteFormDTO();
+        $dto->lines->add(new Line()->setName('QA quote item')->setPrice(10000)->setQty(1));
+        $component = $this->createLiveComponent(
+            name: CreateQuote::class,
+            data: ['dto' => $dto],
+            client: $this->client,
+        )->actingAs($this->getUser());
+        $component->render();
+
+        $component->set('quote.client', (string) $client->getId());
+        self::assertStringContainsString('Pilot Recipient', $component->render()->toString());
+        self::assertSame([(string) $contact->getId()], $component->component()->formValues['users']);
+        $component->set('quote.quoteId', 'QA-PILOT-QUOTE');
+        $component->call('saveDraft');
+        self::assertInstanceOf(RedirectResponse::class, $this->client->getResponse());
+
+        $em = self::getContainer()->get('doctrine')->getManager();
+        $saved = $em->getRepository(Quote::class)->findOneBy(['quoteId' => 'QA-PILOT-QUOTE']);
+        self::assertInstanceOf(Quote::class, $saved);
+        self::assertSame((string) $client->getId(), (string) $saved->getClient()?->getId());
+        self::assertSame(['pilot-quote@example.com'], $saved->getUsers()->map(static fn ($c) => $c->getEmail())->getValues());
     }
 
     public function testCreateQuote(): void

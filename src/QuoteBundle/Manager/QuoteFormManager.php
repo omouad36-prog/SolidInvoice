@@ -172,6 +172,9 @@ final readonly class QuoteFormManager
     {
         $client = $this->resolveClient($dto);
         $quote->setClient($client);
+        if (in_array($quote->getStatusValue(), [null, 'new', 'draft'], true)) {
+            $quote->setCanadianSaleDiscountPolicy(true);
+        }
 
         $quote->setQuoteId($dto->quoteId);
         $quote->setDue($dto->due);

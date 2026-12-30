@@ -16,6 +16,7 @@ namespace SolidInvoice\TaxBundle\Tests\Canada;
 use Brick\Math\BigDecimal;
 use PHPUnit\Framework\TestCase;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
+use SolidInvoice\CoreBundle\Entity\Discount;
 use SolidInvoice\InvoiceBundle\Entity\Line;
 use SolidInvoice\TaxBundle\Calculator\InvoiceTaxCalculator;
 use SolidInvoice\TaxBundle\Calculator\LineTaxCalculator;
@@ -126,6 +127,49 @@ final class CanadianTaxCalculationTest extends TestCase
         self::assertTrue($result->subTotal->isEqualTo(BigDecimal::of(25000)));
         self::assertTrue($result->totalLineTax->isEqualTo(BigDecimal::zero()));
         self::assertTrue($result->total->isEqualTo(BigDecimal::of(25000)));
+    }
+
+    public function testCanadianPilotDiscountMixedTaxableAndExemptLines(): void
+    {
+        $invoice = $this->createCadInvoiceWithQuebecTaxes(10000);
+        $invoice->addLine((new Line())->setName('Exempt item')->setPrice(10000)->setQty(1));
+        $invoice->setDiscount((new Discount())->setType(Discount::TYPE_MONEY)->setValue(2000));
+        $result = $this->calculator->calculate($invoice);
+
+        self::assertTrue($result->subTotal->isEqualTo(BigDecimal::of(20000)));
+        self::assertTrue($result->saleDiscount->isEqualTo(BigDecimal::of(2000)));
+        // $10 discount allocated to each line; tax only on the $90 taxable item.
+        self::assertTrue($result->summaryRows[0]->amount->isEqualTo(BigDecimal::of(450)));
+        self::assertTrue($result->summaryRows[1]->amount->isEqualTo(BigDecimal::of(898)));
+        self::assertTrue($result->total->isEqualTo(BigDecimal::of(19348)));
+    }
+
+    public function testCanadianPilotFractionalLineAndSmallPercentageDiscount(): void
+    {
+        $invoice = $this->createCadInvoiceWithQuebecTaxes(101);
+        $line = $invoice->getLines()->first();
+        self::assertInstanceOf(Line::class, $line);
+        $line->setQty('0.5');
+        // 1% stored by the CAD editor as 100 basis points (not 100%).
+        $invoice->setDiscount((new Discount())->setType(Discount::TYPE_PERCENTAGE)->setCadFormValue(100));
+        $result = $this->calculator->calculate($invoice);
+        self::assertTrue($result->subTotal->isEqualTo(BigDecimal::of(51)));
+        self::assertTrue($result->saleDiscount->isEqualTo(BigDecimal::of(1)));
+        self::assertTrue($result->totalLineTax->isEqualTo(BigDecimal::of(8)));
+        self::assertTrue($result->total->isEqualTo(BigDecimal::of(58)));
+        $line->updateTotal();
+        self::assertTrue($line->getTotal()->isEqualTo(BigDecimal::of(51)));
+    }
+
+    public function testCanadianPilotLegacyTaxBreakdownRemainsUnchanged(): void
+    {
+        $invoice = $this->createCadInvoiceWithQuebecTaxes(60000);
+        $invoice->setCanadianSaleDiscountPolicy(false);
+        $invoice->setDiscount((new Discount())->setType(Discount::TYPE_PERCENTAGE)->setValue(10));
+        $result = $this->calculator->calculate($invoice);
+        self::assertNull($result->saleDiscount);
+        self::assertTrue($result->totalLineTax->isEqualTo(BigDecimal::of(8985)));
+        self::assertTrue($result->total->isEqualTo(BigDecimal::of(68985)));
     }
 
     private function createCadInvoiceWithQuebecTaxes(int $priceCents): Invoice

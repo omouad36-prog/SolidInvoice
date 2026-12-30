@@ -40,6 +40,8 @@ final class ClientTypeTest extends FormTestCase
      */
     private array $disabledFeatures = [];
 
+    private string $defaultCurrency = 'USD';
+
     public function testSubmit(): void
     {
         $this->disabledFeatures = [];
@@ -89,6 +91,75 @@ final class ClientTypeTest extends FormTestCase
         self::assertSame('multi_currency', $form->get('currencyCode')->getConfig()->getOption('feature_gated'));
     }
 
+    public function testCanadianNewClientOnlyAllowsCad(): void
+    {
+        $this->defaultCurrency = 'CAD';
+        $client = new Client();
+        $form = $this->factory->create(ClientType::class, $client);
+        $currency = $form->get('currencyCode');
+
+        self::assertSame('CAD', $currency->getData());
+        self::assertSame(['CAD'], array_values($currency->getConfig()->getOption('choices')));
+
+        $form->submit([
+            'name' => 'Canadian test customer',
+            'currencyCode' => 'EUR',
+            'contacts' => [],
+            'addresses' => [],
+        ]);
+        self::assertFalse($currency->isSynchronized());
+        self::assertFalse($form->isValid());
+    }
+
+    public function testCanadianValidClientPersistsCad(): void
+    {
+        $this->defaultCurrency = 'CAD';
+        $client = new Client();
+        $form = $this->factory->create(ClientType::class, $client);
+        $form->submit([
+            'name' => 'Canadian test customer',
+            'currencyCode' => 'CAD',
+            'contacts' => [],
+            'addresses' => [],
+        ]);
+
+        self::assertTrue($form->isSynchronized());
+        self::assertSame('CAD', $client->getCurrencyCode());
+    }
+
+    public function testCanadianExistingLegacyCurrencyCannotBeOverwritten(): void
+    {
+        $this->defaultCurrency = 'CAD';
+        $client = new Client()->setName('Historic test customer')->setCurrencyCode('EUR');
+        $form = $this->factory->create(ClientType::class, $client, ['existing_client' => true]);
+
+        self::assertTrue($form->get('currencyCode')->isDisabled());
+        $form->submit([
+            'name' => 'Historic test customer updated',
+            'currencyCode' => 'CAD',
+            'contacts' => [],
+            'addresses' => [],
+        ]);
+
+        self::assertSame('EUR', $client->getCurrencyCode());
+    }
+
+    public function testGatedExistingCurrencyIsPreserved(): void
+    {
+        $this->disabledFeatures = ['multi_currency'];
+        $client = new Client()->setName('Historic test customer')->setCurrencyCode('EUR');
+        $form = $this->factory->create(ClientType::class, $client, ['existing_client' => true]);
+        $form->submit([
+            'name' => 'Historic test customer',
+            'currencyCode' => 'USD',
+            'contacts' => [],
+            'addresses' => [],
+        ]);
+
+        self::assertTrue($form->get('currencyCode')->isDisabled());
+        self::assertSame('EUR', $client->getCurrencyCode());
+    }
+
     /**
      * @return PreloadedExtension[]
      */
@@ -100,7 +171,7 @@ final class ClientTypeTest extends FormTestCase
             ->andReturnUsing(fn (string $key): bool => ! in_array($key, $this->disabledFeatures, true));
 
         $systemConfig = M::mock(SystemConfig::class);
-        $systemConfig->shouldReceive('getCurrency')->andReturn(new Currency('USD'));
+        $systemConfig->shouldReceive('getCurrency')->andReturnUsing(fn (): Currency => new Currency($this->defaultCurrency));
         $systemConfig->shouldReceive('get')->andReturn(null);
 
         $fieldRepo = M::mock(CustomFieldRepository::class);

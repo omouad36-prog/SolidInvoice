@@ -33,7 +33,7 @@
                     <td style="vertical-align: top; text-align: right;">
                         {{ q.meta_pair('quote.pdf.date'|trans, quote.created|ca_date('long')) }}
                         {% if quote.due %}
-                            {{ q.meta_pair('quote.pdf.valid_until'|trans, quote.due|ca_date('long')) }}
+                            {{ q.meta_pair('quote.pdf.valid_until'|trans, quote.due|ca_calendar_date('long')) }}
                             {{ q.validity_indicator(quote) }}
                         {% endif %}
                         {{ q.status_pair(quote.status) }}

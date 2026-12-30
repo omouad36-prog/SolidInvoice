@@ -15,6 +15,8 @@ namespace SolidInvoice\InvoiceBundle\Tests\Form\Type;
 
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Mockery as M;
@@ -41,6 +43,16 @@ use Symfony\Component\Form\PreloadedExtension;
 
 final class RecurringInvoiceTypeTest extends FormTestCase
 {
+    public function testCanadianPilotRecurringEditRetainsStoredCalendarDate(): void
+    {
+        $invoice = new RecurringInvoice();
+        $invoice->setDateStart(new DateTimeImmutable('2026-12-30', new DateTimeZone('UTC')));
+
+        $form = $this->factory->create(RecurringInvoiceType::class, $invoice);
+
+        self::assertSame('2026-12-30', $form->get('date_start')->getViewData());
+    }
+
     public function testSubmit(): void
     {
         $client = new Client()->setCompany($this->company)->setCurrencyCode('USD');

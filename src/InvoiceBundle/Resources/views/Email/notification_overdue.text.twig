@@ -21,7 +21,7 @@
 {{ 'invoice.notification_overdue.client'|trans({}, 'email') }}: {{ invoice.client.name }}
 {% endif -%}
 {% if invoice.due -%}
-{{ 'invoice.notification_overdue.due_date'|trans({}, 'email') }}: {{ invoice.due|date('Y-m-d') }}
+{{ 'invoice.notification_overdue.due_date'|trans({}, 'email') }}: {{ invoice.due|ca_calendar_date('iso') }}
 {% endif -%}
 {% if invoice.balance -%}
 {{ 'invoice.notification_overdue.outstanding_balance'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }}

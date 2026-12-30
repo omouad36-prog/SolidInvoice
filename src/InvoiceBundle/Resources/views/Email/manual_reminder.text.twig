@@ -15,10 +15,10 @@
 
 {{ 'invoice.number'|trans({}, 'email') }}: {{ invoice.invoiceId }}
 {% if invoice.invoiceDate %}
-{{ 'invoice.created'|trans({}, 'email') }}: {{ invoice.invoiceDate|ca_date('iso') }}
+{{ 'invoice.date'|trans({}, 'messages') }}: {{ invoice.invoiceDate|ca_calendar_date('iso') }}
 {% endif %}
 {% if invoice.due %}
-{{ 'invoice.due'|trans({}, 'email') }}: {{ invoice.due|ca_date('iso') }}
+{{ 'invoice.due'|trans({}, 'email') }}: {{ invoice.due|ca_calendar_date('iso') }}
 {% endif %}
 {% if invoice.balance %}
 {{ 'invoice.balance'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}

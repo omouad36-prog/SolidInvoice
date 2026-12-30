@@ -96,10 +96,10 @@
                             <div class="col-sm-2 invoice-col">
                                 <dl class="dl-horizontal">
                                     <dt>{{ "invoice.date"|trans }}</dt>
-                                    <dd>{{ invoice.invoiceDate | date('d F Y') }}</dd>
+                                    <dd>{{ invoice.invoiceDate | ca_calendar_date('long') }}</dd>
                                     {% if invoice.due is not empty %}
                                         <dt>{{ "invoice.due_date"|trans }}</dt>
-                                        <dd>{{ invoice.due | date('d F Y') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</dd>
+                                        <dd>{{ invoice.due | ca_calendar_date('long') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</dd>
                                     {% endif %}
                                 </dl>
                             </div>

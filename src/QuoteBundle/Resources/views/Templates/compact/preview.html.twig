@@ -18,7 +18,7 @@
                             </div>
                         </div>
                         <div class="text-end">
-                            <div class="text-secondary small">{{ 'quote.pdf.date'|trans }}: {{ quote.created|date('Y-m-d') }}{% if quote.due %} · {{ 'quote.pdf.valid_until'|trans }}: {{ quote.due|date('Y-m-d') }}{% endif %}</div>
+                            <div class="text-secondary small">{{ 'quote.pdf.date'|trans }}: {{ quote.created|date('Y-m-d') }}{% if quote.due %} · {{ 'quote.pdf.valid_until'|trans }}: {{ quote.due|date('Y-m-d', false) }}{% endif %}</div>
                             <div class="fs-5 fw-bold">{{ quote.total|formatCurrency(currency) }}</div>
                         </div>
                     </div>

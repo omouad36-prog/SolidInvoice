@@ -40,7 +40,7 @@ final readonly class TaxCalculator implements TaxCalculatorInterface
     public function calculate(BaseInvoice | Quote $document, ?CalculationOptions $options = null): CalculationResult
     {
         if ($options === null) {
-            $options = $document->getCurrencyCode() === 'CAD'
+            $options = ($document->getCurrencyCode() === 'CAD' || $document->usesCanadianSaleDiscount())
                 ? CalculationOptions::defaults()->withRounding(RoundingStrategy::HalfUp)
                 : CalculationOptions::defaults();
         }
@@ -51,14 +51,47 @@ final readonly class TaxCalculator implements TaxCalculatorInterface
         $totalLineTax = BigDecimal::zero();
         $lineBreakdowns = [];
         $perLineSummary = [];
+        $originalLines = [];
+        $positiveSubtotal = BigDecimal::zero();
+        $canadianSale = $document->usesCanadianSaleDiscount();
 
         foreach ($document->getLines() as $line) {
-            $line->updateTotal();
+            if ($canadianSale) {
+                $gross = $rounder->round($line->getPrice()->toBigDecimal()->multipliedBy($line->getQty()->toBigDecimal()));
+                if (! $line->getTotal()->isEqualTo($gross)) {
+                    $line->setTotal($gross);
+                }
+                $breakdown = $this->lineTaxCalculator->calculateLine($line, $rounder, $gross);
+            } else {
+                $line->updateTotal();
+                $breakdown = $this->lineTaxCalculator->calculateLine($line, $rounder);
+            }
 
-            $breakdown = $this->lineTaxCalculator->calculateLine($line, $rounder);
+            $originalLines[] = [$line, $breakdown];
+            $subTotal = $subTotal->plus($breakdown->lineSubtotal);
+            if ($breakdown->lineSubtotal->isPositive()) {
+                $positiveSubtotal = $positiveSubtotal->plus($breakdown->lineSubtotal);
+            }
+        }
+
+        $saleDiscount = $canadianSale ? SaleDiscount::amount($document->getDiscount(), $subTotal, $rounder) : null;
+        $allocated = BigDecimal::zero();
+        $cumulativeBase = BigDecimal::zero();
+        $taxableSubtotal = BigDecimal::zero();
+
+        foreach ($originalLines as [$line, $breakdown]) {
+            if ($saleDiscount !== null && $saleDiscount->isPositive() && $breakdown->lineSubtotal->isPositive()) {
+                // Cumulative allocation preserves every cent across mixed taxable/exempt lines.
+                $cumulativeBase = $cumulativeBase->plus($breakdown->lineSubtotal);
+                $cumulativeDiscount = $saleDiscount->multipliedBy($cumulativeBase)
+                    ->dividedBy($positiveSubtotal, 0, $rounder->getStrategy()->toRoundingMode());
+                $lineDiscount = $cumulativeDiscount->minus($allocated);
+                $allocated = $cumulativeDiscount;
+                $breakdown = $this->lineTaxCalculator->calculateDiscountedLine($line, $breakdown, $lineDiscount, $rounder);
+            }
 
             $lineBreakdowns[] = $breakdown;
-            $subTotal = $subTotal->plus($breakdown->lineSubtotal);
+            $taxableSubtotal = $taxableSubtotal->plus($breakdown->lineSubtotal);
             $total = $total->plus($breakdown->lineTotal);
             $totalLineTax = $totalLineTax->plus($breakdown->lineTax);
 
@@ -69,7 +102,7 @@ final readonly class TaxCalculator implements TaxCalculatorInterface
 
         $invoiceLevel = $this->invoiceTaxCalculator->calculateInvoiceLevel(
             $document,
-            $subTotal,
+            $taxableSubtotal,
             $totalLineTax,
             $rounder
         );
@@ -85,6 +118,7 @@ final readonly class TaxCalculator implements TaxCalculatorInterface
             lineBreakdowns: $lineBreakdowns,
             invoiceLevelBreakdown: $invoiceLevel,
             summaryRows: $summaryRows,
+            saleDiscount: $saleDiscount,
         );
     }
 

@@ -421,6 +421,10 @@ class Line implements LineInterface, Stringable
             ->toBigDecimal()
             ->multipliedBy($this->qty->toBigDecimal());
 
+        if ($this->quote?->usesCanadianSaleDiscount()) {
+            $total = $total->toScale(0, \Brick\Math\RoundingMode::HalfUp);
+        }
+
         if (! $this->total->isEqualTo($total)) {
             $this->total = $total;
         }

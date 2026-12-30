@@ -25,6 +25,7 @@ use SolidInvoice\CoreBundle\Doctrine\Type\BigIntegerType;
 use SolidInvoice\CoreBundle\Entity\Discount;
 use SolidInvoice\CoreBundle\Traits\Entity\CompanyAware;
 use SolidInvoice\CoreBundle\Traits\Entity\HasFrozenCurrency;
+use SolidInvoice\CoreBundle\Traits\Entity\HasCanadianSaleDiscount;
 use SolidInvoice\InvoiceBundle\Enum\PaymentTerms;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -33,6 +34,7 @@ abstract class BaseInvoice implements HasFrozenCurrencyInterface
 {
     use CompanyAware;
     use HasFrozenCurrency;
+    use HasCanadianSaleDiscount;
 
     #[ORM\Column(name: 'total_amount', type: BigIntegerType::NAME)]
     #[Groups(['invoice_api:read', 'recurring_invoice_api:read', 'searchable'])]
@@ -160,6 +162,8 @@ abstract class BaseInvoice implements HasFrozenCurrencyInterface
         $this->withholdingAmount = BigInteger::zero();
         $this->payableAmount = BigInteger::zero();
     }
+
+    abstract public function getStatusValue(): ?string;
 
     public function getTotal(): BigNumber
     {

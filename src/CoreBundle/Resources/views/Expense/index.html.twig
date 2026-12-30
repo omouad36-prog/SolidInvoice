@@ -119,7 +119,7 @@
                     <tbody>
                         {% for expense in expenses %}
                             <tr>
-                                <td class="text-nowrap">{{ expense.expenseDate|ca_date('medium') }}</td>
+                                <td class="text-nowrap">{{ expense.expenseDate|ca_calendar_date('medium') }}</td>
                                 <td>
                                     <div class="fw-medium">{{ expense.description }}</div>
                                     {% if expense.reference %}

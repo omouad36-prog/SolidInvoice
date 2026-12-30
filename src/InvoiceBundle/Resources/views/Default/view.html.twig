@@ -28,7 +28,7 @@
                     {% if invoice.due is not empty %}
                         <span class="doc-view-meta-item">
                             {{ ux_icon('tabler:calendar', {width: 14, height: 14}) }}
-                            {{ 'invoice.due_date'|trans }}: {{ invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}
+                            {{ 'invoice.due_date'|trans }}: {{ invoice.due|ca_calendar_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}
                         </span>
                     {% endif %}
                 </div>
@@ -481,18 +481,18 @@
                         {% endif %}
                         <div class="summary-item">
                             <span class="summary-label">{{ 'invoice.date'|trans }}</span>
-                            <span class="summary-value">{{ invoice.invoiceDate|ca_date('medium') }}</span>
+                            <span class="summary-value">{{ invoice.invoiceDate|ca_calendar_date('medium') }}</span>
                         </div>
                         {% if invoice.due is not empty %}
                             <div class="summary-item {{ invoice.status == enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Overdue ? 'summary-item-overdue' : '' }}">
                                 <span class="summary-label">{{ 'invoice.due_date'|trans }}</span>
-                                <span class="summary-value">{{ invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</span>
+                                <span class="summary-value">{{ invoice.due|ca_calendar_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans : '') }}</span>
                             </div>
                         {% endif %}
                         {% if invoice.paidDate is not empty %}
                             <div class="summary-item summary-item-paid">
                                 <span class="summary-label">{{ 'invoice.paid_date'|trans }}</span>
-                                <span class="summary-value">{{ invoice.paidDate|ca_date('medium') }}</span>
+                                <span class="summary-value">{{ invoice.paidDate|ca_calendar_date('medium') }}</span>
                             </div>
                         {% endif %}
                         {% if lastPaymentRequest|default(null) is not null %}

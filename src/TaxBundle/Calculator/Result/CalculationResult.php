@@ -23,10 +23,10 @@ use Brick\Math\BigDecimal;
  * - {@see $invoiceLevelBreakdown} contains invoice-wide taxes (additive
  *   contribute to {@see $total}; deductive contribute to
  *   {@see $totalWithholding}).
- * - {@see $total} is the gross total before discount, before withholding.
+ * - {@see $total} is the gross total after any sale-time discount, before withholding.
  * - {@see $totalWithholding} is the total deductive amount (TDS).
  * - {@see $amountPayable} is what the client actually owes after withholding
- *   (`$total - $totalWithholding`, before discount).
+ *   (`$total - $totalWithholding`).
  * - {@see $summaryRows} aggregates {@see TaxSummaryRow} entries across all
  *   lines plus any invoice-level rows.
  *
@@ -49,6 +49,7 @@ final readonly class CalculationResult
         public array $lineBreakdowns,
         public InvoiceLevelBreakdown $invoiceLevelBreakdown,
         public array $summaryRows,
+        public ?BigDecimal $saleDiscount = null,
     ) {
         $this->totalWithholding = $invoiceLevelBreakdown->totalWithholding;
         $this->amountPayable = $this->total->minus($this->totalWithholding);

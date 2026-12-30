@@ -137,6 +137,8 @@ class RecurringInvoiceType extends AbstractType
         $builder->add('recurringOptions', RecurringScheduleType::class);
 
         $now = CarbonImmutable::now();
+        $invoice = $options['data'] ?? null;
+        $dateStart = $invoice instanceof RecurringInvoice ? $invoice->getDateStart() : null;
 
         $builder->add(
             'date_start',
@@ -144,7 +146,8 @@ class RecurringInvoiceType extends AbstractType
             [
                 'widget' => 'single_text',
                 'input' => 'datetime_immutable',
-                'data' => $now,
+                // A fixed today default would override the persisted start date on edit.
+                'data' => $dateStart ?? $now,
                 'label' => 'invoice.recurring.date_start',
                 'attr' => [
                     'class' => 'datepicker',

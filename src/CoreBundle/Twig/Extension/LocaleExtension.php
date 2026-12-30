@@ -59,6 +59,8 @@ final class LocaleExtension extends AbstractExtension
     {
         return [
             new TwigFilter('ca_date', $this->formatCanadianDate(...)),
+            new TwigFilter('ca_calendar_date', $this->formatCanadianCalendarDate(...)),
+            new TwigFilter('ca_calendar_days_until', $this->calendarDaysUntil(...)),
         ];
     }
 
@@ -82,8 +84,46 @@ final class LocaleExtension extends AbstractExtension
         }
 
         $timezone = $this->resolveTimezone();
-        $activeLocale = SupportedLocales::normalize($locale ?? $this->getCurrentLocale());
         $immutable = DateTimeImmutable::createFromInterface($date)->setTimezone(new DateTimeZone($timezone));
+
+        return $this->formatDate($immutable, $format, $locale, $timezone);
+    }
+
+    /**
+     * A SQL DATE is a civil year/month/day, not a timestamp. Preserve its
+     * original calendar components even if Doctrine hydrates it at UTC midnight.
+     */
+    public function formatCanadianCalendarDate(?DateTimeInterface $date, string $format = 'long', ?string $locale = null): string
+    {
+        if (! $date instanceof DateTimeInterface) {
+            return '';
+        }
+
+        return $this->formatDate($this->civilDateInUtc($date), $format, $locale, 'UTC');
+    }
+
+    /**
+     * Count calendar days in the company's timezone, not elapsed 24-hour periods.
+     * A document due on today's calendar date is not yet overdue.
+     */
+    public function calendarDaysUntil(DateTimeInterface $date, ?DateTimeInterface $now = null): int
+    {
+        $timezone = new DateTimeZone($this->resolveTimezone());
+        $companyNow = $now instanceof DateTimeInterface
+            ? DateTimeImmutable::createFromInterface($now)->setTimezone($timezone)
+            : new DateTimeImmutable('now', $timezone);
+
+        return (int) $this->civilDateInUtc($companyNow)->diff($this->civilDateInUtc($date))->format('%r%a');
+    }
+
+    private function civilDateInUtc(DateTimeInterface $date): DateTimeImmutable
+    {
+        return new DateTimeImmutable($date->format('Y-m-d'), new DateTimeZone('UTC'));
+    }
+
+    private function formatDate(DateTimeImmutable $immutable, string $format, ?string $locale, string $timezone): string
+    {
+        $activeLocale = SupportedLocales::normalize($locale ?? $this->getCurrentLocale());
 
         if ($format === 'iso') {
             return $immutable->format('Y-m-d');
@@ -94,6 +134,7 @@ final class LocaleExtension extends AbstractExtension
             $dateType = match ($format) {
                 'short' => IntlDateFormatter::SHORT,
                 'medium' => IntlDateFormatter::MEDIUM,
+                'weekday' => IntlDateFormatter::FULL,
                 default => IntlDateFormatter::LONG,
             };
 

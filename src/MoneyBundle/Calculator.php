@@ -21,6 +21,9 @@ use SolidInvoice\CoreBundle\Entity\Discount;
 use SolidInvoice\InvoiceBundle\Entity\BaseInvoice;
 use SolidInvoice\MoneyBundle\Formatter\MoneyFormatter;
 use SolidInvoice\QuoteBundle\Entity\Quote;
+use SolidInvoice\TaxBundle\Calculator\Rounder;
+use SolidInvoice\TaxBundle\Calculator\SaleDiscount;
+use SolidInvoice\TaxBundle\Enum\RoundingStrategy;
 
 /**
  * @see \SolidInvoice\MoneyBundle\Tests\CalculatorTest
@@ -33,6 +36,10 @@ final class Calculator
     public function calculateDiscount(Quote | BaseInvoice $entity): BigNumber
     {
         $discount = $entity->getDiscount();
+
+        if ($entity->usesCanadianSaleDiscount()) {
+            return SaleDiscount::amount($discount, $entity->getBaseTotal()->toBigDecimal(), new Rounder(RoundingStrategy::HalfUp));
+        }
 
         $invoiceTotal = $entity->getBaseTotal()->toBigDecimal()->plus($entity->getTax());
 

@@ -25,10 +25,15 @@ use SolidInvoice\DataGridBundle\GridBuilder\Filter\ChoiceFilter;
 use SolidInvoice\TaxBundle\Entity\Tax;
 use SolidInvoice\TaxBundle\Enum\TaxCategory;
 use SolidInvoice\TaxBundle\Repository\TaxRepository;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsDataGrid(name: 'tax_grid', title: 'Tax Rates')]
 final class TaxGrid extends Grid
 {
+    public function __construct(private readonly TranslatorInterface $translator)
+    {
+    }
+
     public function entityFQCN(): string
     {
         return Tax::class;
@@ -44,10 +49,10 @@ final class TaxGrid extends Grid
             StringColumn::new('name'),
             StringColumn::new('rate')
                 ->formatValue(static fn (string | float $value) => (string) $value . '%'),
-            StringColumn::new('type'),
+            StringColumn::new('type')->formatValue(fn (mixed $value): string => $this->translator->trans((string) $value)),
             StringColumn::new('category')
-                ->formatValue(static fn (mixed $value) => $value instanceof TaxCategory ? $value->getLabel() : (string) $value)
-                ->filter(ChoiceFilter::new('category', array_column(array_map(static fn (TaxCategory $c) => [$c->value, $c->getLabel()], TaxCategory::cases()), 1, 0))->multiple()),
+                ->formatValue(fn (mixed $value): string => $this->translator->trans($value instanceof TaxCategory ? $value->getLabel() : (string) $value))
+                ->filter(ChoiceFilter::new('category', array_column(array_map(fn (TaxCategory $c) => [$c->value, $this->translator->trans($c->getLabel())], TaxCategory::cases()), 1, 0))->multiple()),
             DateTimeColumn::new('created')
                 ->format('d F Y'),
         ];

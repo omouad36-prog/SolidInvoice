@@ -44,7 +44,7 @@
 
     {% if invoice.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_date('iso')) }}
+        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_calendar_date('iso')) }}
     {% endif %}
 
     {% if days_overdue %}

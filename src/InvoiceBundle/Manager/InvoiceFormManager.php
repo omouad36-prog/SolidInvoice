@@ -175,6 +175,9 @@ final readonly class InvoiceFormManager
     {
         $client = $this->resolveClient($dto);
         $invoice->setClient($client);
+        if (in_array($invoice->getStatusValue(), [null, 'new', 'draft'], true)) {
+            $invoice->setCanadianSaleDiscountPolicy(true);
+        }
 
         $invoice->setInvoiceId($dto->invoiceId);
         $invoice->setInvoiceDate($dto->invoiceDate ?? CarbonImmutable::now());

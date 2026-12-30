@@ -29,12 +29,12 @@
 
     {% if invoice.invoiceDate %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.created'|trans({}, 'email'), invoice.invoiceDate|ca_date('medium')) }}
+        {{ email.info_row('invoice.date'|trans({}, 'messages'), invoice.invoiceDate|ca_calendar_date('medium')) }}
     {% endif %}
 
     {% if invoice.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_date('medium')) }}
+        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_calendar_date('medium')) }}
     {% endif %}
 
     {% if invoice.balance %}

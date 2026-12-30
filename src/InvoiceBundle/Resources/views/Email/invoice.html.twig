@@ -30,7 +30,9 @@
                     "@type": "PriceSpecification",
                     "price": "{{ invoice.total|formatCurrency(invoice.currency) }}"
                 },
-                "paymentDue": "{{ invoice.due|date }}",
+                {% if invoice.due %}
+                "paymentDue": "{{ invoice.due|date('c', false) }}",
+                {% endif %}
                 "paymentStatus": "PaymentDue",
                 "provider": {
                     "@type": "Organization",
@@ -62,7 +64,7 @@
         <row>
             <columns>
                 <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
-                    {{ 'invoice.info'|trans({'%company%': setting('system/company/company_name'), '%created%': invoice.created|ca_date('medium')}, 'email') }}
+                    {{ 'invoice.info'|trans({'%company%': setting('system/company/company_name'), '%created%': invoice.invoiceDate|ca_calendar_date('medium')}, 'email') }}
                 </p>
                 {% set customEmailMessage = setting('invoice/email_message') %}
                 {% if customEmailMessage is not empty %}
@@ -79,11 +81,11 @@
     {# Invoice details section #}
     {{ email.info_row('invoice.number'|trans({}, 'email'), invoice.invoiceId) }}
     {{ email.spacer('xs') }}
-    {{ email.info_row('invoice.created'|trans({}, 'email'), invoice.created|ca_date('medium')) }}
+    {{ email.info_row('invoice.date'|trans({}, 'messages'), invoice.invoiceDate|ca_calendar_date('medium')) }}
 
     {% if invoice.due %}
         {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans({}, 'messages') : '')) }}
+        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_calendar_date('medium') ~ (invoice.paymentTerms.value != 'custom' ? ' · ' ~ invoice.paymentTerms.label|trans({}, 'messages') : '')) }}
     {% endif %}
 
     {{ email.divider('md') }}

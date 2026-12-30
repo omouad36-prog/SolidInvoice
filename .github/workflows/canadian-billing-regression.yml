@@ -53,4 +53,4 @@ jobs:
       - name: Run isolated Canadian billing regression suite
         run: |
           mkdir -p build/logs var/log
-          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest|testCanadianPilot' --log-junit build/logs/canadian-billing.xml
+          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest|testCanadianPilot|DiscountTypeTest|TotalCalculatorTest|testCanadianNewClientOnlyAllowsCad|testCanadianValidClientPersistsCad|testCanadianExistingLegacyCurrencyCannotBeOverwritten|testFrenchRecurringFrequencyAndCalendarDate' --log-junit build/logs/canadian-billing.xml
