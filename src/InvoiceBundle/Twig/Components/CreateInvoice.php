@@ -144,6 +144,9 @@ final class CreateInvoice extends AbstractController
     #[PreReRender(priority: -10)]
     public function calculateTotals(): void
     {
+        /** @var InvoiceFormDTO $dto */
+        $dto = $this->getForm()->getData();
+        $this->dto = $dto;
         // Skip calculation if data is incomplete
         if (! $this->canCalculateTotals()) {
             $this->dto->total = '0';
@@ -153,7 +156,7 @@ final class CreateInvoice extends AbstractController
         }
 
         // Create temporary invoice from DTO to calculate totals
-        $tempInvoice = $this->formManager->createInvoiceFromDTO($this->dto);
+        $tempInvoice = $this->formManager->createInvoiceFromDTO($this->dto, true);
         $this->totalCalculator->calculateTotals($tempInvoice);
 
         // Copy calculated totals back to DTO (convert BigNumber to string)
@@ -352,7 +355,7 @@ final class CreateInvoice extends AbstractController
 
         // Create temporary invoice to leverage Calculator
         try {
-            $tempInvoice = $this->formManager->createInvoiceFromDTO($this->dto);
+            $tempInvoice = $this->formManager->createInvoiceFromDTO($this->dto, true);
             return (string) $this->calculator->calculateDiscount($tempInvoice);
         } catch (InvalidArgumentException) {
             // Client data incomplete during mode switching
@@ -365,18 +368,7 @@ final class CreateInvoice extends AbstractController
      */
     private function canCalculateTotals(): bool
     {
-        // Need at least one line item
-        if ($this->dto->lines->isEmpty()) {
-            return false;
-        }
-
-        // Check client data based on mode
-        if ($this->dto->clientMode === InvoiceClientMode::Existing) {
-            return $this->dto->client instanceof Client;
-        }
-
-        // NewClient mode - need inline data
-        return $this->dto->hasInlineClientData();
+        return ! $this->dto->lines->isEmpty();
     }
 
     /**

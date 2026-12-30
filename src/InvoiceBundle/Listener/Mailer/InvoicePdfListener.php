@@ -19,6 +19,7 @@ use SolidInvoice\CoreBundle\Pdf\Generator;
 use SolidInvoice\CoreBundle\Templates\BillingTemplateChannel;
 use SolidInvoice\CoreBundle\Templates\BillingTemplateResolver;
 use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
+use SolidInvoice\InvoiceBundle\Email\InvoiceReminderEmail;
 use SolidInvoice\InvoiceBundle\Email\ManualInvoiceReminderEmail;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\Event\MessageEvent;
@@ -47,7 +48,7 @@ readonly class InvoicePdfListener implements EventSubscriberInterface
     {
         $message = $event->getMessage();
 
-        if (($message instanceof InvoiceEmail || $message instanceof ManualInvoiceReminderEmail) && $this->generator->canPrintPdf()) {
+        if (($message instanceof InvoiceEmail || $message instanceof ManualInvoiceReminderEmail || $message instanceof InvoiceReminderEmail) && $this->generator->canPrintPdf()) {
             $invoice = $message->getInvoice();
             $this->clientRepository->initializeArchived($invoice->getClient());
 

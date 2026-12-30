@@ -24,6 +24,7 @@ final class InvoiceEmail extends TemplatedEmail
         parent::__construct();
 
         $this->htmlTemplate('@SolidInvoiceInvoice/Email/invoice.html.twig');
+        $this->textTemplate('@SolidInvoiceInvoice/Email/invoice.text.twig');
         $this->context(['invoice' => $this->invoice]);
     }
 

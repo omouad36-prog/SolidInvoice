@@ -265,6 +265,11 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertStringNotContainsString('interac@ateliernord.test', $htmlB);
         self::assertStringContainsString('SUD-202', $htmlB);
 
+        // Explicit invoice scoping must never expose Company B's payment address on A's document.
+        $extension = self::getContainer()->get(\SolidInvoice\PaymentBundle\Twig\PaymentExtension::class);
+        $wrongContextMethods = $extension->getOfflinePaymentInstructions('fr', $invoiceA);
+        self::assertNotContains('interac@studiosud.test', array_column($wrongContextMethods, 'recipient_email'));
+
         // Cross-tenant payment request attempt: Company B tries to trigger request for Company A's invoice -> 403
         $action = new SendManualReminder(
             $this->createStub(MailerInterface::class),
@@ -374,7 +379,9 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertStringContainsString('paiements@pamcreation.test', $renderedHtmlEn);
         self::assertStringContainsString('PAM-001', $renderedHtmlEn);
         self::assertStringContainsString('View My Invoice', $renderedHtmlEn);
-        self::assertStringContainsString('Sent with ZFacture', $renderedHtmlEn);
+        self::assertStringContainsString('Open your banking app', $renderedHtmlEn);
+        self::assertStringNotContainsString('solidinvoice.co/invoiced-with-solidinvoice', $renderedHtmlEn);
+        self::assertStringNotContainsString('Sent with ZFacture', $renderedHtmlEn);
         self::assertStringContainsString('PAM Creation', $renderedHtmlEn);
         self::assertStringContainsString('paiements@pamcreation.test', $renderedTextEn);
 
@@ -383,7 +390,8 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             $renderedHtmlFr = $twig->render($capturedEmail->getHtmlTemplate(), $capturedEmail->getContext());
             self::assertStringContainsString('Demande de paiement — Facture #PAM-001', $renderedHtmlFr);
             self::assertStringContainsString('Consulter ma facture', $renderedHtmlFr);
-            self::assertStringContainsString('Envoyé avec ZFacture', $renderedHtmlFr);
+            self::assertStringContainsString('choisissez Virement Interac', $renderedHtmlFr);
+            self::assertStringNotContainsString('Envoyé avec ZFacture', $renderedHtmlFr);
             $translator->setLocale('en');
         }
 
@@ -647,12 +655,16 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
 
     private function addInteracMethod(Company $company, string $recipientEmail): void
     {
-        $method = (new PaymentMethod())
-            ->setName('Virement Interac')
-            ->setGatewayName('interac_e_transfer_' . $company->getId()->toBase58())
+        // Use the exact gateway identifier created by the application's Interac settings.
+        $method = $this->em->getRepository(PaymentMethod::class)->findOneBy([
+            'company' => $company,
+            'gatewayName' => 'interac_etransfer',
+        ]) ?? new PaymentMethod();
+        $method->setName('Virement Interac')
+            ->setGatewayName('interac_etransfer')
             ->setFactoryName('offline')
             ->setEnabled(true)
-            ->setInternal(false)
+            ->setInternal(true)
             ->setConfig([
                 'recipient_email' => $recipientEmail,
                 'instructions' => 'Utilisez le numéro de facture en référence.',

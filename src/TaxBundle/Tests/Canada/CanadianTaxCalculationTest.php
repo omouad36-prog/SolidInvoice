@@ -96,6 +96,19 @@ final class CanadianTaxCalculationTest extends TestCase
         self::assertTrue($result->total->isEqualTo(BigDecimal::of(34493)));
     }
 
+    public function testQuebecSixItemsAtOneHundredDollars(): void
+    {
+        $invoice = $this->createCadInvoiceWithQuebecTaxes(10000);
+        $line = $invoice->getLines()->first();
+        self::assertInstanceOf(Line::class, $line);
+        $line->setQty(6);
+        $result = $this->calculator->calculate($invoice);
+
+        self::assertTrue($result->subTotal->isEqualTo(BigDecimal::of(60000)));
+        self::assertTrue($result->totalLineTax->isEqualTo(BigDecimal::of(8985)));
+        self::assertTrue($result->total->isEqualTo(BigDecimal::of(68985)));
+    }
+
     public function testUnregisteredTaxExemptInvoiceHasZeroTax(): void
     {
         $invoice = new Invoice();

@@ -17,11 +17,13 @@ use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\Event\MessageEvent;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class InvoiceSubjectListener implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly SystemConfig $config
+        private readonly SystemConfig $config,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -30,7 +32,12 @@ class InvoiceSubjectListener implements EventSubscriberInterface
         $message = $event->getMessage();
 
         if ($message instanceof InvoiceEmail && null === $message->getSubject()) {
-            $message->subject(\str_replace('{id}', (string) $message->getInvoice()->getInvoiceId(), $this->config->get('invoice/email_subject')));
+            $id = (string) $message->getInvoice()->getInvoiceId();
+            $subject = (string) $this->config->get('invoice/email_subject');
+            if ($this->translator !== null && ($subject === '' || $subject === 'New Invoice - #{id}')) {
+                $subject = $this->translator->trans('invoice.title', ['%id%' => $id], 'email');
+            }
+            $message->subject(\str_replace('{id}', $id, $subject));
         }
     }
 

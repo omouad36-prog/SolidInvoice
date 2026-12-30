@@ -331,3 +331,31 @@ reset_password.security: "If you didn't request a password reset, you can safely
 reset_password.subject: 'Reset your password for %username%'
 test_email.body: 'This is a test email sent from your %company% workspace to confirm that your email delivery configuration is working properly.'
 test_email.subject: 'Test Email — %company%'
+
+payment.offline.interac_steps: "Open your banking app, choose Interac e-Transfer, use the recipient email above, and include the invoice number. Payment is confirmed after receipt."
+
+payment.offline.contact_for_instructions: "Please reply to this email for payment details. Do not send a transfer to an unconfirmed address."
+
+invoice.reminder.pre_due.title: "Upcoming payment due"
+
+invoice.reminder.pre_due.body: "Invoice %id% is due in %days% day(s). Please review the details below."
+
+invoice.reminder.overdue_1.title: "Payment reminder"
+
+invoice.reminder.overdue_1.body: "Invoice %id% is overdue. If you have already paid, please let us know."
+
+invoice.reminder.overdue_7.title: "Payment overdue"
+
+invoice.reminder.overdue_7.body: "Invoice %id% remains outstanding. Please review the balance or contact us."
+
+invoice.reminder.overdue_14.title: "Final automated reminder"
+
+invoice.reminder.overdue_14.body: "Invoice %id% remains unpaid. Please settle the balance or contact us to discuss payment arrangements."
+
+invoice.reminder.default.title: "Invoice reminder"
+
+invoice.reminder.default.body: "This is a reminder about invoice %id%."
+
+invoice.reminder.pre_due.closing: "Thank you for your business."
+
+invoice.reminder.overdue.closing: "Thank you for your attention."

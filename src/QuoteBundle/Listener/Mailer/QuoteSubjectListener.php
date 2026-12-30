@@ -17,11 +17,13 @@ use SolidInvoice\QuoteBundle\Email\QuoteEmail;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\Mailer\Event\MessageEvent;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class QuoteSubjectListener implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly SystemConfig $config
+        private readonly SystemConfig $config,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -31,7 +33,12 @@ class QuoteSubjectListener implements EventSubscriberInterface
         $message = $event->getMessage();
 
         if ($message instanceof QuoteEmail && null === $message->getSubject()) {
-            $message->subject(\str_replace('{id}', (string) $message->getQuote()->getQuoteId(), $this->config->get('quote/email_subject')));
+            $id = (string) $message->getQuote()->getQuoteId();
+            $subject = (string) $this->config->get('quote/email_subject');
+            if ($this->translator !== null && ($subject === '' || $subject === 'New Quotation - #{id}')) {
+                $subject = $this->translator->trans('quote.title', ['%id%' => $id], 'email');
+            }
+            $message->subject(\str_replace('{id}', $id, $subject));
         }
     }
 

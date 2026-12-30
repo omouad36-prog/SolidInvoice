@@ -1897,3 +1897,20 @@
         transform: translateY(-1px);
     }
 }
+
+// Keep catalogue controls and split save actions within phone viewports.
+.billing-product-picker {
+    min-width: 0;
+    max-width: 100%;
+    .form-select { min-width: 0; flex: 1 1 auto; }
+    .btn { flex: 0 0 auto; }
+}
+@media (max-width: 575px) {
+    .billing-product-picker { width: 100%; flex-wrap: wrap; }
+    .billing-product-picker .form-select { width: 100%; flex-basis: 100%; }
+    .billing-product-picker .btn { width: 100%; }
+    .billing-form-actions-inner { flex-wrap: wrap; min-width: 0; }
+    .billing-form-actions-inner .save-button-group { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+    .billing-form-actions-inner .btn-save-primary { white-space: normal; min-width: 0; }
+    .billing-form-actions-inner .dropdown-toggle-split { flex: 0 0 auto; }
+}

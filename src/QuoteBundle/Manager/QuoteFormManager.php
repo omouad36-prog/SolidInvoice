@@ -39,13 +39,17 @@ final readonly class QuoteFormManager
      * Returns an unsaved Quote entity (client is unpersisted if mode=New)
      * Caller must persist the quote (client will cascade)
      */
-    public function createQuoteFromDTO(QuoteFormDTO $dto): Quote
+    public function createQuoteFromDTO(QuoteFormDTO $dto, bool $preview = false): Quote
     {
         $quote = new Quote();
 
         // Resolve client (existing or create new unpersisted one)
-        $client = $this->resolveClient($dto);
+        // Preview is transient and cannot be saved without normal client validation.
+        $client = $preview ? $dto->getResolvedClient() : $this->resolveClient($dto);
         $quote->setClient($client);
+        if ($preview) {
+            $quote->setCurrencyCode(($client?->getCurrency() ?? $this->systemConfig->getCurrency())->getCode());
+        }
 
         // Map DTO fields to entity
         $quote->setQuoteId($dto->quoteId);
@@ -66,6 +70,10 @@ final readonly class QuoteFormManager
         foreach ($dto->invoiceTaxes as $invoiceTax) {
             $this->ensureInvoiceTaxSnapshot($invoiceTax);
             $quote->addInvoiceTax($invoiceTax);
+        }
+
+        if ($preview) {
+            return $quote;
         }
 
         // Sync users collection
