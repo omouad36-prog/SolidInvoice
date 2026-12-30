@@ -18,6 +18,7 @@ use DateTimeImmutable;
 use Generator;
 use Psr\Log\LoggerInterface;
 use SolidInvoice\CoreBundle\Company\CompanySelectorInterface;
+use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\CoreBundle\Response\FlashResponse;
 use SolidInvoice\InvoiceBundle\Email\ManualInvoiceReminderEmail;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
@@ -33,6 +34,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use function in_array;
@@ -54,6 +56,7 @@ final class SendManualReminder extends AbstractController
         private readonly ?InvoicePaymentRequestRepository $paymentRequestRepository = null,
         private readonly ?CompanySelectorInterface $companySelector = null,
         private readonly ?TranslatorInterface $translator = null,
+        private readonly ?LocaleSwitcher $localeSwitcher = null,
     ) {
     }
 
@@ -116,11 +119,25 @@ final class SendManualReminder extends AbstractController
             }
         }
 
-        $subject = $this->translator?->trans('invoice.payment_request.subject', ['%id%' => $invoice->getInvoiceId()], 'email');
+        $selectedLocale = $request->request->get('email_locale');
+        if ($selectedLocale !== null && ! in_array($selectedLocale, SupportedLocales::SUPPORTED, true)) {
+            return $this->createErrorResponse($invoice, 'invoice.payment_request.error.invalid_locale');
+        }
+
+        $previousRequestLocale = $request->getLocale();
+        $previousLocale = $this->localeSwitcher?->getLocale();
+        $locale = $selectedLocale ?? $previousRequestLocale;
+        $subject = $this->translator?->trans('invoice.payment_request.subject', ['%id%' => $invoice->getInvoiceId()], 'email', $locale);
 
         // Send payment request email
         try {
-            $this->mailer->send(new ManualInvoiceReminderEmail($invoice, $subject));
+            // All synchronous mail rendering, including the PDF and offline instructions,
+            // uses the selected language independently of the operator's UI.
+            $request->setLocale($locale);
+            $this->localeSwitcher?->setLocale($locale);
+            $email = new ManualInvoiceReminderEmail($invoice, $subject);
+            $email->locale($locale);
+            $this->mailer->send($email);
 
             $this->recordPaymentRequest($invoice, $now, InvoicePaymentRequest::STATUS_ACCEPTED, null);
 
@@ -142,6 +159,11 @@ final class SendManualReminder extends AbstractController
             ]);
 
             return $this->createErrorResponse($invoice, 'invoice.manual_reminder.error.send_failed');
+        } finally {
+            $request->setLocale($previousRequestLocale);
+            if ($previousLocale !== null) {
+                $this->localeSwitcher?->setLocale($previousLocale);
+            }
         }
     }
 

@@ -265,6 +265,15 @@
                 </div>
 
                 
+                <div class="mb-3">
+                    <label for="payment-request-locale" class="form-label">Email and PDF language</label>
+                    <select id="payment-request-locale" name="email_locale" form="payment-request-form" class="form-select" required>
+                        <option value="fr">Français (Canada)</option>
+                        <option value="en" selected>English (Canada)</option>
+                    </select>
+                    <div class="form-hint">The subject, message, payment instructions and attached invoice will use this language.</div>
+                </div>
+
                                 <div class="bg-light rounded-2 p-3 small mb-3">
                     <div class="d-flex justify-content-between gap-2 mb-1">
                         <span class="text-muted">Email will be sent to:</span>
@@ -283,7 +292,7 @@
 
                                     <div class="modal-footer">
                                         <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
-                <form method="post" action="/invoices/action/send-reminder/0R3AQMM04Q27QSPS2T5KS1MNM0" class="d-inline">
+                <form id="payment-request-form" method="post" action="/invoices/action/send-reminder/0R3AQMM04Q27QSPS2T5KS1MNM0" class="d-inline">
                     <input type="hidden" name="_token" value="send_manual_reminder">
                     <button type="submit" class="btn btn-primary">
                         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14L21 3m0 0l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"></path></svg>

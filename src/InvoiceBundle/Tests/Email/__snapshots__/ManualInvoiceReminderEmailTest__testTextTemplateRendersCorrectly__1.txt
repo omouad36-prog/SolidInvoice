@@ -2,7 +2,7 @@ Payment Request — Invoice #INV-2024-001
 
 Hello,
 
-A balance of US$250.00 USD is currently due on your invoice #INV-2024-001.
+Please review the payment details below to settle the outstanding balance of US$250.00 USD on invoice #INV-2024-001.
 
 Invoice #: INV-2024-001
 Invoice Date: 2024-01-15

@@ -601,6 +601,15 @@
                     </div>
                 {% endif %}
 
+                <div class="mb-3">
+                    <label for="payment-request-locale" class="form-label">{{ 'invoice.payment_request.modal.language'|trans }}</label>
+                    <select id="payment-request-locale" name="email_locale" form="payment-request-form" class="form-select" required>
+                        <option value="fr"{{ current_locale() == 'fr' ? ' selected' : '' }}>Français (Canada)</option>
+                        <option value="en"{{ current_locale() == 'en' ? ' selected' : '' }}>English (Canada)</option>
+                    </select>
+                    <div class="form-hint">{{ 'invoice.payment_request.modal.language_help'|trans }}</div>
+                </div>
+
                 {% set replyToAddress = setting('email/reply_to') ?: setting('system/company/contact_details/email') %}
                 <div class="bg-light rounded-2 p-3 small mb-3">
                     <div class="d-flex justify-content-between gap-2 mb-1">
@@ -632,7 +641,7 @@
 
             <twig:block name="footer">
                 <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">{{ 'invoice.view.toolbar.cancel'|trans }}</button>
-                <form method="post" action="{{ path('_send_manual_reminder', {'id': invoice.id}) }}" class="d-inline">
+                <form id="payment-request-form" method="post" action="{{ path('_send_manual_reminder', {'id': invoice.id}) }}" class="d-inline">
                     <input type="hidden" name="_token" value="{{ csrf_token('send_manual_reminder') }}">
                     <button type="submit" class="btn btn-primary">
                         {{ ux_icon('tabler:send', {width: 16, height: 16}) }}

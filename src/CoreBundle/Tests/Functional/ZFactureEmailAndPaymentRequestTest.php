@@ -59,6 +59,7 @@ use SolidInvoice\SettingsBundle\SystemConfig;
 use SolidInvoice\UserBundle\Entity\User;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
+use Symfony\Bridge\Twig\Mime\BodyRenderer;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -76,6 +77,7 @@ use Symfony\Component\Mailer\Transport\Transports;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Translation\LocaleSwitcher;
 use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -383,6 +385,9 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertStringNotContainsString('solidinvoice.co/invoiced-with-solidinvoice', $renderedHtmlEn);
         self::assertStringNotContainsString('Sent with ZFacture', $renderedHtmlEn);
         self::assertStringContainsString('PAM Creation', $renderedHtmlEn);
+        self::assertStringNotContainsString('data:image/', $renderedHtmlEn);
+        self::assertStringNotContainsString('&lt;img', $renderedHtmlEn);
+        self::assertStringNotContainsString('data:image/', $renderedTextEn);
         self::assertStringContainsString('paiements@pamcreation.test', $renderedTextEn);
 
         if (method_exists($translator, 'setLocale')) {
@@ -440,6 +445,81 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         $manualWithDefault = new ManualInvoiceReminderEmail($partialInvoice);
         $subjectListener(new MessageEvent($manualWithDefault, Envelope::create($manualWithDefault->from('factures@zfacture.ca')), 'smtp'));
         self::assertSame($enTranslator->trans('invoice.payment_request.subject', ['%id%' => 'PAM-001'], 'email'), $manualWithDefault->getSubject());
+    }
+
+    public function testPaymentRequestExplicitLanguageRendersBothMimePartsAndPdfAndRestoresUi(): void
+    {
+        $user = $this->createUser('language-req@example.test');
+        $company = $this->createWorkspace('PAM Creation', $user);
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+        $this->addInteracMethod($company, 'paiements@pamcreation.test');
+        $logo = $this->em->getRepository(Setting::class)->findOneBy(['key' => 'system/company/logo']);
+        self::assertInstanceOf(Setting::class, $logo);
+        $logo->setValue('png|iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $method = $this->em->getRepository(PaymentMethod::class)->findOneBy(['company' => $company, 'gatewayName' => 'interac_etransfer']);
+        self::assertInstanceOf(PaymentMethod::class, $method);
+        $method->setConfig(array_merge($method->getConfig() ?? [], [
+            'instructions_en' => 'English payment instructions for this test.',
+            'instructions_fr' => 'Instructions françaises pour cet essai.',
+        ]));
+        $this->em->flush();
+
+        $switcher = self::getContainer()->get(LocaleSwitcher::class);
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        $twig = self::getContainer()->get('twig');
+        $initialLocale = $switcher->getLocale();
+
+        try {
+            foreach (['fr' => 'en', 'en' => 'fr'] as $selected => $uiLocale) {
+                $invoice = $this->createSyntheticInvoice($company, 'LANG-' . $selected, 15000, 15000, 'synthetic@example.test');
+                $request = $this->createValidManualReminderRequest();
+                $request->setLocale($uiLocale);
+                $switcher->setLocale($uiLocale);
+                $request->request->set('email_locale', $selected);
+                $mailer = $this->createMock(MailerInterface::class);
+                $mailer->expects(self::once())->method('send')->willReturnCallback(function (ManualInvoiceReminderEmail $email) use ($selected, $request, $switcher, $translator, $twig, $invoice): void {
+                    self::assertSame($selected, $request->getLocale());
+                    self::assertSame($selected, $switcher->getLocale());
+                    self::assertSame($translator->trans('invoice.payment_request.subject', ['%id%' => $invoice->getInvoiceId()], 'email', $selected), $email->getSubject());
+                    $html = $twig->render($email->getHtmlTemplate(), $email->getContext());
+                    $plain = $twig->render($email->getTextTemplate(), $email->getContext());
+                    $pdf = $twig->render(self::getContainer()->get(BillingTemplateResolver::class)->resolve($invoice, \SolidInvoice\CoreBundle\Templates\BillingTemplateChannel::Pdf), ['invoice' => $invoice]);
+                    $instructions = $selected === 'fr' ? 'Instructions françaises pour cet essai.' : 'English payment instructions for this test.';
+                    $cta = $selected === 'fr' ? 'Consulter ma facture' : 'View My Invoice';
+                    foreach ([$html, $plain, $pdf] as $rendered) {
+                        self::assertStringContainsString($instructions, $rendered);
+                        self::assertStringContainsString('paiements@pamcreation.test', $rendered);
+                    }
+                    self::assertStringContainsString($cta, $html);
+                    self::assertStringContainsString($cta, $plain);
+                    self::assertStringNotContainsString('data:image/', $html);
+                    self::assertStringNotContainsString('&lt;img', $html);
+                    $email->from('factures@zfacture.test');
+                    (new BodyRenderer($twig))->render($email);
+                    self::assertStringContainsString($cta, $email->getHtmlBody());
+                    self::assertStringContainsString($cta, $email->getTextBody());
+                    $mime = $email->toString();
+                    self::assertStringContainsString('Content-Type: multipart/alternative', $mime);
+                    self::assertStringContainsString('text/plain', $mime);
+                    self::assertStringContainsString('text/html', $mime);
+                });
+                $action = new SendManualReminder($mailer, self::getContainer()->get(RouterInterface::class), new NullLogger(), $this->createOpenGate(), null, null, $selector, $translator, $switcher);
+                $action->setContainer(self::getContainer());
+                $response = $action($request, $invoice);
+                self::assertSame([FlashResponse::FLASH_SUCCESS => 'invoice.manual_reminder.success'], iterator_to_array($response->getFlash()));
+                self::assertSame($uiLocale, $request->getLocale());
+                self::assertSame($uiLocale, $switcher->getLocale());
+            }
+            $request->request->set('email_locale', 'de');
+            $neverMailer = $this->createMock(MailerInterface::class);
+            $neverMailer->expects(self::never())->method('send');
+            $action = new SendManualReminder($neverMailer, self::getContainer()->get(RouterInterface::class), new NullLogger(), $this->createOpenGate(), null, null, $selector, $translator, $switcher);
+            $action->setContainer(self::getContainer());
+            self::assertSame([FlashResponse::FLASH_ERROR => 'invoice.payment_request.error.invalid_locale'], iterator_to_array($action($request, $invoice)->getFlash()));
+        } finally {
+            $switcher->setLocale($initialLocale);
+        }
     }
 
     public function testAutomatedReminderStopsAfterFullPaymentPreventsDuplicatesAndBlocksNullTransport(): void
@@ -582,6 +662,8 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         $unpaidHtmlEn = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('Request Payment', $unpaidHtmlEn);
         self::assertStringContainsString('Record Payment', $unpaidHtmlEn);
+        self::assertStringContainsString('name="email_locale"', $unpaidHtmlEn);
+        self::assertStringContainsString('Email and PDF language', $unpaidHtmlEn);
 
         $this->client->request('GET', '/locale/fr');
         $this->client->request('GET', '/invoices/view/' . $unpaid->getId());
@@ -589,6 +671,7 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         $unpaidHtmlFr = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('Demander un paiement', $unpaidHtmlFr);
         self::assertStringContainsString('Enregistrer un paiement', $unpaidHtmlFr);
+        self::assertStringContainsString('Langue du courriel et du PDF', $unpaidHtmlFr);
 
         // 3. Paid invoice view does NOT show "Demander un paiement" modal trigger
         $this->client->request('GET', '/invoices/view/' . $paid->getId());

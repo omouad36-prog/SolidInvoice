@@ -258,7 +258,7 @@
             </div>
             {% for method in offlineMethods %}
                 <div style="margin-bottom: 10px; font-size: 9pt; color: {{ p.textColor }}; line-height: 1.5;">
-                    <div style="font-weight: bold; color: #1e293b;">{{ method.name }}</div>
+                    <div style="font-weight: bold; color: #1e293b;">{{ method.gateway_name == 'interac_etransfer' ? 'payment.gateway.interac_etransfer.display_name'|trans : method.name }}</div>
                     {% if method.recipient_email %}
                         <div><strong>{{ 'payment.offline.recipient_email'|trans }}:</strong> {{ method.recipient_email }}</div>
                     {% endif %}

@@ -43,7 +43,7 @@
 
 {{ 'payment.offline.instructions_heading'|trans({}, 'email') }}
 {% for method in offlineMethods %}
-- {{ method.name }}
+- {{ method.gateway_name == 'interac_etransfer' ? 'payment.gateway.interac_etransfer.display_name'|trans : method.name }}
 {% if method.recipient_email %}  {{ 'payment.offline.recipient_email'|trans({}, 'email') }}: {{ method.recipient_email }}
 {% endif %}  {{ 'payment.offline.amount'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}
   {{ 'payment.offline.reference'|trans({}, 'email') }}: {{ invoice.invoiceId }}
