@@ -30,6 +30,26 @@ use SolidInvoice\QuoteBundle\Test\Factory\QuoteFactory;
 
 final class RecentActivityWidgetTest extends WidgetTestCase
 {
+    private string $previousCarbonLocale;
+
+    protected function setUp(): void
+    {
+        $this->previousCarbonLocale = Carbon::getLocale();
+        parent::setUp();
+        // These snapshots are English; prior bilingual browser tests may leave
+        // Carbon's process-wide translator in French.
+        Carbon::setLocale('en');
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            Carbon::setLocale($this->previousCarbonLocale);
+        }
+    }
+
     private function createZeroDiscount(): Discount
     {
         return new Discount()
