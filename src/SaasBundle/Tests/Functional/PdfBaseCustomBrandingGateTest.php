@@ -76,11 +76,12 @@ final class PdfBaseCustomBrandingGateTest extends KernelTestCase
         // The "Powered By" attribute is populated despite the setting being '1'.
         self::assertStringContainsString('Powered By', $output);
 
-        // Invoice emails use the same gate.
+        // Canadian transactional emails deliberately omit third-party advertising,
+        // regardless of the PDF branding entitlement. The PDF gate remains intact.
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(Environment::class, $twig);
         $email = $twig->render('@SolidInvoiceInvoice/Email/invoice.html.twig', ['invoice' => InvoiceFactory::first()]);
-        self::assertStringContainsString('utm_source=email', $email);
+        self::assertStringNotContainsString('utm_source=email', $email);
     }
 
     public function testUngatedPlanRespectsHidePoweredBySetting(): void
@@ -160,15 +161,16 @@ final class PdfBaseCustomBrandingGateTest extends KernelTestCase
         $quoteEmail = $twig->render('@SolidInvoiceQuote/Email/quote.html.twig', ['quote' => $quote]);
         $pdfHtml = $twig->render('@SolidInvoiceInvoice/Templates/classic/pdf.html.twig', ['invoice' => $invoice]);
 
-        // Same footer in both modes; utm_content tells cloud and self-hosted traffic apart.
+        // PDF and web footers retain existing branding policy. Transactional email
+        // intentionally has no third-party promotional links.
         $content = ($_ENV['SOLIDINVOICE_PLATFORM'] ?? $_SERVER['SOLIDINVOICE_PLATFORM'] ?? null) === 'saas' ? 'cloud' : 'self-hosted';
         $utm = '&amp;utm_medium=product&amp;utm_campaign=g02-powered-by&amp;utm_content=' . $content;
 
         self::assertStringContainsString('invoiced-with-solidinvoice?utm_source=invoice' . $utm, $invoiceView);
         self::assertStringContainsString('invoiced-with-solidinvoice?utm_source=quote' . $utm, $quoteView);
         self::assertStringContainsString('invoiced-with-solidinvoice?utm_source=pdf' . $utm, $pdfHtml);
-        self::assertStringContainsString('invoiced-with-solidinvoice?utm_source=email' . $utm, $invoiceEmail);
-        self::assertStringContainsString('invoiced-with-solidinvoice?utm_source=email' . $utm, $quoteEmail);
+        self::assertStringNotContainsString('invoiced-with-solidinvoice?utm_source=email', $invoiceEmail);
+        self::assertStringNotContainsString('invoiced-with-solidinvoice?utm_source=email', $quoteEmail);
         self::assertStringNotContainsString('github.com/SolidInvoice/SolidInvoice', $invoiceView . $quoteView);
 
         $generator = self::getContainer()->get(Generator::class);
