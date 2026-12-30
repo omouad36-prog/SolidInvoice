@@ -24,6 +24,7 @@ use SolidInvoice\UserBundle\Entity\UserInvitation;
 use SolidInvoice\UserBundle\Enum\InvitationStatus;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * @extends EntityRepository<UserInvitation>
@@ -31,7 +32,7 @@ use Symfony\Bridge\Doctrine\Types\UlidType;
  */
 final class UserInvitationRepository extends EntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, #[Autowire('%env(bool:SOLIDINVOICE_PUBLIC_SIGNUP_V1)%')] private readonly bool $publicSignupV1 = false)
     {
         parent::__construct($registry, UserInvitation::class);
     }
@@ -58,6 +59,7 @@ final class UserInvitationRepository extends EntityRepository
      */
     public function deleteInvitations(array $ids): int
     {
+        if ($this->publicSignupV1) { return 0; }
         $deleted = 0;
 
         foreach ($ids as $id) {

@@ -17,6 +17,7 @@ use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Enum\UserSettingType;
 use SolidInvoice\UserBundle\Repository\UserSettingRepository;
 use SolidInvoice\UserBundle\Security\PublicSignupToken;
+use SolidInvoice\UserBundle\Security\SignupOrigin;
 use SolidWorx\Toggler\ToggleInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -49,8 +50,7 @@ final class PublicSignup extends AbstractController
         #[Autowire(service: 'limiter.zfacture_signup_ip')] private readonly RateLimiterFactory $ipLimiter,
         #[Autowire(service: 'limiter.zfacture_signup_email')] private readonly RateLimiterFactory $emailLimiter,
         #[Autowire('%env(bool:SOLIDINVOICE_PUBLIC_SIGNUP_V1)%')] private readonly bool $enabled,
-        #[Autowire('%env(SOLIDINVOICE_APPLICATION_URL)%')] private readonly string $applicationUrl,
-        #[Autowire('%kernel.environment%')] private readonly string $environment,
+        private readonly SignupOrigin $origin,
         #[Autowire('%env(bool:SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT)%')] private readonly bool $commercialEnforcement,
     ) {
     }
@@ -72,11 +72,8 @@ final class PublicSignup extends AbstractController
             $ipOk = $this->ipLimiter->create(hash('sha256', $request->getClientIp() ?? 'unknown'))->consume()->isAccepted();
             $emailOk = $this->emailLimiter->create(hash('sha256', $email))->consume()->isAccepted();
             if ($ipOk && $emailOk && $this->validIdentity($email, $company) && ! $this->emailUnavailable($email) && $this->mailPolicy->isReadyToSend()) {
-                $base = rtrim($this->applicationUrl, '/');
-                $parts = parse_url($base);
-                if (is_array($parts) && isset($parts['host']) && ! isset($parts['user']) && ! isset($parts['pass']) && ! isset($parts['query']) && ! isset($parts['fragment'])
-                    && (($parts['scheme'] ?? '') === 'https' || ($this->environment === 'test' && ($parts['scheme'] ?? '') === 'http'))
-                    && ($parts['path'] ?? '') === '') {
+                $base = $this->origin->canonical();
+                if ($base !== null) {
                     $token = $this->tokens->issue($email, $company, $locale);
                     // Fragment is not transmitted in HTTP access logs or referrers. The
                     // verification page explicitly POSTs it with a CSRF token.

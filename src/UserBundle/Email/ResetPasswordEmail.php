@@ -24,6 +24,7 @@ final class ResetPasswordEmail extends TemplatedEmail
         User $user,
         #[SensitiveParameter]
         ResetPasswordToken $resetToken,
+        ?string $canonicalResetUrl = null,
     ) {
         parent::__construct();
         $this->to($user->getEmail());
@@ -33,6 +34,7 @@ final class ResetPasswordEmail extends TemplatedEmail
         $this->context([
             'user' => $user,
             'resetToken' => $resetToken,
+            'canonicalResetUrl' => $canonicalResetUrl,
         ]);
     }
 }

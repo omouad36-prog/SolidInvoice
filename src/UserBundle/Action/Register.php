@@ -41,6 +41,8 @@ final class Register extends AbstractController
         private readonly ?string $turnstileSiteKey = null,
         #[Autowire('%env(bool:SOLIDINVOICE_PUBLIC_SIGNUP_V1)%')]
         private readonly bool $publicSignupV1 = false,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerEdition = true,
     ) {
     }
 
@@ -53,6 +55,9 @@ final class Register extends AbstractController
             return $this->redirectToRoute('_public_signup');
         }
 
+        if (! $this->developerEdition) {
+            throw $this->createNotFoundException();
+        }
         $invitation = null;
 
         if ($request->query->has('invitation')) {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SolidInvoice\UserBundle\Tests\Functional;
 
-use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Attributes\Before;
@@ -17,6 +16,7 @@ use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Security\PublicSignupToken;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Mime\Email;
 
 final class PublicSignupTest extends WebTestCase
 {
@@ -48,6 +48,38 @@ final class PublicSignupTest extends WebTestCase
             if ($server === null) { unset($_SERVER[$key]); } else { $_SERVER[$key] = $server; }
             if ($env === null) { unset($_ENV[$key]); } else { $_ENV[$key] = $env; }
         }
+    }
+
+    public function testExpiredAndTamperedSignupTokensAreRejected(): void
+    {
+        $secret = 'synthetic-expiry-test';
+        $service = new PublicSignupToken($secret);
+        $nonce = random_bytes(12);
+        $tag = '';
+        $data = json_encode(['email' => 'expired@example.test', 'company' => 'Expired Company', 'locale' => 'en', 'exp' => time() - 1], JSON_THROW_ON_ERROR);
+        $ciphertext = openssl_encrypt($data, 'aes-256-gcm', hash('sha256', 'zfacture-signup-v1:' . $secret, true), OPENSSL_RAW_DATA, $nonce, $tag);
+        $expired = rtrim(strtr(base64_encode($nonce . $tag . $ciphertext), '+/', '-_'), '=');
+        self::assertNull($service->verify($expired));
+        self::assertNull($service->verify($service->issue('test@example.test', 'Test Company', 'en') . 'x'));
+    }
+
+    public function testPublicSignupRequestCapturesCanonicalVerificationMailWithoutCreatingAccount(): void
+    {
+        self::ensureKernelShutdown();
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/signup');
+        self::assertResponseIsSuccessful();
+        $csrf = $crawler->filter('input[name="_token"]')->attr('value');
+        $client->enableProfiler();
+        $client->request('POST', '/signup', ['_token' => $csrf, 'email' => 'signup-capture@example.test', 'company' => 'Synthetic Capture', 'locale' => 'fr']);
+        self::assertResponseIsSuccessful();
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('Vérifiez votre courriel ZFacture', $email->getSubject());
+        self::assertStringContainsString('https://signup.example.test/signup/verify#', (string) $email->getTextBody());
+        self::getContainer()->get(CompanySelector::class)->reset();
+        self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-capture@example.test']));
     }
 
     public function testPublicSignupVerificationIsolatedPendingWorkspaceAndReplayProtection(): void
