@@ -158,7 +158,7 @@ final class Settings extends AbstractController
         // Ordering by key would be alphabetical and would reorder the tabs.
         /** @var Setting $setting */
         foreach ($this->settingsRepository->findBy([], ['id' => 'ASC']) as $setting) {
-            if (! $this->developerFeaturesEnabled && str_starts_with($setting->getKey(), 'system/domain/')) {
+            if (! $this->developerFeaturesEnabled && (str_starts_with($setting->getKey(), 'system/domain/') || $setting->getKey() === 'system/general/hide_powered_by')) {
                 continue;
             }
             $path = '[' . str_replace('/', '][', $setting->getKey()) . ']';

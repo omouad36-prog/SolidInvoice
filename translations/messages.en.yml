@@ -447,6 +447,8 @@ company.create.payment_after_create: 'Creating this company will require payment
 company.create.payment_required_title: 'Payment Required'
 company.create.self_hosted_text: 'Create unlimited companies at no additional cost. Your data, your control.'
 company.create.self_hosted_title: 'Self-Hosted Freedom'
+company.create.customer_edition_title: 'Annual ZFacture access'
+company.create.customer_edition_text: 'Each new business workspace requires separate activation by the ZFacture administrator.'
 company.create.subtitle: 'Set up your workspace and start managing your business in minutes'
 company.create.then: Then
 company.create.title: 'Create Your Company'

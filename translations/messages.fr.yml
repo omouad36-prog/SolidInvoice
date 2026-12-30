@@ -447,6 +447,8 @@ company.create.payment_after_create: 'La création de cette entreprise nécessit
 company.create.payment_required_title: 'Paiement requis'
 company.create.self_hosted_text: "Créez un nombre illimité d'entreprises sans frais supplémentaires. Vos données, votre contrôle."
 company.create.self_hosted_title: "Liberté de l'auto-hébergement"
+company.create.customer_edition_title: 'Accès annuel à ZFacture'
+company.create.customer_edition_text: 'Chaque nouvel espace entreprise nécessite une activation distincte par un administrateur de ZFacture.'
 company.create.subtitle: 'Configurez votre espace de travail et commencez à gérer votre entreprise en quelques minutes'
 company.create.then: Ensuite
 company.create.title: 'Créer une entreprise'
