@@ -89,6 +89,13 @@
     {{ email.divider('md') }}
 
     {# Financial breakdown #}
+    {% apply inky_to_html %}
+        <row><columns>
+            {% for line in invoice.lines %}
+                <p style="font-size: 14px; color: #334155; margin: 0 0 10px;"><strong>{{ line.name }}</strong><br>{{ line.qty }} × {{ line.price|formatCurrency(invoice.currency) }} · {{ line.total|formatCurrency(invoice.currency) }}</p>
+            {% endfor %}
+        </columns></row>
+    {% endapply %}
     {{ email.info_row('invoice.subtotal'|trans({}, 'email'), invoice.baseTotal|formatCurrency(invoice.currency)) }}
 
     {% set _tb = tax_breakdown(invoice) %}
@@ -152,7 +159,9 @@
     {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
 
     {# Payment button #}
-    {% if payments_configured(false) %}
+    {{ email.divider('md') }}
+    {{ email.button('invoice.payment_request.view_invoice'|trans({}, 'email'), invoicePath, 'primary', 'large') }}
+    {% if invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive and payments_configured(false) %}
         {{ email.divider('lg') }}
         {{ email.button('invoice.pay_now'|trans([], 'email'), url('_payments_create', {'uuid': invoice.uuid}), 'primary', 'large') }}
     {% endif %}
@@ -161,5 +170,5 @@
 {%- endblock -%}
 
 {%- block footer -%}
-    {{ email.footer(true, false) }}
+    {{ email.footer(false, false) }}
 {%- endblock footer -%}
