@@ -2,7 +2,7 @@ Payment Request — Invoice #INV-2024-001
 
 Hello,
 
-Please review the payment details below to settle the outstanding balance of US$250.00 USD on invoice #INV-2024-001.
+Please find the payment details for your invoice below.
 
 Invoice #: INV-2024-001
 Invoice Date: 2024-01-15
@@ -10,7 +10,9 @@ Due Date: 2024-02-15
 Balance Due: US$250.00 USD
 Please reply to this email for payment details. Do not send a transfer to an unconfirmed address.
 
-View My Invoice: http://localhost/view/invoice/181aaf4a-0097-11ef-9b64-5a2cf21a5680
+Invoice PDF: The invoice PDF is attached for your records.
+
+If you have any questions, please reply to this email.
 
 Thank you for your business,
 SolidInvoice

@@ -380,7 +380,10 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertStringContainsString('CAD', $renderedHtmlEn);
         self::assertStringContainsString('paiements@pamcreation.test', $renderedHtmlEn);
         self::assertStringContainsString('PAM-001', $renderedHtmlEn);
-        self::assertStringContainsString('View My Invoice', $renderedHtmlEn);
+        self::assertStringNotContainsString('View My Invoice', $renderedHtmlEn);
+        self::assertStringNotContainsString('/view/invoice/', $renderedHtmlEn);
+        self::assertStringNotContainsString('/view/invoice/', $renderedTextEn);
+        self::assertStringContainsString('Payment Instructions', $renderedHtmlEn);
         self::assertStringContainsString('Open your banking app', $renderedHtmlEn);
         self::assertStringNotContainsString('solidinvoice.co/invoiced-with-solidinvoice', $renderedHtmlEn);
         self::assertStringNotContainsString('Sent with ZFacture', $renderedHtmlEn);
@@ -394,7 +397,9 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             $translator->setLocale('fr');
             $renderedHtmlFr = $twig->render($capturedEmail->getHtmlTemplate(), $capturedEmail->getContext());
             self::assertStringContainsString('Demande de paiement — Facture #PAM-001', $renderedHtmlFr);
-            self::assertStringContainsString('Consulter ma facture', $renderedHtmlFr);
+            self::assertStringNotContainsString('Consulter ma facture', $renderedHtmlFr);
+            self::assertStringNotContainsString('/view/invoice/', $renderedHtmlFr);
+            self::assertStringContainsString('Instructions de paiement', $renderedHtmlFr);
             self::assertStringContainsString('choisissez Virement Interac', $renderedHtmlFr);
             self::assertStringNotContainsString('Envoyé avec ZFacture', $renderedHtmlFr);
             $translator->setLocale('en');
@@ -486,19 +491,24 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                     $plain = $twig->render($email->getTextTemplate(), $email->getContext());
                     $pdf = $twig->render(self::getContainer()->get(BillingTemplateResolver::class)->resolve($invoice, \SolidInvoice\CoreBundle\Templates\BillingTemplateChannel::Pdf), ['invoice' => $invoice]);
                     $instructions = $selected === 'fr' ? 'Instructions françaises pour cet essai.' : 'English payment instructions for this test.';
-                    $cta = $selected === 'fr' ? 'Consulter ma facture' : 'View My Invoice';
+                    $heading = $selected === 'fr' ? 'Instructions de paiement' : 'Payment Instructions';
+                    $removedCta = $selected === 'fr' ? 'Consulter ma facture' : 'View My Invoice';
                     foreach ([$html, $plain, $pdf] as $rendered) {
                         self::assertStringContainsString($instructions, $rendered);
                         self::assertStringContainsString('paiements@pamcreation.test', $rendered);
                     }
-                    self::assertStringContainsString($cta, $html);
-                    self::assertStringContainsString($cta, $plain);
+                    self::assertStringContainsString($heading, $html);
+                    self::assertStringContainsString($heading, $plain);
+                    self::assertStringNotContainsString($removedCta, $html);
+                    self::assertStringNotContainsString($removedCta, $plain);
+                    self::assertStringNotContainsString('/view/invoice/', $html);
+                    self::assertStringNotContainsString('/view/invoice/', $plain);
                     self::assertStringNotContainsString('data:image/', $html);
                     self::assertStringNotContainsString('&lt;img', $html);
                     $email->from('factures@zfacture.test');
                     (new BodyRenderer($twig))->render($email);
-                    self::assertStringContainsString($cta, $email->getHtmlBody());
-                    self::assertStringContainsString($cta, $email->getTextBody());
+                    self::assertStringContainsString($heading, $email->getHtmlBody());
+                    self::assertStringContainsString($heading, $email->getTextBody());
                     $mime = $email->toString();
                     self::assertStringContainsString('Content-Type: multipart/alternative', $mime);
                     self::assertStringContainsString('text/plain', $mime);

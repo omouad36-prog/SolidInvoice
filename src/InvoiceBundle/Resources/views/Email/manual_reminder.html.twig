@@ -4,89 +4,106 @@
  # (c) Pierre du Plessis <open-source@solidworx.co>
  #
  # This source file is subject to the MIT license that is bundled
- # with this source code in the file LICENSE.
+ # with this source code in the LICENSE.
  #}
-
-{% extends "@SolidInvoiceCore/Layout/Email/notification.html.twig" %}
-{% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
-
-{%- block title -%}
-    {{ 'invoice.payment_request.subject'|trans({'%id%': invoice.invoiceId}, 'email') }}
-{%- endblock -%}
-
-{%- block content -%}
-    {% apply inky_to_html %}
-        <row>
-            <columns>
-                <p style="color: #1e293b; font-size: 15px; line-height: 1.5; margin: 0 0 12px 0; Margin: 0 0 12px 0;">
-                    {{ 'invoice.payment_request.greeting'|trans({}, 'email') }}
-                </p>
-                <p style="color: #1e293b; font-size: 15px; line-height: 1.5; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
-                    {{ 'invoice.payment_request.balance_due'|trans({
-                        '%amount%': invoice.balance|formatCurrency(invoice.currency),
-                        '%currency%': invoice.currency.code,
-                        '%id%': invoice.invoiceId
-                    }, 'email') }}
-                </p>
-            </columns>
-        </row>
-    {% endapply %}
-
-    {{ email.spacer('xs') }}
-
-    {# Invoice details #}
-    {{ email.info_row('invoice.number'|trans({}, 'email'), invoice.invoiceId) }}
-
-    {% if invoice.invoiceDate %}
-        {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.date'|trans({}, 'messages'), invoice.invoiceDate|ca_calendar_date('iso')) }}
-    {% endif %}
-
-    {% if invoice.due %}
-        {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.due'|trans({}, 'email'), invoice.due|ca_calendar_date('iso')) }}
-    {% endif %}
-
-    {% if invoice.balance %}
-        {{ email.spacer('xs') }}
-        {{ email.info_row('invoice.balance'|trans({}, 'email'), invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code, true) }}
-    {% endif %}
-
-    {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
-
-    {{ email.spacer('sm') }}
-
-    {% apply inky_to_html %}
-        <row>
-            <columns>
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0 0 16px 0;">
+{% set offlineMethods = offline_payment_instructions(null, invoice) %}
+{% set title = 'invoice.payment_request.subject'|trans({'%id%': invoice.invoiceId}, 'email') %}
+{% set amount = invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code %}
+<!DOCTYPE html>
+<html lang="{{ current_locale() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>{{ title }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f0f3f7;font-family:Arial,Helvetica,sans-serif;color:#172235;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#f0f3f7;">
+    <tr>
+        <td align="center" style="padding:24px 12px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:580px;background-color:#ffffff;border:1px solid #dce3eb;border-radius:12px;overflow:hidden;">
+                <tr>
+                    <td style="background-color:#162840;padding:22px 24px;color:#ffffff;border-radius:11px 11px 0 0;">
+                        <p style="margin:0;font-size:19px;line-height:26px;font-weight:bold;color:#ffffff;">{{ company_name() }}</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:26px 24px 0;">
+                        <h1 style="margin:0 0 16px;font-size:23px;line-height:30px;font-weight:bold;color:#172235;">{{ title }}</h1>
+                        <p style="margin:0 0 10px;font-size:15px;line-height:23px;color:#334155;">{{ 'invoice.payment_request.greeting'|trans({}, 'email') }}</p>
+                        <p style="margin:0 0 20px;font-size:15px;line-height:23px;color:#334155;">{{ 'invoice.payment_request.intro'|trans({}, 'email') }}</p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#f1f5f9;border:1px solid #dce3eb;border-radius:8px;">
+                            <tr>
+                                <td style="padding:18px 20px;">
+                                    <p style="margin:0 0 5px;font-size:13px;line-height:19px;color:#475569;font-weight:bold;">{{ 'invoice.balance'|trans({}, 'email') }}</p>
+                                    <p style="margin:0 0 15px;font-size:32px;line-height:40px;font-weight:bold;color:#162840;">{{ amount }}</p>
+                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:22px;color:#334155;border-top:1px solid #dce3eb;">
+                                        <tr><td style="padding:8px 8px 0 0;">{{ 'invoice.number'|trans({}, 'email') }}</td><td align="right" style="padding-top:8px;font-weight:bold;">{{ invoice.invoiceId }}</td></tr>
+                                        {% if invoice.invoiceDate %}
+                                            <tr><td style="padding-right:8px;">{{ 'invoice.date'|trans }}</td><td align="right">{{ invoice.invoiceDate|ca_calendar_date('iso') }}</td></tr>
+                                        {% endif %}
+                                        {% if invoice.due %}
+                                            <tr><td style="padding-right:8px;">{{ 'invoice.due'|trans({}, 'email') }}</td><td align="right" style="font-weight:bold;">{{ invoice.due|ca_calendar_date('iso') }}</td></tr>
+                                        {% endif %}
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                {% if invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive %}
                     <tr>
-                        <td align="center" style="background-color: #166534; border-radius: 8px; padding: 14px 24px;">
-                            <a href="{{ url('_view_invoice_external', {'uuid': invoice.uuid}) }}"
-                               rel="external"
-                               target="_blank"
-                               style="color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; display: inline-block;">
-                                {{ 'invoice.payment_request.view_invoice'|trans({}, 'email') }}
-                            </a>
+                        <td style="padding:24px 24px 0;">
+                            <h2 style="margin:0 0 12px;font-size:17px;line-height:24px;font-weight:bold;color:#172235;">{{ 'payment.offline.instructions_heading'|trans({}, 'email') }}</h2>
+                            {% for method in offlineMethods %}
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border:1px solid #dce3eb;border-radius:8px;margin-bottom:12px;">
+                                    <tr>
+                                        <td style="padding:16px;color:#334155;font-size:14px;line-height:22px;">
+                                            <p style="margin:0 0 10px;font-size:16px;line-height:23px;color:#162840;font-weight:bold;">{{ method.gateway_name == 'interac_etransfer' ? 'payment.gateway.interac_etransfer.display_name'|trans : method.name }}</p>
+                                            {% if method.payment_terms %}
+                                                <p style="margin:0 0 12px;padding:10px;background-color:#f1f5f9;border-radius:5px;font-weight:bold;">{{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms|nl2br }}</p>
+                                            {% endif %}
+                                            {% if method.recipient_email %}
+                                                <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.recipient_email'|trans({}, 'email') }}</strong><br><span style="color:#162840;font-weight:bold;overflow-wrap:anywhere;word-break:break-word;">{{ method.recipient_email }}</span></p>
+                                            {% endif %}
+                                            <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.reference'|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}</p>
+                                            {% if method.bank_details %}
+                                                <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.bank_details'|trans({}, 'email') }}:</strong><br>{{ method.bank_details|nl2br }}</p>
+                                            {% endif %}
+                                            {% if method.instructions %}
+                                                <p style="margin:0 0 8px;">{{ method.instructions|nl2br }}</p>
+                                            {% endif %}
+                                            {% if method.gateway_name == 'interac_etransfer' %}
+                                                <p style="margin:0;">{{ 'payment.offline.interac_steps'|trans({}, 'email') }}</p>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </table>
+                            {% else %}
+                                <p style="margin:0;font-size:14px;line-height:22px;color:#475569;">{{ 'payment.offline.contact_for_instructions'|trans({}, 'email') }}</p>
+                            {% endfor %}
+                            {% if offlineMethods is not empty %}
+                                <p style="margin:0;font-size:12px;line-height:19px;color:#64748b;">{{ 'payment.offline.manual_verification_notice'|trans({}, 'email') }}</p>
+                            {% endif %}
                         </td>
                     </tr>
-                </table>
-            </columns>
-        </row>
-    {% endapply %}
-
-    {{ email.divider('sm') }}
-
-    {% apply inky_to_html %}
-        <row>
-            <columns>
-                <p style="color: #334155; font-size: 14px; line-height: 1.5; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
-                    {{ 'invoice.payment_request.closing'|trans({}, 'email') }}
-                </p>
-                <p style="color: #0f172a; font-size: 14px; font-weight: 600; line-height: 1.5; margin: 0 0 12px 0; Margin: 0 0 12px 0;">
-                    {{ company_name() }}
-                </p>
-            </columns>
-        </row>
-    {% endapply %}
-{%- endblock -%}
+                {% endif %}
+                {% if can_print_pdf() %}
+                    <tr>
+                        <td style="padding:22px 24px 0;">
+                            <p style="margin:0;padding:12px 14px;border:1px solid #dce3eb;border-radius:8px;font-size:14px;line-height:22px;color:#334155;"><strong>{{ 'invoice.payment_request.attachment_title'|trans({}, 'email') }}</strong><br>{{ 'invoice.payment_request.attachment_note'|trans({}, 'email') }}</p>
+                        </td>
+                    </tr>
+                {% endif %}
+                <tr>
+                    <td style="padding:24px;font-size:14px;line-height:22px;color:#334155;">
+                        <p style="margin:0 0 14px;">{{ 'invoice.payment_request.questions'|trans({}, 'email') }}</p>
+                        <p style="margin:0;">{{ 'invoice.payment_request.closing'|trans({}, 'email') }}<br><strong style="color:#162840;">{{ company_name() }}</strong></p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
