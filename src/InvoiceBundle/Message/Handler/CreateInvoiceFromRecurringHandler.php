@@ -23,6 +23,7 @@ use SolidInvoice\InvoiceBundle\Manager\InvoiceManager;
 use SolidInvoice\InvoiceBundle\Message\CreateInvoiceFromRecurring;
 use SolidInvoice\InvoiceBundle\Model\Graph;
 use SolidInvoice\InvoiceBundle\Repository\RecurringInvoiceRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 use Symfony\Component\Workflow\WorkflowInterface;
 
@@ -39,6 +40,8 @@ final readonly class CreateInvoiceFromRecurringHandler
         private LoggerInterface $logger,
         private ClockInterface $clock,
         private RecurringInvoiceRepository $recurringInvoiceRepository,
+        #[Autowire('%env(SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT)%')]
+        private string $commercialAccessEnforcement = '1',
     ) {
     }
 
@@ -51,10 +54,17 @@ final readonly class CreateInvoiceFromRecurringHandler
             return;
         }
 
-        $this->companySelector->switchCompany($invoice->getCompany()->getId());
+        $company = $invoice->getCompany();
+        $now = $this->clock->now();
+        // Re-check at execution, even if an earlier scheduler dispatch was permitted.
+        if (! $company->allowsCommercialOperations($this->commercialAccessEnforcement, $now)) {
+            return;
+        }
+
+        $this->companySelector->switchCompany($company->getId());
 
         try {
-            if ($invoice->hasInvoiceForDay($this->clock->now())) {
+            if ($invoice->hasInvoiceForDay($now)) {
                 return;
             }
 

@@ -423,6 +423,17 @@ commercial_access.status.active: Active
 commercial_access.status.expired: Expired
 commercial_access.status.pending: 'Pending Activation'
 commercial_access.status.suspended: Suspended
+commercial_access.action.resume: 'Resume existing term'
+commercial_access.flash.invalid_action: 'Invalid subscription action.'
+commercial_access.flash.confirm_required: 'Please confirm the chosen access action.'
+commercial_access.flash.invalid_details: 'The payment reference or notes are too long.'
+commercial_access.flash.payment_reference_required: 'Enter the new verified payment reference to activate or renew access.'
+commercial_access.flash.stale_access: 'The access record has changed. Review the current status before submitting again.'
+commercial_access.flash.duplicate_reference: 'This payment reference has already been used for the current term.'
+commercial_access.flash.existing_term: 'This workspace already has unexpired access. Renew or resume its existing term instead.'
+commercial_access.flash.invalid_resume: 'Only suspended or pending access with time remaining can be resumed.'
+commercial_access.platform.notes_placeholder: 'Optional note'
+commercial_access.platform.confirm: 'I confirm this access change. For paid activation or renewal, I have verified the payment.'
 company.create.back: Back
 company.create.cancel_anytime: 'Cancel anytime'
 company.create.checkout_after_create: "After creating this company, you'll choose a plan and proceed to checkout."

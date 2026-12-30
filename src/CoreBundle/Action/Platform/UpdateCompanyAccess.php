@@ -14,9 +14,12 @@ declare(strict_types=1);
 namespace SolidInvoice\CoreBundle\Action\Platform;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use SolidInvoice\CoreBundle\Entity\Company;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Security\PlatformOwnerChecker;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -48,28 +51,95 @@ final class UpdateCompanyAccess extends AbstractController
             return $this->redirectToRoute('_platform_access_index');
         }
 
-        $company = $this->entityManager->getRepository(Company::class)->find(Ulid::fromString($id));
-        if (! $company instanceof Company) {
-            throw new NotFoundHttpException('Company not found.');
+        $action = (string) $request->request->get('action', '');
+        $paymentReference = trim((string) $request->request->get('payment_reference', ''));
+        $notes = trim((string) $request->request->get('notes', ''));
+        $revision = (string) $request->request->get('revision', '');
+
+        if (! in_array($action, ['activate', 'renew', 'pilot', 'suspend', 'expire', 'pending', 'resume'], true)) {
+            return $this->reject('commercial_access.flash.invalid_action');
+        }
+        if ($request->request->get('confirmed') !== '1') {
+            return $this->reject('commercial_access.flash.confirm_required');
+        }
+        if (mb_strlen($paymentReference) > 128 || mb_strlen($notes) > 1000) {
+            return $this->reject('commercial_access.flash.invalid_details');
+        }
+        if (in_array($action, ['activate', 'renew'], true) && $paymentReference === '') {
+            return $this->reject('commercial_access.flash.payment_reference_required');
         }
 
-        $action = (string) $request->request->get('action', '');
-        $paymentReference = trim((string) $request->request->get('payment_reference', '')) ?: null;
-        $notes = trim((string) $request->request->get('notes', '')) ?: null;
-        $now = new DateTimeImmutable('now');
+        $companyId = Ulid::fromString($id);
 
-        match ($action) {
-            'activate' => $company->activateAnnual($now, $paymentReference, $notes),
-            'renew' => $company->renewAnnual($now, $paymentReference, $notes),
-            'pilot' => $company->grantPilot($now, $now->modify('+12 months'), $notes),
-            'suspend' => $company->suspend($notes),
-            'expire' => $company->markExpired($now, $notes),
-            'pending' => $company->markPending($notes),
-            default => null,
-        };
+        // A no-op UPDATE takes the company row's write lock on PostgreSQL,
+        // MySQL and SQLite before loading current access state. This serializes
+        // competing actions without a schema change or process-local lock.
+        $error = $this->entityManager->getConnection()->transactional(function (Connection $connection) use ($companyId, $revision, $action, $paymentReference, $notes): ?string {
+            $connection->executeStatement(
+                'UPDATE companies SET access_status = access_status WHERE id = :id',
+                ['id' => $companyId],
+                ['id' => UlidType::NAME],
+            );
+            $company = $this->entityManager->getRepository(Company::class)->find($companyId);
+            if (! $company instanceof Company) {
+                throw new NotFoundHttpException('Company not found.');
+            }
+            $this->entityManager->refresh($company);
 
-        $this->entityManager->flush();
+            if (! hash_equals($company->getAccessRevision(), $revision)) {
+                return 'commercial_access.flash.stale_access';
+            }
+
+            $now = new DateTimeImmutable('now');
+            $expiresAt = $company->getAccessExpiresAt();
+            $hasUnexpiredTerm = $expiresAt !== null && $expiresAt > $now;
+            $paidAction = in_array($action, ['activate', 'renew'], true);
+            if ($paidAction && $paymentReference === $company->getAccessPaymentReference()) {
+                return 'commercial_access.flash.duplicate_reference';
+            }
+            // Never overwrite unused paid term time with a fresh activation or pilot.
+            // Renewal is additive, and resume simply restores the remaining term.
+            if ($action === 'activate' && $hasUnexpiredTerm && (! $company->isAccessIsPilot() || $expiresAt > $now->modify('+12 months'))) {
+                return 'commercial_access.flash.existing_term';
+            }
+            if ($action === 'pilot' && $hasUnexpiredTerm && (! $company->isAccessIsPilot() || $expiresAt > $now->modify('+12 months'))) {
+                return 'commercial_access.flash.existing_term';
+            }
+            if ($action === 'resume' && (! $hasUnexpiredTerm || ! in_array($company->getAccessStatus(), [CompanyAccessStatus::Suspended, CompanyAccessStatus::Pending], true))) {
+                return 'commercial_access.flash.invalid_resume';
+            }
+
+            $reference = $paymentReference === '' ? null : $paymentReference;
+            $accessNotes = $notes === '' ? null : $notes;
+            match ($action) {
+                'activate' => $company->activateAnnual($now, $reference, $accessNotes),
+                'renew' => $company->renewAnnual($now, $reference, $accessNotes),
+                'pilot' => $company->grantPilot($now, $now->modify('+12 months'), $accessNotes),
+                'suspend' => $company->suspend($accessNotes),
+                'expire' => $company->markExpired($now, $accessNotes),
+                'pending' => $company->markPending($accessNotes),
+                'resume' => $company->setAccessStatus(CompanyAccessStatus::Active),
+            };
+            if ($action === 'resume' && $accessNotes !== null) {
+                $company->setAccessNotes($accessNotes);
+            }
+
+            $this->entityManager->flush();
+            return null;
+        });
+
+        if ($error !== null) {
+            return $this->reject($error);
+        }
+
         $this->addFlash('success', 'commercial_access.flash.updated');
+
+        return $this->redirectToRoute('_platform_access_index');
+    }
+
+    private function reject(string $message): RedirectResponse
+    {
+        $this->addFlash('danger', $message);
 
         return $this->redirectToRoute('_platform_access_index');
     }

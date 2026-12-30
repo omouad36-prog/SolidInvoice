@@ -545,6 +545,93 @@ final class CanadianSaasV1Test extends WebTestCase
         $requestStack->pop();
     }
 
+    public function testPlatformOwnerHttpSubscriptionActionsRejectStaleAndUnconfirmedChanges(): void
+    {
+        $owner = $this->createUser('access-owner@example.test', ['ROLE_USER', 'ROLE_PLATFORM_OWNER']);
+        $customer = $this->createUser('access-customer@example.test');
+        $company = $this->createWorkspace('Synthetic Access Co', $customer);
+        $id = $company->getId();
+        $url = '/platform/access/' . $id;
+
+        // A tenant operator cannot post access changes, even with forged form fields.
+        $this->loginUserIntoCompany($customer, $company);
+        $this->client->request('POST', $url, ['action' => 'activate', 'confirmed' => '1', 'payment_reference' => 'FORGED']);
+        self::assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
+
+        self::getContainer()->get(CompanySelector::class)->reset();
+        $this->client->loginUser($owner);
+
+        $readCompany = function () use ($id): Company {
+            $em = self::getContainer()->get(EntityManagerInterface::class);
+            $current = $em->find(Company::class, $id);
+            self::assertInstanceOf(Company::class, $current);
+            $em->refresh($current);
+            return $current;
+        };
+        $formFields = function () use ($url): array {
+            $crawler = $this->client->request('GET', '/platform/access');
+            self::assertResponseIsSuccessful();
+            $row = $crawler->filter('form[action="' . $url . '"]')->first();
+            self::assertCount(1, $row);
+            return [
+                '_token' => $row->filter('input[name="_token"]')->attr('value'),
+                'revision' => $row->filter('input[name="revision"]')->attr('value'),
+                'confirmed' => '1',
+            ];
+        };
+        $submit = function (array $fields, string $action) use ($url): void {
+            $fields['action'] = $action;
+            $this->client->request('POST', $url, $fields);
+            self::assertResponseRedirects('/platform/access');
+        };
+
+        $fields = $formFields();
+        $submit(array_replace($fields, ['_token' => 'invalid', 'payment_reference' => 'PAY-1']), 'activate');
+        self::assertSame(CompanyAccessStatus::Pending, $readCompany()->getAccessStatus());
+        $submit(array_replace($fields, ['payment_reference' => 'PAY-1', 'confirmed' => '0']), 'activate');
+        self::assertSame(CompanyAccessStatus::Pending, $readCompany()->getAccessStatus());
+        $submit($fields, 'invalid-action');
+        self::assertSame(CompanyAccessStatus::Pending, $readCompany()->getAccessStatus());
+        $submit($fields, 'activate');
+        self::assertSame(CompanyAccessStatus::Pending, $readCompany()->getAccessStatus());
+        $submit($fields + ['payment_reference' => str_repeat('x', 129)], 'activate');
+        self::assertSame(CompanyAccessStatus::Pending, $readCompany()->getAccessStatus());
+
+        $submit($fields + ['payment_reference' => 'PAY-1', 'notes' => 'Synthetic confirmed payment'], 'activate');
+        $activated = $readCompany();
+        self::assertSame(CompanyAccessStatus::Active, $activated->getAccessStatus());
+        self::assertSame('PAY-1', $activated->getAccessPaymentReference());
+        self::assertSame('Synthetic confirmed payment', $activated->getAccessNotes());
+        self::assertNotNull($activated->getAccessActivatedAt());
+        self::assertSame($activated->getAccessActivatedAt()->modify('+12 months')->getTimestamp(), $activated->getAccessExpiresAt()?->getTimestamp());
+        $firstExpiry = $activated->getAccessExpiresAt();
+        self::assertNotNull($firstExpiry);
+
+        // A current form still cannot renew from the same payment reference or overwrite an unused paid term.
+        $fields = $formFields();
+        $submit($fields + ['payment_reference' => 'PAY-1'], 'renew');
+        self::assertSame($firstExpiry->getTimestamp(), $readCompany()->getAccessExpiresAt()?->getTimestamp());
+        $submit($fields + ['payment_reference' => 'PAY-2'], 'activate');
+        self::assertSame($firstExpiry->getTimestamp(), $readCompany()->getAccessExpiresAt()?->getTimestamp());
+        $submit($fields, 'pilot');
+        self::assertFalse($readCompany()->isAccessIsPilot());
+        self::assertSame($firstExpiry->getTimestamp(), $readCompany()->getAccessExpiresAt()?->getTimestamp());
+
+        $submit($fields + ['payment_reference' => 'PAY-2'], 'renew');
+        $renewedExpiry = $firstExpiry->modify('+12 months')->getTimestamp();
+        self::assertSame($renewedExpiry, $readCompany()->getAccessExpiresAt()?->getTimestamp());
+
+        // Replay the same POST after success: it must not extend the entitlement again.
+        $submit($fields + ['payment_reference' => 'PAY-2'], 'renew');
+        self::assertSame($renewedExpiry, $readCompany()->getAccessExpiresAt()?->getTimestamp());
+
+        $submit($formFields(), 'suspend');
+        self::assertSame(CompanyAccessStatus::Suspended, $readCompany()->getAccessStatus());
+        $submit($formFields(), 'resume');
+        self::assertSame(CompanyAccessStatus::Active, $readCompany()->getAccessStatus());
+        self::assertSame($renewedExpiry, $readCompany()->getAccessExpiresAt()?->getTimestamp());
+    }
+
     public function testUserPreferredLocalePersistsInUserSettings(): void
     {
         $user = $this->createUser('bilingual@quebec.ca');

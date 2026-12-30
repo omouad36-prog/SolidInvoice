@@ -13,12 +13,21 @@ declare(strict_types=1);
 
 namespace SolidInvoice\InvoiceBundle\Tests\Command;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Log\NullLogger;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Test\Factory\CompanyFactory;
 use SolidInvoice\CoreBundle\Test\Traits\ConsoleTesterTrait;
+use SolidInvoice\CronBundle\Enum\ScheduleEndType;
+use SolidInvoice\CronBundle\Enum\ScheduleRecurringType;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\InvoiceBundle\Command\SendRecurringInvoicesCommand;
+use SolidInvoice\InvoiceBundle\Entity\RecurringOptions;
 use SolidInvoice\InvoiceBundle\Enum\RecurringInvoiceStatus;
+use SolidInvoice\InvoiceBundle\Message\CreateInvoiceFromRecurring;
+use SolidInvoice\InvoiceBundle\Recurring\RecurringSchedule;
+use SolidInvoice\InvoiceBundle\Repository\RecurringInvoiceRepository;
 use SolidInvoice\InvoiceBundle\Test\Factory\RecurringInvoiceFactory;
 use SolidWorx\Platform\PlatformBundle\Console\IO;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
@@ -26,6 +35,8 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\LazyCommand;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Tester\Constraint\CommandIsSuccessful;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\MessageBusInterface;
 use function rewind;
 use function str_replace;
 use function stream_get_contents;
@@ -100,6 +111,56 @@ final class SendRecurringInvoicesCommandTest extends KernelTestCase
 
         $this->runTestCommand();
         self::assertThat($this->statusCode, new CommandIsSuccessful());
+    }
+
+    public function testCommandDispatchesOnlyCommerciallyActiveWorkspacesWhenEnforced(): void
+    {
+        $active = CompanyFactory::createOne([
+            'accessStatus' => CompanyAccessStatus::Active,
+            'accessExpiresAt' => new DateTimeImmutable('+1 year'),
+        ]);
+        $suspended = CompanyFactory::createOne([
+            'accessStatus' => CompanyAccessStatus::Suspended,
+            'accessExpiresAt' => new DateTimeImmutable('+1 year'),
+        ]);
+        $elapsed = CompanyFactory::createOne([
+            'accessStatus' => CompanyAccessStatus::Active,
+            'accessExpiresAt' => new DateTimeImmutable('-1 day'),
+        ]);
+        $invoice = null;
+        foreach ([$active, $suspended, $elapsed] as $company) {
+            $recurring = RecurringInvoiceFactory::createOne([
+                'status' => RecurringInvoiceStatus::Active,
+                'company' => $company,
+                'dateStart' => new DateTimeImmutable('today'),
+                'recurringOptions' => new RecurringOptions()
+                    ->setType(ScheduleRecurringType::DAILY)
+                    ->setEndType(ScheduleEndType::NEVER),
+            ]);
+            if ($company === $active) {
+                $invoice = $recurring;
+            }
+        }
+        self::assertNotNull($invoice);
+        $id = $invoice->getId();
+        self::assertNotNull($id);
+        $bus = $this->createMock(MessageBusInterface::class);
+        $bus->expects(self::once())->method('dispatch')
+            ->with(self::callback(static fn (CreateInvoiceFromRecurring $message): bool => $message->getRecurringInvoiceId()->equals($id)))
+            ->willReturnCallback(static fn (object $message): Envelope => new Envelope($message));
+        $command = new SendRecurringInvoicesCommand(
+            self::getContainer()->get('doctrine'),
+            self::getContainer()->get(RecurringInvoiceRepository::class),
+            self::getContainer()->get(RecurringSchedule::class),
+            $bus,
+            new NullLogger(),
+            '1',
+        );
+        $this->initOutput([]);
+        $this->input = new ArrayInput([]);
+        $this->input->setStream(self::createStream([]));
+        $command->setIo(new IO($this->input, $this->output));
+        self::assertSame(0, $command->run($this->input, $this->output));
     }
 
     private function runTestCommand(): string

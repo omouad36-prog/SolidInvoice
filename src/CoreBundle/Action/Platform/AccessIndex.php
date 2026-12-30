@@ -39,7 +39,7 @@ final class AccessIndex extends AbstractController
         $filters = $this->entityManager->getFilters();
         $wasEnabled = $filters->isEnabled('company');
         if ($wasEnabled) {
-            $filters->disable('company');
+            $filters->suspend('company');
         }
 
         try {
@@ -54,7 +54,7 @@ final class AccessIndex extends AbstractController
                 ->getResult();
         } finally {
             if ($wasEnabled) {
-                $filters->enable('company');
+                $filters->restore('company');
             }
         }
 

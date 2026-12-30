@@ -27,6 +27,8 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use SolidInvoice\CoreBundle\Company\CompanySelector;
 use SolidInvoice\CoreBundle\Doctrine\Filter\CompanyFilter;
+use SolidInvoice\CoreBundle\Entity\Company;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Test\Factory\CompanyFactory;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
@@ -119,7 +121,8 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
             $companySelector,
             new NullLogger(),
             $clock,
-            $recurringInvoiceRepository
+            $recurringInvoiceRepository,
+            '0',
         );
         $handler(new CreateInvoiceFromRecurring($recurringInvoiceId));
     }
@@ -193,9 +196,40 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
             $companySelector,
             new NullLogger(),
             $clock,
-            $recurringInvoiceRepository
+            $recurringInvoiceRepository,
+            '0',
         );
         $handler(new CreateInvoiceFromRecurring($recurringInvoiceId));
+    }
+
+    public function testHandlerRejectsInactiveWorkspaceWithCommercialEnforcement(): void
+    {
+        $clock = $this->createStub(ClockInterface::class);
+        $now = new DateTimeImmutable('2026-12-30T12:00:00Z');
+        $clock->method('now')->willReturn($now);
+
+        foreach ([CompanyAccessStatus::Pending, CompanyAccessStatus::Suspended, CompanyAccessStatus::Expired, CompanyAccessStatus::Active] as $status) {
+            $company = new Company()->setAccessStatus($status);
+            // ACTIVE stored with elapsed expiration must also be denied.
+            $company->setAccessExpiresAt($now->modify('-1 day'));
+            $recurringInvoiceId = new Ulid();
+            $recurringInvoice = $this->createStub(RecurringInvoice::class);
+            $recurringInvoice->method('getCompany')->willReturn($company);
+            $repository = $this->createStub(RecurringInvoiceRepository::class);
+            $repository->method('find')->willReturn($recurringInvoice);
+
+            $invoiceManager = $this->createMock(InvoiceManager::class);
+            $invoiceManager->expects(self::never())->method('createFromRecurring');
+            $invoiceManager->expects(self::never())->method('create');
+            $stateMachine = $this->createMock(StateMachine::class);
+            $stateMachine->expects(self::never())->method('apply');
+            $registry = $this->createMock(Registry::class);
+            $registry->expects(self::never())->method('getManager');
+            $handler = new CreateInvoiceFromRecurringHandler(
+                $invoiceManager, $stateMachine, new CompanySelector($registry), new NullLogger(), $clock, $repository, '1',
+            );
+            $handler(new CreateInvoiceFromRecurring($recurringInvoiceId));
+        }
     }
 
     public function testHandlerLogsErrorWhenRecurringInvoiceNotFound(): void
@@ -236,7 +270,8 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
             $companySelector,
             $logger,
             $clock,
-            $recurringInvoiceRepository
+            $recurringInvoiceRepository,
+            '0',
         );
         $handler(new CreateInvoiceFromRecurring($recurringInvoiceId));
     }

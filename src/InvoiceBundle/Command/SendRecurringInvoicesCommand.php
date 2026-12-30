@@ -24,6 +24,7 @@ use SolidInvoice\InvoiceBundle\Recurring\RecurringSchedule;
 use SolidInvoice\InvoiceBundle\Repository\RecurringInvoiceRepository;
 use SolidWorx\Platform\PlatformBundle\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Scheduler\Attribute\AsCronTask;
 use Throwable;
@@ -47,6 +48,8 @@ final class SendRecurringInvoicesCommand extends Command
         private readonly RecurringSchedule $recurringSchedule,
         private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $logger,
+        #[Autowire('%env(SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT)%')]
+        private readonly string $commercialAccessEnforcement = '1',
     ) {
         parent::__construct();
     }
@@ -70,6 +73,10 @@ final class SendRecurringInvoicesCommand extends Command
 
                 foreach ($recurringInvoices as $recurringInvoice) {
                     try {
+                        if (! $recurringInvoice->getCompany()->allowsCommercialOperations($this->commercialAccessEnforcement)) {
+                            continue;
+                        }
+
                         $endDate = $this->recurringSchedule->getEndDate($recurringInvoice->getRecurringOptions());
 
                         if ($endDate instanceof CarbonInterface && ($endDate->isToday() || $endDate->isPast())) {

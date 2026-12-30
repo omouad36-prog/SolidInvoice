@@ -38,6 +38,7 @@ use SolidInvoice\SettingsBundle\SystemConfig;
 use SolidInvoice\UserBundle\Entity\UserSetting;
 use SolidInvoice\UserBundle\Enum\UserSettingType;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
@@ -63,6 +64,8 @@ final readonly class SendInvoiceReminderHandler
         private FeatureGate $featureGate,
         private ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
         private ?LocaleSwitcher $localeSwitcher = null,
+        #[Autowire('%env(SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT)%')]
+        private string $commercialAccessEnforcement = '1',
     ) {
     }
 
@@ -113,6 +116,11 @@ final readonly class SendInvoiceReminderHandler
                     'invoice_id' => $message->invoiceId->toString(),
                     'company_id' => $message->companyId->toString(),
                 ]);
+                return;
+            }
+
+            // Check the owning company at actual delivery time, not just dispatch.
+            if (! $invoice->getCompany()->allowsCommercialOperations($this->commercialAccessEnforcement, $this->clock->now())) {
                 return;
             }
 

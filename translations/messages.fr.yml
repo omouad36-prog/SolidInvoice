@@ -423,6 +423,17 @@ commercial_access.status.active: Actif
 commercial_access.status.expired: Expiré
 commercial_access.status.pending: "En attente d'activation"
 commercial_access.status.suspended: Suspendu
+commercial_access.action.resume: 'Rétablir l’accès restant'
+commercial_access.flash.invalid_action: 'Action d’abonnement invalide.'
+commercial_access.flash.confirm_required: 'Veuillez confirmer la modification d’accès choisie.'
+commercial_access.flash.invalid_details: 'La référence de paiement ou les notes sont trop longues.'
+commercial_access.flash.payment_reference_required: 'Inscrivez la nouvelle référence du paiement vérifié pour activer ou renouveler l’accès.'
+commercial_access.flash.stale_access: 'L’accès a été modifié. Vérifiez l’état actuel avant de soumettre de nouveau.'
+commercial_access.flash.duplicate_reference: 'Cette référence de paiement a déjà été utilisée pour la période actuelle.'
+commercial_access.flash.existing_term: 'Cet espace dispose encore d’un accès valide. Renouvelez-le ou rétablissez la période restante.'
+commercial_access.flash.invalid_resume: 'Seul un accès suspendu ou en attente dont la période n’a pas expiré peut être rétabli.'
+commercial_access.platform.notes_placeholder: 'Note facultative'
+commercial_access.platform.confirm: 'Je confirme cette modification d’accès. Pour une activation ou un renouvellement payant, j’ai vérifié le paiement.'
 company.create.back: Retour
 company.create.cancel_anytime: 'Annulez en tout temps'
 company.create.checkout_after_create: 'Après la création de cette entreprise, vous choisirez un forfait et passerez au paiement.'

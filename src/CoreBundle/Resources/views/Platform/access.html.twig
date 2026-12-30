@@ -66,9 +66,16 @@
                             <td>
                                 <form method="post" action="{{ path('_platform_access_update', {'id': company.id}) }}" class="d-flex flex-wrap gap-1 align-items-center">
                                     <input type="hidden" name="_token" value="{{ csrf_token('platform_access_' ~ company.id) }}">
+                                    <input type="hidden" name="revision" value="{{ company.accessRevision }}">
                                     <input type="text" name="payment_reference" class="form-control form-control-sm" style="width: 140px;"
                                            placeholder="{{ 'commercial_access.platform.reference_placeholder'|trans }}"
-                                           value="{{ company.accessPaymentReference }}">
+                                           maxlength="128" autocomplete="off">
+                                    <input type="text" name="notes" class="form-control form-control-sm" maxlength="1000"
+                                           placeholder="{{ 'commercial_access.platform.notes_placeholder'|trans }}">
+                                    <label class="form-check w-100 small mb-1">
+                                        <input type="checkbox" name="confirmed" value="1" class="form-check-input" required>
+                                        <span class="form-check-label">{{ 'commercial_access.platform.confirm'|trans }}</span>
+                                    </label>
                                     <button type="submit" name="action" value="activate" class="btn btn-sm btn-success">
                                         {{ 'commercial_access.action.activate_12m'|trans }}
                                     </button>
@@ -78,6 +85,11 @@
                                     <button type="submit" name="action" value="pilot" class="btn btn-sm btn-outline-info">
                                         {{ 'commercial_access.action.grant_pilot'|trans }}
                                     </button>
+                                    {% if company.accessStatus.value in ['suspended', 'pending'] and company.accessExpiresAt and company.accessExpiresAt > now %}
+                                        <button type="submit" name="action" value="resume" class="btn btn-sm btn-outline-success">
+                                            {{ 'commercial_access.action.resume'|trans }}
+                                        </button>
+                                    {% endif %}
                                     <button type="submit" name="action" value="suspend" class="btn btn-sm btn-outline-danger">
                                         {{ 'commercial_access.action.suspend'|trans }}
                                     </button>
@@ -138,9 +150,16 @@
 
                     <form method="post" action="{{ path('_platform_access_update', {'id': company.id}) }}" class="d-flex flex-column gap-2">
                         <input type="hidden" name="_token" value="{{ csrf_token('platform_access_' ~ company.id) }}">
+                                    <input type="hidden" name="revision" value="{{ company.accessRevision }}">
                         <input type="text" name="payment_reference" class="form-control"
                                placeholder="{{ 'commercial_access.platform.reference_placeholder'|trans }}"
-                               value="{{ company.accessPaymentReference }}">
+                               maxlength="128" autocomplete="off">
+                        <input type="text" name="notes" class="form-control" maxlength="1000"
+                               placeholder="{{ 'commercial_access.platform.notes_placeholder'|trans }}">
+                        <label class="form-check mb-1">
+                            <input type="checkbox" name="confirmed" value="1" class="form-check-input" required>
+                            <span class="form-check-label">{{ 'commercial_access.platform.confirm'|trans }}</span>
+                        </label>
                         <div class="row g-2">
                             <div class="col-12 col-sm-6">
                                 <button type="submit" name="action" value="activate" class="btn btn-success w-100">
@@ -157,6 +176,13 @@
                                     {{ 'commercial_access.action.grant_pilot'|trans }}
                                 </button>
                             </div>
+                            {% if company.accessStatus.value in ['suspended', 'pending'] and company.accessExpiresAt and company.accessExpiresAt > now %}
+                                <div class="col-12">
+                                    <button type="submit" name="action" value="resume" class="btn btn-outline-success w-100">
+                                        {{ 'commercial_access.action.resume'|trans }}
+                                    </button>
+                                </div>
+                            {% endif %}
                             <div class="col-6">
                                 <button type="submit" name="action" value="suspend" class="btn btn-outline-danger w-100">
                                     {{ 'commercial_access.action.suspend'|trans }}

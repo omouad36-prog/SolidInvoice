@@ -448,6 +448,31 @@ class Company implements Stringable, SubscribableInterface
         return $this;
     }
 
+    /**
+     * State seen by an administrator before submitting an access change.
+     * Store no additional data: the comparison is made under a database row lock.
+     */
+    public function getAccessRevision(): string
+    {
+        return hash('sha256', serialize([
+            $this->accessStatus->value,
+            $this->accessActivatedAt?->getTimestamp(),
+            $this->accessExpiresAt?->getTimestamp(),
+            $this->accessIsPilot,
+            $this->accessPaymentReference,
+            $this->accessNotes,
+        ]));
+    }
+
+    /**
+     * Commercial enforcement also applies to unattended billing tasks.
+     */
+    public function allowsCommercialOperations(string $enforcement, ?DateTimeImmutable $now = null): bool
+    {
+        return in_array(strtolower(trim($enforcement)), ['', '0', 'false', 'off', 'no'], true)
+            || $this->getEffectiveAccessStatus($now) === CompanyAccessStatus::Active;
+    }
+
     public function activateAnnual(
         DateTimeImmutable $now,
         ?string $paymentReference = null,

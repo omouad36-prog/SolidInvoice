@@ -686,6 +686,53 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertSame(ReminderStatus::Sent, $sentRow->getStatus());
     }
 
+    public function testInactiveWorkspaceCannotSendAutomatedReminderWithCommercialEnforcement(): void
+    {
+        $user = $this->createUser('blocked-auto@example.test');
+        $company = $this->createWorkspace('Inactive Reminder Co', $user);
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $settingsRepo = self::getContainer()->get(SettingsRepository::class);
+        $reminderRepo = self::getContainer()->get(InvoiceReminderRepository::class);
+        $selector->switchCompany($company->getId());
+        $settingsRepo->store(['invoice' => ['reminder' => ['enabled' => '1', 'pre_due_enabled' => '1']]]);
+        $invoice = $this->createSyntheticInvoice($company, 'BLOCKED-AUTO', 10000, 10000, 'synthetic@example.test', InvoiceStatus::Overdue);
+
+        $clock = new class() implements ClockInterface {
+            public function now(): DateTimeImmutable
+            {
+                return new DateTimeImmutable('2026-12-29T10:00:00Z');
+            }
+        };
+        $featureGate = $this->createStub(FeatureGate::class);
+        $featureGate->method('isEnabled')->willReturn(true);
+        $neverMailer = $this->createMock(MailerInterface::class);
+        $neverMailer->expects(self::never())->method('send');
+        $handler = new SendInvoiceReminderHandler(
+            self::getContainer()->get('doctrine'),
+            $selector,
+            $neverMailer,
+            $this->createStub(NotificationManager::class),
+            self::getContainer()->get(SystemConfig::class),
+            $clock,
+            new NullLogger(),
+            $reminderRepo,
+            $featureGate,
+            new CentralizedEmailPolicy('1', 'ZFacture <factures@zfacture.ca>', 'ZFacture <support@zfacture.ca>', '1', 'smtp://u:p@smtp.example.test:587'),
+            null,
+            '1',
+        );
+
+        foreach ([CompanyAccessStatus::Pending, CompanyAccessStatus::Suspended, CompanyAccessStatus::Expired, CompanyAccessStatus::Active] as $status) {
+            $selector->switchCompany($company->getId());
+            $company->setAccessStatus($status);
+            $company->setAccessExpiresAt($clock->now()->modify('-1 day'));
+            $this->em->flush();
+            $handler(new SendInvoiceReminderMessage($invoice->getId(), $company->getId(), ReminderType::Overdue1));
+            $selector->switchCompany($company->getId());
+            self::assertNull($reminderRepo->findOneBy(['invoice' => $invoice, 'reminderType' => ReminderType::Overdue1]));
+        }
+    }
+
     public function testUiCentralizedEmailSettingsAndInvoicePaymentRequestButton(): void
     {
         $user = $this->createUser('ui-zfacture@example.test');
