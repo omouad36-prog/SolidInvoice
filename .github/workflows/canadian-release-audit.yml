@@ -7,6 +7,8 @@ permissions:
   contents: read
 jobs:
   baseline:
+    # The immutable baseline was already tested in run 52668434278.
+    if: github.event_name == 'workflow_dispatch'
     name: Full suite on pre-repair baseline
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -55,7 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
-          ref: '49ae1873bdcfe520fa0caab753137e8d10d03d89'
+          ref: '9438a530bcb67d49d5c9b71f4bfcff11293c59a1'
           persist-credentials: false
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
@@ -75,7 +77,9 @@ jobs:
           cat audit-output/packages.txt
           mapfile -t packages < audit-output/packages.txt
           if [ "${#packages[@]}" -gt 0 ]; then
-            composer update "${packages[@]}" --with-all-dependencies --minimal-changes --no-install --no-scripts --no-progress
+            # Include the locked platform and framework packages that blocked the first solver.
+            # Do not disable Composer security blocking or suppress any advisory.
+            composer update "${packages[@]}" 'symfony/*' solidworx/platform doctrine/doctrine-bundle symfonycasts/verify-email-bundle --with-all-dependencies --minimal-changes --no-install --no-scripts --no-progress
           fi
           git diff --stat
           git diff -- composer.json composer.lock symfony.lock > audit-output/dependency.patch
@@ -89,7 +93,7 @@ jobs:
           bun run build
           mkdir -p build/logs var/log
           bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views --env=test
-          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest' --log-junit audit-output/regression.xml
+          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest' --log-junit audit-output/regression.xml
       - name: Save audit evidence for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
