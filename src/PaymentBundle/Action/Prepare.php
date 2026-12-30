@@ -52,7 +52,6 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 use function array_map;
 use function filter_var;
-use function in_array;
 
 // @TODO: Refactor this class to make it cleaner
 /**
@@ -191,7 +190,13 @@ final class Prepare
                 }
             }
 
-            $data['capture_online'] ??= ! in_array($paymentName, $offlinePaymentGateways, true);
+            // The server, not a hidden client-side checkbox, determines
+            // whether an offline method can initiate a capture.
+            if ($paymentMethod->isOffline()) {
+                $data['capture_online'] = false;
+            } else {
+                $data['capture_online'] ??= true;
+            }
 
             $payment = new Payment();
             $payment->setInvoice($invoice);
