@@ -137,20 +137,39 @@ def make_bill(page, kind):
 def payment_check(page):
     assert invoice_url, "Invoice creation prerequisite not fulfilled"
     goto(page,invoice_url)
-    page.get_by_role("button",name=re.compile("Demander un paiement|Request Payment",re.I)).first.click()
-    dialog=page.get_by_role("dialog")
-    expect(dialog).to_be_visible()
+    trigger=page.locator('button[data-bs-toggle="modal"][data-bs-target="#send-reminder-modal"]').first
+    expect(trigger).to_be_visible()
+    trigger.scroll_into_view_if_needed()
+    page.wait_for_timeout(350)
+    hit=trigger.evaluate("""e => {const r=e.getBoundingClientRect(); const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {target:e.innerText,hit:hit?.closest('button,a')?.innerText,matched:e.contains(hit),r:{x:r.x,y:r.y,w:r.width,h:r.height}}}""")
+    print("PAYMENT_HIT",json.dumps(hit,ensure_ascii=False),flush=True)
+    assert hit["matched"],"Payment request button obstructed on mobile: " + str(hit)
+    trigger.tap()
+    dialog=page.locator("#send-reminder-modal")
+    expect(dialog).to_be_visible(timeout=8000)
     selector=dialog.locator('select[name="email_locale"]')
     expect(selector).to_be_visible()
     selector.select_option("en")
     selector.select_option("fr")
     assert selector.input_value()=="fr"
-    dialog.get_by_role("button",name=re.compile("Annuler|Cancel",re.I)).click()
-    pay=page.get_by_role("link",name=re.compile("Enregistrer un paiement|Record Payment",re.I)).first
+    dialog.locator('button[data-bs-dismiss="modal"]').last.click()
+    expect(dialog).to_be_hidden()
+    pay=page.locator('a[href*="/payments/create/"]').first
     expect(pay).to_be_visible()
     pay.click()
-    expect(page.locator('select[name$="[payment_method]"]').first).to_be_visible(timeout=10000)
-    return "Payment email language selector and offline payment form available; no transfer/email"
+    method=page.locator("label.payment-method-card").filter(has_text=re.compile("Interac",re.I))
+    expect(method).to_be_visible(timeout=10000)
+    method.click()
+    expect(method.locator('input[type="radio"]')).to_be_checked()
+    page.locator('input[name="payment[amount]"]').fill("25")
+    page.locator('input[name="payment[reference]"]').fill("QA-OFFLINE-25")
+    capture=page.locator('input[name="payment[capture_online]"]')
+    assert capture.count()==0 or not capture.is_checked(),"Offline method must not initiate online capture"
+    page.locator('button.btn-pay[type="submit"]').click()
+    page.wait_for_url(lambda u: "/payments/create/" not in u,timeout=15000)
+    goto(page,invoice_url)
+    assert re.search(r"75[,.]00",page.locator("body").inner_text()), "Partial offline payment did not reduce the balance to CAD 75"
+    return "Language selector works; synthetic $25 Interac payment recorded with $75 remaining"
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, **({"executable_path":os.environ["QA_CHROME"]} if os.getenv("QA_CHROME") else {}))
