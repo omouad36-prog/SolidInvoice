@@ -305,7 +305,7 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         $action($this->createValidManualReminderRequest(), $invoiceA);
     }
 
-    public function testPaymentRequestWorkflowGuardsCooldownRateLimitPartialBalanceAndPdfAttachment(): void
+    public function testPaymentRequestWorkflowGuardsDuplicatesAllowsResendsAndIncludesPartialBalanceAndPdf(): void
     {
         $user = $this->createUser('pam-req@example.test');
         $company = $this->createWorkspace('PAM Creation', $user);
@@ -436,11 +436,11 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertCount(1, $attachments);
         self::assertSame('invoice_PAM-001.pdf', $attachments[0]->getFilename());
 
-        // 5. Duplicate-send protection (15-min cooldown) blocks immediate retry
+        // 5. Brief duplicate-send protection blocks immediate retry
         $respCooldown = $actionReadyNever($this->createValidManualReminderRequest(), $partialInvoice);
         self::assertSame([FlashResponse::FLASH_WARNING => 'invoice.payment_request.error.cooldown'], iterator_to_array($respCooldown->getFlash()));
 
-        // 6. Rate limit (max 3 per 24h) blocks 4th send even outside cooldown
+        // 6. Three previous requests in 24 hours must NOT block a deliberate resend.
         $existingRecord = $prRepo->findLatestAcceptedForInvoice($partialInvoice);
         self::assertInstanceOf(InvoicePaymentRequest::class, $existingRecord);
         $existingRecord->setSentAt((new DateTimeImmutable())->sub(new DateInterval('PT4H')));
@@ -457,8 +457,25 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         }
         $this->em->flush();
 
-        $respRateLimit = $actionReadyNever($this->createValidManualReminderRequest(), $partialInvoice);
-        self::assertSame([FlashResponse::FLASH_WARNING => 'invoice.payment_request.error.rate_limit'], iterator_to_array($respRateLimit->getFlash()));
+        $resendMailer = $this->createMock(MailerInterface::class);
+        $resendMailer->expects(self::exactly(2))->method('send');
+        $resendAction = new SendManualReminder($resendMailer, $router, new NullLogger(), $this->createOpenGate(), $readyPolicy, $prRepo, $selector, $translator);
+        $resendAction->setContainer(self::getContainer());
+
+        $response = $resendAction($this->createValidManualReminderRequest(), $partialInvoice);
+        self::assertSame([FlashResponse::FLASH_SUCCESS => 'invoice.manual_reminder.success'], iterator_to_array($response->getFlash()));
+        self::assertSame(4, $prRepo->countAcceptedSince($partialInvoice, new DateTimeImmutable('-24 hours')));
+
+        // An immediate duplicate is still blocked, but another intentional resend after 11 seconds succeeds.
+        $response = $actionReadyNever($this->createValidManualReminderRequest(), $partialInvoice);
+        self::assertSame([FlashResponse::FLASH_WARNING => 'invoice.payment_request.error.cooldown'], iterator_to_array($response->getFlash()));
+        $latest = $prRepo->findLatestAcceptedForInvoice($partialInvoice);
+        self::assertInstanceOf(InvoicePaymentRequest::class, $latest);
+        $latest->setSentAt(new DateTimeImmutable('-11 seconds'));
+        $this->em->flush();
+        $response = $resendAction($this->createValidManualReminderRequest(), $partialInvoice);
+        self::assertSame([FlashResponse::FLASH_SUCCESS => 'invoice.manual_reminder.success'], iterator_to_array($response->getFlash()));
+        self::assertSame(5, $prRepo->countAcceptedSince($partialInvoice, new DateTimeImmutable('-24 hours')));
 
         // 7. ReminderSubjectListener translates automated reminder subjects in French
         $subjectListener = new ReminderSubjectListener($translator);

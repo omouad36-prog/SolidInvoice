@@ -1035,7 +1035,7 @@ invoice.paid_date: 'Date de paiement'
 invoice.payment.capture: 'Voulez-vous enregistrer un paiement pour cette facture?'
 invoice.payment.label: 'Paiement reçu'
 invoice.payment_request.action: 'Demander un paiement'
-invoice.payment_request.error.cooldown: "Une demande de paiement a déjà été envoyée récemment pour cette facture. Veuillez patienter 15 minutes avant d'en envoyer une autre."
+invoice.payment_request.error.cooldown: "Une demande de paiement a déjà été envoyée récemment pour cette facture. Veuillez patienter 10 secondes avant d'en envoyer une autre."
 invoice.payment_request.error.invalid_locale: 'Veuillez choisir le français ou l’anglais pour le courriel.'
 invoice.payment_request.error.invalid_status: 'Impossible de demander un paiement pour une facture payée, annulée, archivée, brouillon ou dont le solde est nul.'
 invoice.payment_request.error.rate_limit: 'Limite quotidienne atteinte : un maximum de 3 demandes de paiement par période de 24 heures est autorisé pour cette facture.'

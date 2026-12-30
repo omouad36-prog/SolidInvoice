@@ -44,8 +44,7 @@ use function in_array;
  */
 final class SendManualReminder extends AbstractController
 {
-    public const int COOLDOWN_MINUTES = 15;
-    public const int MAX_REQUESTS_PER_24H = 3;
+    public const int DUPLICATE_COOLDOWN_SECONDS = 10;
 
     public function __construct(
         private readonly MailerInterface $mailer,
@@ -102,20 +101,14 @@ final class SendManualReminder extends AbstractController
 
         $now = new DateTimeImmutable();
 
-        // Duplicate-send protection (cooldown) & 24h rate limit per invoice
+        // Brief duplicate-send protection only; the business decides when to resend.
         if ($this->paymentRequestRepository instanceof InvoicePaymentRequestRepository) {
             $latest = $this->paymentRequestRepository->findLatestAcceptedForInvoice($invoice);
             if ($latest instanceof InvoicePaymentRequest) {
-                $cooldownBoundary = $now->sub(new DateInterval('PT' . self::COOLDOWN_MINUTES . 'M'));
+                $cooldownBoundary = $now->sub(new DateInterval('PT' . self::DUPLICATE_COOLDOWN_SECONDS . 'S'));
                 if ($latest->getSentAt() > $cooldownBoundary) {
                     return $this->createWarningResponse($invoice, 'invoice.payment_request.error.cooldown');
                 }
-            }
-
-            $dayAgo = $now->sub(new DateInterval('PT24H'));
-            $recentCount = $this->paymentRequestRepository->countAcceptedSince($invoice, $dayAgo);
-            if ($recentCount >= self::MAX_REQUESTS_PER_24H) {
-                return $this->createWarningResponse($invoice, 'invoice.payment_request.error.rate_limit');
             }
         }
 
@@ -139,7 +132,7 @@ final class SendManualReminder extends AbstractController
             $email->locale($locale);
             $this->mailer->send($email);
 
-            $this->recordPaymentRequest($invoice, $now, InvoicePaymentRequest::STATUS_ACCEPTED, null);
+            $this->recordPaymentRequest($invoice, new DateTimeImmutable(), InvoicePaymentRequest::STATUS_ACCEPTED, null);
 
             $this->logger->info('Manual reminder sent for invoice', [
                 'invoice_id' => $invoice->getInvoiceId(),
