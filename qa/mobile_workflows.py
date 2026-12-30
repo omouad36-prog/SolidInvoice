@@ -25,7 +25,7 @@ def test(page, label, fn):
         detail = fn()
         record(label, True, detail or "")
     except Exception as e:
-        record(label, False, str(e).splitlines()[0][:350])
+        record(label, False, str(e)[:1400])
         try:
             page.screenshot(path=str(OUT / (re.sub(r"[^a-zA-Z0-9]+","-",label) + ".png")), full_page=True, timeout=8000)
             print("STATE", page.url, page.locator("body").inner_text(timeout=4000)[:1200].replace("\n"," | "), flush=True)
@@ -52,7 +52,7 @@ def login(page):
 def company_setup(page):
     goto(page, "/create-company")
     page.locator('input[name$="[name]"]').fill("Mobile QA Workspace")
-    submit=page.locator('form button[type="submit"]').first
+    submit=page.get_by_role("button",name=re.compile("Créer l.entreprise|Create Company",re.I))
     submit.click()
     page.wait_for_url(lambda u: "/create-company" not in u)
     # Provision access ONLY for the synthetic workspace in the disposable CI database.
@@ -104,7 +104,7 @@ def make_product(page):
     page.locator('input[name$="[sku]"]').fill("MOBILE-QA-1")
     page.locator('input[name$="[price]"]').fill("100")
     page.locator('input[name$="[purchaseCost]"]').fill("40")
-    page.locator('form button[type="submit"]').first.click()
+    page.locator('form:has(input[name$="[sku]"]) button[type="submit"]:visible').click()
     page.wait_for_url("**/products",timeout=15000)
     expect(page.get_by_text("Mobile QA Product",exact=False).first).to_be_visible(timeout=10000)
     return "Saved CAD product, SKU and cost"
