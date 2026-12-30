@@ -1,0 +1,58 @@
+{% extends '@SolidInvoiceCore/Layout/default_no_nav.html.twig' %}
+{% block page_title %}ZFacture{% endblock %}
+{% block content %}
+<div class="container-tight py-4">
+  <div class="card card-md"><div class="card-body">
+    <div class="d-flex justify-content-end gap-2 mb-3"><a href="{{ path('_switch_locale', {'locale':'fr'}) }}">FR</a><a href="{{ path('_switch_locale', {'locale':'en'}) }}">EN</a></div>
+    {% if stage == 'request' %}
+      <h1>{{ 'signup.heading'|trans({},'signup') }}</h1>
+      <p>{{ 'signup.intro'|trans({},'signup') }}</p>
+      <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('public_signup') }}">
+        <input type="hidden" name="locale" value="{{ current_locale() == 'en' ? 'en' : 'fr' }}">
+        <label class="form-label" for="signup-email">{{ 'signup.email'|trans({},'signup') }}</label>
+        <input class="form-control mb-3" type="email" id="signup-email" name="email" required maxlength="255" autocomplete="email">
+        <label class="form-label" for="signup-company">{{ 'signup.company'|trans({},'signup') }}</label>
+        <input class="form-control mb-3" id="signup-company" name="company" required minlength="2" maxlength="45" autocomplete="organization">
+        <button class="btn btn-primary w-100">{{ 'signup.send'|trans({},'signup') }}</button>
+      </form>
+    {% elseif stage == 'sent' %}
+      <h1>{{ 'signup.sent_title'|trans({},'signup') }}</h1>
+      <p>{{ 'signup.sent'|trans({},'signup') }}</p>
+    {% elseif stage == 'verify' %}
+      <h1>{{ 'signup.verify_title'|trans({},'signup') }}</h1>
+      {% if error|default(false) %}<div class="alert alert-warning">{{ 'signup.verify_error'|trans({},'signup') }}</div>{% endif %}
+      <p>{{ 'signup.verify_help'|trans({},'signup') }}</p>
+      <form method="post">
+        <input type="hidden" name="_token" value="{{ csrf_token('public_signup_verify') }}">
+        <label for="signup-token" id="signup-token-label" class="form-label">{{ 'signup.token'|trans({},'signup') }}</label>
+        <input id="signup-token" class="form-control mb-3" name="token" value="{{ token|default('') }}" required autocomplete="off">
+        <label class="form-label" for="signup-password">{{ 'signup.password'|trans({},'signup') }}</label>
+        <input class="form-control mb-3" type="password" id="signup-password" name="password" minlength="12" maxlength="4096" required autocomplete="new-password">
+        <label class="form-label" for="signup-confirm">{{ 'signup.confirm'|trans({},'signup') }}</label>
+        <input class="form-control mb-3" type="password" id="signup-confirm" name="confirm_password" minlength="12" maxlength="4096" required autocomplete="new-password">
+        <button class="btn btn-primary w-100">{{ 'signup.create'|trans({},'signup') }}</button>
+      </form>
+      <script>
+        (() => {
+          const input = document.getElementById('signup-token');
+          const token = window.location.hash.slice(1);
+          if (token && /^[A-Za-z0-9_-]+$/.test(token)) {
+            input.value = token;
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+          if (input.value) {
+            input.type = 'hidden';
+            document.getElementById('signup-token-label').hidden = true;
+          }
+        })();
+      </script>
+    {% else %}
+      <h1>{{ 'signup.complete_title'|trans({},'signup') }}</h1>
+      <p>{{ 'signup.complete'|trans({},'signup') }}</p>
+      <a class="btn btn-primary w-100" href="{{ path('_login_main') }}">{{ 'signup.login'|trans({},'signup') }}</a>
+    {% endif %}
+    {% if stage != 'complete' %}<div class="mt-3"><a href="{{ path('_login_main') }}">{{ 'signup.login'|trans({},'signup') }}</a></div>{% endif %}
+  </div></div>
+</div>
+{% endblock %}

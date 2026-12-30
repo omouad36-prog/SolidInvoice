@@ -2459,7 +2459,7 @@ settings.page.payment_terms.label: 'Modalités de paiement par défaut'
 settings.page.payment_terms.title: 'Modalités de paiement'
 settings.page.reminder.enable: 'Activer les rappels automatiques'
 settings.page.reminder.enable_help: "Lorsque cette option est activée, les rappels de paiement sont envoyés automatiquement selon l'horaire ci-dessous."
-settings.page.reminder.how_help: "Les rappels sont envoyés tous les jours à 9 h 00. Chaque facture reçoit un maximum de 4 rappels automatiques (1 avant échéance + 3 en retard). Après le dernier rappel, vous recevrez une notification d'escalade pour traiter la facture manuellement. Les factures payées ne reçoivent pas de rappels."
+settings.page.reminder.how_help: "Le calendrier des rappels est vérifié automatiquement toutes les heures. Chaque facture reçoit un maximum de 4 rappels automatiques (1 avant échéance + 3 en retard). Après le dernier rappel, vous recevrez une notification d'escalade pour traiter la facture manuellement. Les factures payées ne reçoivent pas de rappels."
 settings.page.reminder.how_label: 'Fonctionnement :'
 settings.page.reminder.overdue.subtitle: "Des rappels automatiques sont envoyés 1, 7 et 14 jours après l'échéance de la facture. Après le dernier rappel (14 jours), une notification d'escalade est envoyée aux utilisateurs internes pour un suivi manuel."
 settings.page.reminder.overdue.title: 'Calendrier des rappels de retard'
@@ -2468,6 +2468,7 @@ settings.page.reminder.overdue.tone_label: 'Ton progressif :'
 settings.page.reminder.pre_due.days: "Jours avant la date d'échéance"
 settings.page.reminder.pre_due.days_help: "Envoyer le rappel ce nombre de jours avant la date d'échéance de la facture (0 pour l'envoyer le jour même de l'échéance)."
 settings.page.reminder.pre_due.enable: 'Activer les rappels avant échéance'
+settings.page.reminder.pre_due.enable_help: "Envoyer un rappel avant la date d’échéance de la facture."
 settings.page.reminder.pre_due.subtitle: "Envoyez un rappel amical avant la date d'échéance de la facture pour aider vos clients à payer à temps."
 settings.page.reminder.pre_due.title: 'Rappel avant échéance'
 settings.page.reminder.subtitle: "Envoyez automatiquement des rappels de paiement aux clients pour les factures en attente. Les rappels sont envoyés avant la date d'échéance et à intervalles réguliers une fois la facture en retard."
@@ -2662,3 +2663,14 @@ website: 'Site Web'
 'quote.client.invalid_contacts': 'Choisissez des destinataires appartenant au client sélectionné.'
 
 'invoice.edit.historical': 'Cette facture historique émise est protégée contre le recalcul des montants. Créez plutôt un nouveau brouillon corrigé.'
+
+quote.confirm.title: 'Confirmer le statut du devis'
+quote.confirm.accept: 'Accepter ce devis? Une facture liée sera créée en brouillon.'
+quote.confirm.decline: 'Marquer ce devis comme refusé?'
+quote.confirm.publish: 'Publier ce brouillon et marquer le devis comme en attente?'
+quote.confirm.cancel: 'Annuler ce devis?'
+quote.confirm.reopen: 'Rouvrir ce devis en brouillon?'
+quote.confirm.archive: 'Archiver ce devis?'
+quote.confirm.new: 'Marquer ce devis comme brouillon?'
+quote.confirm.send: 'Envoyer ce devis?'
+quote.confirm.back: 'Retour au devis'

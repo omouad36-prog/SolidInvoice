@@ -39,11 +39,25 @@ final class Register extends AbstractController
         private readonly ToggleInterface $toggle,
         #[Autowire(env: 'SOLIDINVOICE_TURNSTILE_SITE_KEY')]
         private readonly ?string $turnstileSiteKey = null,
+        #[Autowire('%env(bool:SOLIDINVOICE_PUBLIC_SIGNUP_V1)%')]
+        private readonly bool $publicSignupV1 = false,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerEdition = true,
     ) {
     }
 
     public function __invoke(Request $request): Response
     {
+        if ($this->publicSignupV1) {
+            if ($request->query->has('invitation') || ! $this->toggle->isActive('allow_registration')) {
+                throw $this->createNotFoundException();
+            }
+            return $this->redirectToRoute('_public_signup');
+        }
+
+        if (! $this->developerEdition) {
+            throw $this->createNotFoundException();
+        }
         $invitation = null;
 
         if ($request->query->has('invitation')) {

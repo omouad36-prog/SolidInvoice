@@ -25,6 +25,7 @@ use SolidInvoice\UserBundle\Action\InviteUser;
 use SolidInvoice\UserBundle\Action\Notifications;
 use SolidInvoice\UserBundle\Action\Profile;
 use SolidInvoice\UserBundle\Action\Register;
+use SolidInvoice\UserBundle\Action\PublicSignup;
 use SolidInvoice\UserBundle\Action\ResendUserInvite;
 use SolidInvoice\UserBundle\Action\Security\ChangePassword;
 use SolidInvoice\UserBundle\Action\Security\OAuthConnect;
@@ -62,6 +63,9 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_register', '/register')
         ->controller(Register::class);
+
+    $routingConfigurator->add('_public_signup', '/signup')->controller([PublicSignup::class, 'request'])->methods(['GET', 'POST']);
+    $routingConfigurator->add('_public_signup_verify', '/signup/verify')->controller([PublicSignup::class, 'verify'])->methods(['GET', 'POST']);
 
     $routingConfigurator
         ->add('_onboarding', '/onboarding')

@@ -21,8 +21,13 @@ use SolidInvoice\QuoteBundle\Exception\InvalidTransitionException;
 use SolidInvoice\QuoteBundle\Model\Graph;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
+use Twig\Environment;
 
 /**
  * @see \SolidInvoice\QuoteBundle\Tests\Action\TransitionTest
@@ -31,17 +36,35 @@ final readonly class Transition
 {
     public function __construct(
         private WorkflowInterface $quoteStateMachine,
-        private RouterInterface $router
+        private RouterInterface $router,
+        private CsrfTokenManagerInterface $csrfTokenManager,
+        private Environment $twig,
     ) {
     }
 
     /**
      * @throws InvalidTransitionException
      */
-    public function __invoke(Request $request, string $action, Quote $quote): RedirectResponse
+    public function __invoke(Request $request, string $action, Quote $quote): Response
     {
         if (! $this->quoteStateMachine->can($quote, $action)) {
             throw new InvalidTransitionException($action);
+        }
+
+        $tokenId = 'quote_transition_' . $quote->getId() . '_' . $action;
+
+        // A link click (including browser prefetch) must never change a quote
+        // status or create an invoice. Confirm the action with a scoped POST.
+        if ($request->isMethod('GET') || $request->isMethod('HEAD')) {
+            return new Response($this->twig->render('@SolidInvoiceQuote/Default/confirm_transition.html.twig', [
+                'quote' => $quote,
+                'action' => $action,
+                'token' => $this->csrfTokenManager->getToken($tokenId)->getValue(),
+            ]), Response::HTTP_OK, ['Cache-Control' => 'no-store']);
+        }
+
+        if (! $request->isMethod('POST') || ! $this->csrfTokenManager->isTokenValid(new CsrfToken($tokenId, (string) $request->request->get('_token', '')))) {
+            throw new AccessDeniedHttpException('Invalid quote transition token.');
         }
 
         $marking = $this->quoteStateMachine->apply($quote, $action);

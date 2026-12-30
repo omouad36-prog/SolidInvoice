@@ -17,6 +17,8 @@ return App::config([
     'framework' => [
         'rate_limiter' => [
             'limiters' => [
+                'zfacture_signup_ip' => ['policy' => 'sliding_window', 'limit' => 10, 'interval' => '1 hour'],
+                'zfacture_signup_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
                 'api_global' => [
                     'policy' => 'sliding_window',
                     'limit' => 300,

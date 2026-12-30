@@ -6,28 +6,14 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
+{% autoescape false %}
 {% set offlineMethods = offline_payment_instructions(null, invoice) %}
-{%- if reminder_type == 'pre_due' -%}
-{{ 'invoice.reminder.pre_due.title'|trans({}, 'email') }}
+{% set type = reminder_type in ['pre_due', 'overdue_1', 'overdue_7', 'overdue_14'] ? reminder_type : 'default' %}
+{{ ('invoice.reminder.' ~ type ~ '.title')|trans({}, 'email') }}
 
-{{ 'invoice.reminder.pre_due.body'|trans({'%id%': invoice.invoiceId, '%days%': days_until_due}, 'email') }}
-{%- elseif reminder_type == 'overdue_1' -%}
-{{ 'invoice.reminder.overdue_1.title'|trans({}, 'email') }}
+{{ 'invoice.payment_request.greeting'|trans({}, 'email') }}
 
-{{ 'invoice.reminder.overdue_1.body'|trans({'%id%': invoice.invoiceId}, 'email') }}
-{%- elseif reminder_type == 'overdue_7' -%}
-{{ 'invoice.reminder.overdue_7.title'|trans({}, 'email') }}
-
-{{ 'invoice.reminder.overdue_7.body'|trans({'%id%': invoice.invoiceId}, 'email') }}
-{%- elseif reminder_type == 'overdue_14' -%}
-{{ 'invoice.reminder.overdue_14.title'|trans({}, 'email') }}
-
-{{ 'invoice.reminder.overdue_14.body'|trans({'%id%': invoice.invoiceId}, 'email') }}
-{%- else -%}
-{{ 'invoice.reminder.default.title'|trans({}, 'email') }}
-
-{{ 'invoice.reminder.default.body'|trans({'%id%': invoice.invoiceId}, 'email') }}
-{%- endif -%}
+{{ ('invoice.reminder.' ~ type ~ '.body')|trans({'%id%': invoice.invoiceId, '%days%': days_until_due|default(0)}, 'email') }}
 
 {{ 'invoice.number'|trans({}, 'email') }}: {{ invoice.invoiceId }}
 {% if invoice.invoiceDate %}
@@ -44,26 +30,21 @@
 {{ 'payment.offline.instructions_heading'|trans({}, 'email') }}
 {% for method in offlineMethods %}
 - {{ method.gateway_name == 'interac_etransfer' ? 'payment.gateway.interac_etransfer.display_name'|trans : method.name }}
-{% if method.recipient_email %}  {{ 'payment.offline.recipient_email'|trans({}, 'email') }}: {{ method.recipient_email }}
-{% endif %}  {{ 'payment.offline.amount'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}
-  {{ (method.gateway_name == 'interac_etransfer' ? 'payment.offline.interac_message' : 'payment.offline.reference')|trans({}, 'email') }}: {{ invoice.invoiceId }}
-{% if method.gateway_name == 'interac_etransfer' %}  {{ 'payment.offline.interac_steps'|trans({}, 'email') }}
-{% endif %}{% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
-{% endif %}{% if method.payment_terms %}  {{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms }}
+{% if method.payment_terms %}  {{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms }}
+{% endif %}{% if method.recipient_email %}  {{ 'payment.offline.recipient_email'|trans({}, 'email') }}: {{ method.recipient_email }}
+{% endif %}  {{ (method.gateway_name == 'interac_etransfer' ? 'payment.offline.interac_message' : 'payment.offline.reference')|trans({}, 'email') }}: {{ invoice.invoiceId }}
+{% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
 {% endif %}{% if method.instructions %}  {{ method.instructions }}
+{% endif %}{% if method.gateway_name == 'interac_etransfer' %}  {{ 'payment.offline.interac_steps'|trans({}, 'email') }}
 {% endif %}{% endfor %}
 {{ 'payment.offline.manual_verification_notice'|trans({}, 'email') }}
 {% elseif invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive %}
 {{ 'payment.offline.contact_for_instructions'|trans({}, 'email') }}
 {% endif %}
 
-{%- if reminder_type == 'pre_due' -%}
-{{ 'invoice.reminder.pre_due.closing'|trans({}, 'email') }}
-{%- else -%}
-{{ 'invoice.reminder.overdue.closing'|trans({}, 'email') }}
-{%- endif %}
-
-{{ 'invoice.reminder.view_and_pay'|trans({}, 'email') }}: {{ url("_view_invoice_external", {"uuid" : invoice.uuid}) }}
-
 {{ 'invoice.reminder.contact_note'|trans({}, 'email') }}
+
+{{ (type == 'pre_due' ? 'invoice.reminder.pre_due.closing' : 'invoice.reminder.overdue.closing')|trans({}, 'email') }}
 {{ company_name() }}
+
+{% endautoescape %}

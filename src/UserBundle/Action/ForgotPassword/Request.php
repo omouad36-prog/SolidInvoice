@@ -18,6 +18,9 @@ use Psr\Log\LoggerInterface;
 use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\UserBundle\Email\ResetPasswordEmail;
 use SolidInvoice\UserBundle\Entity\User;
+use SolidInvoice\UserBundle\Security\SignupOrigin;
+use SolidInvoice\UserBundle\Repository\UserSettingRepository;
+use SolidInvoice\UserBundle\Enum\UserSettingType;
 use SolidInvoice\UserBundle\Form\Type\ResetPasswordRequestFormType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -25,6 +28,7 @@ use Symfony\Component\HttpFoundation\Request as SfRequest;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -39,6 +43,9 @@ final class Request extends AbstractController
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
         private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
+        private readonly ?TranslatorInterface $translator = null,
+        private readonly ?SignupOrigin $origin = null,
+        private readonly ?UserSettingRepository $settings = null,
     ) {
     }
 
@@ -81,6 +88,11 @@ final class Request extends AbstractController
             return $this->redirectToRoute('_user_forgot_password_check_email');
         }
 
+        $base = $this->origin?->canonical();
+        if ($base === null) {
+            return $this->redirectToRoute('_user_forgot_password_check_email');
+        }
+
         try {
             $resetToken = $this->resetPasswordHelper->generateResetToken($user);
         } catch (ResetPasswordExceptionInterface $e) {
@@ -88,7 +100,14 @@ final class Request extends AbstractController
         }
 
         try {
-            $this->mailer->send(new ResetPasswordEmail($user, $resetToken));
+            $email = new ResetPasswordEmail($user, $resetToken, $base . '/forgot-password/reset/' . rawurlencode($resetToken->getToken()));
+            if ($this->translator !== null) {
+                $locale = $this->settings?->getSetting($user, UserSettingType::Locale)?->getValue();
+                $locale = in_array($locale, ['fr', 'en'], true) ? $locale : null;
+                $email->subject($this->translator->trans('reset_password.mail_subject', [], 'email', $locale));
+                if ($locale !== null) { $email->locale($locale); }
+            }
+            $this->mailer->send($email);
         } catch (TransportExceptionInterface $e) {
             $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
             $this->logger->error('Failed to send password reset email: ' . $safeError);

@@ -359,7 +359,8 @@
 
                                                 {% if form.reminder.pre_due_enabled is defined %}
                                                     {{ form_row(form.reminder.pre_due_enabled, {
-                                                        label: 'settings.page.reminder.pre_due.enable'|trans
+                                                        label: 'settings.page.reminder.pre_due.enable'|trans,
+                                                        help: 'settings.page.reminder.pre_due.enable_help'|trans
                                                     }) }}
                                                 {% endif %}
 

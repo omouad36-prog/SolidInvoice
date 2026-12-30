@@ -364,3 +364,7 @@ invoice.reminder.default.body: "This is a reminder about invoice %id%."
 invoice.reminder.pre_due.closing: "Thank you for your business."
 
 invoice.reminder.overdue.closing: "Thank you for your attention."
+
+signup.email.subject: 'Verify your ZFacture email'
+signup.email.body: 'You requested a ZFacture workspace. Open this link and choose your password to verify your email and create your independent workspace: %link% . The link expires in 30 minutes. If you did not request this, ignore this email.'
+reset_password.mail_subject: 'Your password reset request'

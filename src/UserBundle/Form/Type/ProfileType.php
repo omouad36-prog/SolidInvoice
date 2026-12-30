@@ -15,6 +15,7 @@ namespace SolidInvoice\UserBundle\Form\Type;
 
 use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\UserBundle\Entity\User;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -30,12 +31,16 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  */
 class ProfileType extends AbstractType
 {
+    public function __construct(#[Autowire('%env(bool:SOLIDINVOICE_PUBLIC_SIGNUP_V1)%')] private readonly bool $publicSignupV1 = false)
+    {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
             ->add('firstName')
             ->add('lastName')
-            ->add('email', EmailType::class)
+            ->add('email', EmailType::class, ['disabled' => $this->publicSignupV1])
             ->add('mobile')
             ->add('preferred_locale', ChoiceType::class, [
                 'label' => 'profile.form.preferred_locale',
