@@ -118,9 +118,9 @@
                                             {{ ux_icon('tabler:infinity', {width: 24, height: 24}) }}
                                         </div>
                                         <div class="flex-fill">
-                                            <div class="alert-title fw-semibold">{{ 'company.create.self_hosted_title'|trans }}</div>
+                                            <div class="alert-title fw-semibold">{{ (developer_features_enabled ? 'company.create.self_hosted_title' : 'company.create.customer_edition_title')|trans }}</div>
                                             <div class="text-secondary">
-                                                {{ 'company.create.self_hosted_text'|trans }}
+                                                {{ (developer_features_enabled ? 'company.create.self_hosted_text' : 'company.create.customer_edition_text')|trans }}
                                             </div>
                                         </div>
                                     </div>
@@ -153,9 +153,11 @@
                                 {{ ux_icon('tabler:help-circle', {width: 16, height: 16}) }}
                                 {{ 'company.create.need_help'|trans }}
                             </span>
-                            <a href="https://solidinvoice.co/docs" target="_blank" class="link-primary text-decoration-none">
-                                {{ 'company.create.view_docs'|trans }} {{ ux_icon('tabler:external-link', {width: 14, height: 14}) }}
-                            </a>
+                            {% if developer_features_enabled %}
+                                <a href="https://solidinvoice.co/docs" target="_blank" class="link-primary text-decoration-none">
+                                    {{ 'company.create.view_docs'|trans }} {{ ux_icon('tabler:external-link', {width: 14, height: 14}) }}
+                                </a>
+                            {% endif %}
                         </div>
                     </div>
                 </div>

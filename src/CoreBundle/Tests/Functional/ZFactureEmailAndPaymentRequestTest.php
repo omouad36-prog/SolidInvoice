@@ -835,6 +835,10 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                 self::assertCount(0, $crawler->filter('a[href="/profile/api"], a[href="/profile/connected-apps"], a[href="/notifications/integrations"]'));
             }
 
+            $crawler = $this->client->request('GET', '/create-company');
+            self::assertResponseIsSuccessful();
+            self::assertStringNotContainsString('https://solidinvoice.co/docs', (string) $this->client->getResponse()->getContent());
+
             $crawler = $this->client->request('GET', '/payments/methods');
             self::assertResponseIsSuccessful();
             self::assertCount(1, $crawler->filter('[data-gateway="interac_etransfer"]'));
