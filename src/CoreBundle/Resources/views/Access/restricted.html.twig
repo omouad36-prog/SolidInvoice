@@ -28,6 +28,10 @@
                 <h2 class="h3 mb-2">{{ company.name }} — {{ ('commercial_access.restricted.' ~ access_status.value ~ '.heading')|trans }}</h2>
                 <p class="text-secondary mb-3">{{ ('commercial_access.restricted.' ~ access_status.value ~ '.body')|trans }}</p>
 
+                {% if access_status.value == 'pending' %}
+                    <p class="text-muted">{{ 'signup.pending_help'|trans({}, 'signup') }}</p>
+                {% endif %}
+
                 {% if company.accessExpiresAt %}
                     <p class="small text-muted mb-3">
                         <strong>{{ 'commercial_access.platform.expires_at'|trans }}:</strong>

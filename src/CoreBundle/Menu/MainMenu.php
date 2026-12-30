@@ -29,6 +29,8 @@ class MainMenu
         private readonly UpgradePromptProvider $upgradePromptProvider,
         #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
         private readonly bool $developerFeaturesEnabled = true,
+        #[Autowire('%env(bool:SOLIDINVOICE_PUBLIC_SIGNUP_V1)%')]
+        private readonly bool $publicSignupV1 = false,
     ) {
     }
 
@@ -81,7 +83,9 @@ class MainMenu
         if ($this->developerFeaturesEnabled) {
             self::api($section);
         }
-        self::users($section);
+        if (! $this->publicSignupV1) {
+            self::users($section);
+        }
         self::settings($section);
         $this->addCustomFields($section);
     }

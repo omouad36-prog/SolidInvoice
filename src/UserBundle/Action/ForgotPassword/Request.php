@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\Request as SfRequest;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -39,6 +40,7 @@ final class Request extends AbstractController
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
         private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -88,7 +90,11 @@ final class Request extends AbstractController
         }
 
         try {
-            $this->mailer->send(new ResetPasswordEmail($user, $resetToken));
+            $email = new ResetPasswordEmail($user, $resetToken);
+            if ($this->translator !== null) {
+                $email->subject($this->translator->trans('reset_password.mail_subject', [], 'email'));
+            }
+            $this->mailer->send($email);
         } catch (TransportExceptionInterface $e) {
             $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
             $this->logger->error('Failed to send password reset email: ' . $safeError);

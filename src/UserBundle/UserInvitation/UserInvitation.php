@@ -15,17 +15,22 @@ namespace SolidInvoice\UserBundle\UserInvitation;
 
 use SolidInvoice\UserBundle\Entity\UserInvitation as UserInvitationEntity;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 
 final readonly class UserInvitation
 {
     public function __construct(
-        private MailerInterface $mailer
+        private MailerInterface $mailer,
+        #[Autowire('%env(bool:SOLIDINVOICE_PUBLIC_SIGNUP_V1)%')] private bool $publicSignupV1 = false,
     ) {
     }
 
     public function sendUserInvitation(UserInvitationEntity $invitation): void
     {
+        if ($this->publicSignupV1) {
+            return;
+        }
         $mail = new TemplatedEmail();
 
         $mail->to($invitation->getEmail())
@@ -41,6 +46,9 @@ final readonly class UserInvitation
 
     public function sendExpiryReminder(UserInvitationEntity $invitation): void
     {
+        if ($this->publicSignupV1) {
+            return;
+        }
         $mail = new TemplatedEmail();
 
         $mail->to($invitation->getEmail())

@@ -117,6 +117,7 @@ $config = LoginExtension::defaultFormLoginConfig([
                 '/view/(?:quote|invoice)/[A-Za-z0-9-]{36}(?:\.pdf)?|' .
                 '/(?:login|register)$|' .
                 '/forgot-password|' .
+                '/signup(?:/verify)?$|' .
                 '/oauth/connect|' .
                 '/oauth/(token|register|revoke)$|' .
                 '/\.well-known/oauth-authorization-server|' .

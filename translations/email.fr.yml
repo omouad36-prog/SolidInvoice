@@ -364,3 +364,7 @@ invoice.reminder.default.body: "Voici un rappel concernant la facture %id%."
 invoice.reminder.pre_due.closing: "Merci de votre confiance."
 
 invoice.reminder.overdue.closing: "Merci de votre attention."
+
+signup.email.subject: 'Vérifiez votre courriel ZFacture'
+signup.email.body: 'Vous avez demandé un espace ZFacture. Ouvrez ce lien et choisissez votre mot de passe pour vérifier votre courriel et créer votre espace indépendant : %link% . Le lien expire dans 30 minutes. Si vous n’avez pas demandé cette inscription, ignorez ce courriel.'
+reset_password.mail_subject: 'Votre demande de réinitialisation du mot de passe'
