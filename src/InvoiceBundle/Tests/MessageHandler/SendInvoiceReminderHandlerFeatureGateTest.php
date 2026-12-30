@@ -36,6 +36,7 @@ use SolidWorx\Platform\PlatformBundle\Feature\NoopFeatureGate;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\ErrorHandler\BufferingLogger;
 use Symfony\Component\Mailer\MailerInterface;
+use function Zenstruck\Foundry\Persistence\save;
 
 /**
  * Verifies the SendInvoiceReminderHandler skips and logs (without throwing or
@@ -174,6 +175,10 @@ final class SendInvoiceReminderHandlerFeatureGateTest extends KernelTestCase
 
     private function createPendingInvoice(): Invoice
     {
+        // These feature-gate tests use an eligible synthetic pilot, so the
+        // independent commercial-access guard does not mask the behavior under test.
+        $this->company->grantPilot(CarbonImmutable::now());
+        save($this->company);
         $client = ClientFactory::createOne(['company' => $this->company, 'currencyCode' => 'USD']);
         $contact = ContactFactory::createOne(['client' => $client, 'company' => $this->company]);
 

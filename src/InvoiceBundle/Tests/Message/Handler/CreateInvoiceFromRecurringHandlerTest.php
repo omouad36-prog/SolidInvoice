@@ -50,7 +50,10 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
     public function testHandler(): void
     {
         $recurringInvoice = $this->createMock(RecurringInvoice::class);
-        $company = CompanyFactory::createOne();
+        $company = CompanyFactory::createOne([
+            'accessStatus' => CompanyAccessStatus::Active,
+            'accessExpiresAt' => CarbonImmutable::parse('2025-01-15'),
+        ]);
         $recurringInvoiceId = new Ulid();
         $invoice = new Invoice();
         $configuration = new Configuration();
@@ -122,7 +125,7 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
             new NullLogger(),
             $clock,
             $recurringInvoiceRepository,
-            '0',
+            '1',
         );
         $handler(new CreateInvoiceFromRecurring($recurringInvoiceId));
     }
@@ -130,7 +133,10 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
     public function testHandlerSkipsWhenInvoiceAlreadyExistsForDay(): void
     {
         $recurringInvoice = $this->createMock(RecurringInvoice::class);
-        $company = CompanyFactory::createOne();
+        $company = CompanyFactory::createOne([
+            'accessStatus' => CompanyAccessStatus::Active,
+            'accessExpiresAt' => CarbonImmutable::parse('2025-01-15'),
+        ]);
         $recurringInvoiceId = new Ulid();
         $configuration = new Configuration();
 
@@ -197,7 +203,7 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
             new NullLogger(),
             $clock,
             $recurringInvoiceRepository,
-            '0',
+            '1',
         );
         $handler(new CreateInvoiceFromRecurring($recurringInvoiceId));
     }
@@ -271,7 +277,7 @@ final class CreateInvoiceFromRecurringHandlerTest extends KernelTestCase
             $logger,
             $clock,
             $recurringInvoiceRepository,
-            '0',
+            '1',
         );
         $handler(new CreateInvoiceFromRecurring($recurringInvoiceId));
     }
