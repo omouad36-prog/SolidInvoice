@@ -503,6 +503,10 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                     self::assertStringNotContainsString($removedCta, $plain);
                     self::assertStringNotContainsString('/view/invoice/', $html);
                     self::assertStringNotContainsString('/view/invoice/', $plain);
+                    if ($selected === 'fr') {
+                        self::assertStringContainsString("Date d'échéance", $plain);
+                        self::assertStringNotContainsString('&#039;', $plain);
+                    }
                     self::assertStringNotContainsString('data:image/', $html);
                     self::assertStringNotContainsString('&lt;img', $html);
                     $email->from('factures@zfacture.test');
