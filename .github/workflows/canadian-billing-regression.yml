@@ -1,7 +1,7 @@
 name: Canadian Billing Regression
 on:
   push:
-    branches: ['fix/canadian-billing-email-mobile', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['qa/zfacture-public-launch-readiness', 'fix/canadian-billing-email-mobile', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
   pull_request:
     branches: ['canadian-invoicing-v1']
     types: [opened, synchronize, reopened, ready_for_review]
