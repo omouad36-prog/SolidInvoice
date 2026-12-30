@@ -62,6 +62,60 @@ final class TotalCalculatorTest extends KernelTestCase
         self::assertEquals(BigDecimal::of(15000), $invoice->getBaseTotal());
     }
 
+    public function testCanadianPilotPercentageSaleDiscountIsConsistent(): void
+    {
+        $this->assertCanadianPilotSaleDiscount(Discount::TYPE_PERCENTAGE, 10);
+    }
+
+    public function testCanadianPilotFixedSaleDiscountIsConsistent(): void
+    {
+        $this->assertCanadianPilotSaleDiscount(Discount::TYPE_MONEY, 6000);
+    }
+
+    private function assertCanadianPilotSaleDiscount(string $type, int $value): void
+    {
+        $taxCalculator = new TaxCalculator(new LineTaxCalculator(), new InvoiceTaxCalculator());
+        $calculator = new Calculator();
+        $updater = new TotalCalculator($this->em->getRepository(Payment::class), $calculator, $taxCalculator);
+
+        $invoice = new Invoice();
+        $invoice->setClient(ClientFactory::createOne(['currencyCode' => 'CAD']));
+        $invoice->setCurrencyCode('CAD');
+        $line = (new Line())->setName('Pilot sale')->setPrice(10000)->setQty(6);
+
+        foreach (['TPS' => '5.0000', 'TVQ' => '9.9750'] as $name => $rate) {
+            $line->addTax(
+                (new LineTax())
+                    ->setNameSnapshot($name)
+                    ->setRateSnapshot($rate)
+                    ->setTypeSnapshot(\SolidInvoice\TaxBundle\Enum\TaxType::Exclusive)
+                    ->setCategorySnapshot(\SolidInvoice\TaxBundle\Enum\TaxCategory::Standard)
+                    ->setCompound(false)
+                    ->setSequence($name === 'TPS' ? 0 : 1)
+            );
+        }
+        $invoice->addLine($line);
+        $invoice->setDiscount((new Discount())->setType($type)->setValue($value));
+
+        // Normal discount granted at sale time, NOT an early-payment discount.
+        // Revenu Québec: discount reduces the taxable selling price.
+        // 60000 - 6000 = 54000; TPS 2700; TVQ 5386.5 => 5387 cents.
+        // Repeat computation to catch dependence on stale stored totals.
+        for ($attempt = 0; $attempt < 3; ++$attempt) {
+            $updater->calculateTotals($invoice);
+            self::assertTrue($invoice->getBaseTotal()->isEqualTo(BigDecimal::of(60000)));
+            self::assertTrue($calculator->calculateDiscount($invoice)->isEqualTo(BigDecimal::of(6000)));
+            self::assertTrue($invoice->getTax()->isEqualTo(BigDecimal::of(8087)));
+            self::assertTrue($invoice->getTotal()->isEqualTo(BigDecimal::of(62087)));
+            self::assertTrue($invoice->getBalance()->isEqualTo(BigDecimal::of(62087)));
+
+            $result = $taxCalculator->calculate($invoice);
+            self::assertCount(2, $result->summaryRows);
+            self::assertTrue($result->summaryRows[0]->amount->isEqualTo(BigDecimal::of(2700)));
+            self::assertTrue($result->summaryRows[1]->amount->isEqualTo(BigDecimal::of(5387)));
+        }
+    }
+
     public function testUpdateWithSingleItemAndMultipleQtys(): void
     {
         $updater = new TotalCalculator($this->em->getRepository(Payment::class), new Calculator(), new TaxCalculator(new LineTaxCalculator(), new InvoiceTaxCalculator()));

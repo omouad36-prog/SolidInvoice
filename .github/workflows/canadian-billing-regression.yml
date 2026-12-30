@@ -1,7 +1,7 @@
 name: Canadian Billing Regression
 on:
   push:
-    branches: ['fix/canadian-billing-email-mobile']
+    branches: ['fix/canadian-billing-email-mobile', 'fix/pilot-financial-integrity']
   pull_request:
     branches: ['canadian-invoicing-v1']
     types: [opened, synchronize, reopened, ready_for_review]
@@ -53,4 +53,4 @@ jobs:
       - name: Run isolated Canadian billing regression suite
         run: |
           mkdir -p build/logs var/log
-          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest' --log-junit build/logs/canadian-billing.xml
+          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest|testCanadianPilot' --log-junit build/logs/canadian-billing.xml
