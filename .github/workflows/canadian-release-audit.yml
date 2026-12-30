@@ -84,8 +84,11 @@ jobs:
           git diff --stat
           git diff -- composer.json composer.lock symfony.lock > audit-output/dependency.patch
           cp composer.lock audit-output/candidate-composer.lock
-          composer audit --locked --no-dev --format=json > audit-output/after-runtime.json
-          composer audit --locked --format=json > audit-output/after-all.json
+          # Capture both results even when the audit returns nonzero. Preserve the
+          # real security gate in the separate step below; never suppress advisories.
+          composer audit --locked --no-dev --format=json > audit-output/after-runtime.json || echo "Runtime audit returned nonzero"
+          composer audit --locked --format=json > audit-output/after-all.json || echo "Full audit returned nonzero"
+          php -r 'foreach(["before-runtime","after-runtime","before-all","after-all"] as $name){$a=json_decode(file_get_contents("audit-output/".$name.".json"),true,512,JSON_THROW_ON_ERROR); $advisories=$a["advisories"]??[]; echo $name,": ",count($advisories)," advisory packages",PHP_EOL; foreach($advisories as $p=>$items){echo $p,": ",count($items),PHP_EOL;} echo "Abandoned: ",json_encode($a["abandoned"]??[]),PHP_EOL;}'
       - name: Validate patched dependencies
         run: |
           composer install --no-progress
@@ -94,6 +97,13 @@ jobs:
           mkdir -p build/logs var/log
           bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views --env=test
           bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest' --log-junit audit-output/regression.xml
+      - name: Enforce dependency security gate
+        if: always()
+        run: |
+          test -s audit-output/after-runtime.json
+          test -s audit-output/after-all.json
+          composer audit --locked --no-dev
+          composer audit --locked
       - name: Save audit evidence for review
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
