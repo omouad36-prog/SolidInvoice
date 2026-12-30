@@ -95,8 +95,43 @@
     gap: var(--tblr-space-3);
 
     @media (width <= 768px) {
+        // Keep every payment/document action in its own touch-safe row. The
+        // former single flex row could shrink buttons until labels and click
+        // targets overlapped at phone widths.
         width: 100%;
-        justify-content: flex-end;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: var(--tblr-space-2);
+
+        > .doc-view-utility-actions {
+            justify-content: flex-end;
+        }
+
+        > .btn-hero,
+        > form,
+        > span,
+        > .btn-group {
+            width: 100%;
+            min-width: 0;
+        }
+
+        > .btn-hero,
+        > form .btn-hero,
+        > span .btn-hero {
+            width: 100%;
+            min-height: 44px;
+            justify-content: center;
+            white-space: normal;
+        }
+
+        > .btn-group .btn-hero {
+            flex: 1 1 auto;
+            min-width: 0;
+            min-height: 44px;
+            justify-content: center;
+            white-space: normal;
+        }
     }
 }
 
