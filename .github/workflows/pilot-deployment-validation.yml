@@ -87,7 +87,10 @@ jobs:
           test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('invoices','quotes','recurring_invoices','companies') AND column_name IN ('billing_number_automatic','billing_number_claim','canadian_sale_discount','discount_percentage_basis_points','invoice_number_sequence','quote_number_sequence')")" = 12
           test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM migration_versions WHERE version LIKE '%Version30104_6' OR version LIKE '%Version30104_7'")" = 2
           test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
-          echo "Both additive migrations passed with the synthetic users preserved."
+          for index in uniq_invoice_company_number_claim uniq_quote_company_number_claim; do
+            test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND lower(indexname)='$index' AND indexdef LIKE 'CREATE UNIQUE INDEX%'")" = 1
+          done
+          echo "Both additive migrations and unique billing-number indexes passed with synthetic users preserved."
       - name: Check preserved state across application restart
         run: |
           docker restart pilot-app >/dev/null
@@ -142,10 +145,25 @@ jobs:
           mkdir -p build/logs var/log
           chmod 777 var/log
           bin/paratest --log-junit build/logs/pilot-full.xml
+      # This is evidence only. The original test step remains failed and no
+      # snapshot is changed in GitHub automatically. Review the candidate diff
+      # before committing any intentionally changed rendering expectations.
+      - name: Generate candidate snapshot patch for review
+        if: failure()
+        run: |
+          result=0
+          UPDATE_SNAPSHOTS=true bin/paratest --filter 'ClientFormTest|ViewTest|TemplateEmailSnapshotTest|CreateQuoteTest|PaymentSettingsTest|PaymentMethodsTest|NotificationTransportConfigurationTest|SettingsTest|ManualInvoiceReminderEmailTest|CreateInvoiceTest|TwoFactorSettingsTest' || result=$?
+          git diff --binary -- ':(glob)**/__snapshots__/**' > build/logs/candidate-snapshots.patch
+          git diff --stat -- ':(glob)**/__snapshots__/**' > build/logs/candidate-snapshots-summary.txt
+          test -s build/logs/candidate-snapshots.patch
+          exit "$result"
       - name: Preserve full suite evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: pilot-full-suite
-          path: build/logs/pilot-full.xml
+          path: |
+            build/logs/pilot-full.xml
+            build/logs/candidate-snapshots.patch
+            build/logs/candidate-snapshots-summary.txt
           retention-days: 7
