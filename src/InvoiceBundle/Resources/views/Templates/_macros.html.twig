@@ -249,8 +249,8 @@
 {% endmacro %}
 
 {% macro payment_instructions_block(invoice, palette={}) %}
-    {% set offlineMethods = offline_payment_instructions() %}
-    {% if invoice.status != enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Paid and offlineMethods is not empty %}
+    {% set offlineMethods = offline_payment_instructions(null, invoice) %}
+    {% if invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive and offlineMethods is not empty %}
         {% set p = {labelColor: '#64748b', textColor: '#334155', borderColor: '#e2e8f0'}|merge(palette) %}
         <div style="margin-top: 20px; padding: 14px 16px; background-color: #f8fafc; border: 1px solid {{ p.borderColor }}; border-radius: 4px;">
             <div style="font-size: 9pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: {{ p.labelColor }}; margin-bottom: 8px;">
