@@ -46,20 +46,23 @@ export default class PaymentMethodSelectController extends Controller<HTMLDivEle
             return input?.checked;
         });
 
-        if (!selectedCard) {
-            // No selection, hide capture online
-            this.captureOnlineTarget.classList.add('d-none');
-            return;
-        }
-
-        const isOffline = selectedCard.dataset.offline === 'true';
+        const captureInput = this.captureOnlineTarget.querySelector<HTMLInputElement>('input[type="checkbox"]');
+        const isOffline = !selectedCard || selectedCard.dataset.offline === 'true';
 
         if (isOffline) {
-            // Offline payment method - hide capture online toggle
+            // A hidden checked input would still submit capture_online=1.
+            // Offline payments must only be recorded, never captured online.
             this.captureOnlineTarget.classList.add('d-none');
+            if (captureInput) {
+                captureInput.checked = false;
+                captureInput.disabled = true;
+            }
         } else {
-            // Online payment method - show capture online toggle
             this.captureOnlineTarget.classList.remove('d-none');
+            if (captureInput?.disabled) {
+                captureInput.disabled = false;
+                captureInput.checked = true;
+            }
         }
     }
 }

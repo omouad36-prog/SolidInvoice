@@ -733,6 +733,44 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         }
     }
 
+    public function testOfflinePaymentCannotBeForcedIntoOnlineCaptureByPostedCheckbox(): void
+    {
+        $user = $this->createUser('offline-capture-qa@example.test');
+        $company = $this->createWorkspace('Offline Capture QA', $user);
+        $company->grantPilot(new DateTimeImmutable('now'), new DateTimeImmutable('+12 months'), 'Pilot');
+        $this->em->flush();
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+        $this->addInteracMethod($company, 'payments@example.test');
+        $method = $this->em->getRepository(PaymentMethod::class)->findOneBy(['company' => $company, 'gatewayName' => 'interac_etransfer']);
+        self::assertInstanceOf(PaymentMethod::class, $method);
+        $invoice = $this->createSyntheticInvoice($company, 'OFFLINE-QA', 10000, 10000, 'offline-client@example.test');
+        $id = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        $this->loginUserIntoCompany($user, $company);
+
+        $crawler = $this->client->request('GET', '/payments/create/' . $uuid);
+        self::assertResponseIsSuccessful();
+        $form = $crawler->filter('button.btn-pay')->form();
+        $form['payment[payment_method]']->select($method->getId()->toString());
+        $form['payment[amount]'] = '25';
+        $form['payment[reference]'] = 'QA-MANUAL-25';
+        // Deliberately submit the online-capture flag, as a stale browser
+        // or modified HTML could do, even though the gateway is offline.
+        $form['payment[capture_online]']->tick();
+        $this->client->submit($form);
+        self::assertResponseRedirects('/view/invoice/' . $uuid);
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $saved = $em->getRepository(Invoice::class)->find($id);
+        self::assertInstanceOf(Invoice::class, $saved);
+        self::assertSame('7500', (string) $saved->getBalance());
+        $payment = $em->getRepository(\SolidInvoice\PaymentBundle\Entity\Payment::class)->findOneBy(['invoice' => $saved]);
+        self::assertInstanceOf(\SolidInvoice\PaymentBundle\Entity\Payment::class, $payment);
+        self::assertSame(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured, $payment->getStatus());
+    }
+
     public function testPreselectedClientContactsAreCheckedBeforeFirstLiveRender(): void
     {
         $user = $this->createUser('preselected-contact@example.test');
