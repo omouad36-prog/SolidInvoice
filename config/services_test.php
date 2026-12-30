@@ -31,12 +31,11 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
     $services->defaults()
         ->autowire()
         ->autoconfigure()
-        ->public()
-        ->bind('$projectDir', '%kernel.project_dir%');
+        ->public();
 
     // Opt-in test-only transport: emits the regular mailer events (including rendered
     // email content) without any possibility of network delivery.
-    $services->set(CapturedMailTransportFactory::class)->tag('mailer.transport_factory');
+    $services->set(CapturedMailTransportFactory::class)->autoconfigure(false)->tag('mailer.transport_factory');
 
     // Expose wiring-contract aliases publicly so functional smoke tests can
     // assert the correct concrete implementation is resolved.
