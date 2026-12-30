@@ -39,10 +39,21 @@ final class CreateInvoiceTest extends LiveComponentTest
         $dto->lines->add(new Line()->setName('Test item')->setPrice(10000)->setQty(1));
         $component = $this->createLiveComponent(name: CreateInvoice::class, data: ['dto' => $dto])->actingAs($this->getUser());
         $component->render();
+        // Assert the rendered response: component() rehydrates LiveProps into a fresh
+        // instance and the server-only DTO is not a LiveProp.
+        $component->set('invoice.lines.0.price', '100');
         $component->set('invoice.lines.0.qty', '6');
-        self::assertTrue(\Brick\Math\BigDecimal::of($component->component()->dto->baseTotal)->isEqualTo(60000));
+        self::assertSame(200, $component->response()->getStatusCode());
+        $crawler = $component->render()->crawler();
+        self::assertMatchesRegularExpression('/600[.,]00/', $crawler->filter('.item-total-value')->first()->text());
+        self::assertMatchesRegularExpression('/600[.,]00/', $crawler->filter('.totals-value')->first()->text());
         $component->set('invoice.lines.0.qty', '2');
-        self::assertTrue(\Brick\Math\BigDecimal::of($component->component()->dto->baseTotal)->isEqualTo(20000));
+        $crawler = $component->render()->crawler();
+        self::assertMatchesRegularExpression('/200[.,]00/', $crawler->filter('.item-total-value')->first()->text());
+        self::assertMatchesRegularExpression('/200[.,]00/', $crawler->filter('.totals-value')->first()->text());
+        $component->set('invoice.lines.0.price', '125');
+        $crawler = $component->render()->crawler();
+        self::assertMatchesRegularExpression('/250[.,]00/', $crawler->filter('.totals-value')->first()->text());
     }
 
     public function testCreateInvoice(): void

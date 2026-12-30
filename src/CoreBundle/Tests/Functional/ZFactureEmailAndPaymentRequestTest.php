@@ -655,12 +655,16 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
 
     private function addInteracMethod(Company $company, string $recipientEmail): void
     {
-        $method = (new PaymentMethod())
-            ->setName('Virement Interac')
-            ->setGatewayName('interac_e_transfer_' . $company->getId()->toBase58())
+        // Use the exact gateway identifier created by the application's Interac settings.
+        $method = $this->em->getRepository(PaymentMethod::class)->findOneBy([
+            'company' => $company,
+            'gatewayName' => 'interac_etransfer',
+        ]) ?? new PaymentMethod();
+        $method->setName('Virement Interac')
+            ->setGatewayName('interac_etransfer')
             ->setFactoryName('offline')
             ->setEnabled(true)
-            ->setInternal(false)
+            ->setInternal(true)
             ->setConfig([
                 'recipient_email' => $recipientEmail,
                 'instructions' => 'Utilisez le numéro de facture en référence.',
