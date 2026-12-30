@@ -81,15 +81,20 @@ class PaymentExtension extends AbstractExtension
      *     instructions: ?string
      * }>
      */
-    public function getOfflinePaymentInstructions(?string $locale = null): array
+    public function getOfflinePaymentInstructions(?string $locale = null, ?Invoice $invoice = null): array
     {
         $activeLocale = SupportedLocales::normalize($locale ?? $this->requestStack?->getCurrentRequest()?->getLocale());
 
+        $criteria = ['enabled' => true, 'factoryName' => PaymentMethod::FACTORY_OFFLINE];
+        if ($invoice !== null) {
+            if ($invoice->getCompanyId() === null) {
+                return [];
+            }
+            $criteria['company'] = $invoice->getCompany();
+        }
+
         /** @var list<PaymentMethod> $methods */
-        $methods = $this->registry->getRepository(PaymentMethod::class)->findBy([
-            'enabled' => true,
-            'factoryName' => PaymentMethod::FACTORY_OFFLINE,
-        ], ['id' => 'ASC']);
+        $methods = $this->registry->getRepository(PaymentMethod::class)->findBy($criteria, ['id' => 'ASC']);
 
         $result = [];
 
@@ -104,6 +109,10 @@ class PaymentExtension extends AbstractExtension
             }
 
             $recipientEmail = $this->cleanString($config['recipient_email'] ?? null);
+            // Never advertise incomplete Interac instructions or infer a payment address.
+            if ($method->getGatewayName() === 'interac_etransfer' && ($recipientEmail === null || ! filter_var($recipientEmail, FILTER_VALIDATE_EMAIL))) {
+                continue;
+            }
             $bankDetails = $this->cleanString($config['bank_details'] ?? null);
             $paymentTerms = $this->cleanString($config['payment_terms'] ?? null);
 

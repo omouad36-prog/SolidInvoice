@@ -331,3 +331,31 @@ reset_password.security: "Si vous n'avez pas demandé la réinitialisation de vo
 reset_password.subject: 'Réinitialisez votre mot de passe pour %username%'
 test_email.body: "Ceci est un courriel de test envoyé depuis votre espace %company% afin de confirmer que votre configuration d'envoi de courriels fonctionne correctement."
 test_email.subject: 'Courriel de test — %company%'
+
+payment.offline.interac_steps: "Ouvrez votre application bancaire, choisissez Virement Interac, utilisez le courriel ci-dessus et indiquez le numéro de facture. Le paiement sera confirmé après réception."
+
+payment.offline.contact_for_instructions: "Pour obtenir les coordonnées de paiement, veuillez répondre à ce courriel. N'effectuez aucun virement vers une adresse non confirmée."
+
+invoice.reminder.pre_due.title: "Échéance de paiement prochaine"
+
+invoice.reminder.pre_due.body: "La facture %id% arrive à échéance dans %days% jour(s). Veuillez consulter les détails ci-dessous."
+
+invoice.reminder.overdue_1.title: "Rappel de paiement"
+
+invoice.reminder.overdue_1.body: "Le paiement de la facture %id% est en retard. Si vous avez déjà payé, merci de nous en informer."
+
+invoice.reminder.overdue_7.title: "Paiement en retard"
+
+invoice.reminder.overdue_7.body: "Le paiement de la facture %id% est toujours en attente. Veuillez consulter votre solde ou communiquer avec nous."
+
+invoice.reminder.overdue_14.title: "Dernier rappel automatique"
+
+invoice.reminder.overdue_14.body: "La facture %id% demeure impayée. Merci de régler le solde ou de communiquer avec nous pour convenir des modalités."
+
+invoice.reminder.default.title: "Rappel de facture"
+
+invoice.reminder.default.body: "Voici un rappel concernant la facture %id%."
+
+invoice.reminder.pre_due.closing: "Merci de votre confiance."
+
+invoice.reminder.overdue.closing: "Merci de votre attention."

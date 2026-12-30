@@ -6,7 +6,7 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
-{% set offlineMethods = offline_payment_instructions() %}
+{% set offlineMethods = offline_payment_instructions(null, invoice) %}
 {{ 'invoice.payment_request.subject'|trans({'%id%': invoice.invoiceId}, 'email') }}
 
 {{ 'invoice.payment_request.greeting'|trans({}, 'email') }}
@@ -23,7 +23,7 @@
 {% if invoice.balance %}
 {{ 'invoice.balance'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}
 {% endif %}
-{% if offlineMethods is not empty %}
+{% if invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive and offlineMethods is not empty %}
 
 {{ 'payment.offline.instructions_heading'|trans({}, 'email') }}
 {% for method in offlineMethods %}
@@ -31,18 +31,18 @@
 {% if method.recipient_email %}  {{ 'payment.offline.recipient_email'|trans({}, 'email') }}: {{ method.recipient_email }}
 {% endif %}  {{ 'payment.offline.amount'|trans({}, 'email') }}: {{ invoice.balance|formatCurrency(invoice.currency) }} {{ invoice.currency.code }}
   {{ 'payment.offline.reference'|trans({}, 'email') }}: {{ invoice.invoiceId }}
-{% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
+{% if method.gateway_name == 'interac_etransfer' %}  {{ 'payment.offline.interac_steps'|trans({}, 'email') }}
+{% endif %}{% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
 {% endif %}{% if method.payment_terms %}  {{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms }}
 {% endif %}{% if method.instructions %}  {{ method.instructions }}
 {% endif %}{% endfor %}
 {{ 'payment.offline.manual_verification_notice'|trans({}, 'email') }}
+{% elseif invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive %}
+{{ 'payment.offline.contact_for_instructions'|trans({}, 'email') }}
 {% endif %}
-
-{{ 'invoice.payment_request.bank_app_hint'|trans({}, 'email') }}
 
 {{ 'invoice.payment_request.view_invoice'|trans({}, 'email') }}: {{ url("_view_invoice_external", {"uuid" : invoice.uuid}) }}
 
 {{ 'invoice.payment_request.closing'|trans({}, 'email') }}
 {{ company_name() }}
 
-{{ 'invoice.payment_request.sent_with_zfacture'|trans({}, 'email') }}

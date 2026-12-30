@@ -6,8 +6,8 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
-{% set offlineMethods = offline_payment_instructions() %}
-{% if invoice.status != enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Paid and offlineMethods is not empty %}
+{% set offlineMethods = offline_payment_instructions(null, invoice) %}
+{% if invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive and offlineMethods is not empty %}
     {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
     {{ email.divider('md') }}
     {% apply inky_to_html %}
@@ -34,6 +34,9 @@
                                 <strong>{{ 'payment.offline.reference'|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}
                             </p>
                         {% endif %}
+                        {% if method.gateway_name == 'interac_etransfer' %}
+                            <p style="color: #334155; font-size: 13px; margin: 8px 0;">{{ 'payment.offline.interac_steps'|trans({}, 'email') }}</p>
+                        {% endif %}
                         {% if method.bank_details %}
                             <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
                                 <strong>{{ 'payment.offline.bank_details'|trans({}, 'email') }}:</strong><br>{{ method.bank_details|nl2br }}
@@ -57,4 +60,6 @@
             </columns>
         </row>
     {% endapply %}
+{% elseif invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive %}
+    <p style="color: #475569; font-size: 14px; margin: 12px 0;">{{ 'payment.offline.contact_for_instructions'|trans({}, 'email') }}</p>
 {% endif %}
