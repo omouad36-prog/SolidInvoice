@@ -78,7 +78,15 @@ final class Create extends AbstractController
         // Add one empty line item by default
         $dto->lines->add(new Line());
 
-        // Contact auto-selection is handled by the LiveComponent's initializeContacts() hook
+        // The controller supplies an already-built form to the LiveComponent.
+        // Seed its recipients before creating the form when the client is preselected.
+        if ($client instanceof Client) {
+            foreach ($client->getContacts() as $contact) {
+                if ($contact->getCompanyId() === $client->getCompanyId()) {
+                    $dto->users->add($contact);
+                }
+            }
+        }
 
         $formOptions = $client instanceof Client ? ['currency' => $client->getCurrency()] : [];
         $form = $this->createForm(QuoteType::class, $dto, $formOptions);

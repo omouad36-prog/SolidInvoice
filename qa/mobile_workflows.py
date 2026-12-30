@@ -114,11 +114,14 @@ def make_bill(page, kind):
     assert client_id, "Client creation prerequisite not fulfilled"
     goto(page,f"/{kind}/create/{client_id}")
     check_layout(page,kind+"-create")
+    recipients=page.locator('.selected-client-contacts input[type="checkbox"]')
+    assert recipients.count()>0 and recipients.first.is_checked(),"Preselected client's contact must be checked on initial load"
     selector=page.locator('select[data-model="norender|selectedProductId"]')
     expect(selector).to_be_visible(timeout=6000)
     selector.select_option(index=1)
     page.locator('button[data-live-action-param="addSelectedProduct"]').click()
     page.wait_for_function("""() => [...document.querySelectorAll('input')].some(e => e.value.includes('Mobile QA Product'))""")
+    assert recipients.first.is_checked(),"Preselected recipient must remain checked after adding a product"
     # Save a published invoice without email, and a draft quote. All disposable data.
     if kind=="invoices":
         page.locator('.save-button-group .dropdown-toggle').click()
