@@ -14,10 +14,12 @@ declare(strict_types=1);
 namespace SolidInvoice\CoreBundle\Tests\Functional;
 
 use Brick\Math\BigInteger;
+use Carbon\Carbon;
 use DateInterval;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
+use Locale;
 use Psr\Clock\ClockInterface;
 use Psr\Log\NullLogger;
 use SolidInvoice\ClientBundle\Entity\Client;
@@ -88,15 +90,29 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
 {
     use EnsureApplicationInstalled;
 
+    private string $previousIntlLocale;
+    private string $previousCarbonLocale;
     private KernelBrowser $client;
     private EntityManagerInterface $em;
 
     protected function setUp(): void
     {
+        $this->previousIntlLocale = Locale::getDefault();
+        $this->previousCarbonLocale = Carbon::getLocale();
         parent::setUp();
         self::ensureKernelShutdown();
         $this->client = static::createClient();
         $this->em = self::getContainer()->get(EntityManagerInterface::class);
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            Locale::setDefault($this->previousIntlLocale);
+            Carbon::setLocale($this->previousCarbonLocale);
+        }
     }
 
     public function testCentralizedSenderEnforcementReplyToPlatformSupportAndSanitization(): void

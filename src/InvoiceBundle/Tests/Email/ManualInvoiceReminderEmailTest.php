@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\InvoiceBundle\Tests\Email;
 
 use Carbon\CarbonImmutable;
+use Locale;
 use SolidInvoice\ClientBundle\Test\Factory\ClientFactory;
 use SolidInvoice\CoreBundle\Test\Snapshot\MatchesStableHtmlSnapshot;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
@@ -38,11 +39,24 @@ final class ManualInvoiceReminderEmailTest extends KernelTestCase
     private const string INVOICE_ID = '181aaf4a-0097-11ef-9b64-5a2cf21a5680';
 
     private Environment $twig;
+    private string $previousIntlLocale;
 
     protected function setUp(): void
     {
+        $this->previousIntlLocale = Locale::getDefault();
         parent::setUp();
         $this->twig = self::getContainer()->get('twig');
+        // Snapshot fixtures are English Canadian; never inherit another test's locale.
+        Locale::setDefault('en_CA');
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            parent::tearDown();
+        } finally {
+            Locale::setDefault($this->previousIntlLocale);
+        }
     }
 
     public function testEmailHasCorrectSubject(): void
