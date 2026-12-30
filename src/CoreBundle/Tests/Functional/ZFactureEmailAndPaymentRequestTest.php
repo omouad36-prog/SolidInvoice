@@ -733,6 +733,31 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         }
     }
 
+    public function testPreselectedClientContactsAreCheckedBeforeFirstLiveRender(): void
+    {
+        $user = $this->createUser('preselected-contact@example.test');
+        $company = $this->createWorkspace('Preselected Contact QA', $user);
+        $company->grantPilot(new DateTimeImmutable('now'), new DateTimeImmutable('+12 months'), 'Pilot');
+        $this->em->flush();
+
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+        $invoice = $this->createSyntheticInvoice($company, 'CONTACT-QA', 10000, 10000, 'contact@example.test');
+        $clientId = $invoice->getClient()->getId();
+        $this->loginUserIntoCompany($user, $company);
+
+        // Both the sole-client shortcut and the "create from client" link must
+        // initialize the supplied form, not just the DTO, with checked recipients.
+        foreach (['invoices', 'quotes'] as $route) {
+            foreach (['', '/' . $clientId] as $suffix) {
+                $crawler = $this->client->request('GET', '/' . $route . '/create' . $suffix);
+                self::assertResponseIsSuccessful();
+                self::assertCount(1, $crawler->filter('.selected-client-contacts input[type="checkbox"]'));
+                self::assertCount(1, $crawler->filter('.selected-client-contacts input[type="checkbox"][checked]'));
+            }
+        }
+    }
+
     public function testUiCentralizedEmailSettingsAndInvoicePaymentRequestButton(): void
     {
         $user = $this->createUser('ui-zfacture@example.test');

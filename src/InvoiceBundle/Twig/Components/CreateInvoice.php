@@ -126,14 +126,19 @@ final class CreateInvoice extends AbstractController
     {
         $client = $this->dto->client;
 
-        // Auto-select all contacts if client is set but no users are selected
-        if ($client instanceof Client && $this->dto->users->isEmpty()) {
-            foreach ($client->getContacts() as $contact) {
-                $this->dto->users->add($contact);
-            }
+        if (! $client instanceof Client) {
+            return;
+        }
 
-            // Track the client so we don't re-select on subsequent renders
-            $this->previousClientId = (string) $client->getId();
+        // Track an existing selection so the first render cannot overwrite a
+        // recipient the operator deliberately unchecked.
+        $this->previousClientId = (string) $client->getId();
+        if ($this->dto->users->isEmpty()) {
+            foreach ($client->getContacts() as $contact) {
+                if ($contact->getCompanyId() === $client->getCompanyId()) {
+                    $this->dto->users->add($contact);
+                }
+            }
         }
     }
 
