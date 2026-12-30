@@ -150,7 +150,7 @@ def payment_check(page):
     return "Payment email language selector and offline payment form available; no transfer/email"
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
+    browser = p.chromium.launch(headless=True, **({"executable_path":os.environ["QA_CHROME"]} if os.getenv("QA_CHROME") else {}))
     context=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,locale="fr-CA",device_scale_factor=2)
     page=context.new_page()
     page.set_default_timeout(8000)
@@ -158,7 +158,9 @@ with sync_playwright() as p:
         assert goto(page,"/register",404)
         record("Public registration remains disabled",True)
         test(page,"Mobile pilot login",lambda:login(page))
+        assert results[-1]["passed"], "Synthetic login failed"
         test(page,"Create isolated active CAD workspace",lambda:company_setup(page))
+        assert results[-1]["passed"], "Synthetic workspace setup failed"
         test(page,"Mobile hamburger navigation",lambda:menu_check(page))
         test(page,"Create and save client with contact",lambda:make_client(page))
         test(page,"Create and save reusable product",lambda:make_product(page))
