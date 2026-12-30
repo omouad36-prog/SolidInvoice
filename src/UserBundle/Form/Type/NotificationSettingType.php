@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\UserBundle\Form\Type;
 
 use SolidInvoice\NotificationBundle\Repository\TransportSettingRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -29,6 +30,8 @@ final class NotificationSettingType extends AbstractType
 
     public function __construct(
         private readonly TransportSettingRepository $transportSettingRepository,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -36,8 +39,10 @@ final class NotificationSettingType extends AbstractType
     {
         $integrations = ['Email' => self::EMAIL_NOTIFICATION];
 
-        foreach ($this->transportSettingRepository->findAll() as $setting) {
-            $integrations[$setting->getName()] = $setting->getId()->toString();
+        if ($this->developerFeaturesEnabled) {
+            foreach ($this->transportSettingRepository->findAll() as $setting) {
+                $integrations[$setting->getName()] = $setting->getId()->toString();
+            }
         }
 
         $builder->add(

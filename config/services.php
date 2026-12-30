@@ -35,6 +35,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $parameters->set('env(SOLIDINVOICE_DEFAULT_TIMEZONE)', 'America/Toronto');
     $parameters->set('env(SOLIDINVOICE_PLATFORM_OWNERS)', '');
     $parameters->set('env(SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT)', '1');
+    $parameters->set('env(SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)', '1');
     $parameters->set('env(SOLIDINVOICE_PAYMENT_LINK_URL)', '');
     $parameters->set('env(SOLIDINVOICE_APP_SECRET)', null);
     // Fallback until the installer writes SOLIDINVOICE_APP_SECRET; framework.secret only uses it while that env var is unset or empty

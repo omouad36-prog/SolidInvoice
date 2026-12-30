@@ -24,6 +24,7 @@ use SolidInvoice\PaymentBundle\Gateway\GatewayInfo;
 use SolidInvoice\PaymentBundle\Gateway\GatewayMetadataProvider;
 use SolidInvoice\PaymentBundle\Repository\PaymentMethodRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -52,7 +53,9 @@ final class PaymentSettings extends AbstractController
         private readonly PaymentMethodRepository $repository,
         private readonly EntityManagerInterface $entityManager,
         private readonly RequestStack $requestStack,
-        private readonly GatewayMetadataProvider $metadata
+        private readonly GatewayMetadataProvider $metadata,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -75,6 +78,10 @@ final class PaymentSettings extends AbstractController
             } catch (InvalidGatewayException) {
                 throw $this->createNotFoundException(sprintf('Payment gateway "%s" not found', $this->method));
             }
+        }
+
+        if (! $this->developerFeaturesEnabled && ! $paymentMethod->isOffline()) {
+            throw $this->createNotFoundException();
         }
 
         return $paymentMethod;

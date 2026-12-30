@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\CoreBundle\Menu;
 
 use Knp\Menu\ItemInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use SolidInvoice\CoreBundle\Enum\Menu\MenuPriority;
 use SolidInvoice\CoreBundle\Feature\UpgradePromptProvider;
 use SolidInvoice\SaasBundle\Feature\Feature;
@@ -26,6 +27,8 @@ class MainMenu
     public function __construct(
         private readonly FeatureGate $featureGate,
         private readonly UpgradePromptProvider $upgradePromptProvider,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -71,9 +74,13 @@ class MainMenu
             ],
         );
 
-        self::integrations($section);
+        if ($this->developerFeaturesEnabled) {
+            self::integrations($section);
+        }
         self::tax($section);
-        self::api($section);
+        if ($this->developerFeaturesEnabled) {
+            self::api($section);
+        }
         self::users($section);
         self::settings($section);
         $this->addCustomFields($section);

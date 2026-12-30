@@ -796,6 +796,68 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         }
     }
 
+    public function testCustomerEditionHidesAndBlocksDeveloperFeaturesButKeepsBusinessPages(): void
+    {
+        $key = 'SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES';
+        $previousServer = $_SERVER[$key] ?? null;
+        $previousEnv = $_ENV[$key] ?? null;
+        $previousProcess = getenv($key);
+        self::ensureKernelShutdown();
+        $_SERVER[$key] = $_ENV[$key] = '0';
+        putenv($key . '=0');
+
+        try {
+            $this->client = static::createClient();
+            $this->em = self::getContainer()->get(EntityManagerInterface::class);
+            $user = $this->createUser('customer-edition@example.test');
+            $company = $this->createWorkspace('Customer Edition QA', $user);
+            $company->grantPilot(new DateTimeImmutable('now'), new DateTimeImmutable('+12 months'), 'Pilot');
+            $this->em->flush();
+            $selector = self::getContainer()->get(CompanySelector::class);
+            $selector->switchCompany($company->getId());
+            $this->addInteracMethod($company, 'payments@example.test');
+            $legacyGateway = (new PaymentMethod())->setName('Legacy online gateway')
+                ->setGatewayName('stripe_checkout')->setFactoryName('stripe_checkout')->setEnabled(true)->setInternal(false);
+            $legacyGateway->setCompany($company);
+            $this->em->persist($legacyGateway);
+            $this->em->flush();
+            $legacyId = $legacyGateway->getId();
+            $this->loginUserIntoCompany($user, $company);
+
+            foreach (['/api/docs', '/api/invoices', '/profile/api', '/profile/connected-apps', '/notifications/integrations', '/_mcp', '/.well-known/api-catalog', '/oauth/authorize', '/_components/CreateApiToken', '/install'] as $path) {
+                $this->client->request('GET', $path);
+                self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+            }
+
+            foreach (['/dashboard', '/profile', '/profile/notifications', '/profile/exports', '/settings', '/clients/', '/products', '/invoices/', '/quotes/', '/payments/', '/expenses', '/reports'] as $path) {
+                $crawler = $this->client->request('GET', $path);
+                self::assertResponseIsSuccessful();
+                self::assertCount(0, $crawler->filter('a[href="/profile/api"], a[href="/profile/connected-apps"], a[href="/notifications/integrations"]'));
+            }
+
+            $crawler = $this->client->request('GET', '/payments/methods');
+            self::assertResponseIsSuccessful();
+            self::assertCount(1, $crawler->filter('[data-gateway="interac_etransfer"]'));
+            self::assertCount(0, $crawler->filter('[data-gateway="stripe_checkout"]'));
+            $this->client->request('GET', '/payments/methods?selectedGateway=stripe_checkout');
+            self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+
+            $em = self::getContainer()->get(EntityManagerInterface::class);
+            $methods = $em->getRepository(PaymentMethod::class);
+            self::assertSame([], $methods->getAvailablePaymentMethods(false));
+            self::assertNotEmpty($methods->getAvailablePaymentMethods(true));
+            foreach ($methods->getAvailablePaymentMethods(true) as $available) {
+                self::assertTrue($available->isOffline());
+            }
+            self::assertInstanceOf(PaymentMethod::class, $methods->find($legacyId));
+        } finally {
+            self::ensureKernelShutdown();
+            if ($previousServer === null) { unset($_SERVER[$key]); } else { $_SERVER[$key] = $previousServer; }
+            if ($previousEnv === null) { unset($_ENV[$key]); } else { $_ENV[$key] = $previousEnv; }
+            putenv($previousProcess === false ? $key : $key . '=' . $previousProcess);
+        }
+    }
+
     public function testUiCentralizedEmailSettingsAndInvoicePaymentRequestButton(): void
     {
         $user = $this->createUser('ui-zfacture@example.test');

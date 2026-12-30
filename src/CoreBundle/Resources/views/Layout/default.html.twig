@@ -24,10 +24,12 @@
         {{ 'layout.profile'|trans }}
     </a>
     <div class="dropdown-divider"></div>
-    <a href="{{ path('_api_keys_index') }}" class="dropdown-item">
-        {{ ux_icon('tabler:lock', {width: 16, height: 16}) }}
-        {{ 'layout.api_keys'|trans }}
-    </a>
+    {% if developer_features_enabled %}
+        <a href="{{ path('_api_keys_index') }}" class="dropdown-item">
+            {{ ux_icon('tabler:lock', {width: 16, height: 16}) }}
+            {{ 'layout.api_keys'|trans }}
+        </a>
+    {% endif %}
     <a href="{{ path('_export_list') }}" class="dropdown-item">
         {{ ux_icon('tabler:database-export', {width: 16, height: 16}) }}
         {{ 'layout.data_export'|trans }}
@@ -38,16 +40,22 @@
             {{ 'commercial_access.platform.title'|trans }}
         </a>
     {% endif %}
-    <a href="{{ feedback_form_url }}" class="dropdown-item" target="_blank" rel="noopener">
-        {{ ux_icon('tabler:message-circle', {width: 16, height: 16}) }}
-        {{ 'layout.feedback'|trans }}
-    </a>
+    {% if developer_features_enabled %}
+        <a href="{{ feedback_form_url }}" class="dropdown-item" target="_blank" rel="noopener">
+            {{ ux_icon('tabler:message-circle', {width: 16, height: 16}) }}
+            {{ 'layout.feedback'|trans }}
+        </a>
+    {% endif %}
     <div class="dropdown-divider"></div>
     <twig:Ui:Security:LogoutLink />
 {% endblock user_menu_items %}
 
 {% block footer %}
+    {% if developer_features_enabled %}
     <small>{{ "powered_by"|trans }} <a href="https://solidinvoice.co">{{ constant('SolidInvoice\\CoreBundle\\SolidInvoiceCoreBundle::APP_NAME') }}</a>{% if app_version %} - {{ app_version }}{% endif %} &middot; <a href="{{ feedback_form_url }}" target="_blank" rel="noopener">{{ 'layout.feedback'|trans }}</a>{% if affiliate_program().enabled %} &middot; <a href="{{ path('_profile_affiliate', {source: 'footer'}) }}" class="text-secondary">{{ 'affiliate.footer_link'|trans }}</a>{% endif %}</small>
+    {% else %}
+        <small>© {{ 'now'|date('Y') }} ZFacture</small>
+    {% endif %}
 {% endblock footer %}
 
 {% block sidebar_brand %}

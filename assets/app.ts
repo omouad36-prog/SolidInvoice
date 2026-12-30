@@ -1,5 +1,5 @@
 import './scss/app.scss';
-import './webmcp';
+// Browser-side developer tools are not registered in the customer application.
 
 import { getApp, registerControllers } from '@solidworx/platform';
 

@@ -37,7 +37,7 @@ jobs:
             fi
             sleep 3
           done
-          for pair in 'health 200' 'login 200' 'register 404' 'platform/access 302'; do
+          for pair in 'health 200' 'login 200' 'register 404' 'platform/access 302' 'api/docs 404' 'api/invoices 404' 'profile/api 404' 'profile/connected-apps 404' 'notifications/integrations 404' '_mcp 404' 'oauth/token 404' '.well-known/api-catalog 404' 'install 404'; do
             read -r route expected <<< "$pair"
             code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:8765/$route")
             echo "/$route $code expected $expected"

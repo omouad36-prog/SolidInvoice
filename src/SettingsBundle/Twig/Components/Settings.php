@@ -22,6 +22,7 @@ use SolidInvoice\SettingsBundle\Form\Type\SettingsType;
 use SolidInvoice\SettingsBundle\Repository\SettingsRepository;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\FormInterface;
@@ -73,6 +74,8 @@ final class Settings extends AbstractController
         private readonly string $customDomainDnsRecord = '',
         private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
         private readonly ?SystemConfig $systemConfig = null,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -155,6 +158,9 @@ final class Settings extends AbstractController
         // Ordering by key would be alphabetical and would reorder the tabs.
         /** @var Setting $setting */
         foreach ($this->settingsRepository->findBy([], ['id' => 'ASC']) as $setting) {
+            if (! $this->developerFeaturesEnabled && str_starts_with($setting->getKey(), 'system/domain/')) {
+                continue;
+            }
             $path = '[' . str_replace('/', '][', $setting->getKey()) . ']';
 
             $value = $setting->getType() === CheckboxType::class ? $setting->getValue() === '1' : $setting->getValue();

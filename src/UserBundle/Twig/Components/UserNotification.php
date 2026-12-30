@@ -27,6 +27,7 @@ use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Form\Type\NotificationSettingType;
 use SolidInvoice\UserBundle\Form\Type\NotificationType;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Form\FormInterface;
@@ -66,6 +67,8 @@ final class UserNotification extends AbstractController
         #[AutowireLocator('solid_invoice_notification.notification', 'name')]
         private readonly ServiceLocator $notificationLocator,
         private readonly ManagerRegistry $registry,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
         $this->notificationList = array_keys($notificationLocator->getProvidedServices());
     }
@@ -85,8 +88,10 @@ final class UserNotification extends AbstractController
                 'transports' => [],
             ];
 
-            foreach ($userNotification->getTransports() as $transport) {
-                $formData[$event]['transports'][] = $transport->getId()->toString();
+            if ($this->developerFeaturesEnabled) {
+                foreach ($userNotification->getTransports() as $transport) {
+                    $formData[$event]['transports'][] = $transport->getId()->toString();
+                }
             }
 
             if ($userNotification->isEmail()) {
@@ -112,7 +117,7 @@ final class UserNotification extends AbstractController
     #[ExposeInTemplate]
     public function allTransports(): array
     {
-        return $this->transportSettingRepository->findAll();
+        return $this->developerFeaturesEnabled ? $this->transportSettingRepository->findAll() : [];
     }
 
     /**
@@ -236,13 +241,19 @@ final class UserNotification extends AbstractController
 
             $existingTransports = $userNotification->getTransports();
 
-            foreach ($existingTransports as $existingTransport) {
-                $userNotification->removeTransport($existingTransport);
+            if ($this->developerFeaturesEnabled) {
+                foreach ($existingTransports as $existingTransport) {
+                    $userNotification->removeTransport($existingTransport);
+                }
             }
 
             foreach ($notification['transports'] as $transportId) {
                 if ($transportId === NotificationSettingType::EMAIL_NOTIFICATION) {
                     $userNotification->setEmail(true);
+                    continue;
+                }
+
+                if (! $this->developerFeaturesEnabled) {
                     continue;
                 }
 

@@ -63,7 +63,7 @@
                 <span class="nav-link-icon">
                     {{ ux_icon('tabler:apps', {width: 16, height: 16}) }}
                 </span>
-                <span>{{ 'payment.marketplace.tab.marketplace'|trans }}</span>
+                <span>{{ (developer_features_enabled ? 'payment.marketplace.tab.marketplace' : 'payment.customer_edition.available')|trans }}</span>
             </a>
         </li>
         <li class="nav-item">
@@ -86,10 +86,10 @@
                 <div class="marketplace-header mb-4">
                     <h5 class="mb-2 d-flex align-items-center gap-2">
                         {{ ux_icon('tabler:apps', {width: 20, height: 20, class: 'text-primary'}) }}
-                        {{ 'payment.marketplace.gateways.title'|trans }}
+                        {{ (developer_features_enabled ? 'payment.marketplace.gateways.title' : 'payment.customer_edition.available')|trans }}
                     </h5>
                     <p class="text-muted small mb-3">
-                        {{ 'payment.gateway.marketplace.subtitle'|trans }}
+                        {{ (developer_features_enabled ? 'payment.gateway.marketplace.subtitle' : 'payment.customer_edition.subtitle')|trans }}
                     </p>
 
                     {# Search Input #}

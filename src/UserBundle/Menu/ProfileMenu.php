@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\UserBundle\Menu;
 
 use Knp\Menu\ItemInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use SolidWorx\Platform\PlatformBundle\Attributes\Menu\MenuBuilder;
 use SolidWorx\Platform\PlatformBundle\Menu\Options;
 use SolidWorx\Platform\PlatformBundle\Menu\ProfileMenu as PlatformProfileMenu;
@@ -24,12 +25,20 @@ use SolidWorx\Platform\PlatformBundle\Menu\ProfileMenu as PlatformProfileMenu;
  */
 final class ProfileMenu
 {
+    public function __construct(
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
+    ) {
+    }
+
     #[MenuBuilder(name: PlatformProfileMenu::NAME)]
     public function build(ItemInterface $menu): void
     {
         $menu->addChild('profile.nav.notifications', Options::create()->route('_profile_notifications')->icon('bell')->build());
-        $menu->addChild('profile.nav.api_keys', Options::create()->route('_api_keys_index')->icon('key')->build());
-        $menu->addChild('profile.nav.connected_apps', Options::create()->route('mcp_connected_apps_list')->icon('plug-connected')->build());
+        if ($this->developerFeaturesEnabled) {
+            $menu->addChild('profile.nav.api_keys', Options::create()->route('_api_keys_index')->icon('key')->build());
+            $menu->addChild('profile.nav.connected_apps', Options::create()->route('mcp_connected_apps_list')->icon('plug-connected')->build());
+        }
         $menu->addChild('profile.nav.data_export', Options::create()->route('_export_list')->icon('database-export')->build());
     }
 }

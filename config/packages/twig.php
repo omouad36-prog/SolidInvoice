@@ -19,6 +19,7 @@ return App::config([
         'strict_variables' => param('kernel.debug'),
         'file_name_pattern' => '*.twig',
         'globals' => [
+            'developer_features_enabled' => '%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%',
             'feedback_form_url' => 'https://docs.google.com/forms/d/e/1FAIpQLSeJ5pJjGzLXaN_a2TjT4_rMYnl71hi7xYuLCopkhphg-VTfgg/viewform',
         ],
         'form_themes' => [

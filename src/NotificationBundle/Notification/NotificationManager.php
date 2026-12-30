@@ -20,6 +20,7 @@ use SolidInvoice\NotificationBundle\Attribute\AsNotification;
 use SolidInvoice\NotificationBundle\Configurator\ConfiguratorInterface;
 use SolidInvoice\NotificationBundle\Exception\InvalidNotificationMessageException;
 use SolidInvoice\NotificationBundle\Repository\UserNotificationRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -41,6 +42,8 @@ class NotificationManager
         private readonly ServiceLocator $transportConfigurations,
         private readonly LoggerInterface $logger,
         private readonly RequestStack $requestStack,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -69,7 +72,11 @@ class NotificationManager
                 $channels[] = 'email';
             }
 
-            foreach ($userNotification->getTransports() as $transport) {
+            if (! $this->developerFeaturesEnabled && $channels === []) {
+                continue;
+            }
+
+            foreach ($this->developerFeaturesEnabled ? $userNotification->getTransports() : [] as $transport) {
                 $transportConfiguration = $this->transportConfigurations->get($transport->getTransport());
                 assert($transportConfiguration instanceof ConfiguratorInterface);
 

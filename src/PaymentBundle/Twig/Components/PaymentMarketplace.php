@@ -19,6 +19,7 @@ use SolidInvoice\PaymentBundle\Gateway\GatewayCategory;
 use SolidInvoice\PaymentBundle\Gateway\GatewayMetadataProvider;
 use SolidInvoice\PaymentBundle\Repository\PaymentMethodRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
@@ -53,7 +54,9 @@ final class PaymentMarketplace extends AbstractController
         private readonly PaymentFactories $factories,
         private readonly PaymentMethodRepository $repository,
         private readonly GatewayMetadataProvider $metadata,
-        private readonly TranslatorInterface $translator
+        private readonly TranslatorInterface $translator,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -76,7 +79,7 @@ final class PaymentMarketplace extends AbstractController
             return $this->gatewaysCache;
         }
 
-        $factories = $this->factories->getFactories() ?? [];
+        $factories = $this->factories->getFactories($this->developerFeaturesEnabled ? null : 'offline') ?? [];
         unset($factories['credit']); // Exclude internal credit system
 
         // Preload every configured gateway name in a single query rather than
@@ -165,7 +168,8 @@ final class PaymentMarketplace extends AbstractController
     #[ExposeInTemplate]
     public function activeMethods(): array
     {
-        return $this->repository->findBy([], ['name' => 'ASC']);
+        $methods = $this->repository->findBy([], ['name' => 'ASC']);
+        return $this->developerFeaturesEnabled ? $methods : array_values(array_filter($methods, static fn (PaymentMethod $method): bool => $method->isOffline()));
     }
 
     public function iconFor(string $name): string
