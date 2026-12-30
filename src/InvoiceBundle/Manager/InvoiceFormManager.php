@@ -40,13 +40,17 @@ final readonly class InvoiceFormManager
      * Returns an unsaved Invoice entity (client is unpersisted if mode=New)
      * Caller must persist the invoice (client will cascade)
      */
-    public function createInvoiceFromDTO(InvoiceFormDTO $dto): Invoice
+    public function createInvoiceFromDTO(InvoiceFormDTO $dto, bool $preview = false): Invoice
     {
         $invoice = new Invoice();
 
         // Resolve client (existing or create new unpersisted one)
-        $client = $this->resolveClient($dto);
+        // Preview is transient and cannot be saved without normal client validation.
+        $client = $preview ? $dto->getResolvedClient() : $this->resolveClient($dto);
         $invoice->setClient($client);
+        if ($preview) {
+            $invoice->setCurrencyCode(($client?->getCurrency() ?? $this->systemConfig->getCurrency())->getCode());
+        }
 
         // Map DTO fields to entity
         $invoice->setInvoiceId($dto->invoiceId);
@@ -69,6 +73,10 @@ final readonly class InvoiceFormManager
         foreach ($dto->invoiceTaxes as $invoiceTax) {
             $this->ensureInvoiceTaxSnapshot($invoiceTax);
             $invoice->addInvoiceTax($invoiceTax);
+        }
+
+        if ($preview) {
+            return $invoice;
         }
 
         // Sync users collection

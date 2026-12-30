@@ -139,6 +139,9 @@ final class CreateQuote extends AbstractController
     #[PreReRender(priority: -10)]
     public function calculateTotals(): void
     {
+        /** @var QuoteFormDTO $dto */
+        $dto = $this->getForm()->getData();
+        $this->dto = $dto;
         // Skip calculation if data is incomplete
         if (! $this->canCalculateTotals()) {
             $this->dto->total = '0';
@@ -148,7 +151,7 @@ final class CreateQuote extends AbstractController
         }
 
         // Create temporary quote from DTO to calculate totals
-        $tempQuote = $this->formManager->createQuoteFromDTO($this->dto);
+        $tempQuote = $this->formManager->createQuoteFromDTO($this->dto, true);
         $this->totalCalculator->calculateTotals($tempQuote);
 
         // Copy calculated totals back to DTO (convert BigNumber to string)
@@ -339,7 +342,7 @@ final class CreateQuote extends AbstractController
 
         // Create temporary quote to leverage Calculator
         try {
-            $tempQuote = $this->formManager->createQuoteFromDTO($this->dto);
+            $tempQuote = $this->formManager->createQuoteFromDTO($this->dto, true);
             return (string) $this->calculator->calculateDiscount($tempQuote);
         } catch (InvalidArgumentException) {
             // Client data incomplete during mode switching
@@ -352,18 +355,7 @@ final class CreateQuote extends AbstractController
      */
     private function canCalculateTotals(): bool
     {
-        // Need at least one line item
-        if ($this->dto->lines->isEmpty()) {
-            return false;
-        }
-
-        // Check client data based on mode
-        if ($this->dto->clientMode === QuoteClientMode::Existing) {
-            return $this->dto->client instanceof Client;
-        }
-
-        // NewClient mode - need inline data
-        return $this->dto->hasInlineClientData();
+        return ! $this->dto->lines->isEmpty();
     }
 
     /**

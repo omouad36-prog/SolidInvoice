@@ -138,8 +138,8 @@
                     </div>
                     {% set savedProducts = this.availableProducts %}
                     {% if savedProducts is not empty %}
-                        <div class="d-flex align-items-center gap-2">
-                            <select class="form-select form-select-sm" style="min-width: 220px;" data-model="norender|selectedProductId" aria-label="{{ 'product.picker.label'|trans }}">
+                        <div class="billing-product-picker d-flex align-items-center gap-2">
+                            <select class="form-select form-select-sm" data-model="norender|selectedProductId" aria-label="{{ 'product.picker.label'|trans }}">
                                 <option value="">{{ 'product.picker.placeholder'|trans }}</option>
                                 {% for product in savedProducts %}
                                     <option value="{{ product.id }}">{{ product.displayLabel }} — {{ product.price|formatCurrency(currency) }}</option>

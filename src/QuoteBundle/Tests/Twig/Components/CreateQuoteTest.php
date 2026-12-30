@@ -24,6 +24,18 @@ use SolidInvoice\TaxBundle\Entity\Tax;
 
 final class CreateQuoteTest extends LiveComponentTest
 {
+    public function testPreviewCalculatesBeforeClientSelection(): void
+    {
+        $dto = new QuoteFormDTO();
+        $dto->lines->add(new Line()->setName('Test item')->setPrice(10000)->setQty(1));
+        $component = $this->createLiveComponent(name: CreateQuote::class, data: ['dto' => $dto])->actingAs($this->getUser());
+        $component->render();
+        $component->set('quote.lines.0.qty', '6');
+        self::assertTrue(\Brick\Math\BigDecimal::of($component->component()->dto->baseTotal)->isEqualTo(60000));
+        $component->set('quote.lines.0.qty', '2');
+        self::assertTrue(\Brick\Math\BigDecimal::of($component->component()->dto->baseTotal)->isEqualTo(20000));
+    }
+
     public function testCreateQuote(): void
     {
         $dto = new QuoteFormDTO();

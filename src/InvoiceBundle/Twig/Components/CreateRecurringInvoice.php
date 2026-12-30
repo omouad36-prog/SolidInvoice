@@ -86,7 +86,7 @@ final class CreateRecurringInvoice extends AbstractController
     /**
      * @throws MathException
      */
-    #[PreReRender]
+    #[PreReRender(priority: -10)]
     public function preRender(): void
     {
         $this->totalCalculator->calculateTotals($this->invoice);

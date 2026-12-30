@@ -32,6 +32,19 @@ use Symfony\Component\Workflow\WorkflowInterface;
 
 final class CreateInvoiceTest extends LiveComponentTest
 {
+    public function testPreviewCalculatesBeforeClientSelection(): void
+    {
+        $dto = new InvoiceFormDTO();
+        $dto->invoiceDate = CarbonImmutable::parse('2026-01-01');
+        $dto->lines->add(new Line()->setName('Test item')->setPrice(10000)->setQty(1));
+        $component = $this->createLiveComponent(name: CreateInvoice::class, data: ['dto' => $dto])->actingAs($this->getUser());
+        $component->render();
+        $component->set('invoice.lines.0.qty', '6');
+        self::assertTrue(\Brick\Math\BigDecimal::of($component->component()->dto->baseTotal)->isEqualTo(60000));
+        $component->set('invoice.lines.0.qty', '2');
+        self::assertTrue(\Brick\Math\BigDecimal::of($component->component()->dto->baseTotal)->isEqualTo(20000));
+    }
+
     public function testCreateInvoice(): void
     {
         $dto = new InvoiceFormDTO();
