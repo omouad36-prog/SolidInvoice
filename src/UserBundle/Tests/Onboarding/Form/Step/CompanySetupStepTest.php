@@ -23,11 +23,18 @@ final class CompanySetupStepTest extends FormTestCase
         $formData = [
             'test' => [
                 'companyName' => 'Acme Corporation',
-                'companyCurrency' => 'USD',
+                'companyCurrency' => 'CAD',
             ],
         ];
 
         $this->assertFormData($this->factory->createNamed('test')->add('test', CompanySetupStep::class), $formData, $formData);
+    }
+
+    public function testRejectsNonCanadianCurrency(): void
+    {
+        $form = $this->factory->createNamed('test')->add('test', CompanySetupStep::class);
+        $form->submit(['test' => ['companyName' => 'Acme Corporation', 'companyCurrency' => 'USD']]);
+        self::assertFalse($form->get('test')->get('companyCurrency')->isSynchronized());
     }
 
     public function testSubmitWithoutData(): void

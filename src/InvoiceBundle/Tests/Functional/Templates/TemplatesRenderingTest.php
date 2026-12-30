@@ -332,8 +332,8 @@ final class TemplatesRenderingTest extends KernelTestCase
      * urgency hint inline rather than through a macro, and it always prints on
      * white, so it carries the AA-safe light literals.
      *
-     * The offset is `days + 6 hours` so the floor division in the template lands
-     * on `days` and not on `days - 1` when it renders.
+     * The due date is a civil date in the company timezone; deliberately
+     * avoid time-of-day arithmetic and runner timezone dependence.
      *
      * @return iterable<string, array{int, string, string}>
      */
@@ -349,7 +349,7 @@ final class TemplatesRenderingTest extends KernelTestCase
     public function testStandaloneDocumentUsesTheLightPalette(int $days, string $label, string $expected): void
     {
         $invoice = $this->createFixtureInvoice(
-            due: CarbonImmutable::now()->addDays($days)->addHours(6)
+            due: CarbonImmutable::today('America/Toronto')->addDays($days)
         );
 
         $twig = self::getContainer()->get('twig');

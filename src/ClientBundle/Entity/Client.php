@@ -502,6 +502,12 @@ class Client implements Stringable
         return $this;
     }
 
+    /** Currency available before Doctrine has resolved the company default. */
+    public function resolveKnownCurrencyCode(): ?string
+    {
+        return $this->currencyCode ?? (isset($this->currency) ? $this->currency->getCode() : null);
+    }
+
     public function getCurrency(): Currency
     {
         if (! isset($this->currency) && null !== $this->currencyCode) {

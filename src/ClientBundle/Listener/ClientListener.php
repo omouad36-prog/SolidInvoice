@@ -48,10 +48,12 @@ final readonly class ClientListener
 
         if (! $entity->getId() && ! $entity->getStatus()) {
             $entity->setStatus(ClientStatus::Active);
+        }
 
-            if ($entity->getCurrencyCode() === null) {
-                $entity->setCurrency($this->config->getCurrency());
-            }
+        // New clients can already have an ID/status before this listener runs.
+        // Initialize their effective currency without overwriting stored legacy codes.
+        if ($entity->resolveKnownCurrencyCode() === null) {
+            $entity->setCurrency($this->config->getCurrency());
         }
     }
 

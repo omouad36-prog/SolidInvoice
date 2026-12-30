@@ -43,6 +43,6 @@ trait HasCanadianSaleDiscount
     public function usesCanadianSaleDiscount(): bool
     {
         return $this->canadianSaleDiscount
-            && ($this->getCurrencyCode() ?? $this->getClient()?->getCurrency()->getCode()) === 'CAD';
+            && ($this->getCurrencyCode() ?? $this->getClient()?->resolveKnownCurrencyCode()) === 'CAD';
     }
 }

@@ -57,7 +57,7 @@ final class OnboardingFlowTest extends WebTestCase
             ->assertSee('Company Name')
             // Fill company step
             ->fillField('onboarding[company][companyName]', 'Acme Corporation')
-            ->selectFieldOption('onboarding[company][companyCurrency]', 'USD')
+            ->selectFieldOption('onboarding[company][companyCurrency]', 'CAD')
             ->click('Continue')
             // Client step
             ->assertSuccessful()
@@ -96,6 +96,7 @@ final class OnboardingFlowTest extends WebTestCase
         $invoices = $this->em->getRepository(Invoice::class)->findBy(['company' => $user->getCompanies()->first()]);
         self::assertCount(1, $invoices);
         self::assertSame('Website Design', $invoices[0]->getLines()->first()->getName());
+        self::assertSame('CAD', $invoices[0]->getCurrency()->getCode());
     }
 
     public function testSkipClientStep(): void
@@ -108,7 +109,7 @@ final class OnboardingFlowTest extends WebTestCase
             ->assertSuccessful()
             // Company step
             ->fillField('onboarding[company][companyName]', 'Test Company')
-            ->selectFieldOption('onboarding[company][companyCurrency]', 'USD')
+            ->selectFieldOption('onboarding[company][companyCurrency]', 'CAD')
             ->click('Continue')
             // Skip client step
             ->assertSuccessful()
@@ -145,7 +146,7 @@ final class OnboardingFlowTest extends WebTestCase
             ->assertSuccessful()
             // Company step
             ->fillField('onboarding[company][companyName]', 'Test Company')
-            ->selectFieldOption('onboarding[company][companyCurrency]', 'USD')
+            ->selectFieldOption('onboarding[company][companyCurrency]', 'CAD')
             ->click('Continue')
             // Client step
             ->assertSuccessful()
@@ -263,7 +264,7 @@ final class OnboardingFlowTest extends WebTestCase
             ->assertSuccessful()
             // Fill and submit company step
             ->fillField('onboarding[company][companyName]', 'Test Company')
-            ->selectFieldOption('onboarding[company][companyCurrency]', 'EUR')
+            ->selectFieldOption('onboarding[company][companyCurrency]', 'CAD')
             ->click('Continue')
             // On client step now
             ->assertSee('Add your first client')
