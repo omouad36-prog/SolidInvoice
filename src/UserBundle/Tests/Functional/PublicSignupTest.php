@@ -77,6 +77,8 @@ final class PublicSignupTest extends WebTestCase
         $email = self::getMailerMessage();
         self::assertInstanceOf(Email::class, $email);
         self::assertSame('Vérifiez votre courriel ZFacture', $email->getSubject());
+        self::assertSame('support@example.test', $email->getFrom()[0]->getAddress());
+        self::assertSame('signup-capture@example.test', $email->getTo()[0]->getAddress());
         self::assertStringContainsString('https://signup.example.test/signup/verify#', (string) $email->getTextBody());
         self::getContainer()->get(CompanySelector::class)->reset();
         self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-capture@example.test']));
