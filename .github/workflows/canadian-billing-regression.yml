@@ -53,7 +53,7 @@ jobs:
       - name: Run isolated Canadian billing regression suite
         run: |
           mkdir -p build/logs var/log
-          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest|testCanadianPilot|DiscountTypeTest|TotalCalculatorTest|testCanadianNewClientOnlyAllowsCad|testCanadianValidClientPersistsCad|testCanadianExistingLegacyCurrencyCannotBeOverwritten|testFrenchRecurringFrequencyAndCalendarDate|AutoIncrementIdGeneratorTest|DiscountTransformerTest' --log-junit build/logs/canadian-billing.xml
+          bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|PdfBaseCustomBrandingGateTest|testCanadianPilot|DiscountTypeTest|TotalCalculatorTest|testCanadianNewClientOnlyAllowsCad|testCanadianValidClientPersistsCad|testCanadianExistingLegacyCurrencyCannotBeOverwritten|testFrenchRecurringFrequencyAndCalendarDate|AutoIncrementIdGeneratorTest|DiscountTransformerTest|ResetPasswordTest|InvoiceReminderFlowTest' --log-junit build/logs/canadian-billing.xml
       - name: Audit locked PHP dependencies
         if: always()
-        run: composer audit --locked --no-interaction
+        run: composer audit --locked --no-interaction --abandoned=report

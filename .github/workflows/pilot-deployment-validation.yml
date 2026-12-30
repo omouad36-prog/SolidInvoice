@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot']
+    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity']
   workflow_dispatch:
 permissions:
   contents: read
@@ -65,6 +65,29 @@ jobs:
           test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
           test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM migration_versions WHERE version LIKE '%Version30104_5'")" = 1
           echo "Existing user preserved and all three missing columns migrated."
+      - name: Verify additive numbering and discount schema upgrade
+        shell: bash
+        run: |
+          # Only the isolated, disposable CI database is altered. Simulate pre-repair schema.
+          docker stop pilot-app >/dev/null
+          before=$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")
+          test -n "$before"
+          for table in invoices quotes; do
+            docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "ALTER TABLE $table DROP COLUMN billing_number_automatic, DROP COLUMN billing_number_claim, DROP COLUMN canadian_sale_discount, DROP COLUMN discount_percentage_basis_points"
+          done
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c 'ALTER TABLE recurring_invoices DROP COLUMN canadian_sale_discount, DROP COLUMN discount_percentage_basis_points'
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c 'ALTER TABLE companies DROP COLUMN invoice_number_sequence, DROP COLUMN quote_number_sequence'
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "DELETE FROM migration_versions WHERE version LIKE '%Version30104_6' OR version LIKE '%Version30104_7'"
+          docker start pilot-app >/dev/null
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS --max-time 15 http://127.0.0.1:8765/login >/dev/null
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('invoices','quotes','recurring_invoices','companies') AND column_name IN ('billing_number_automatic','billing_number_claim','canadian_sale_discount','discount_percentage_basis_points','invoice_number_sequence','quote_number_sequence')")" = 12
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM migration_versions WHERE version LIKE '%Version30104_6' OR version LIKE '%Version30104_7'")" = 2
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
+          echo "Both additive migrations passed with the synthetic users preserved."
       - name: Check preserved state across application restart
         run: |
           docker restart pilot-app >/dev/null

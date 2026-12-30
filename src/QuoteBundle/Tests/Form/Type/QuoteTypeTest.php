@@ -165,7 +165,10 @@ final class QuoteTypeTest extends FormTestCase
             'users' => [(string) $foreignContact->getId()],
         ]);
         self::assertTrue($form->get('client')->isSynchronized());
-        self::assertFalse($form->get('users')->isSynchronized());
+        // Expanded choice fields may discard unknown IDs while remaining synchronized;
+        // the server must reject the tampered request and never bind the foreign contact.
+        self::assertFalse($form->isValid());
+        self::assertNotContains((string) $foreignContact->getId(), $form->getData()->users->map(static fn ($contact) => (string) $contact->getId())->getValues());
     }
 
     /**

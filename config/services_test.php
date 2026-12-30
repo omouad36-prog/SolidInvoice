@@ -14,6 +14,7 @@ declare(strict_types=1);
 use SolidInvoice\CoreBundle\Feature\UpgradePromptProvider;
 use SolidInvoice\SaasBundle\Feature\RequiredPlanLabelProvider;
 use SolidInvoice\SaasBundle\Form\Extension\FeatureRestrictedExtension as SaasFeatureRestrictedExtension;
+use SolidInvoice\Test\Mail\CapturedMailTransportFactory;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use SolidWorx\Platform\PlatformBundle\Feature\SubscriberResolver;
 use SolidWorx\Platform\SaasBundle\Feature\FeatureConfigRegistry;
@@ -32,6 +33,10 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
         ->autoconfigure()
         ->public()
         ->bind('$projectDir', '%kernel.project_dir%');
+
+    // Opt-in test-only transport: emits the regular mailer events (including rendered
+    // email content) without any possibility of network delivery.
+    $services->set(CapturedMailTransportFactory::class)->tag('mailer.transport_factory');
 
     // Expose wiring-contract aliases publicly so functional smoke tests can
     // assert the correct concrete implementation is resolved.

@@ -30,6 +30,7 @@ use SolidInvoice\InvoiceBundle\Repository\InvoiceRepository;
 use SolidInvoice\InvoiceBundle\Test\Factory\InvoiceFactory;
 use SolidInvoice\SettingsBundle\Entity\Setting;
 use SolidInvoice\SettingsBundle\Repository\SettingsRepository;
+use SolidInvoice\Test\Mail\WithCapturedMail;
 use SolidWorx\Platform\PlatformBundle\Console\IO;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -46,6 +47,7 @@ use function Zenstruck\Foundry\Persistence\save;
 final class InvoiceReminderFlowTest extends KernelTestCase
 {
     use EnsureApplicationInstalled;
+    use WithCapturedMail;
 
     private InvoiceReminderRepository $reminderRepository;
 
@@ -125,6 +127,11 @@ final class InvoiceReminderFlowTest extends KernelTestCase
         // Should still have only 4 reminders (no more automated reminders after day 14)
         $reminders = $this->reminderRepository->getReminderHistory($invoice);
         self::assertCount(4, $reminders);
+        foreach ($reminders as $reminder) {
+            self::assertSame(ReminderStatus::Sent, $reminder->getStatus());
+            self::assertNotNull($reminder->getSentAt());
+            self::assertNull($reminder->getFailureReason());
+        }
     }
 
     public function testReminderNotSentWhenGloballyDisabled(): void

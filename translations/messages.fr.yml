@@ -2639,3 +2639,7 @@ website: 'Site Web'
 'tax.choice.category_label': '%label% [%category%]'
 
 'client.form.currency.cad_only': 'Les nouveaux clients canadiens doivent utiliser le CAD.'
+
+'quote.client.invalid_contacts': 'Choisissez des destinataires appartenant au client sélectionné.'
+
+'invoice.edit.historical': 'Cette facture historique émise est protégée contre le recalcul des montants. Créez plutôt un nouveau brouillon corrigé.'

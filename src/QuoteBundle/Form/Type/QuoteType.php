@@ -42,9 +42,13 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Uid\Ulid;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Form\Type\LiveCollectionType;
 use Symfonycasts\DynamicForms\DependentField;
 use Symfonycasts\DynamicForms\DynamicFormBuilder;
@@ -60,6 +64,7 @@ class QuoteType extends AbstractType
         private readonly BillingIdGenerator $billingIdGenerator,
         private readonly FeatureGate $featureGate,
         private readonly CompanySelectorInterface $companySelector,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -238,6 +243,41 @@ class QuoteType extends AbstractType
                         ->setParameter('company', $companyId, UlidType::NAME),
                 ]
             );
+        });
+
+        // Expanded checkbox fields may normalize away unknown submitted IDs.
+        // Reject tampering explicitly rather than silently dropping a foreign recipient.
+        $requestedUsers = [];
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, static function (FormEvent $event) use (&$requestedUsers): void {
+            $data = $event->getData();
+            $requestedUsers = is_array($data) && is_array($data['users'] ?? null) ? $data['users'] : [];
+        }, 100);
+        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) use (&$requestedUsers, $companyId): void {
+            if ($requestedUsers === []) {
+                return;
+            }
+            $form = $event->getForm();
+            $dto = $form->getData();
+            $validIds = [];
+            if ($dto instanceof QuoteFormDTO && $dto->client instanceof Client && $companyId instanceof Ulid
+                && $dto->client->getCompanyId() === $companyId->toBase58()) {
+                foreach ($dto->client->getContacts() as $contact) {
+                    if ($contact->getCompanyId() === $companyId->toBase58()) {
+                        $validIds[] = $contact->getId()->toBase58();
+                    }
+                }
+            }
+            foreach ($requestedUsers as $rawId) {
+                try {
+                    $id = is_string($rawId) ? Ulid::fromString($rawId)->toBase58() : '';
+                } catch (\InvalidArgumentException) {
+                    $id = '';
+                }
+                if (! in_array($id, $validIds, true)) {
+                    $form->addError(new FormError($this->translator?->trans('quote.client.invalid_contacts') ?? 'Choose recipients belonging to the selected client.'));
+                    return;
+                }
+            }
         });
 
         if ($this->featureGate->isEnabled(Feature::CustomFields->value)) {

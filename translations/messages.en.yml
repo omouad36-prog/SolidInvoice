@@ -2639,3 +2639,7 @@ website: Website
 'tax.choice.category_label': '%label% [%category%]'
 
 'client.form.currency.cad_only': 'New Canadian clients must use CAD.'
+
+'quote.client.invalid_contacts': 'Choose recipients belonging to the selected client.'
+
+'invoice.edit.historical': 'This historical issued invoice is protected from repricing. Create a new corrected draft instead.'

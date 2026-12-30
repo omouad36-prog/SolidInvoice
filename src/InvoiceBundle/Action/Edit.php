@@ -77,6 +77,14 @@ final readonly class Edit
             return new RedirectResponse($this->router->generate('_invoices_index'));
         }
 
+        if (! $invoice->hasCanadianSaleDiscountPolicy() && $invoice->getCurrency()->getCode() === 'CAD'
+            && ! in_array($invoice->getStatusValue(), ['new', 'draft'], true)) {
+            $session = $request->getSession();
+            assert($session instanceof Session);
+            $session->getFlashBag()->add('warning', 'invoice.edit.historical');
+            return new RedirectResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
+        }
+
         // Convert Invoice entity to DTO for editing
         $dto = $this->formManager->createDTOFromInvoice($invoice);
 

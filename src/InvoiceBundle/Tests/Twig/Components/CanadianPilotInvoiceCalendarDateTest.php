@@ -41,7 +41,6 @@ final class CanadianPilotInvoiceCalendarDateTest extends LiveComponentTest
         ]);
 
         $dto = new InvoiceFormDTO();
-        $dto->invoiceId = 'QA-CALENDAR-PILOT';
         $dto->invoiceDate = CarbonImmutable::parse('2026-12-29', 'UTC');
         $dto->client = $customer;
         $dto->users->add($contact);
@@ -54,6 +53,7 @@ final class CanadianPilotInvoiceCalendarDateTest extends LiveComponentTest
             client: $this->client,
         )->actingAs($this->getUser());
 
+        $create->set('invoice.invoiceId', 'QA-CALENDAR-PILOT');
         $create->set('invoice.invoiceDate', '2026-12-30');
         $create->set('invoice.paymentTerms', PaymentTerms::Net30->value);
         self::assertSame('2026-12-30', $create->component()->formValues['invoiceDate']);

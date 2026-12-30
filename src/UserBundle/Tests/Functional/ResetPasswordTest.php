@@ -15,6 +15,7 @@ namespace SolidInvoice\UserBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\Group;
 use SolidInvoice\CoreBundle\Test\Traits\DoctrineTestTrait;
+use SolidInvoice\Test\Mail\WithCapturedMail;
 use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -30,6 +31,7 @@ final class ResetPasswordTest extends WebTestCase
     use HasBrowser;
     use DoctrineTestTrait;
     use InteractsWithMailer;
+    use WithCapturedMail;
 
     private UserRepository $userRepository;
 

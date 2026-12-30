@@ -280,6 +280,14 @@ final class CreateInvoice extends AbstractController
 
     private function saveInvoice(string $action): ?Response
     {
+        if ($this->isEdit && $this->invoice instanceof Invoice
+            && ! $this->invoice->hasCanadianSaleDiscountPolicy()
+            && $this->invoice->getCurrency()->getCode() === 'CAD'
+            && ! in_array($this->invoice->getStatusValue(), ['new', 'draft'], true)) {
+            $this->addFlash('warning', 'invoice.edit.historical');
+            return $this->redirect($this->router->generate('_invoices_view', ['id' => $this->invoice->getId()]));
+        }
+
         $this->submitForm();
 
         $form = $this->getForm();
