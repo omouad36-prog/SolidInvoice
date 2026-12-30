@@ -2662,3 +2662,14 @@ website: Website
 'quote.client.invalid_contacts': 'Choose recipients belonging to the selected client.'
 
 'invoice.edit.historical': 'This historical issued invoice is protected from repricing. Create a new corrected draft instead.'
+
+quote.confirm.title: 'Confirm quote status'
+quote.confirm.accept: 'Accept this quote? A linked draft invoice will be created.'
+quote.confirm.decline: 'Mark this quote as declined?'
+quote.confirm.publish: 'Publish this draft quote and mark it as pending?'
+quote.confirm.cancel: 'Cancel this quote?'
+quote.confirm.reopen: 'Reopen this quote as a draft?'
+quote.confirm.archive: 'Archive this quote?'
+quote.confirm.new: 'Mark this quote as a draft?'
+quote.confirm.send: 'Send this quote?'
+quote.confirm.back: 'Back to quote'

@@ -1,0 +1,18 @@
+{% extends "@SolidInvoiceCore/Layout/default.html.twig" %}
+
+{% block page_title %}{{ 'quote.confirm.title'|trans }}{% endblock %}
+
+{% block content %}
+<div class="card mx-auto" style="max-width: 40rem">
+    <div class="card-body">
+        <h2 class="card-title">{{ 'quote.title'|trans({'%id%': quote.quoteId}) }}</h2>
+        {% set label = action == 'publish' ? 'quote.save.publish' : 'quote.view.toolbar.' ~ action %}
+        <p class="mb-3">{{ ('quote.confirm.' ~ action)|trans }}</p>
+        <form action="{{ path('_transition_quote', {'action': action, 'id': quote.id}) }}" method="post" class="d-flex flex-column flex-sm-row gap-2">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <button type="submit" class="btn {{ action in ['decline', 'cancel', 'archive'] ? 'btn-danger' : 'btn-primary' }}">{{ label|trans }}</button>
+            <a href="{{ path('_quotes_view', {'id': quote.id}) }}" class="btn btn-outline-secondary">{{ 'quote.confirm.back'|trans }}</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

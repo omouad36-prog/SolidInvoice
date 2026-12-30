@@ -55,5 +55,6 @@ return static function (RoutingConfigurator $routingConfigurator): void {
 
     $routingConfigurator
         ->add('_transition_quote', '/action/{action}/{id}')
-        ->controller(Transition::class);
+        ->controller(Transition::class)
+        ->methods(['GET', 'POST']);
 };
