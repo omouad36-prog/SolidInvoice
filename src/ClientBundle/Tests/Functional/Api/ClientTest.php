@@ -70,6 +70,8 @@ final class ClientTest extends ApiTestCase
             'addresses' => [],
             'credit' => 125.5,
             'customFields' => [],
+            'phone' => null,
+            'notes' => null,
         ], $result);
     }
 
@@ -153,6 +155,8 @@ final class ClientTest extends ApiTestCase
             ],
             'credit' => 0,
             'customFields' => [],
+            'phone' => null,
+            'notes' => null,
         ], $data);
     }
 
@@ -203,6 +207,8 @@ final class ClientTest extends ApiTestCase
             'addresses' => [],
             'credit' => 0,
             'customFields' => [],
+            'phone' => null,
+            'notes' => null,
         ], $data);
     }
 }

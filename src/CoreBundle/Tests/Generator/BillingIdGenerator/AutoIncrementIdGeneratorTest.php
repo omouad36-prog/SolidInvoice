@@ -20,6 +20,7 @@ use SolidInvoice\CoreBundle\Test\Factory\CompanyFactory;
 use SolidInvoice\CoreBundle\Generator\BillingIdGenerator\AutoIncrementIdGenerator;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
+use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
 use SolidInvoice\InvoiceBundle\Test\Factory\InvoiceFactory;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use Symfony\Bridge\Doctrine\Types\UlidType;
@@ -171,6 +172,18 @@ final class AutoIncrementIdGeneratorTest extends KernelTestCase
         ));
     }
 
+    public function testLegacyHighNumericDraftDoesNotAdvanceAnIssuedSequence(): void
+    {
+        $this->createLegacyInvoice(['invoiceId' => '2']);
+        $draft = $this->createLegacyInvoice(['invoiceId' => '90000000', 'status' => InvoiceStatus::Draft]);
+        $generator = $this->generator();
+
+        self::assertSame('3', $generator->generate(new Invoice(), []));
+        self::assertSame('3', $generator->allocate(new Invoice(), []));
+        self::assertSame('4', $generator->generate(new Invoice(), []));
+        self::assertSame('90000000', $draft->getInvoiceId());
+    }
+
     public function testDuplicateManualNumberIsRejected(): void
     {
         InvoiceFactory::createOne(['invoiceId' => 'MANUAL-001']);
@@ -192,7 +205,7 @@ final class AutoIncrementIdGeneratorTest extends KernelTestCase
      */
     private function createLegacyInvoice(array $attributes): Invoice
     {
-        $invoice = InvoiceFactory::createOne($attributes);
+        $invoice = InvoiceFactory::createOne($attributes + ['status' => InvoiceStatus::Pending]);
         self::getContainer()->get('doctrine')->getConnection()->executeStatement(
             'UPDATE invoices SET billing_number_automatic = NULL, billing_number_claim = NULL WHERE id = :id',
             ['id' => $invoice->getId()],

@@ -33,7 +33,8 @@ use function assert;
  *
  * The companies row serves as a portable database lock for increments. Unlike
  * MAX(TO_NUMBER(...)), the initial legacy seed accepts only an exact configured
- * prefix + positive integer + suffix; custom IDs are not sequence input.
+ * prefix + positive integer + suffix from issued legacy documents; unclassified
+ * drafts and marked manual IDs are not sequence input.
  *
  * @see \SolidInvoice\CoreBundle\Tests\Generator\BillingIdGenerator\AutoIncrementIdGeneratorTest
  */
@@ -173,11 +174,11 @@ final readonly class AutoIncrementIdGenerator implements IdGeneratorInterface
 
         foreach ($connection->fetchFirstColumn(
             sprintf(
-                'SELECT %s FROM %s WHERE company_id = :company AND (billing_number_automatic IS NULL OR billing_number_automatic = :automatic)',
+                'SELECT %s FROM %s WHERE company_id = :company AND (billing_number_automatic = :automatic OR (billing_number_automatic IS NULL AND status NOT IN (:new_status, :draft_status)))',
                 $identifier,
                 $table,
             ),
-            ['company' => $company, 'automatic' => true],
+            ['company' => $company, 'automatic' => true, 'new_status' => 'new', 'draft_status' => 'draft'],
             ['company' => UlidType::NAME, 'automatic' => ParameterType::BOOLEAN],
         ) as $value) {
             if (! is_string($value) || ! preg_match($pattern, $value, $matches)) {

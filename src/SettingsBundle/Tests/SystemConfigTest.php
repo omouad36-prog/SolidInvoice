@@ -47,10 +47,12 @@ final class SystemConfigTest extends KernelTestCase
         $config = new SystemConfig(date(DATE_ATOM), $this->em->getRepository(Setting::class));
 
         self::assertSame([
-            'email/from_address' => 'no-reply@solidinvoice.co',
+            'email/from_address' => 'factures@zfacture.ca',
             'email/from_name' => 'SolidInvoice',
+            'email/reply_to' => null,
             'email/sending_options/provider' => null,
             'invoice/bcc_address' => null,
+            'invoice/email_message' => null,
             'invoice/email_subject' => 'New Invoice - #{id}',
             'invoice/id_generation/id_prefix' => '',
             'invoice/id_generation/id_suffix' => '',
@@ -61,6 +63,7 @@ final class SystemConfigTest extends KernelTestCase
             'invoice/reminder/pre_due_enabled' => '1',
             'invoice/watermark' => '1',
             'quote/bcc_address' => null,
+            'quote/email_message' => null,
             'quote/email_subject' => 'New Quotation - #{id}',
             'quote/id_generation/id_prefix' => '',
             'quote/id_generation/id_suffix' => '',
@@ -72,6 +75,8 @@ final class SystemConfigTest extends KernelTestCase
             'system/company/contact_details/phone_number' => null,
             'system/company/currency' => 'USD',
             'system/company/logo' => null,
+            'system/company/timezone' => 'America/Toronto',
+            'system/tax/exempt' => '0',
         ], $config->getAll());
     }
 

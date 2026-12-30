@@ -28,6 +28,7 @@ final class ChangePasswordTest extends KernelTestCase
     {
         parent::setUp();
         self::bootKernel();
+        self::getContainer()->get('translator')->setLocale('en');
         $this->validator = self::getContainer()->get(ValidatorInterface::class);
     }
 
@@ -89,6 +90,18 @@ final class ChangePasswordTest extends KernelTestCase
         }
 
         self::assertTrue($hasBlankError);
+    }
+
+    public function testFrenchPasswordValidationMessage(): void
+    {
+        self::getContainer()->get('translator')->setLocale('fr');
+        $dto = new ChangePassword();
+        $dto->plainPassword = '';
+        $messages = [];
+        foreach ($this->validator->validateProperty($dto, 'plainPassword') as $violation) {
+            $messages[] = $violation->getMessage();
+        }
+        self::assertContains('Veuillez saisir un mot de passe', $messages);
     }
 
     public function testCurrentPasswordCannotBeBlank(): void

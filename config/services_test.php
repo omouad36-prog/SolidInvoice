@@ -25,6 +25,9 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
     $parameters = $containerConfigurator->parameters();
 
     $parameters->set('env(database_name)', 'solidinvoice_test');
+    // Legacy upstream affiliate tests exercise the enabled path in isolation.
+    // The disabled path is also tested explicitly; the application default stays off.
+    $parameters->set('env(SOLIDINVOICE_AFFILIATE_PROGRAM_ENABLED)', '1');
 
     $services = $containerConfigurator->services();
 

@@ -152,6 +152,7 @@ final class AddressTest extends ApiTestCase
             'zip' => 'foo',
             'country' => 'US',
             'countryName' => 'United States',
+            'type' => Address::TYPE_BILLING,
             'client' => $this->getIriFromResource($client),
         ], $result);
     }
@@ -206,6 +207,7 @@ final class AddressTest extends ApiTestCase
             'zip' => '1234',
             'country' => 'US',
             'countryName' => 'United States',
+            'type' => Address::TYPE_BILLING,
             'client' => $this->getIriFromResource($client),
         ], $data);
     }
@@ -253,6 +255,7 @@ final class AddressTest extends ApiTestCase
             'zip' => '1234',
             'country' => 'ZA',
             'countryName' => 'South Africa',
+            'type' => Address::TYPE_BILLING,
             'client' => $this->getIriFromResource($client),
         ], $data);
     }
