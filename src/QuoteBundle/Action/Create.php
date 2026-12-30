@@ -82,6 +82,7 @@ final class Create extends AbstractController
 
         $formOptions = $client instanceof Client ? ['currency' => $client->getCurrency()] : [];
         $form = $this->createForm(QuoteType::class, $dto, $formOptions);
+        $suggestedBillingId = (string) $form->get('quoteId')->getViewData();
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -91,6 +92,7 @@ final class Create extends AbstractController
             // If clientMode=New, manager creates unpersisted client
             // Client will be persisted via cascade when quote is saved
             $quote = $this->formManager->createQuoteFromDTO($dto);
+            $quote->setAutomaticBillingNumber($dto->quoteId === $suggestedBillingId);
 
             if (! $quote->getId() instanceof Ulid) {
                 $this->quoteStateMachine->apply($quote, Graph::TRANSITION_NEW);

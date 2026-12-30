@@ -44,6 +44,7 @@ use SolidInvoice\ClientBundle\Entity\Contact;
 use SolidInvoice\CoreBundle\Doctrine\Type\BigIntegerType;
 use SolidInvoice\CoreBundle\Entity\LineInterface;
 use SolidInvoice\CoreBundle\Traits\Entity\Archivable;
+use SolidInvoice\CoreBundle\Traits\Entity\HasBillingNumberIntegrity;
 use SolidInvoice\CoreBundle\Traits\Entity\LinePositions;
 use SolidInvoice\CoreBundle\Traits\Entity\TimeStampable;
 use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
@@ -65,6 +66,7 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Table(name: Invoice::TABLE_NAME)]
+#[ORM\UniqueConstraint(name: 'UNIQ_INVOICE_COMPANY_NUMBER_CLAIM', columns: ['company_id', 'billing_number_claim'])]
 #[ORM\Index(columns: ['quote_id'])]
 #[ORM\Index(name: 'idx_invoice_reminder_scan', columns: ['due', 'status'])]
 #[ORM\Entity(repositoryClass: InvoiceRepository::class)]
@@ -115,6 +117,7 @@ class Invoice extends BaseInvoice implements Stringable
 {
     final public const string TABLE_NAME = 'invoices';
 
+    use HasBillingNumberIntegrity;
     use Archivable;
     use InvoiceStatusTrait {
         Archivable::isArchived insteadof InvoiceStatusTrait;

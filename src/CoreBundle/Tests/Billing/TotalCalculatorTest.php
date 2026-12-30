@@ -116,6 +116,29 @@ final class TotalCalculatorTest extends KernelTestCase
         }
     }
 
+    public function testCanadianPilotSaleDiscountWithPartialPayment(): void
+    {
+        $invoice = new Invoice();
+        $invoice->setCurrencyCode('CAD');
+        $invoice->setClient(ClientFactory::createOne(['currencyCode' => 'CAD']));
+        $line = (new Line())->setName('Pilot service')->setPrice(10000)->setQty(6);
+        foreach (['TPS' => '5.0000', 'TVQ' => '9.9750'] as $name => $rate) {
+            $line->addTax((new LineTax())
+                ->setNameSnapshot($name)->setRateSnapshot($rate)
+                ->setCategorySnapshot(\SolidInvoice\TaxBundle\Enum\TaxCategory::Standard)
+                ->setTypeSnapshot(\SolidInvoice\TaxBundle\Enum\TaxType::Exclusive)
+                ->setSequence($name === 'TPS' ? 0 : 1));
+        }
+        $invoice->addLine($line);
+        $invoice->setDiscount((new Discount())->setType(Discount::TYPE_MONEY)->setValue(6000));
+        $payments = $this->createStub(\SolidInvoice\PaymentBundle\Repository\PaymentRepository::class);
+        $payments->method('getTotalPaidForInvoice')->willReturn(\Brick\Math\BigInteger::of(20000));
+        $updater = new TotalCalculator($payments, new Calculator(), new TaxCalculator(new LineTaxCalculator(), new InvoiceTaxCalculator()));
+        $updater->calculateTotals($invoice);
+        self::assertTrue($invoice->getTotal()->isEqualTo(BigDecimal::of(62087)));
+        self::assertTrue($invoice->getBalance()->isEqualTo(BigDecimal::of(42087)));
+    }
+
     public function testCanadianPilotHistoricalIssuedInvoiceDoesNotRepriceOnRecalculation(): void
     {
         $invoice = new Invoice();

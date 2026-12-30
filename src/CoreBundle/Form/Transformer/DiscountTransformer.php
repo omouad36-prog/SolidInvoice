@@ -61,7 +61,7 @@ class DiscountTransformer implements DataTransformerInterface
         $value = trim($value);
 
         if ($value === '') {
-            return BigNumber::of('0.0');
+            throw new TransformationFailedException('The discount must be a number.');
         }
 
         $value = str_replace(',', '.', $value);

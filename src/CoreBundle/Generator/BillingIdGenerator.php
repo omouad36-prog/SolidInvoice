@@ -51,6 +51,7 @@ final readonly class BillingIdGenerator
         };
 
         $strategy = $strategy ?: $this->config->get($settingSection . '/id_generation/strategy');
+        $entity->setAutomaticBillingNumber(($strategy ?? 'auto_increment') === 'auto_increment');
 
         $prefix = $this->config->get($settingSection . '/id_generation/id_prefix') ?? '';
         $suffix = $this->config->get($settingSection . '/id_generation/id_suffix') ?? '';

@@ -2637,3 +2637,5 @@ website: Website
 'tax.choice.reverse_charge': 'reverse charge'
 'tax.choice.compound_label': '%name% (%rate%, compound)'
 'tax.choice.category_label': '%label% [%category%]'
+
+'client.form.currency.cad_only': 'New Canadian clients must use CAD.'

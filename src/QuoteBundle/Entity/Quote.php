@@ -46,6 +46,7 @@ use SolidInvoice\CoreBundle\Doctrine\Type\BigIntegerType;
 use SolidInvoice\CoreBundle\Entity\Discount;
 use SolidInvoice\CoreBundle\Entity\LineInterface;
 use SolidInvoice\CoreBundle\Traits\Entity\Archivable;
+use SolidInvoice\CoreBundle\Traits\Entity\HasBillingNumberIntegrity;
 use SolidInvoice\CoreBundle\Traits\Entity\CompanyAware;
 use SolidInvoice\CoreBundle\Traits\Entity\HasFrozenCurrency;
 use SolidInvoice\CoreBundle\Traits\Entity\HasCanadianSaleDiscount;
@@ -66,6 +67,7 @@ use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Table(name: Quote::TABLE_NAME)]
+#[ORM\UniqueConstraint(name: 'UNIQ_QUOTE_COMPANY_NUMBER_CLAIM', columns: ['company_id', 'billing_number_claim'])]
 #[ORM\Entity(repositoryClass: QuoteRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ApiFilter(SearchFilter::class, properties: ['status' => 'exact', 'client' => 'exact'])]
@@ -127,6 +129,7 @@ class Quote implements HasFrozenCurrencyInterface
 {
     final public const string TABLE_NAME = 'quotes';
 
+    use HasBillingNumberIntegrity;
     use Archivable;
     use QuoteStatusTrait {
         Archivable::isArchived insteadof QuoteStatusTrait;

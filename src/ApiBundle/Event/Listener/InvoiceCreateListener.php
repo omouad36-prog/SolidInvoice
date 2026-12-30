@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\ApiBundle\Event\Listener;
 
 use ApiPlatform\Symfony\EventListener\EventPriorities;
+use SolidInvoice\CoreBundle\Generator\BillingIdGenerator;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
 use SolidInvoice\InvoiceBundle\Model\Graph;
@@ -29,7 +30,8 @@ use Symfony\Component\Workflow\WorkflowInterface;
 class InvoiceCreateListener implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly WorkflowInterface $invoiceStateMachine
+        private readonly WorkflowInterface $invoiceStateMachine,
+        private readonly ?BillingIdGenerator $billingIdGenerator = null,
     ) {
     }
 
@@ -50,6 +52,10 @@ class InvoiceCreateListener implements EventSubscriberInterface
 
         if (! $invoice instanceof Invoice || Request::METHOD_POST !== $method || ! $event->isMainRequest() || $invoice->getStatus() instanceof InvoiceStatus) {
             return;
+        }
+
+        if ($invoice->getInvoiceId() === '' && $this->billingIdGenerator instanceof BillingIdGenerator) {
+            $invoice->setInvoiceId($this->billingIdGenerator->generate($invoice, ['field' => 'invoiceId']));
         }
 
         $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_NEW);

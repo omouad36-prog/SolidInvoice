@@ -32,10 +32,12 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\UX\LiveComponent\Form\Type\LiveCollectionType;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @see \SolidInvoice\ClientBundle\Tests\Form\Type\ClientTypeTest
@@ -46,6 +48,7 @@ class ClientType extends AbstractType
     public function __construct(
         private readonly FeatureGate $featureGate,
         private readonly SystemConfig $systemConfig,
+        private readonly ?TranslatorInterface $translator = null,
     ) {
     }
 
@@ -89,6 +92,14 @@ class ClientType extends AbstractType
                 $currencyOptions['help'] = 'client.form.currency.legacy_help';
             }
             $builder->add('currencyCode', CurrencyType::class, $currencyOptions);
+            if (! $legacyCurrency) {
+                $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
+                    $form = $event->getForm();
+                    if (! $form->get('currencyCode')->isSynchronized()) {
+                        $form->addError(new FormError($this->translator?->trans('client.form.currency.cad_only') ?? 'New Canadian clients must use CAD.'));
+                    }
+                });
+            }
         } elseif ($this->featureGate->isEnabled(Feature::MultiCurrency->value)) {
             $builder->add(
                 'currencyCode',

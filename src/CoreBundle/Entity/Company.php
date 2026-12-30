@@ -108,6 +108,23 @@ class Company implements Stringable, SubscribableInterface
     #[ORM\Column(name: 'access_notes', type: Types::TEXT, nullable: true)]
     private ?string $accessNotes = null;
 
+    // Updated atomically with a row lock by AutoIncrementIdGenerator, not by ordinary company settings edits.
+    #[ORM\Column(name: 'invoice_number_sequence', type: Types::BIGINT, nullable: true)]
+    private int|string|null $invoiceNumberSequence = null;
+
+    #[ORM\Column(name: 'quote_number_sequence', type: Types::BIGINT, nullable: true)]
+    private int|string|null $quoteNumberSequence = null;
+
+    public function getInvoiceNumberSequence(): int|string|null
+    {
+        return $this->invoiceNumberSequence;
+    }
+
+    public function getQuoteNumberSequence(): int|string|null
+    {
+        return $this->quoteNumberSequence;
+    }
+
     // Related entities: Only added here to enable orphan removal
     /**
      * @var Collection<int, ApiTokenHistory>

@@ -100,6 +100,7 @@ final class Create extends AbstractController
         $formOptions = $client instanceof Client ? ['currency' => $client->getCurrency()] : [];
 
         $form = $this->createForm(InvoiceType::class, $dto, $formOptions);
+        $suggestedBillingId = (string) $form->get('invoiceId')->getViewData();
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -109,6 +110,7 @@ final class Create extends AbstractController
             // If clientMode=New, manager creates unpersisted client
             // Client will be persisted via cascade when invoice is saved
             $invoice = $this->formManager->createInvoiceFromDTO($dto);
+            $invoice->setAutomaticBillingNumber($dto->invoiceId === $suggestedBillingId);
 
             if (! $invoice->getId() instanceof Ulid) {
                 $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_NEW);

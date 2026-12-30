@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\ApiBundle\Event\Listener;
 
 use ApiPlatform\Symfony\EventListener\EventPriorities;
+use SolidInvoice\CoreBundle\Generator\BillingIdGenerator;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Enum\QuoteStatus;
 use SolidInvoice\QuoteBundle\Model\Graph;
@@ -29,7 +30,8 @@ use Symfony\Component\Workflow\WorkflowInterface;
 class QuoteCreateListener implements EventSubscriberInterface
 {
     public function __construct(
-        private readonly WorkflowInterface $quoteStateMachine
+        private readonly WorkflowInterface $quoteStateMachine,
+        private readonly ?BillingIdGenerator $billingIdGenerator = null,
     ) {
     }
 
@@ -50,6 +52,10 @@ class QuoteCreateListener implements EventSubscriberInterface
 
         if (! $quote instanceof Quote || Request::METHOD_POST !== $method || ! $event->isMainRequest() || $quote->getStatus() instanceof QuoteStatus) {
             return;
+        }
+
+        if ($quote->getQuoteId() === '' && $this->billingIdGenerator instanceof BillingIdGenerator) {
+            $quote->setQuoteId($this->billingIdGenerator->generate($quote, ['field' => 'quoteId']));
         }
 
         $this->quoteStateMachine->apply($quote, Graph::TRANSITION_NEW);

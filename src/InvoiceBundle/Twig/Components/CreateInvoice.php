@@ -86,6 +86,10 @@ final class CreateInvoice extends AbstractController
     #[LiveProp(writable: false, fieldName: 'invoiceEntity')]
     public ?Invoice $invoice = null;
 
+    // Signed by LiveComponent: preserve the original suggestion across AJAX renders.
+    #[LiveProp(writable: false)]
+    public ?string $initialBillingId = null;
+
     #[LiveProp(writable: true)]
     public ?string $previousClientId = null;
 
@@ -142,6 +146,14 @@ final class CreateInvoice extends AbstractController
     public function initializeTotals(): void
     {
         $this->calculateTotals();
+    }
+
+    #[PostMount(priority: -20)]
+    public function rememberInitialBillingId(): void
+    {
+        if (! $this->isEdit) {
+            $this->initialBillingId = (string) $this->getForm()->get('invoiceId')->getViewData();
+        }
     }
 
     /**
@@ -320,6 +332,7 @@ final class CreateInvoice extends AbstractController
         }
 
         $invoice = $this->formManager->createInvoiceFromDTO($dto);
+        $invoice->setAutomaticBillingNumber($this->initialBillingId !== null && $dto->invoiceId === $this->initialBillingId);
         $this->totalCalculator->calculateTotals($invoice);
 
         // Apply state transitions

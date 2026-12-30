@@ -147,15 +147,23 @@ final class QuoteTypeTest extends FormTestCase
         $selector->switchCompany($this->company->getId());
 
         $form = $this->factory->create(QuoteType::class, new QuoteFormDTO());
-        $form->submit(['clientMode' => 'existing', 'client' => (string) $foreign->getId()], false);
+        $common = [
+            'clientMode' => 'existing',
+            'quoteId' => 'QA-CROSS-TENANT',
+            'discount' => ['type' => Discount::TYPE_PERCENTAGE, 'value' => '0'],
+            'lines' => [],
+            'total' => '0',
+            'baseTotal' => '0',
+            'tax' => '0',
+        ];
+        $form->submit($common + ['client' => (string) $foreign->getId()]);
         self::assertFalse($form->get('client')->isSynchronized());
 
         $form = $this->factory->create(QuoteType::class, new QuoteFormDTO());
-        $form->submit([
-            'clientMode' => 'existing',
+        $form->submit($common + [
             'client' => (string) $local->getId(),
             'users' => [(string) $foreignContact->getId()],
-        ], false);
+        ]);
         self::assertTrue($form->get('client')->isSynchronized());
         self::assertFalse($form->get('users')->isSynchronized());
     }

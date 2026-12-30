@@ -84,6 +84,10 @@ final class CreateQuote extends AbstractController
     #[LiveProp(writable: false, fieldName: 'quoteEntity')]
     public ?Quote $quote = null;
 
+    // Signed by LiveComponent: preserve the original suggestion across AJAX renders.
+    #[LiveProp(writable: false)]
+    public ?string $initialBillingId = null;
+
     #[LiveProp(writable: false)]
     public ?string $previousClientId = null;
 
@@ -147,6 +151,14 @@ final class CreateQuote extends AbstractController
     public function initializeTotals(): void
     {
         $this->calculateTotals();
+    }
+
+    #[PostMount(priority: -20)]
+    public function rememberInitialBillingId(): void
+    {
+        if (! $this->isEdit) {
+            $this->initialBillingId = (string) $this->getForm()->get('quoteId')->getViewData();
+        }
     }
 
     /**
@@ -323,6 +335,7 @@ final class CreateQuote extends AbstractController
         }
 
         $quote = $this->formManager->createQuoteFromDTO($dto);
+        $quote->setAutomaticBillingNumber($this->initialBillingId !== null && $dto->quoteId === $this->initialBillingId);
         $this->totalCalculator->calculateTotals($quote);
 
         // Apply state transitions
