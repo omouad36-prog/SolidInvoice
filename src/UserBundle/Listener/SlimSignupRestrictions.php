@@ -28,7 +28,7 @@ final readonly class SlimSignupRestrictions implements EventSubscriberInterface
         }
 
         $path = $event->getRequest()->getPathInfo();
-        if ($path === '/users' || str_starts_with($path, '/users/') || str_starts_with($path, '/invite/accept/')
+        if ($path === '/users' || str_starts_with($path, '/users/') || str_starts_with($path, '/invite/accept/') || str_starts_with($path, '/oauth/connect/') || str_starts_with($path, '/oauth/check/')
             || ($path === '/register' && $event->getRequest()->query->has('invitation'))) {
             throw new NotFoundHttpException();
         }

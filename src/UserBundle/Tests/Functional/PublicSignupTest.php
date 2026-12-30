@@ -146,6 +146,9 @@ final class PublicSignupTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
         $client->request('GET', '/invoices/create');
         self::assertResponseStatusCodeSame(403);
+        $client->request('GET', '/profile/edit');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('input[type="email"][disabled]');
         $client->request('GET', '/platform/access');
         self::assertResponseStatusCodeSame(403);
         $client->request('GET', '/users/invite');
