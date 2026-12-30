@@ -310,6 +310,15 @@ final class CanadianSaasV1Test extends WebTestCase
         $pdfFr = $pdfGenerator->generate($htmlFr);
         self::assertStringStartsWith('%PDF-', $pdfFr);
 
+        // The basic/free-pilot PDF uses the standalone (legacy) template,
+        // not the optional designed templates. It must show the same verified
+        // offline instructions without exposing the English translation.
+        $legacyFr = $twig->render('@SolidInvoiceInvoice/Pdf/invoice.html.twig', ['invoice' => $invoice]);
+        self::assertStringContainsString('paiements@atelierqc.ca', $legacyFr);
+        self::assertStringContainsString('Envoyez votre Virement Interac', $legacyFr);
+        self::assertStringNotContainsString('Send your Interac e-Transfer', $legacyFr);
+        self::assertStringStartsWith('%PDF-', $pdfGenerator->generate($legacyFr));
+
         $emailHtmlFr = $twig->render('@SolidInvoiceInvoice/Templates/classic/email.html.twig', ['invoice' => $invoice]);
         self::assertStringContainsString('paiements@atelierqc.ca', $emailHtmlFr);
         self::assertStringContainsString('Envoyez votre Virement Interac', $emailHtmlFr);
@@ -335,6 +344,24 @@ final class CanadianSaasV1Test extends WebTestCase
 
         $pdfEn = $pdfGenerator->generate($htmlEn);
         self::assertStringStartsWith('%PDF-', $pdfEn);
+
+        $legacyEn = $twig->render('@SolidInvoiceInvoice/Pdf/invoice.html.twig', ['invoice' => $invoice]);
+        self::assertStringContainsString('paiements@atelierqc.ca', $legacyEn);
+        self::assertStringContainsString('Send your Interac e-Transfer', $legacyEn);
+        self::assertStringNotContainsString('Envoyez votre Virement Interac', $legacyEn);
+        self::assertStringStartsWith('%PDF-', $pdfGenerator->generate($legacyEn));
+
+        // Draft and paid documents must not advertise payment instructions.
+        $originalStatus = $invoice->getStatus();
+        try {
+            foreach ([InvoiceStatus::Draft, InvoiceStatus::Paid] as $nonPayableStatus) {
+                $invoice->setStatus($nonPayableStatus);
+                $legacyNonPayable = $twig->render('@SolidInvoiceInvoice/Pdf/invoice.html.twig', ['invoice' => $invoice]);
+                self::assertStringNotContainsString('paiements@atelierqc.ca', $legacyNonPayable);
+            }
+        } finally {
+            $invoice->setStatus($originalStatus);
+        }
 
         $emailHtmlEn = $twig->render('@SolidInvoiceInvoice/Templates/classic/email.html.twig', ['invoice' => $invoice]);
         self::assertStringContainsString('Send your Interac e-Transfer', $emailHtmlEn);

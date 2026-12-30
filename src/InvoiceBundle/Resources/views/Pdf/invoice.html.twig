@@ -401,8 +401,9 @@
 </div>
 
 {# ============================================================================
-   PAYMENT INSTRUCTIONS (only show if invoice not paid and payments configured)
+   PAYMENT INSTRUCTIONS (offline instructions for payable invoices; online CTA when configured)
 ============================================================================ #}
+{{ inv.payment_instructions_block(invoice) }}
 {% if invoice.status != enum('SolidInvoice\\InvoiceBundle\\Enum\\InvoiceStatus').Paid and payments_configured(false) > 0 %}
     {% set paymentUrl = url("_payments_create", {"uuid" : invoice.uuid}) %}
     <div class="payment-section" style="margin-top: 24px; padding: 20px; background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;">
