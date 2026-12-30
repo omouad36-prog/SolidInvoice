@@ -336,7 +336,8 @@ reset_password.subject: 'Reset your password for %username%'
 test_email.body: 'This is a test email sent from your %company% workspace to confirm that your email delivery configuration is working properly.'
 test_email.subject: 'Test Email — %company%'
 
-payment.offline.interac_steps: "Open your banking app, choose Interac e-Transfer, use the recipient email above, and include the invoice number. Payment is confirmed after receipt."
+payment.offline.interac_message: 'Transfer message (invoice number)'
+payment.offline.interac_steps: "Open your banking app, choose Interac e-Transfer and use the recipient email above. In the Message field, enter the invoice number shown above. Payment is confirmed after receipt."
 
 payment.offline.contact_for_instructions: "Please reply to this email for payment details. Do not send a transfer to an unconfirmed address."
 

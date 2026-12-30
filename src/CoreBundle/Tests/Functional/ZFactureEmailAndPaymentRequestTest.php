@@ -526,10 +526,17 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                     $instructions = $selected === 'fr' ? 'Instructions françaises pour cet essai.' : 'English payment instructions for this test.';
                     $heading = $selected === 'fr' ? 'Instructions de paiement' : 'Payment Instructions';
                     $removedCta = $selected === 'fr' ? 'Consulter ma facture' : 'View My Invoice';
+                    $messageField = $selected === 'fr' ? 'Message du virement (numéro de facture)' : 'Transfer message (invoice number)';
+                    $messageInstruction = $selected === 'fr' ? 'Dans le champ « Message » du virement' : 'In the Message field';
                     foreach ([$html, $plain, $pdf] as $rendered) {
                         self::assertStringContainsString($instructions, $rendered);
                         self::assertStringContainsString('paiements@pamcreation.test', $rendered);
+                        self::assertStringContainsString($messageField, $rendered);
+                        self::assertStringContainsString('LANG-' . $selected, $rendered);
                     }
+                    self::assertStringContainsString($messageInstruction, $html);
+                    self::assertStringContainsString($messageInstruction, $plain);
+                    self::assertStringContainsString($messageField . ': LANG-' . $selected, $plain);
                     self::assertStringContainsString($heading, $html);
                     self::assertStringContainsString($heading, $plain);
                     self::assertStringNotContainsString($removedCta, $html);

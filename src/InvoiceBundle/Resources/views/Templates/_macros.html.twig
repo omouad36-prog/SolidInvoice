@@ -262,6 +262,9 @@
                     {% if method.recipient_email %}
                         <div><strong>{{ 'payment.offline.recipient_email'|trans }}:</strong> {{ method.recipient_email }}</div>
                     {% endif %}
+                    {% if method.gateway_name == 'interac_etransfer' and invoice.invoiceId is not empty %}
+                        <div><strong>{{ 'payment.offline.interac_message'|trans }}:</strong> {{ invoice.invoiceId }}</div>
+                    {% endif %}
                     {% if method.bank_details %}
                         <div><strong>{{ 'payment.offline.bank_details'|trans }}:</strong><br>{{ method.bank_details|nl2br }}</div>
                     {% endif %}

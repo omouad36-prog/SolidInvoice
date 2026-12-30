@@ -66,7 +66,7 @@
                                             {% if method.recipient_email %}
                                                 <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.recipient_email'|trans({}, 'email') }}</strong><br><span style="color:#162840;font-weight:bold;overflow-wrap:anywhere;word-break:break-word;">{{ method.recipient_email }}</span></p>
                                             {% endif %}
-                                            <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.reference'|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}</p>
+                                            <p style="margin:0 0 8px;"><strong>{{ (method.gateway_name == 'interac_etransfer' ? 'payment.offline.interac_message' : 'payment.offline.reference')|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}</p>
                                             {% if method.bank_details %}
                                                 <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.bank_details'|trans({}, 'email') }}:</strong><br>{{ method.bank_details|nl2br }}</p>
                                             {% endif %}

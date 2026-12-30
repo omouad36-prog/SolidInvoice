@@ -31,7 +31,7 @@
 - {{ method.gateway_name == 'interac_etransfer' ? 'payment.gateway.interac_etransfer.display_name'|trans : method.name }}
 {% if method.payment_terms %}  {{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms }}
 {% endif %}{% if method.recipient_email %}  {{ 'payment.offline.recipient_email'|trans({}, 'email') }}: {{ method.recipient_email }}
-{% endif %}  {{ 'payment.offline.reference'|trans({}, 'email') }}: {{ invoice.invoiceId }}
+{% endif %}  {{ (method.gateway_name == 'interac_etransfer' ? 'payment.offline.interac_message' : 'payment.offline.reference')|trans({}, 'email') }}: {{ invoice.invoiceId }}
 {% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
 {% endif %}{% if method.instructions %}  {{ method.instructions }}
 {% endif %}{% if method.gateway_name == 'interac_etransfer' %}  {{ 'payment.offline.interac_steps'|trans({}, 'email') }}

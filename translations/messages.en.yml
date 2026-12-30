@@ -1639,6 +1639,7 @@ payment.offline.instructions_heading: 'Payment Instructions'
 payment.offline.manual_verification_notice: 'Manual verification required: payments by Interac e-Transfer, bank transfer, or cash are recorded only after receipt is confirmed.'
 payment.offline.payment_terms: 'Payment Terms'
 payment.offline.recipient_email: 'Interac e-Transfer Email'
+payment.offline.interac_message: 'Transfer message (invoice number)'
 payment.receipt.amount: Amount
 payment.receipt.date: 'Payment Date'
 payment.receipt.description: Description

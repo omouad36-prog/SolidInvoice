@@ -1639,6 +1639,7 @@ payment.offline.instructions_heading: 'Instructions de paiement'
 payment.offline.manual_verification_notice: 'Vérification manuelle requise : les paiements par Virement Interac, virement bancaire ou en espèces sont enregistrés uniquement après confirmation de réception.'
 payment.offline.payment_terms: 'Modalités de paiement'
 payment.offline.recipient_email: 'Courriel Virement Interac'
+payment.offline.interac_message: 'Message du virement (numéro de facture)'
 payment.receipt.amount: Montant
 payment.receipt.date: 'Date du paiement'
 payment.receipt.description: Description

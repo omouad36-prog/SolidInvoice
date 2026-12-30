@@ -31,7 +31,7 @@
                         {% endif %}
                         {% if invoice.invoiceId is not empty %}
                             <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
-                                <strong>{{ 'payment.offline.reference'|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}
+                                <strong>{{ (method.gateway_name == 'interac_etransfer' ? 'payment.offline.interac_message' : 'payment.offline.reference')|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}
                             </p>
                         {% endif %}
                         {% if method.gateway_name == 'interac_etransfer' %}
