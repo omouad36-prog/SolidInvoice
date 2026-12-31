@@ -27,7 +27,24 @@ final readonly class SlimSignupRestrictions implements EventSubscriberInterface
             return;
         }
 
-        $path = $event->getRequest()->getPathInfo();
+        $request = $event->getRequest();
+        $path = $request->getPathInfo();
+        // The slim edition has no verified email-change workflow. Reject any
+        // attempted profile form email mutation, including crafted requests.
+        if ($request->isMethod('POST') && $path === '/profile/edit') {
+            $fields = $request->request->all();
+            $containsEmail = static function (array $values) use (&$containsEmail): bool {
+                foreach ($values as $key => $value) {
+                    if (strtolower((string) $key) === 'email' || (is_array($value) && $containsEmail($value))) {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            if ($containsEmail($fields)) {
+                throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException('Email changes are not available.');
+            }
+        }
         if ($path === '/users' || str_starts_with($path, '/users/') || str_starts_with($path, '/invite/accept/') || str_starts_with($path, '/oauth/connect/') || str_starts_with($path, '/oauth/check/')
             || ($path === '/register' && $event->getRequest()->query->has('invitation'))) {
             throw new NotFoundHttpException();

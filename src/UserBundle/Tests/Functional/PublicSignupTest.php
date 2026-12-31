@@ -148,12 +148,20 @@ final class PublicSignupTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
         $client->request('GET', '/invoices/create');
         self::assertResponseStatusCodeSame(403);
-        $client->request('GET', '/profile/edit');
-        self::assertResponseIsSuccessful();
-        self::assertSelectorExists('input[type="email"][disabled]');
         $client->request('GET', '/platform/access');
         self::assertResponseStatusCodeSame(403);
         $client->request('GET', '/users/invite');
         self::assertResponseStatusCodeSame(404);
+        // The pending account cannot change its email through crafted profile submissions.
+        $client->request('POST', '/profile/edit', ['profile' => ['email' => 'reserved-owner@example.test']]);
+        self::assertResponseStatusCodeSame(403);
+        // Simulate owner activation only on this disposable fixture, then check the existing form.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $active = $em->find(Company::class, $companyId);
+        $active->activateAnnual(new \\DateTimeImmutable('now'), 'SYNTHETIC-TEST');
+        $em->flush();
+        $client->request('GET', '/profile/edit');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('input[type="email"][disabled]');
     }
 }
