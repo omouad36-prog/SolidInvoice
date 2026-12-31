@@ -33,12 +33,18 @@
                 </form>
                 <script nonce="{{ nonce }}">
                 (() => {
-                    const token = window.location.hash.slice(1);
-                    if (token && token.length <= 2048 && /^[A-Za-z0-9_-]+$/.test(token)) {
-                        document.getElementById('quote-response-token').value = token;
-                        window.history.replaceState(null, '', window.location.pathname + window.location.search);
-                        document.getElementById('quote-response-open').requestSubmit();
-                    }
+                    let submitted = false;
+                    const openLink = () => {
+                        const token = window.location.hash.slice(1);
+                        if (!submitted && token && token.length <= 2048 && /^[A-Za-z0-9_-]+$/.test(token)) {
+                            submitted = true;
+                            document.getElementById('quote-response-token').value = token;
+                            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                            document.getElementById('quote-response-open').requestSubmit();
+                        }
+                    };
+                    window.addEventListener('hashchange', openLink);
+                    openLink();
                 })();
                 </script>
             {% elseif stage == 'review' %}
