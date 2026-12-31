@@ -1,7 +1,7 @@
 name: mPDF FR/EN PDF rendering and SMTP regression
 on:
   push:
-    branches: ['fix/zfacture-tax-choice-rendering']
+    branches: ['fix/zfacture-mpdf-security']
 permissions:
   contents: read
 jobs:
@@ -9,6 +9,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
+      fail-fast: false
       matrix:
         language: [fr, en]
     steps:
