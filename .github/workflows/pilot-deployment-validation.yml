@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['fix/zfacture-compact-storefront-qa', 'release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
   workflow_dispatch:
 permissions:
   contents: read
