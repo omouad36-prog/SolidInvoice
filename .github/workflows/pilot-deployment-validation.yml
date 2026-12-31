@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['fix/zfacture-customer-brand-residue-qa']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,7 +29,7 @@ jobs:
             -e ADMIN_EMAIL=pilot-admin@example.invalid -e ADMIN_PASSWORD \
             -e SOLIDINVOICE_ENABLE_BACKGROUND_WORKER=0 -e SOLIDINVOICE_MAILER_DSN=null://null \
             -e SOLIDINVOICE_APPLICATION_URL=http://127.0.0.1:8765 -e PORT=8765 \
-            -e SOLIDINVOICE_ALLOW_REGISTRATION=false -e SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
+            -e SOLIDINVOICE_ALLOW_REGISTRATION=true -e SOLIDINVOICE_PUBLIC_SIGNUP_V1=1 -e SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES=0 -e SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
             -v zfacture-ci-config:/etc/solidinvoice zfacture-pilot-ci
           for attempt in $(seq 1 90); do
             if curl -fsS --max-time 5 http://127.0.0.1:8765/health >/dev/null && curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then
@@ -38,7 +38,7 @@ jobs:
             fi
             sleep 3
           done
-          for pair in 'health 200' 'login 200' 'register 404' 'platform/access 302' 'api/docs 404' 'api/invoices 404' 'profile/api 404' 'profile/connected-apps 404' 'notifications/integrations 404' '_mcp 404' 'oauth/token 404' '.well-known/api-catalog 404' 'install 404'; do
+          for pair in 'health 200' 'login 200' 'register 302' 'signup 200' 'platform/access 302' 'api/docs 404' 'api/invoices 404' 'profile/api 404' 'profile/connected-apps 404' 'notifications/integrations 404' '_mcp 404' 'oauth/token 404' '.well-known/api-catalog 404' 'install 404'; do
             read -r route expected <<< "$pair"
             code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:8765/$route")
             echo "/$route $code expected $expected"
@@ -49,6 +49,13 @@ jobs:
           # the existing create-company UI. The browser activates that one row.
           docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "INSERT INTO user_settings (id,user_id,setting_key,setting_value,created,updated) SELECT gen_random_uuid(),id,'onboard_complete','true',now(),now() FROM users WHERE email='pilot-admin@example.invalid' ON CONFLICT (setting_key,user_id) DO UPDATE SET setting_value='true',updated=now()"
           bun bin/test-pilot-authenticated-smoke.mjs
+      - name: Preserve branding smoke screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zfacture-customer-residue-screenshots
+          path: build/branding-smoke/*.png
+          retention-days: 7
       - name: Verify upgrade of existing users schema
         shell: bash
         run: |
