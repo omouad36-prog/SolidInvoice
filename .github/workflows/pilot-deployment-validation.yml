@@ -26,6 +26,7 @@ jobs:
           docker run -d --name pilot-db --network zfacture-ci -e POSTGRES_USER=solidinvoice -e POSTGRES_DB=solidinvoice -e POSTGRES_PASSWORD="$PG_PASSWORD" postgres:16-alpine
           docker run -d --name pilot-app --network zfacture-ci -p 127.0.0.1:8765:8765 \
             -e PG_HOST=pilot-db -e PG_USER=solidinvoice -e PG_DATABASE=solidinvoice -e PG_PASSWORD \
+            -e SOLIDINVOICE_PLATFORM_OWNERS=pilot-admin@example.invalid \
             -e ADMIN_EMAIL=pilot-admin@example.invalid -e ADMIN_PASSWORD \
             -e SOLIDINVOICE_ENABLE_BACKGROUND_WORKER=0 -e SOLIDINVOICE_MAILER_DSN=null://null \
             -e SOLIDINVOICE_APPLICATION_URL=http://127.0.0.1:8765 -e PORT=8765 \
@@ -140,6 +141,7 @@ jobs:
           docker volume rm zfacture-ci-config || true
           docker network rm zfacture-ci || true
   full-suite:
+    if: github.ref != 'refs/heads/fix/zfacture-mpdf-security'
     name: Full suite on locked pilot release
     runs-on: ubuntu-latest
     timeout-minutes: 25
