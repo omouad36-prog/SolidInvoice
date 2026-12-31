@@ -30,8 +30,7 @@ use SolidInvoice\PaymentBundle\Enum\PaymentStatus;
 use SolidInvoice\PaymentBundle\Repository\PaymentRepository;
 use SolidInvoice\PaymentBundle\Test\Factory\PaymentFactory;
 use SolidInvoice\PaymentBundle\Test\Factory\PaymentMethodFactory;
-use SolidInvoice\SettingsBundle\Entity\Setting;
-use Symfony\Component\Form\Extension\Core\Type\TimezoneType;
+use SolidInvoice\SettingsBundle\SystemConfig;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 #[CoversClass(PaymentRepository::class)]
@@ -398,7 +397,8 @@ final class PaymentRepositoryTest extends KernelTestCase
 
     public function testGetPaymentsByMonth(): void
     {
-        $created = CarbonImmutable::now();
+        $repository = $this->em->getRepository(Payment::class);
+        $created = CarbonImmutable::now($repository->getReportingMonthStart()->getTimezone());
 
         PaymentFactory::createOne([
             'totalAmount' => 500123,
@@ -418,13 +418,7 @@ final class PaymentRepositoryTest extends KernelTestCase
 
     public function testReportingUsesCompanyCalendarAcrossUtcYearBoundary(): void
     {
-        $setting = (new Setting())
-            ->setKey('system/company/timezone')
-            ->setValue('America/Toronto')
-            ->setType(TimezoneType::class);
-        $setting->setCompany($this->company);
-        $this->em->persist($setting);
-        $this->em->flush();
+        self::getContainer()->get(SystemConfig::class)->set('system/company/timezone', 'America/Toronto');
 
         Carbon::setTestNow(CarbonImmutable::parse('2027-01-01 04:30:00', 'UTC'));
 
