@@ -57,8 +57,8 @@ def company_setup(page):
     page.wait_for_url(lambda u: "/create-company" not in u)
     # Provision access ONLY for the synthetic workspace in the disposable CI database.
     psql=subprocess.run(["docker","exec","mobile-db","psql","-U","solidinvoice","-d","solidinvoice","-v","ON_ERROR_STOP=1","-Atc",
-        "UPDATE companies SET access_status='active', access_activated_at=now(), access_expires_at=now()+interval '12 months', access_is_pilot=true WHERE name='Mobile QA Workspace' RETURNING name"], check=True, text=True, capture_output=True)
-    assert "Mobile QA Workspace" in psql.stdout
+        "UPDATE companies SET access_status='active', access_activated_at=now(), access_expires_at=now()+interval '12 months', access_is_pilot=true WHERE name='QA PAM Creation Print Rehearsal' RETURNING name"], check=True, text=True, capture_output=True)
+    assert "QA PAM Creation Print Rehearsal" in psql.stdout
     goto(page,"/dashboard")
     return "Synthetic active CAD tenant"
 
