@@ -682,7 +682,7 @@
             </twig:block>
         </twig:Ui:Modal>
     {% endif %}
-    {% if (workflow_can(invoice, 'pay') or workflow_can(invoice, 'accept')) and not is_email_verification_gated() %}
+{% if (workflow_can(invoice, 'pay') or workflow_can(invoice, 'accept')) and not is_email_verification_gated() %}
         <twig:Ui:Modal id="send-invoice-modal" title="{{ 'email.manual.invoice'|trans }}" :centered="true">
             <form method="post" action="{{ path('_send_invoice', {'id': invoice.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('send_invoice') }}">
