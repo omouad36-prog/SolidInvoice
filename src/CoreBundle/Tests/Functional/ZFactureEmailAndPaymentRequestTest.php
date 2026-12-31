@@ -916,7 +916,11 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         $this->addInteracMethod($company, 'payments-language@example.test');
         $invoice = $this->createSyntheticInvoice($company, 'MANUAL-LANG', 15000, 10000, 'language-client@example.test');
         $payment = new \SolidInvoice\PaymentBundle\Entity\Payment();
-        $payment->setInvoice($invoice)->setClient($invoice->getClient())->setTotalAmount(5000)->setCurrencyCode('CAD')->setStatus(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured);
+        $payment->setInvoice($invoice);
+        $payment->setClient($invoice->getClient());
+        $payment->setTotalAmount(5000);
+        $payment->setCurrencyCode('CAD');
+        $payment->setStatus(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured);
         $payment->setCompany($company);
         $payment->setMethod($this->em->getRepository(PaymentMethod::class)->findOneBy(['company' => $company, 'gatewayName' => 'interac_etransfer']));
         $invoice->addPayment($payment);
