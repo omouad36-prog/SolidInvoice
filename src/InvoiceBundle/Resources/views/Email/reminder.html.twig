@@ -18,27 +18,27 @@
     <meta name="x-apple-disable-message-reformatting">
     <title>{{ title }}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#f0f3f7;font-family:Arial,Helvetica,sans-serif;color:#172235;-webkit-text-size-adjust:100%;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#f0f3f7;">
+<body style="margin:0;padding:0;background-color:#f0efec;font-family:Arial,Helvetica,sans-serif;color:#14213a;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#f0efec;">
     <tr>
         <td align="center" style="padding:24px 12px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:580px;background-color:#ffffff;border:1px solid #dce3eb;border-radius:12px;overflow:hidden;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #c9c4b7;">
                 <tr>
-                    <td style="background-color:#162840;padding:22px 24px;color:#ffffff;border-radius:11px 11px 0 0;">
-                        <p style="margin:0;font-size:19px;line-height:26px;font-weight:bold;color:#ffffff;">{{ company_name() }}</p>
+                    <td style="background-color:#ffffff;padding:30px 24px 8px;color:#14213a;">
+                        <p style="margin:0;font-size:19px;line-height:26px;font-weight:bold;color:#14213a;">{{ company_name() }}</p>
                     </td>
                 </tr>
                 <tr>
                     <td style="padding:26px 24px 0;">
-                        <h1 style="margin:0 0 16px;font-size:23px;line-height:30px;font-weight:bold;color:#172235;">{{ title }}</h1>
-                        <p style="margin:0 0 10px;font-size:15px;line-height:23px;color:#334155;">{{ 'invoice.payment_request.greeting'|trans({}, 'email') }}</p>
-                        <p style="margin:0 0 20px;font-size:15px;line-height:23px;color:#334155;">{{ ('invoice.reminder.' ~ type ~ '.body')|trans({'%id%': invoice.invoiceId, '%days%': days_until_due|default(0)}, 'email') }}</p>
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#f1f5f9;border:1px solid #dce3eb;border-radius:8px;">
+                        <h1 style="margin:0 0 16px;font-size:23px;line-height:30px;font-weight:bold;color:#14213a;">{{ title }}</h1>
+                        <p style="margin:0 0 10px;font-size:15px;line-height:23px;color:#394559;">{{ 'invoice.payment_request.greeting'|trans({}, 'email') }}</p>
+                        <p style="margin:0 0 20px;font-size:15px;line-height:23px;color:#394559;">{{ ('invoice.reminder.' ~ type ~ '.body')|trans({'%id%': invoice.invoiceId, '%days%': days_until_due|default(0)}, 'email') }}</p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background-color:#ffffff;border-top:2px solid #14213a;border-bottom:1px solid #c9c4b7;">
                             <tr>
                                 <td style="padding:18px 20px;">
-                                    <p style="margin:0 0 5px;font-size:13px;line-height:19px;color:#475569;font-weight:bold;">{{ 'invoice.balance'|trans({}, 'email') }}</p>
-                                    <p style="margin:0 0 15px;font-size:32px;line-height:40px;font-weight:bold;color:#162840;">{{ amount }}</p>
-                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:22px;color:#334155;border-top:1px solid #dce3eb;">
+                                    <p style="margin:0 0 5px;font-size:13px;line-height:19px;color:#566074;font-weight:bold;">{{ 'invoice.balance'|trans({}, 'email') }}</p>
+                                    <p style="margin:0 0 15px;font-size:32px;line-height:40px;font-weight:bold;color:#14213a;">{{ amount }}</p>
+                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;font-size:14px;line-height:22px;color:#394559;border-top:1px solid #c9c4b7;">
                                         <tr><td style="padding:8px 8px 0 0;">{{ 'invoice.number'|trans({}, 'email') }}</td><td align="right" style="padding-top:8px;font-weight:bold;">{{ invoice.invoiceId }}</td></tr>
                                         {% if invoice.invoiceDate %}
                                             <tr><td style="padding-right:8px;">{{ 'invoice.date'|trans }}</td><td align="right">{{ invoice.invoiceDate|ca_calendar_date('iso') }}</td></tr>
@@ -55,22 +55,22 @@
                 {% if invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive %}
                     <tr>
                         <td style="padding:24px 24px 0;">
-                            <h2 style="margin:0 0 12px;font-size:17px;line-height:24px;font-weight:bold;color:#172235;">{{ 'payment.offline.instructions_heading'|trans({}, 'email') }}</h2>
+                            <h2 style="margin:0 0 12px;font-size:17px;line-height:24px;font-weight:bold;color:#14213a;">{{ 'payment.offline.instructions_heading'|trans({}, 'email') }}</h2>
                             {% for method in offlineMethods %}
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border:1px solid #dce3eb;border-radius:8px;margin-bottom:12px;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border:1px solid #c9c4b7;margin-bottom:12px;">
                                     <tr>
-                                        <td style="padding:16px;color:#334155;font-size:14px;line-height:22px;">
-                                            <p style="margin:0 0 10px;font-size:16px;line-height:23px;color:#162840;font-weight:bold;">{{ method.gateway_name == 'interac_etransfer' ? 'payment.gateway.interac_etransfer.display_name'|trans : method.name }}</p>
+                                        <td style="padding:16px;color:#394559;font-size:14px;line-height:22px;">
+                                            <p style="margin:0 0 10px;font-size:16px;line-height:23px;color:#14213a;font-weight:bold;">{{ method.gateway_name == 'interac_etransfer' ? 'payment.gateway.interac_etransfer.display_name'|trans : method.name }}</p>
                                             {% if method.payment_terms %}
-                                                <p style="margin:0 0 12px;padding:10px;background-color:#f1f5f9;border-radius:5px;font-weight:bold;">{{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms|nl2br }}</p>
+                                                <p style="margin:0 0 12px;padding:10px;background-color:#f2f1ed;border-radius:5px;font-weight:bold;">{{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms|nl2br }}</p>
                                             {% endif %}
                                             {% if method.recipient_email %}
-                                                <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.recipient_email'|trans({}, 'email') }}</strong><br><span style="color:#162840;font-weight:bold;overflow-wrap:anywhere;word-break:break-word;">{{ method.recipient_email }}</span></p>
+                                                <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.recipient_email'|trans({}, 'email') }}</strong><br><span style="color:#14213a;font-weight:bold;overflow-wrap:anywhere;word-break:break-word;">{{ method.recipient_email }}</span></p>
                                             {% endif %}
                                             <p style="margin:0 0 8px;"><strong>{{ (method.gateway_name == 'interac_etransfer' ? 'payment.offline.interac_message' : 'payment.offline.reference')|trans({}, 'email') }}:</strong> {{ invoice.invoiceId }}</p>
                                             {% if method.payment_url|default(null) %}
                                                 <p style="margin:10px 0;font-size:14px;">{{ 'payment.hosted_card.steps'|trans({'%amount%': amount, '%invoice%': invoice.invoiceId}, 'email') }}</p>
-                                                <p style="margin:12px 0;"><a href="{{ method.payment_url }}" style="display:inline-block;background-color:#162840;color:#ffffff;padding:12px 18px;border-radius:6px;font-weight:bold;text-decoration:none;">{{ 'payment.hosted_card.pay'|trans({}, 'email') }}</a></p>
+                                                <p style="margin:12px 0;"><a href="{{ method.payment_url }}" style="display:inline-block;background-color:#14213a;color:#ffffff;padding:12px 18px;border-radius:6px;font-weight:bold;text-decoration:none;">{{ 'payment.hosted_card.pay'|trans({}, 'email') }}</a></p>
                                             {% endif %}{% if method.bank_details %}
                                                 <p style="margin:0 0 8px;"><strong>{{ 'payment.offline.bank_details'|trans({}, 'email') }}:</strong><br>{{ method.bank_details|nl2br }}</p>
                                             {% endif %}
@@ -84,18 +84,18 @@
                                     </tr>
                                 </table>
                             {% else %}
-                                <p style="margin:0;font-size:14px;line-height:22px;color:#475569;">{{ 'payment.offline.contact_for_instructions'|trans({}, 'email') }}</p>
+                                <p style="margin:0;font-size:14px;line-height:22px;color:#566074;">{{ 'payment.offline.contact_for_instructions'|trans({}, 'email') }}</p>
                             {% endfor %}
                             {% if offlineMethods is not empty %}
-                                <p style="margin:0;font-size:12px;line-height:19px;color:#64748b;">{{ 'payment.offline.manual_verification_notice'|trans({}, 'email') }}</p>
+                                <p style="margin:0;font-size:12px;line-height:19px;color:#566074;">{{ 'payment.offline.manual_verification_notice'|trans({}, 'email') }}</p>
                             {% endif %}
                         </td>
                     </tr>
                 {% endif %}
                 <tr>
-                    <td style="padding:24px;font-size:14px;line-height:22px;color:#334155;">
+                    <td style="padding:24px;font-size:14px;line-height:22px;color:#394559;">
                         <p style="margin:0 0 14px;">{{ 'invoice.reminder.contact_note'|trans({}, 'email') }}</p>
-                        <p style="margin:0;">{{ (type == 'pre_due' ? 'invoice.reminder.pre_due.closing' : 'invoice.reminder.overdue.closing')|trans({}, 'email') }}<br><strong style="color:#162840;">{{ company_name() }}</strong></p>
+                        <p style="margin:0;">{{ (type == 'pre_due' ? 'invoice.reminder.pre_due.closing' : 'invoice.reminder.overdue.closing')|trans({}, 'email') }}<br><strong style="color:#14213a;">{{ company_name() }}</strong></p>
                     </td>
                 </tr>
             </table>

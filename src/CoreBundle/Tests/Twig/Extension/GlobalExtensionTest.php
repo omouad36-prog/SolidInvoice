@@ -40,7 +40,30 @@ final class GlobalExtensionTest extends TestCase
         self::assertNull($globals['app_version']);
     }
 
-    private function createExtension(bool $saasEnabled): GlobalExtension
+    public function testDisplayBrandAndDefaultIconAreScopedToCustomerEdition(): void
+    {
+        $customer = $this->createExtension(saasEnabled: false, developerFeaturesEnabled: false);
+        $upstream = $this->createExtension(saasEnabled: false, developerFeaturesEnabled: true);
+
+        self::assertSame('ZFacture', $customer->getGlobals()['app_name']);
+        self::assertSame(SolidInvoiceCoreBundle::APP_NAME, $upstream->getGlobals()['app_name']);
+
+        $customerLogo = $customer->displayAppLogo(showDefault: true, showOnlyAppIcon: true);
+        $upstreamLogo = $upstream->displayAppLogo(showDefault: true, showOnlyAppIcon: true);
+        self::assertStringContainsString('data:image/png;base64,', $customerLogo);
+        self::assertStringContainsString('data:image/png;base64,', $upstreamLogo);
+        self::assertNotSame($upstreamLogo, $customerLogo);
+        self::assertMatchesRegularExpression('/src="data:image\/png;base64,([A-Za-z0-9+\/=]+)"/', $customerLogo);
+        preg_match('/src="data:image\/png;base64,([A-Za-z0-9+\/=]+)"/', $customerLogo, $matches);
+        $bytes = base64_decode($matches[1], true);
+        self::assertIsString($bytes);
+        $dimensions = getimagesizefromstring($bytes);
+        self::assertIsArray($dimensions);
+        self::assertSame(72, $dimensions[0]);
+        self::assertSame(72, $dimensions[1]);
+    }
+
+    private function createExtension(bool $saasEnabled, bool $developerFeaturesEnabled = true): GlobalExtension
     {
         $toggler = $this->createMock(ToggleInterface::class);
         $toggler
@@ -57,6 +80,7 @@ final class GlobalExtensionTest extends TestCase
             new CompanySelector($this->createStub(ManagerRegistry::class)),
             'default',
             $toggler,
+            $developerFeaturesEnabled,
         );
     }
 }

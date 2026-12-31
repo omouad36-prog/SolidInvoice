@@ -15,6 +15,7 @@
     <meta charset="UTF-8" />
     <style type="text/css">
         {{ file(asset('static/pdf.css')) }}
+        body { font-family: dejavusans, sans-serif; color: #14213a; }
 
         @page {
             margin-top: 20mm;
@@ -38,10 +39,10 @@
    PAGE FOOTER (mPDF specific)
 ============================================================================ #}
 <htmlpagefooter name="footer">
-    <table width="100%" style="font-size: 8pt; color: #64748b;">
+    <table width="100%" style="font-size: 8pt; color: #566074;">
         <tr>
-            <td style="border-top: 1px solid #e2e8f0; padding-top: 8px;">{% if developer_features_enabled and setting('system/general/hide_powered_by') is not same as ('1') %}<a href="https://solidinvoice.co/invoiced-with-solidinvoice?utm_source=pdf&amp;utm_medium=product&amp;utm_campaign=g02-powered-by&amp;utm_content={{ toggle('saas_enabled') ? 'cloud' : 'self-hosted' }}" style="color: #64748b; text-decoration: none;">{{ 'powered_by'|trans }} {{ constant('SolidInvoice\\CoreBundle\\SolidInvoiceCoreBundle::APP_NAME') }}</a>{% endif %}</td>
-            <td style="border-top: 1px solid #e2e8f0; padding-top: 8px; text-align: right;">{{ 'pdf.page'|trans }} {PAGENO} {{ 'pdf.of'|trans }} {nb}</td>
+            <td style="border-top: 1px solid #c9c4b7; padding-top: 8px;">{% if developer_features_enabled and setting('system/general/hide_powered_by') is not same as ('1') %}<a href="https://solidinvoice.co/invoiced-with-solidinvoice?utm_source=pdf&amp;utm_medium=product&amp;utm_campaign=g02-powered-by&amp;utm_content={{ toggle('saas_enabled') ? 'cloud' : 'self-hosted' }}" style="color: #566074; text-decoration: none;">{{ 'powered_by'|trans }} {{ constant('SolidInvoice\\CoreBundle\\SolidInvoiceCoreBundle::APP_NAME') }}</a>{% endif %}</td>
+            <td style="border-top: 1px solid #c9c4b7; padding-top: 8px; text-align: right;">{{ 'pdf.page'|trans }} {PAGENO} {{ 'pdf.of'|trans }} {nb}</td>
         </tr>
     </table>
 </htmlpagefooter>
@@ -51,7 +52,7 @@
 ============================================================================ #}
 <table class="invoice-header-table" cellpadding="0" cellspacing="0">
     <tr>
-        <td class="header-left" style="width: 50%; vertical-align: top;">
+        <td style="width:42%; vertical-align:top; padding-right:12px;">
             {# Company Logo #}
             {% set logo = setting('system/company/logo') %}
             {% if logo is not empty %}
@@ -61,15 +62,15 @@
             {% endif %}
 
             {# Company Name #}
-            <div class="company-name" style="font-size: 18pt; font-weight: bold; color: #1e293b; margin-bottom: 8px;">
+            <div class="company-name" style="font-size: 15pt; font-weight: bold; color: #14213a; margin-bottom: 4px;">
                 {{ company_name() }}
             </div>
 
+        </td>
+        <td style="width:34%; vertical-align:top; padding-right:8px;">
             {# Company Details #}
-            <div class="company-details" style="font-size: 9pt; color: #475569; line-height: 1.6;">
-                {% for identifier in tax_identifiers() %}
-                    <div><span style="font-weight: 600; color: #1e293b;">{{ identifier.label }}:</span> {{ identifier.value }}</div>
-                {% endfor %}
+            <div class="company-details" style="font-size: 9pt; color: #566074; line-height: 1.35;">
+
 
                 {% set email = setting('system/company/contact_details/email') %}
                 {% if email is not empty %}
@@ -87,25 +88,32 @@
                 {% endif %}
             </div>
         </td>
-
-        <td class="header-right" style="width: 50%; vertical-align: top; text-align: right;">
-            {# Quote Label #}
-            <div class="invoice-label" style="font-size: 10pt; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px;">
-                {{ 'quote.pdf.title'|trans }}
-            </div>
-
-            {# Quote Number #}
-            <div class="invoice-number" style="font-size: 24pt; font-weight: bold; color: #1e293b; margin-bottom: 16px;">
-                #{{ quote.quoteId }}
-            </div>
-
+        <td style="width:24%; vertical-align:top; font-size:8pt; color:#566074;">
+                {% for identifier in tax_identifiers() %}
+                    <div><span style="font-weight: 600; color: #14213a;">{{ identifier.label }}:</span> {{ identifier.value }}</div>
+                {% endfor %}
+        </td>
+    </tr>
+</table>
+<br />
+<table width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1pt solid #14213a;">
+    <tr>
+        <td style="font-size:24pt; color:#14213a; padding:0 0 10px; vertical-align:middle;">{{ 'quote.pdf.title'|trans }} <strong>#{{ quote.quoteId }}</strong></td>
+        <td style="width:28%; text-align:right; vertical-align:middle; padding-bottom:10px;">
+            <table align="right" cellpadding="0" cellspacing="0"><tr><td style="border:1pt solid #1f5c55; color:#14213a; font-size:9pt; padding:6px 10px; text-align:center;">{{ ('status.' ~ quote.status.value)|trans }}</td></tr></table>
+        </td>
+    </tr>
+</table>
+<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;">
+    <tr>
+        <td style="width:62%; vertical-align:top;">
             {# Quote Dates #}
-            <table class="invoice-dates-table" cellpadding="0" cellspacing="0" style="margin-left: auto; margin-bottom: 16px;">
+            <table class="invoice-dates-table" cellpadding="0" cellspacing="0" style="width:100%; margin:0;">
                 <tr>
-                    <td class="date-label" style="font-size: 9pt; color: #64748b; text-align: right; padding: 4px 16px 4px 0;">
+                    <td class="date-label" style="font-size: 9pt; color: #566074; text-align: left; padding: 4px 16px 4px 0;">
                         {{ 'quote.pdf.date'|trans }}
                     </td>
-                    <td class="date-value" style="font-size: 9pt; color: #1e293b; font-weight: 500; text-align: right; padding: 4px 0;">
+                    <td class="date-value" style="font-size: 9pt; color: #14213a; font-weight: 500; text-align: left; padding: 4px 0;">
                         {{ quote.created|ca_date('long') }}
                     </td>
                 </tr>
@@ -117,17 +125,17 @@
                     {% set daysExpired = (daysDiff * -1) %}
 
                     <tr>
-                        <td class="date-label" style="font-size: 9pt; color: #64748b; text-align: right; padding: 4px 16px 4px 0;">
+                        <td class="date-label" style="font-size: 9pt; color: #566074; text-align: left; padding: 4px 16px 4px 0;">
                             {{ 'quote.pdf.valid_until'|trans }}
                         </td>
-                        <td class="date-value" style="font-size: 9pt; font-weight: 500; text-align: right; padding: 4px 0; {% if isExpired %}color: #dc2626;{% else %}color: #1e293b;{% endif %}">
+                        <td class="date-value" style="font-size: 9pt; font-weight: 500; text-align: left; padding: 4px 0; {% if isExpired %}color: #a33a24;{% else %}color: #14213a;{% endif %}">
                             {{ quote.due|ca_calendar_date('long') }}
                         </td>
                     </tr>
                     {# Validity indicator #}
                     {% if quote.status != enum('SolidInvoice\\QuoteBundle\\Enum\\QuoteStatus').Accepted and quote.status != enum('SolidInvoice\\QuoteBundle\\Enum\\QuoteStatus').Declined and quote.status != enum('SolidInvoice\\QuoteBundle\\Enum\\QuoteStatus').Cancelled %}
                         <tr>
-                            <td colspan="2" style="text-align: right; padding: 2px 0 4px 0;">
+                            <td colspan="2" style="text-align: left; padding: 2px 0 4px 0;">
                                 {% if isExpired %}
                                     <span style="font-size: 8pt; font-weight: bold; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.5px;">
                                         {{ 'quote.pdf.expired'|trans }}
@@ -151,10 +159,12 @@
                 {% endif %}
             </table>
 
+        </td>
+        <td style="width:38%; vertical-align:top;">
             {# Total Box #}
-            <table cellpadding="0" cellspacing="0" style="margin-left: auto;">
+            <table cellpadding="0" cellspacing="0" style="width:100%;">
                 <tr>
-                    <td style="background-color: #3b82f6; color: #ffffff; padding: 14px 20px; border-radius: 6px; text-align: right;">
+                    <td style="background-color: #ffffff; color: #14213a; padding: 4px 0 4px 8px; text-align: right;">
                         <div style="font-size: 8pt; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;">
                             {{ 'quote.pdf.total'|trans }}
                         </div>
@@ -173,21 +183,21 @@
 {# ============================================================================
    PREPARED FOR SECTION (Simplified - removed website and extra contact details)
 ============================================================================ #}
-<div class="bill-to-section" style="margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0;">
+<div class="bill-to-section" style="margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #c9c4b7;">
     {# Section Label #}
-    <div class="section-label" style="font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 2px solid #3b82f6; display: inline-block;">
+    <div class="section-label" style="font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #566074; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1pt solid #14213a; display: inline-block;">
         {{ 'quote.pdf.prepared_for'|trans }}
     </div>
 
     {# Client Name #}
-    <div class="client-name" style="font-size: 14pt; font-weight: 600; color: #1e293b; margin-bottom: 8px;">
+    <div class="client-name" style="font-size: 14pt; font-weight: 600; color: #14213a; margin-bottom: 8px;">
         {{ quote.client }}
     </div>
 
     {# Client Details - Simplified: VAT, Address, Primary Contact Email only #}
-    <div class="client-details" style="font-size: 9pt; color: #475569; line-height: 1.6;">
+    <div class="client-details" style="font-size: 9pt; color: #566074; line-height: 1.6;">
         {% for identifier in tax_identifiers(quote.client) %}
-            <div><span style="font-weight: 600; color: #1e293b;">{{ identifier.label }}:</span> {{ identifier.value }}</div>
+            <div><span style="font-weight: 600; color: #14213a;">{{ identifier.label }}:</span> {{ identifier.value }}</div>
         {% endfor %}
 
         {% for clientAddress in quote.client.addresses %}
@@ -207,46 +217,46 @@
 {# ============================================================================
    LINE ITEMS TABLE
 ============================================================================ #}
-<table class="items-table" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; margin-bottom: 24px; border: 1px solid #e2e8f0;">
+<table class="items-table" cellpadding="0" cellspacing="0" style="width: 100%; border-collapse: collapse; margin-bottom: 18px; border-top: 1pt solid #14213a;">
     <thead>
-        <tr style="background-color: #f8fafc;">
-            <th class="col-description" style="padding: 12px 16px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; text-align: left; border-bottom: 2px solid #e2e8f0;">
+        <tr style="background-color: #ffffff;">
+            <th class="col-description" style="padding: 8px 6px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #566074; text-align: left; border-bottom: 1pt solid #14213a;">
                 {{ 'quote.item.heading.description'|trans }}
             </th>
-            <th class="col-price" style="padding: 12px 16px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; text-align: right; border-bottom: 2px solid #e2e8f0;">
+            <th class="col-price" style="padding: 8px 6px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #566074; text-align: right; border-bottom: 1pt solid #14213a;">
                 {{ 'quote.item.heading.price'|trans }}
             </th>
-            <th class="col-qty" style="padding: 12px 16px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; text-align: right; border-bottom: 2px solid #e2e8f0;">
+            <th class="col-qty" style="padding: 8px 6px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #566074; text-align: right; border-bottom: 1pt solid #14213a;">
                 {{ 'quote.item.heading.qty'|trans }}
             </th>
             {% if quote.tax.positive %}
-                <th class="col-tax" style="padding: 12px 16px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; text-align: right; border-bottom: 2px solid #e2e8f0;">
+                <th class="col-tax" style="padding: 8px 6px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #566074; text-align: right; border-bottom: 1pt solid #14213a;">
                     {{ 'quote.item.heading.tax'|trans }}
                 </th>
             {% endif %}
-            <th class="col-total" style="padding: 12px 16px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; text-align: right; border-bottom: 2px solid #e2e8f0;">
+            <th class="col-total" style="padding: 8px 6px; font-size: 8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #566074; text-align: right; border-bottom: 1pt solid #14213a;">
                 {{ 'quote.item.heading.total'|trans }}
             </th>
         </tr>
     </thead>
     <tbody>
         {% for line in quote.lines %}
-            <tr{% if loop.index is even %} style="background-color: #fafbfc;"{% endif %}>
-                <td class="col-description" style="padding: 12px 16px; font-size: 9pt; color: #1e293b; border-bottom: 1px solid #f1f5f9; vertical-align: top;">
+            <tr{% if loop.index is even %} style="background-color: #ffffff;"{% endif %}>
+                <td class="col-description" style="padding: 8px 6px; font-size: 9pt; color: #14213a; border-bottom: 1px solid #f2f1ed; vertical-align: top;">
                     {{ line.name }}{{ q.line_description(line) }}
                 </td>
-                <td class="col-price" style="padding: 12px 16px; font-size: 9pt; color: #1e293b; border-bottom: 1px solid #f1f5f9; text-align: right; font-family: 'Courier New', monospace;">
+                <td class="col-price" style="padding: 8px 6px; font-size: 9pt; color: #14213a; border-bottom: 1px solid #f2f1ed; text-align: right; font-family: dejavusans, sans-serif;">
                     {{ line.price|formatCurrency(currency) }}
                 </td>
-                <td class="col-qty" style="padding: 12px 16px; font-size: 9pt; color: #1e293b; border-bottom: 1px solid #f1f5f9; text-align: right; font-family: 'Courier New', monospace;">
+                <td class="col-qty" style="padding: 8px 6px; font-size: 9pt; color: #14213a; border-bottom: 1px solid #f2f1ed; text-align: right; font-family: dejavusans, sans-serif;">
                     {{ line.qty }}
                 </td>
                 {% if quote.tax.positive %}
-                    <td class="col-tax" style="padding: 12px 16px; font-size: 9pt; color: #1e293b; border-bottom: 1px solid #f1f5f9; text-align: right;">
+                    <td class="col-tax" style="padding: 8px 6px; font-size: 9pt; color: #14213a; border-bottom: 1px solid #f2f1ed; text-align: right;">
                         {% for lineTax in line.taxes %}{{ lineTax.nameSnapshot }} ({{ lineTax.rateSnapshot }}%){% if not loop.last %}, {% endif %}{% endfor %}
                     </td>
                 {% endif %}
-                <td class="col-total" style="padding: 12px 16px; font-size: 9pt; color: #1e293b; border-bottom: 1px solid #f1f5f9; text-align: right; font-family: 'Courier New', monospace; font-weight: 600;">
+                <td class="col-total" style="padding: 8px 6px; font-size: 9pt; color: #14213a; border-bottom: 1px solid #f2f1ed; text-align: right; font-family: dejavusans, sans-serif; font-weight: 600;">
                     {{ line.total|formatCurrency(currency) }}
                 </td>
             </tr>
@@ -270,10 +280,10 @@
     <table class="totals-table" cellpadding="0" cellspacing="0" style="width: 280px; border-collapse: collapse; margin-left: auto;">
         {# Subtotal #}
         <tr class="subtotal-row">
-            <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; font-weight: 600; color: #1e293b;">
+            <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; font-weight: 600; color: #14213a;">
                 {{ 'quote.subtotal'|trans }}
             </td>
-            <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: 'Courier New', monospace; color: #1e293b;">
+            <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: dejavusans, sans-serif; color: #14213a;">
                 {{ quote.baseTotal|formatCurrency(currency) }}
             </td>
         </tr>
@@ -282,19 +292,19 @@
         {% set _tb = tax_breakdown(quote) %}
         {% if quote.tax.positive %}
             <tr class="tax-row">
-                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #475569;">
+                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #566074;">
                     {{ 'quote.line_tax'|trans }}
                 </td>
-                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: 'Courier New', monospace; color: #1e293b;">
+                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: dejavusans, sans-serif; color: #14213a;">
                     {{ quote.tax|formatCurrency(currency) }}
                 </td>
             </tr>
             {% for row in _tb.lineTaxRows %}
                 <tr class="tax-breakdown-row">
-                    <td class="label-cell" style="padding: 4px 20px 4px 24px; font-size: 8pt; text-align: right; color: #64748b;">
+                    <td class="label-cell" style="padding: 4px 20px 4px 24px; font-size: 8pt; text-align: right; color: #566074;">
                         {{ row.name }} ({{ row.rate }}%)
                     </td>
-                    <td class="value-cell" style="padding: 4px 12px; font-size: 8pt; text-align: right; font-family: 'Courier New', monospace; color: #475569;">
+                    <td class="value-cell" style="padding: 4px 12px; font-size: 8pt; text-align: right; font-family: dejavusans, sans-serif; color: #566074;">
                         {{ row.amount|formatCurrency(currency) }}
                     </td>
                 </tr>
@@ -302,20 +312,20 @@
         {% endif %}
         {% for row in _tb.additiveRows %}
             <tr class="invoice-tax-row">
-                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #475569;">
+                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #566074;">
                     {{ row.name }} ({{ row.rate }}%)
                 </td>
-                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: 'Courier New', monospace; color: #1e293b;">
+                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: dejavusans, sans-serif; color: #14213a;">
                     {{ row.amount|formatCurrency(currency) }}
                 </td>
             </tr>
         {% endfor %}
         {% for row in _tb.informationalRows %}
             <tr class="invoice-tax-row">
-                <td class="label-cell" style="padding: 4px 20px 4px 24px; font-size: 8pt; text-align: right; color: #64748b;">
+                <td class="label-cell" style="padding: 4px 20px 4px 24px; font-size: 8pt; text-align: right; color: #566074;">
                     {{ row.name }} ({{ row.rate }}%){% if row.note %} — {{ row.note }}{% endif %}
                 </td>
-                <td class="value-cell" style="padding: 4px 12px; font-size: 8pt; text-align: right; font-family: 'Courier New', monospace; color: #64748b;">
+                <td class="value-cell" style="padding: 4px 12px; font-size: 8pt; text-align: right; font-family: dejavusans, sans-serif; color: #566074;">
                     {{ 'quote.invoice_taxes.informational'|trans }}
                 </td>
             </tr>
@@ -324,10 +334,10 @@
         {# Discount #}
         {% if quote.discount.type is not empty %}
             <tr class="discount-row">
-                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #475569;">
+                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #566074;">
                     {{ 'quote.discount'|trans }}
                 </td>
-                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: 'Courier New', monospace; color: #ef4444;">
+                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: dejavusans, sans-serif; color: #a33a24;">
                     -{{ discount(quote)|formatCurrency(currency) }}
                 </td>
             </tr>
@@ -335,32 +345,32 @@
 
         {# Divider #}
         <tr class="divider-row">
-            <td colspan="2" style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"></td>
+            <td colspan="2" style="padding: 8px 0; border-bottom: 1px solid #c9c4b7;"></td>
         </tr>
 
         {# Total #}
-        <tr class="total-row" style="background-color: #eff6ff;">
-            <td class="label-cell" style="padding: 14px 20px 14px 12px; font-size: 12pt; font-weight: bold; text-align: right; color: #1e293b;">
+        <tr class="total-row" style="background-color: #f4f7f5;">
+            <td class="label-cell" style="padding: 14px 20px 14px 12px; font-size: 12pt; font-weight: bold; text-align: right; color: #14213a;">
                 {{ 'quote.total'|trans }}
             </td>
-            <td class="value-cell" style="padding: 14px 12px; font-size: 14pt; font-weight: bold; text-align: right; font-family: 'Courier New', monospace; color: #1d4ed8;">
+            <td class="value-cell" style="padding: 14px 12px; font-size: 14pt; font-weight: bold; text-align: right; font-family: dejavusans, sans-serif; color: #1f5c55;">
                 {{ quote.total|formatCurrency(currency) }}
             </td>
         </tr>
         {% if quote.withholdingAmount.positive %}
             <tr class="withholding-row">
-                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #475569;">
+                <td class="label-cell" style="padding: 8px 20px 8px 12px; font-size: 9pt; text-align: right; color: #566074;">
                     {{ 'quote.withholding'|trans }}
                 </td>
-                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: 'Courier New', monospace; color: #ef4444;">
+                <td class="value-cell" style="padding: 8px 12px; font-size: 9pt; text-align: right; font-family: dejavusans, sans-serif; color: #a33a24;">
                     -{{ quote.withholdingAmount|formatCurrency(currency) }}
                 </td>
             </tr>
-            <tr class="payable-row" style="background-color: #eff6ff;">
-                <td class="label-cell" style="padding: 14px 20px 14px 12px; font-size: 12pt; font-weight: bold; text-align: right; color: #1e293b;">
+            <tr class="payable-row" style="background-color: #f4f7f5;">
+                <td class="label-cell" style="padding: 14px 20px 14px 12px; font-size: 12pt; font-weight: bold; text-align: right; color: #14213a;">
                     {{ 'quote.amount_payable'|trans }}
                 </td>
-                <td class="value-cell" style="padding: 14px 12px; font-size: 14pt; font-weight: bold; text-align: right; font-family: 'Courier New', monospace; color: #1d4ed8;">
+                <td class="value-cell" style="padding: 14px 12px; font-size: 14pt; font-weight: bold; text-align: right; font-family: dejavusans, sans-serif; color: #1f5c55;">
                     {{ payable_amount(quote)|formatCurrency(currency) }}
                 </td>
             </tr>
@@ -372,11 +382,11 @@
    TERMS & CONDITIONS
 ============================================================================ #}
 {% if quote.terms is not empty %}
-    <div class="terms-section" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-        <div class="terms-title" style="font-size: 9pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin-bottom: 8px;">
+    <div class="terms-section" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #c9c4b7;">
+        <div class="terms-title" style="font-size: 9pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; color: #566074; margin-bottom: 8px;">
             {{ 'quote.terms'|trans }}
         </div>
-        <div class="terms-content" style="font-size: 9pt; color: #475569; line-height: 1.6;">
+        <div class="terms-content" style="font-size: 9pt; color: #566074; line-height: 1.6;">
             {{ quote.terms|nl2br }}
         </div>
     </div>

@@ -1,0 +1,54 @@
+{#
+ # Billing-only fluid email shell. Keep authentication and other email layouts unchanged.
+ # This file is distributed under the MIT license.
+ #}
+{% set fluidCss = '
+    body { min-width: 0 !important; }
+    table.billing-shell { width: 100% !important; max-width: 600px; }
+    center { min-width: 0 !important; }
+    table.row { width: 100% !important; table-layout: fixed; }
+    table.row th.columns { width: auto !important; padding-left: 0 !important; padding-right: 0 !important; }
+    table.row th.large-6.columns { width: 50% !important; }
+    table.row th.expander { width: 0 !important; }
+    td, th, p, a { overflow-wrap: anywhere; word-wrap: break-word; }
+' %}
+{% apply inline_css(source("@SolidInvoiceCore/Email/foundation.css.twig") ~ source("@SolidInvoiceCore/Email/modern.css.twig") ~ fluidCss) %}
+<!DOCTYPE html>
+<html lang="{{ current_locale() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>{{ block('title') is defined ? block('title') }}</title>
+    {{ block('head_extra') is defined ? block('head_extra') }}
+</head>
+<body style="margin:0;padding:0;background:#f0efec;color:#14213a;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background:#f0efec;">
+        <tr>
+            <td align="center" style="padding:16px 12px;">
+                <table class="billing-shell" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #c9c4b7;">
+                    <tr><td style="padding:30px 24px 8px;color:#14213a;">
+                        <p style="font-weight:bold;font-size:20px;line-height:26px;margin:0;color:#14213a;">{{ company_name() }}</p>
+                    </td></tr>
+                    <tr><td style="padding:24px 24px 0;">
+                        <h1 style="font-size:25px;line-height:32px;font-weight:bold;color:#14213a;margin:0 0 18px;">{{ block('title') is defined ? block('title') }}</h1>
+                        {{ block('content') is defined ? block('content') }}
+                    </td></tr>
+                    {% if block('header') is defined %}
+                        <tr><td style="padding:0 24px 12px;">{{ block('header') }}</td></tr>
+                    {% endif %}
+                    <tr><td style="padding:12px 24px 24px;border-top:1px solid #c9c4b7;font-size:13px;color:#566074;">
+                        <strong>{{ company_name() }}</strong>
+                        {% set emailAddress = setting('system/company/contact_details/email') %}
+                        {% if emailAddress is not empty %}<br>{{ emailAddress }}{% endif %}
+                        {% set phoneNumber = setting('system/company/contact_details/phone_number') %}
+                        {% if phoneNumber is not empty %}<br>{{ phoneNumber }}{% endif %}
+                        {{ block('footer') is defined ? block('footer') }}
+                    </td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+{% endapply %}
