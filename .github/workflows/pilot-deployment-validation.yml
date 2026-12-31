@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety', 'fix/zfacture-mpdf-security']
   workflow_dispatch:
 permissions:
   contents: read
@@ -163,6 +163,16 @@ jobs:
           ini-values: date.timezone=Africa/Johannesburg, memory_limit=-1, upload_max_filesize=8M, post_max_size=9M, opcache.jit=disable, opcache.jit_buffer_size=0
           coverage: none
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: Verify locked dependencies and audit without advisory suppression
+        run: |
+          composer validate --no-check-publish
+          set +e
+          composer audit --locked --format=json > /tmp/security-audit.json
+          code=$?
+          set -e
+          cat /tmp/security-audit.json
+          python3 -c 'import json; d=json.load(open("/tmp/security-audit.json")); assert not d.get("advisories"), d; print("Zero security advisories; abandoned packages:",d.get("abandoned"))'
+          test "$code" = 0 || test "$code" = 2
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda
       - run: bin/bdi detect drivers
       - run: bun install --frozen-lockfile && bun run build
