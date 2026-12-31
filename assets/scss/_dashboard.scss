@@ -1339,7 +1339,30 @@ body:has(.dashboard-page--premium) {
         overflow-wrap: anywhere;
     }
 
-    .dashboard-work-secondary .empty,
+    .dashboard-work-secondary .empty {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 9px 12px;
+        padding: 17px 0 12px;
+        text-align: start;
+
+        .empty-icon {
+            grid-row: 1 / span 2;
+            margin: 0;
+        }
+
+        .empty-subtitle {
+            margin: 0;
+        }
+
+        .empty-action {
+            grid-column: 2;
+            justify-content: flex-start;
+            margin: 0;
+        }
+    }
+
     .dashboard-chart-empty,
     .dashboard-chart-error {
         padding: 26px 12px;
