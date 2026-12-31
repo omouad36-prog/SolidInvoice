@@ -32,6 +32,7 @@ final readonly class StorefrontQuoteDraft
         private TotalCalculator $calculator,
         private WorkflowInterface $quoteStateMachine,
         private FeatureGate $featureGate,
+        private StorefrontEligibility $eligibility,
     ) {
     }
 
@@ -41,7 +42,7 @@ final readonly class StorefrontQuoteDraft
      */
     public function create(StorefrontRequest $request): ?Quote
     {
-        if (! $this->featureGate->isEnabled(Feature::Quotes->value) || $request->company->currency !== 'CAD') {
+        if (! $this->featureGate->isEnabled(Feature::Quotes->value) || ! $this->eligibility->allows($request->company)) {
             return null;
         }
         $dto = new QuoteFormDTO();
