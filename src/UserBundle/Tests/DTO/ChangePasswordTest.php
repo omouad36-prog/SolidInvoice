@@ -40,7 +40,7 @@ final class ChangePasswordTest extends KernelTestCase
         // Validate only the plainPassword field to avoid UserPassword constraint
         $violations = $this->validator->validateProperty($dto, 'plainPassword');
 
-        // Should pass length, strength, and not-compromised checks
+        // Should pass the explicit policy; the breach check is disabled in test config.
         self::assertCount(0, $violations);
     }
 
@@ -56,13 +56,13 @@ final class ChangePasswordTest extends KernelTestCase
             $passwordViolations[] = $violation->getMessage();
         }
 
-        self::assertContains('Your password must be at least 8 characters long', $passwordViolations);
+        self::assertContains('Your password must be at least 12 characters long', $passwordViolations);
     }
 
-    public function testPasswordTooWeak(): void
+    public function testPasswordCannotRepeatSingleCharacter(): void
     {
         $dto = new ChangePassword();
-        $dto->plainPassword = 'password';
+        $dto->plainPassword = 'aaaaaaaaaaaa';
 
         $violations = $this->validator->validateProperty($dto, 'plainPassword');
 
@@ -71,7 +71,7 @@ final class ChangePasswordTest extends KernelTestCase
             $passwordViolations[] = $violation->getMessage();
         }
 
-        self::assertContains('Your password is too weak. Please use a stronger password with a mix of letters, numbers, and symbols.', $passwordViolations);
+        self::assertContains('A password cannot consist of a single repeated character.', $passwordViolations);
     }
 
     public function testPasswordCannotBeBlank(): void
@@ -132,28 +132,21 @@ final class ChangePasswordTest extends KernelTestCase
 
         $violations = $this->validator->validateProperty($dto, 'plainPassword');
 
-        // Should pass length, strength, and not-compromised checks
+        // Should pass the explicit policy; the breach check is disabled in test config.
         self::assertCount(0, $violations);
     }
 
-    public function testCommonPasswordsAreRejected(): void
+    public function testExactlyTwelveCharacterPassphraseIsAccepted(): void
     {
         $dto = new ChangePassword();
-        // "password" is a very commonly compromised password
-        $dto->plainPassword = 'password';
+        $dto->plainPassword = 'twelve words';
 
-        $violations = $this->validator->validateProperty($dto, 'plainPassword');
+        self::assertCount(0, $this->validator->validateProperty($dto, 'plainPassword'));
+    }
 
-        $hasCompromisedOrWeakError = false;
-        foreach ($violations as $violation) {
-            $message = (string) $violation->getMessage();
-            if (str_contains($message, 'leaked in a data breach') || str_contains($message, 'too weak')) {
-                $hasCompromisedOrWeakError = true;
-                break;
-            }
-        }
-
-        // Should fail either the NotCompromisedPassword or PasswordStrength constraint
-        self::assertTrue($hasCompromisedOrWeakError);
+    public function testBreachCheckIsRetainedForAuthenticatedPasswordChanges(): void
+    {
+        $constraints = $this->validator->getMetadataFor(ChangePassword::class)->getPropertyMetadata('plainPassword')[0]->getConstraints();
+        self::assertNotEmpty(array_filter($constraints, static fn ($constraint): bool => $constraint instanceof \Symfony\Component\Validator\Constraints\NotCompromisedPassword));
     }
 }

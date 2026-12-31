@@ -245,8 +245,9 @@ change_password.form.current_password: 'Mot de passe actuel'
 change_password.form.new_password: 'Nouveau mot de passe'
 change_password.form.repeat_password: 'Répéter le mot de passe'
 change_password.requirements.breach: 'Évitez les mots de passe qui ont été compromis lors de fuites de données'
-change_password.requirements.length: 'Au moins 8 caractères'
-change_password.requirements.mix: 'Utilisez un mélange de lettres, de chiffres et de symboles pour une meilleure sécurité'
+change_password.requirements.length: 'Au moins 12 caractères'
+change_password.requirements.mix: 'Utilisez une phrase secrète longue et unique.'
+change_password.requirements.passphrase: 'Choisissez au moins 12 caractères. Les espaces sont permis; un seul caractère répété n’est pas accepté. Utilisez une phrase secrète unique.'
 change_password.requirements.title: 'Exigences du mot de passe'
 change_password.section.description: 'Entrez votre mot de passe actuel et choisissez-en un nouveau'
 change_password.section.title: 'Mettre à jour votre mot de passe'
@@ -2674,3 +2675,6 @@ quote.confirm.archive: 'Archiver ce devis?'
 quote.confirm.new: 'Marquer ce devis comme brouillon?'
 quote.confirm.send: 'Envoyer ce devis?'
 quote.confirm.back: 'Retour au devis'
+
+Show: Afficher
+Hide: Masquer

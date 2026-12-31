@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace SolidInvoice\UserBundle\DTO;
 
+use SolidInvoice\UserBundle\Security\NewPasswordPolicy;
 use Symfony\Component\Security\Core\Validator\Constraints\UserPassword;
-use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\Callback;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\NotCompromisedPassword;
-use Symfony\Component\Validator\Constraints\PasswordStrength;
 
 /**
  * @see \SolidInvoice\UserBundle\Tests\DTO\ChangePasswordTest
@@ -28,12 +28,7 @@ final class ChangePassword
     #[UserPassword]
     public ?string $currentPassword = null;
 
-    #[NotBlank(message: 'user.password.not_blank')]
-    #[Length(min: 8, max: 4096, minMessage: 'user.password.min_length_long')]
-    #[PasswordStrength(
-        minScore: PasswordStrength::STRENGTH_MEDIUM,
-        message: 'user.password.weak'
-    )]
+    #[Callback(callback: [NewPasswordPolicy::class, 'validate'])]
     #[NotCompromisedPassword(
         message: 'user.password.compromised'
     )]

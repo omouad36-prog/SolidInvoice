@@ -13,13 +13,12 @@ declare(strict_types=1);
 
 namespace SolidInvoice\UserBundle\Form\Type;
 
+use SolidInvoice\UserBundle\Security\NewPasswordPolicy;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\FormBuilderInterface;
-use Symfony\Component\Validator\Constraints\Length;
-use Symfony\Component\Validator\Constraints\NotBlank;
-use Symfony\Component\Validator\Constraints\PasswordStrength;
+use Symfony\Component\Validator\Constraints\Callback;
 
 /**
  * @extends AbstractType<mixed>
@@ -34,13 +33,13 @@ final class ChangePasswordFormType extends AbstractType
                 'options' => [
                     'attr' => [
                         'autocomplete' => 'new-password',
+                        'minlength' => NewPasswordPolicy::MIN_LENGTH,
+                        'maxlength' => NewPasswordPolicy::MAX_BYTES,
                     ],
                 ],
                 'first_options' => [
                     'constraints' => [
-                        new NotBlank(message: 'user.password.not_blank'),
-                        new Length(min: 8, max: 4096, minMessage: 'user.password.min_length'),
-                        new PasswordStrength(minScore: PasswordStrength::STRENGTH_MEDIUM),
+                        new Callback(callback: [NewPasswordPolicy::class, 'validate']),
                     ],
                     'label' => 'change_password.form.new_password',
                 ],
