@@ -1221,7 +1221,7 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         $paid = $this->createSyntheticInvoice($company, 'INV-2026-PAID', 10000, 0, 'client-paid@example.test', InvoiceStatus::Paid);
         $long = $this->createSyntheticInvoice($company, 'INV-2026-LONG', 1000, 1000, 'client-long@example.test');
         for ($i=2; $i<=45; ++$i) {
-            $line = (new Line())->setDescription('Service long ' . str_pad((string)$i, 2, '0', STR_PAD_LEFT))->setPrice(BigInteger::of(1000))->setQty(1);
+            $line = (new Line())->setName('Service long ' . str_pad((string)$i, 2, '0', STR_PAD_LEFT))->setDescription('Synthetic service details')->setPrice(BigInteger::of(1000))->setQty(1)->setTotal(BigInteger::of(1000));
             $line->setCompany($company);
             $long->addLine($line);
         }
@@ -1272,6 +1272,29 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                     }
                 });
             }
+            $logo = $this->em->getRepository(Setting::class)->findOneBy(['key' => 'system/company/logo']);
+            self::assertInstanceOf(Setting::class, $logo);
+            $image = imagecreatetruecolor(180, 48);
+            $ink = imagecolorallocate($image, 20, 33, 58);
+            $white = imagecolorallocate($image, 255, 255, 255);
+            imagefilledrectangle($image, 0, 0, 179, 47, $ink);
+            imagestring($image, 5, 10, 15, 'ATELIER NORD', $white);
+            ob_start();
+            imagepng($image);
+            $png = ob_get_clean();
+            $logo->setValue('png|' . base64_encode($png));
+            $this->em->flush();
+            $scope->run('fr', function () use ($twig, $generator, $invoice, $quote, $payment, $dir): void {
+                foreach ([
+                    'invoice-logo' => ['@SolidInvoiceInvoice/Pdf/invoice.html.twig', ['invoice' => $invoice]],
+                    'quote-logo' => ['@SolidInvoiceQuote/Pdf/quote.html.twig', ['quote' => $quote]],
+                    'receipt-logo' => ['@SolidInvoicePayment/Pdf/receipt.html.twig', ['invoice' => $invoice, 'payment' => $payment]],
+                ] as $name => [$template, $context]) {
+                    $html = $twig->render($template, $context);
+                    self::assertStringContainsString('data:image/png', $html);
+                    file_put_contents("$dir/$name-fr.pdf", $generator->generate($html));
+                }
+            });
         } finally {
             $stack->pop();
         }
