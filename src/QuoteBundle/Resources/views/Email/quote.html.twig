@@ -38,7 +38,12 @@
 
 
 {%- block content -%}
-    {{ email.info_row('quote.total'|trans({}, 'email'), quote.total|formatCurrency(quote.currency) ~ ' ' ~ quote.currency.code, true) }}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #14213a;border-bottom:1px solid #c9c4b7;">
+        <tr><td style="padding:18px 0;color:#14213a;">
+            <p style="font-size:13px;line-height:19px;font-weight:bold;color:#566074;margin:0 0 4px;">{{ 'quote.total'|trans({}, 'email') }}</p>
+            <p style="font-size:30px;line-height:38px;font-weight:bold;color:#14213a;margin:0;">{{ quote.total|formatCurrency(quote.currency) ~ ' ' ~ quote.currency.code }}</p>
+        </td></tr>
+    </table>
     {{ email.spacer('md') }}
     {# Quote intro message #}
     {% apply inky_to_html %}

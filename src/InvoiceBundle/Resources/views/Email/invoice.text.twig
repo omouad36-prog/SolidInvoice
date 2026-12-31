@@ -43,7 +43,7 @@
 {{ 'payment.offline.contact_for_instructions'|trans({}, 'email') }}
 {% endif %}
 
-{{ 'invoice.payment_request.view_invoice'|trans({}, 'email') }}: {{ url('_view_invoice_external', {'uuid': invoice.uuid}) }}
+{% if can_print_pdf() %}{{ 'invoice.payment_request.attachment_note'|trans({}, 'email') }}{% endif %}
 
 {% if invoice.terms is not empty %}{{ 'invoice.terms'|trans({}, 'email') }}: {{ invoice.terms }}
 {% endif %}
