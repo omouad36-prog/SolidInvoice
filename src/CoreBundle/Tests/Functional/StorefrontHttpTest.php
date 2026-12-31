@@ -87,9 +87,10 @@ final class StorefrontHttpTest extends WebTestCase
         $logo = tempnam(sys_get_temp_dir(), 'shop-logo');
         StorefrontLogoProcessorTest::writeNoise($logo, 'image/png', true);
         self::assertGreaterThan(StorefrontLogoProcessor::MAX_OUTPUT_BYTES, filesize($logo));
-        $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId]], ['logo' => new UploadedFile($logo, 'synthetic-logo.png', 'image/png', null, true)]);
+        $uploadResponse = $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId]], ['logo' => new UploadedFile($logo, 'synthetic-logo.png', 'image/png', null, true)]);
         @unlink($logo);
-        self::assertResponseRedirects('/storefront?saved=1', 303);
+        $uploadError = $uploadResponse->filter('[data-storefront-settings-error]');
+        self::assertResponseRedirects('/storefront?saved=1', 303, $uploadError->count() ? 'Logo rejection: ' . $uploadError->attr('data-storefront-settings-error') : '');
         $savedShop = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Storefront::class)->findOneBy(['company' => $company->getId()]);
         self::assertInstanceOf(Storefront::class, $savedShop);
         self::assertSame([$itemId], $savedShop->productIds);

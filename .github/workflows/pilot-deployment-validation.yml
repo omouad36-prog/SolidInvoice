@@ -160,7 +160,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: intl, gd, exif, mysql, pdo_mysql, pdo_sqlite, soap, zip, bcmath, xsl
-          ini-values: date.timezone=Africa/Johannesburg, memory_limit=-1, opcache.jit=disable, opcache.jit_buffer_size=0
+          ini-values: date.timezone=Africa/Johannesburg, memory_limit=-1, upload_max_filesize=8M, post_max_size=9M, opcache.jit=disable, opcache.jit_buffer_size=0
           coverage: none
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
       - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda

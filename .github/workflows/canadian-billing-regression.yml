@@ -33,7 +33,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: intl, gd, exif, bcmath, pdo_sqlite, pdo_mysql, pdo_pgsql, soap, xsl, zip
-          ini-values: date.timezone=America/Toronto, memory_limit=-1, opcache.jit=disable, zend.assertions=1
+          ini-values: date.timezone=America/Toronto, memory_limit=-1, upload_max_filesize=8M, post_max_size=9M, opcache.jit=disable, zend.assertions=1
           coverage: none
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
       - name: Pre-install lint changed PHP files
