@@ -895,3 +895,32 @@ html[data-zfacture-edition='customer'] .zf-billing-list {
         }
     }
 }
+
+// On phones an empty grid may still have many column headings. Keep its
+// explanatory message and primary action aligned to the visible scrollport,
+// not centered far off-screen within the width of the full ledger.
+@media (max-width: 575.98px) {
+    html[data-zfacture-edition='customer'] .datagrid-table-wrapper:has(.datagrid-empty) {
+        container-type: inline-size;
+
+        .datagrid-empty {
+            position: sticky;
+            inset-inline-start: 0;
+            box-sizing: border-box;
+            width: calc(100cqw - 16px);
+            max-width: 100%;
+            margin-inline: 0;
+            padding: 24px 12px;
+        }
+
+        .datagrid-empty-action {
+            max-width: 100%;
+        }
+
+        .datagrid-empty-action .btn {
+            min-height: 40px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+}
