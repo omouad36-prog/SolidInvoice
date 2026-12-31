@@ -1213,11 +1213,20 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         $invoice->addPayment($payment);
         $this->em->persist($payment);
         $this->em->flush();
+        $invoice->setBalance(BigInteger::of(15000));
         $quote = \SolidInvoice\QuoteBundle\Test\Factory\QuoteFactory::createOne([
             'company' => $company, 'client' => $invoice->getClient(),
             'status' => \SolidInvoice\QuoteBundle\Enum\QuoteStatus::Pending,
             'users' => $invoice->getUsers()->toArray(),
+            'created' => new DateTimeImmutable('2026-12-01'),
+            'due' => new DateTimeImmutable('2027-01-31'),
+            'terms' => 'Synthetic document / Document de démonstration',
         ]);
+        $quote->setQuoteId('DEV-2026-0071');
+        $quoteLine = (new \SolidInvoice\QuoteBundle\Entity\Line())->setName('Service design')->setDescription('Synthetic service / Service de démonstration')->setQty(2)->setPrice(BigInteger::of(12500))->setTotal(BigInteger::of(25000));
+        $quoteLine->setCompany($company);
+        $quote->addLine($quoteLine);
+        $quote->setBaseTotal(BigInteger::of(25000))->setTotal(BigInteger::of(25000))->setTax(BigInteger::zero());
         $paid = $this->createSyntheticInvoice($company, 'INV-2026-PAID', 10000, 0, 'client-paid@example.test', InvoiceStatus::Paid);
         $long = $this->createSyntheticInvoice($company, 'INV-2026-LONG', 1000, 1000, 'client-long@example.test');
         for ($i=2; $i<=45; ++$i) {
@@ -1225,6 +1234,8 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             $line->setCompany($company);
             $long->addLine($line);
         }
+        $paid->setBalance(BigInteger::zero());
+        $invoice->setBalance(BigInteger::of(15000));
         $long->setBaseTotal(BigInteger::of(45000))->setTotal(BigInteger::of(45000))->setBalance(BigInteger::of(45000));
         $twig = self::getContainer()->get('twig');
         $generator = self::getContainer()->get(Generator::class);
@@ -1262,6 +1273,7 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                         if (in_array($name, ['invoice', 'payment-request', 'reminder'], true)) {
                             self::assertStringContainsString('payments@atelier-nord.example.test', $html);
                             self::assertStringContainsString('INV-2026-0051', $html);
+                            self::assertMatchesRegularExpression('/150[,.]00/', $html);
                             self::assertStringNotContainsString('View Invoice', $html);
                             self::assertStringNotContainsString('Consulter ma facture', $html);
                         }
