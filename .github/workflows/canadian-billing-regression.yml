@@ -48,8 +48,10 @@ jobs:
           git diff --name-only --diff-filter=ACM origin/canadian-invoicing-v1 HEAD -- '*.php' | while IFS= read -r f; do php -l "$f" || exit 1; done
       - name: Validate mail templates and translations
         run: |
-          bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views --env=test
-          bin/console lint:yaml translations/email.fr.yml translations/email.en.yml --env=test
+          bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views src/UserBundle/Resources/views/Security/public_signup.html.twig --env=test
+          bin/console lint:yaml translations/email.fr.yml translations/email.en.yml translations/signup.fr.yml translations/signup.en.yml --env=test
+      - name: Mobile Chromium signup verification script
+        run: bun bin/test-signup-verification-browser.mjs
       - name: Run isolated Canadian billing regression suite
         run: |
           mkdir -p build/logs var/log
