@@ -146,6 +146,7 @@
                         </twig:Ui:Card>
                     {{ form_end(form) }}
 
+                    {% if developer_features_enabled %}
                     {# Help Section #}
                     <div class="text-center mt-4">
                         <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
@@ -160,6 +161,7 @@
                             {% endif %}
                         </div>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

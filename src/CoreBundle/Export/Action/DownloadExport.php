@@ -18,6 +18,7 @@ use SolidInvoice\CoreBundle\Entity\ExportJob;
 use SolidInvoice\CoreBundle\Export\Enum\ExportStatus;
 use SolidInvoice\CoreBundle\Export\Security\Voter\ExportJobVoter;
 use SolidInvoice\CoreBundle\Repository\ExportJobRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -36,6 +37,8 @@ final readonly class DownloadExport
         private AuthorizationCheckerInterface $authorizationChecker,
         private UrlGeneratorInterface $urlGenerator,
         private string $projectDir,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -73,7 +76,7 @@ final readonly class DownloadExport
         $response = new BinaryFileResponse($absolutePath);
         $response->setContentDisposition(
             HeaderUtils::DISPOSITION_ATTACHMENT,
-            sprintf('solidinvoice-export-%s.zip', $job->getCreatedAt()->format('Y-m-d')),
+            sprintf(($this->developerFeaturesEnabled ? 'solidinvoice' : 'zfacture') . '-export-%s.zip', $job->getCreatedAt()->format('Y-m-d')),
         );
         $response->headers->set('Content-Type', 'application/zip');
 

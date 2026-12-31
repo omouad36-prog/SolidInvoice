@@ -46,7 +46,7 @@
             </div>
 
             <div class="text-center text-muted mt-5">
-                <small>{{ 'powered_by'|trans }} <a href="https://solidinvoice.co">{{ constant('SolidInvoice\\CoreBundle\\SolidInvoiceCoreBundle::APP_NAME') }}</a>{% if app_version %} - {{ app_version }}{% endif %}</small>
+                {% if developer_features_enabled %}<small>{{ 'powered_by'|trans }} <a href="https://solidinvoice.co">{{ constant('SolidInvoice\\CoreBundle\\SolidInvoiceCoreBundle::APP_NAME') }}</a>{% if app_version %} - {{ app_version }}{% endif %}</small>{% else %}<small>© {{ 'now'|date('Y') }} {{ app_name }}</small>{% endif %}
             </div>
 
         </div>

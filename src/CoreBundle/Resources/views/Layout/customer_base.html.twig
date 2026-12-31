@@ -1,0 +1,28 @@
+{# Edition-scoped presentation layer. Upstream platform templates remain intact. #}
+{% extends '@Ui/Layout/base.html.twig' %}
+
+{% block head_title %}
+    {%- if developer_features_enabled -%}
+        {{ parent() }}
+    {%- else -%}
+        {%- set title = block('page_title')|striptags|trim -%}
+        {{- title is empty ? app_name : (app_name in title ? title : title ~ ' · ' ~ app_name) -}}
+    {%- endif -%}
+{% endblock %}
+
+{% block favicon %}
+    {% if developer_features_enabled %}
+        {{ parent() }}
+    {% else %}
+        <link rel="icon" href="{{ asset('/zfacture-icon.png') }}" type="image/png" />
+        <link rel="shortcut icon" href="{{ asset('/zfacture-icon.png') }}" type="image/png" />
+    {% endif %}
+{% endblock %}
+
+{% block footer_copyright %}
+    {% if developer_features_enabled %}
+        {{ parent() }}
+    {% else %}
+        <li class="list-inline-item">&copy; {{ 'now'|date('Y') }} {{ app_name }}</li>
+    {% endif %}
+{% endblock %}

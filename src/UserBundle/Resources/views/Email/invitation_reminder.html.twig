@@ -11,7 +11,7 @@
 {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
 
 {%- block title -%}
-    {{ 'invitation.reminder.title'|trans({'%company%': invitation.company.name}, 'email') }}
+    {{ 'invitation.reminder.title'|trans({'%company%': invitation.company.name, '%app_name%': app_name}, 'email') }}
 {%- endblock -%}
 
 {%- block content -%}

@@ -1440,6 +1440,7 @@ onboarding.complete.thanks: "Merci d'avoir choisi %app_name%"
 onboarding.complete.title: 'Tout est prêt!'
 onboarding.flash.invoice_created: "🎉 Votre première facture est prête! Vous pouvez la modifier, l'envoyer à votre client ou la télécharger en PDF."
 onboarding.flash.onboarding_complete: 'Bienvenue dans SolidInvoice! Votre compte est configuré et prêt à être utilisé.'
+onboarding.flash.customer_onboarding_complete: 'Bienvenue dans ZFacture! Votre compte est configuré et prêt à être utilisé.'
 onboarding.invoice.aha_title: 'Envoyez votre première facture :'
 onboarding.invoice.benefits: |
     Voyez exactement à quoi ressembleront vos factures
@@ -1525,6 +1526,7 @@ payment.gateway.cash.tagline: 'Enregistrez les paiements reçus en espèces.'
 payment.gateway.compare.title: 'Vous ne savez pas laquelle choisir?'
 payment.gateway.custom.display_name: 'Autre mode de paiement manuel'
 payment.gateway.custom.overview: 'Configurez votre propre mode de paiement — par exemple un portefeuille local ou une passerelle qui ne figure pas dans SolidInvoice. Les paiements sont enregistrés manuellement.'
+payment.gateway.custom.overview.customer: 'Configurez votre propre mode de paiement — par exemple un portefeuille local ou une passerelle qui ne figure pas dans votre espace de facturation. Les paiements sont enregistrés manuellement.'
 payment.gateway.custom.tagline: 'Configurez tout autre mode de paiement manuel (chèque, débit sur place, etc.).'
 payment.gateway.field.enabled.help: 'Activer ce mode de paiement pour cette entreprise.'
 payment.gateway.field.enabled.label: Activé
@@ -1558,12 +1560,14 @@ payment.gateway.marketplace.subtitle: 'Choisissez comment vous souhaitez accepte
 payment.gateway.offline.display_name: 'Paiement hors ligne'
 payment.gateway.offline.overview: "Utilisez cette option pour enregistrer les paiements reçus à l'extérieur de l'application — un chèque, un paiement par carte en personne, un Virement Interac ou toute autre méthode. Aucun prélèvement automatique n'est effectué; vous marquez simplement la facture comme payée."
 payment.gateway.offline.tagline: 'Enregistrer un paiement effectué hors de SolidInvoice.'
+payment.gateway.offline.tagline.customer: 'Enregistrer un paiement effectué hors de votre espace de facturation.'
 payment.gateway.payex.display_name: PayEx
 payment.gateway.payex.tagline: 'Intégration existante PayEx.'
 payment.gateway.paypal.comparison: "PayPal Express Checkout (recommandé) : fonctionne avec un compte PayPal Entreprise standard et convient à la presque totalité des utilisateurs. PayPal Pro (Payflow) : garde les clients sur votre site, mais nécessite un compte payant PayPal Payments Pro / Payflow. Choisissez Pro uniquement si PayPal l'a expressément activé pour votre compte."
 payment.gateway.paypal.setup_label: 'Obtenir vos identifiants API PayPal'
 payment.gateway.paypal_express_checkout.display_name: 'PayPal Express Checkout'
 payment.gateway.paypal_express_checkout.overview: "PayPal Express Checkout redirige votre client vers PayPal pour approuver le paiement, puis le ramène dans SolidInvoice. Les clients peuvent payer avec leur solde PayPal ou par carte de crédit ou de débit — aucun compte PayPal n'est requis pour payer par carte."
+payment.gateway.paypal_express_checkout.overview.customer: "PayPal Express Checkout redirige votre client vers PayPal pour approuver le paiement, puis le ramène dans votre espace de facturation. Les clients peuvent payer avec leur solde PayPal ou par carte de crédit ou de débit — aucun compte PayPal n'est requis pour payer par carte."
 payment.gateway.paypal_express_checkout.tagline: 'Permettez aux clients de payer avec leur compte PayPal ou par carte.'
 payment.gateway.paypal_pro_checkout.display_name: 'PayPal Pro (Payflow)'
 payment.gateway.paypal_pro_checkout.overview: "PayPal Pro (Payflow) traite les paiements par carte sans rediriger les clients vers PayPal. Cette option nécessite un compte payant PayPal Payments Pro ou Payflow. Si vous n'en avez pas, utilisez plutôt PayPal Express Checkout."
@@ -1571,22 +1575,27 @@ payment.gateway.paypal_pro_checkout.tagline: 'Acceptez les paiements par carte d
 payment.gateway.section.credentials.subtitle: 'Connectez votre compte. Vous trouverez ces clés dans le tableau de bord de votre fournisseur.'
 payment.gateway.section.credentials.title: Identifiants
 payment.gateway.section.details.subtitle: 'Façon dont ce mode de paiement est identifié dans SolidInvoice.'
+payment.gateway.section.details.subtitle.customer: 'Façon dont ce mode de paiement est identifié dans votre espace de facturation.'
 payment.gateway.section.details.title: Détails
 payment.gateway.section.more.subtitle: 'Processeurs additionnels et existants. Utilisez-les uniquement si vous possédez déjà un compte chez eux.'
 payment.gateway.section.more.title: 'Autres passerelles'
 payment.gateway.section.offline.subtitle: "Enregistrez les paiements reçus hors de SolidInvoice, comme l'argent comptant, un chèque ou un virement bancaire."
+payment.gateway.section.offline.subtitle.customer: "Enregistrez les paiements reçus hors de votre espace de facturation, comme l'argent comptant, un chèque ou un virement bancaire."
 payment.gateway.section.offline.title: 'Modes hors ligne et manuels'
 payment.gateway.section.online.subtitle: 'Débitez les cartes automatiquement — votre client paie sur une page de paiement sécurisée.'
 payment.gateway.section.online.title: 'Passerelles de paiement en ligne'
 payment.gateway.setup.default_label: 'Comment obtenir vos clés API'
 payment.gateway.stripe.comparison: "Stripe Checkout (recommandé) : Stripe héberge la page de paiement — c'est l'option la plus simple à configurer et la plus sécuritaire, sans démarche de conformité supplémentaire pour vous. Stripe.js : les champs de carte sont intégrés directement dans SolidInvoice pour une expérience plus fluide, mais vous assumez une plus grande responsabilité en matière de conformité PCI. En cas de doute, choisissez Stripe Checkout."
+payment.gateway.stripe.comparison.customer: "Stripe Checkout (recommandé) : Stripe héberge la page de paiement — c'est l'option la plus simple à configurer et la plus sécuritaire, sans démarche de conformité supplémentaire pour vous. Stripe.js : les champs de carte sont intégrés directement dans votre espace de facturation pour une expérience plus fluide, mais vous assumez une plus grande responsabilité en matière de conformité PCI. En cas de doute, choisissez Stripe Checkout."
 payment.gateway.stripe.setup_label: 'Obtenir vos clés API Stripe'
 payment.gateway.stripe_checkout.display_name: 'Stripe Checkout'
 payment.gateway.stripe_checkout.overview: "Stripe redirige votre client vers une page de paiement sécurisée hébergée par Stripe, puis le ramène une fois le paiement effectué. C'est la façon la plus rapide et la plus sécuritaire d'accepter les cartes, car Stripe gère toutes les données sensibles pour vous."
 payment.gateway.stripe_checkout.tagline: 'Acceptez les cartes sur une page de paiement sécurisée hébergée par Stripe.'
 payment.gateway.stripe_js.display_name: Stripe.js
 payment.gateway.stripe_js.overview: "Stripe.js intègre les champs de saisie de carte directement dans SolidInvoice au lieu de rediriger vers Stripe. L'expérience de paiement est plus fluide, mais vous assumez une plus grande responsabilité quant à la conformité PCI. La plupart des entreprises devraient plutôt utiliser Stripe Checkout."
+payment.gateway.stripe_js.overview.customer: "Stripe.js intègre les champs de saisie de carte directement dans votre espace de facturation au lieu de rediriger vers Stripe. L'expérience de paiement est plus fluide, mais vous assumez une plus grande responsabilité quant à la conformité PCI. La plupart des entreprises devraient plutôt utiliser Stripe Checkout."
 payment.gateway.stripe_js.tagline: 'Intégrer les champs de carte directement dans SolidInvoice (avancé).'
+payment.gateway.stripe_js.tagline.customer: 'Intégrer les champs de carte directement dans votre espace de facturation (avancé).'
 payment.history.title: 'Historique des paiements'
 payment.invoice_details: 'Détails de la facture'
 payment.invoice_summary: 'Sommaire de la facture'

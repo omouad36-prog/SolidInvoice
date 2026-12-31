@@ -45,7 +45,9 @@ final class GlobalExtensionTest extends TestCase
         $customer = $this->createExtension(saasEnabled: false, developerFeaturesEnabled: false);
         $upstream = $this->createExtension(saasEnabled: false, developerFeaturesEnabled: true);
 
-        self::assertSame('ZFacture', $customer->getGlobals()['app_name']);
+        $customerGlobals = $customer->getGlobals();
+        self::assertSame('ZFacture', $customerGlobals['app_name']);
+        self::assertNull($customerGlobals['app_version']);
         self::assertSame(SolidInvoiceCoreBundle::APP_NAME, $upstream->getGlobals()['app_name']);
 
         $customerLogo = $customer->displayAppLogo(showDefault: true, showOnlyAppIcon: true);

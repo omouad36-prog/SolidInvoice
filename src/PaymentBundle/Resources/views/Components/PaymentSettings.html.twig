@@ -17,7 +17,7 @@
                         {{ paymentMethod.name|default(gatewayInfo.displayName|trans) }}
                     </h3>
                     <p class="text-muted small mb-0">
-                        {{ gatewayInfo.tagline|trans }}
+                        {{ (not developer_features_enabled and gatewayInfo.tagline in ['payment.gateway.offline.tagline', 'payment.gateway.stripe_js.tagline'] ? gatewayInfo.tagline ~ '.customer' : gatewayInfo.tagline)|trans }}
                     </p>
                 </div>
                 <a href="{{ path('_payment_settings_index') }}"
@@ -38,12 +38,12 @@
                     title="{{ 'payment.gateway.about.title'|trans }}"
                 >
                     {% if gatewayInfo.overview %}
-                        <p class="mb-0">{{ gatewayInfo.overview|trans }}</p>
+                        <p class="mb-0">{{ (not developer_features_enabled and gatewayInfo.overview in ['payment.gateway.custom.overview', 'payment.gateway.paypal_express_checkout.overview', 'payment.gateway.stripe_js.overview'] ? gatewayInfo.overview ~ '.customer' : gatewayInfo.overview)|trans }}</p>
                     {% endif %}
                     {% if gatewayInfo.comparison %}
                         <details class="mt-2 payment-gateway-compare">
                             <summary class="fw-bold">{{ 'payment.gateway.compare.title'|trans }}</summary>
-                            <p class="mb-0 mt-1">{{ gatewayInfo.comparison|trans }}</p>
+                            <p class="mb-0 mt-1">{{ (not developer_features_enabled and gatewayInfo.comparison == 'payment.gateway.stripe.comparison' ? gatewayInfo.comparison ~ '.customer' : gatewayInfo.comparison)|trans }}</p>
                         </details>
                     {% endif %}
                     {% if gatewayInfo.setupUrl %}
@@ -74,7 +74,7 @@
                     {{ ux_icon('tabler:tag', {width: 18, height: 18, class: 'text-muted'}) }}
                     {{ 'payment.gateway.section.details.title'|trans }}
                 </h4>
-                <p class="text-muted small mb-3">{{ 'payment.gateway.section.details.subtitle'|trans }}</p>
+                <p class="text-muted small mb-3">{{ (developer_features_enabled ? 'payment.gateway.section.details.subtitle' : 'payment.gateway.section.details.subtitle.customer')|trans }}</p>
 
                 {{ form_row(form.name) }}
                 {{ form_row(form.enabled) }}

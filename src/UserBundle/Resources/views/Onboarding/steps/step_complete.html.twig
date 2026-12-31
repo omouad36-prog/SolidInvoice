@@ -86,9 +86,11 @@
             {{ ux_icon('tabler:heart', {width: 16, height: 16, class: 'text-danger'}) }}
             {{ 'onboarding.complete.thanks'|trans({'%app_name%': app_name}) }}
         </p>
+        {% if developer_features_enabled %}
         <p class="text-muted small mb-0">
             {{ 'onboarding.complete.need_help'|trans }}
             <a href="https://solidinvoice.co/docs" target="_blank" rel="noopener" class="text-primary">{{ 'onboarding.complete.docs_link'|trans({}) }}</a>
         </p>
+        {% endif %}
     </div>
 </div>

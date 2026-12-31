@@ -20,11 +20,11 @@ invitation.company: Entreprise
 invitation.email: 'Votre courriel'
 invitation.info: "Si vous n'attendiez pas cette invitation, vous pouvez ignorer ce courriel."
 invitation.instructions: "Cliquez sur le bouton ci-dessous pour définir votre mot de passe et rejoindre l'équipe."
-invitation.message: 'Vous avez été invité à rejoindre %company% sur SolidInvoice.'
+invitation.message: 'Vous avez été invité à rejoindre %company% sur %app_name%.'
 invitation.reminder.expires: Expire
 invitation.reminder.info: "Si vous ne souhaitez plus rejoindre cet espace, vous pouvez ignorer ce courriel et l'invitation expirera automatiquement."
 invitation.reminder.instructions: 'Cliquez sur le bouton ci-dessous pour accepter votre invitation avant son expiration.'
-invitation.reminder.message: 'Votre invitation à rejoindre %company% sur SolidInvoice expirera dans 2 jours.'
+invitation.reminder.message: 'Votre invitation à rejoindre %company% sur %app_name% expirera dans 2 jours.'
 invitation.reminder.title: 'Votre invitation à rejoindre %company% arrive à expiration'
 invitation.title: 'Invitation à rejoindre %company%'
 invoice.amount_payable: 'Montant à payer'

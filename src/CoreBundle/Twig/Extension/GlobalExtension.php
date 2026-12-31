@@ -73,7 +73,7 @@ class GlobalExtension extends AbstractExtension implements GlobalsInterface
             'query' => $this->getQuery(),
             // Hide the version in SaaS mode: hosted deployments often run dev builds,
             // and exposing "3.1.x-dev" in footers/emails looks unprofessional
-            'app_version' => $this->toggler->isActive('saas_enabled') ? null : SolidInvoiceCoreBundle::VERSION,
+            'app_version' => $this->toggler->isActive('saas_enabled') || ! $this->developerFeaturesEnabled ? null : SolidInvoiceCoreBundle::VERSION,
             'app_name' => $this->displayName(),
         ];
     }

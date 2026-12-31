@@ -99,7 +99,7 @@ final class PaymentMarketplace extends AbstractController
             $gateways[] = [
                 'name' => $name,
                 'displayName' => $this->translator->trans($info->displayName),
-                'tagline' => $this->translator->trans($info->tagline),
+                'tagline' => $this->translator->trans(! $this->developerFeaturesEnabled && in_array($info->tagline, ['payment.gateway.offline.tagline', 'payment.gateway.stripe_js.tagline'], true) ? $info->tagline . '.customer' : $info->tagline),
                 'category' => $info->category->value,
                 'icon' => $info->icon,
                 'recommended' => $info->recommended,

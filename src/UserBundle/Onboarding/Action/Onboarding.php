@@ -19,6 +19,7 @@ use SolidInvoice\UserBundle\Onboarding\DTO\OnboardingData;
 use SolidInvoice\UserBundle\Onboarding\Form\Type\OnboardingType;
 use SolidInvoice\UserBundle\Onboarding\Manager\OnboardingManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\Flow\FormFlowInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,6 +31,8 @@ final class Onboarding extends AbstractController
 {
     public function __construct(
         private readonly OnboardingManager $onboardingManager,
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
     ) {
     }
 
@@ -90,7 +93,7 @@ final class Onboarding extends AbstractController
                 }
 
                 // Otherwise, redirect to dashboard
-                $this->addFlash('success', 'onboarding.flash.onboarding_complete');
+                $this->addFlash('success', $this->developerFeaturesEnabled ? 'onboarding.flash.onboarding_complete' : 'onboarding.flash.customer_onboarding_complete');
                 return $this->redirectToRoute('_dashboard');
             } else {
                 $this->onboardingManager->setCurrentStep($user, $form->getCursor()->getCurrentStep());

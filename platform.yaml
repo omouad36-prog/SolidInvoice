@@ -95,6 +95,7 @@ saas:
 ui:
     icon_pack: tabler
     templates:
+        base: '@SolidInvoiceCore/Layout/customer_base.html.twig'
         login: '@SolidInvoiceUser/Security/login.html.twig'
         layouts:
             app: '@SolidInvoiceCore/Layout/default.html.twig'

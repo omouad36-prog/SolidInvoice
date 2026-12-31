@@ -136,7 +136,7 @@
                         <div class="gateway-group mb-4">
                             <div class="gateway-group-header mb-2">
                                 <h6 class="text-uppercase text-muted small fw-bold mb-1">{{ 'payment.gateway.section.offline.title'|trans }}</h6>
-                                <p class="text-muted small mb-0">{{ 'payment.gateway.section.offline.subtitle'|trans }}</p>
+                                <p class="text-muted small mb-0">{{ (developer_features_enabled ? 'payment.gateway.section.offline.subtitle' : 'payment.gateway.section.offline.subtitle.customer')|trans }}</p>
                             </div>
                             <div class="gateway-grid">
                                 {% for gateway in gatewayGroups.offline %}

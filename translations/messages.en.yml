@@ -1440,6 +1440,7 @@ onboarding.complete.thanks: 'Thanks for choosing %app_name%'
 onboarding.complete.title: "You're all set!"
 onboarding.flash.invoice_created: '🎉 Your first invoice is ready! You can edit it, send it to your client, or download a PDF.'
 onboarding.flash.onboarding_complete: "Welcome to SolidInvoice! You're all set up and ready to go."
+onboarding.flash.customer_onboarding_complete: "Welcome to ZFacture! You're all set up and ready to go."
 onboarding.invoice.aha_title: 'Send your first invoice:'
 onboarding.invoice.benefits: |
     See exactly what your invoices will look like
@@ -1525,10 +1526,12 @@ payment.gateway.cash.tagline: 'Record cash payments received in person.'
 payment.gateway.compare.title: 'Not sure which one to choose?'
 payment.gateway.custom.display_name: 'Custom Method'
 payment.gateway.custom.overview: "Set up a payment method of your own - for example a local wallet or a gateway SolidInvoice doesn't list. Payments are recorded manually."
+payment.gateway.custom.overview.customer: "Set up a payment method of your own - for example a local wallet or a gateway your invoicing workspace doesn't list. Payments are recorded manually."
 payment.gateway.custom.tagline: 'Create your own manually-recorded payment method.'
 payment.gateway.field.enabled.help: 'Turn this on to make the payment method available. Leave it off while you finish setting it up.'
 payment.gateway.field.enabled.label: Enabled
 payment.gateway.field.name.help: 'A label to help you recognise this method inside SolidInvoice - only you see it, not your clients. For example "Stripe - main account".'
+payment.gateway.field.name.help.customer: 'A label to help you recognise this method inside your invoicing workspace - only you see it, not your clients. For example "Stripe - main account".'
 payment.gateway.field.name.label: 'Display name'
 payment.gateway.field.name.placeholder: 'e.g. Stripe - main account'
 payment.gateway.field.paypal.partner.help: 'Your Payflow partner, usually "PayPal".'
@@ -1558,12 +1561,14 @@ payment.gateway.marketplace.subtitle: 'Choose how you want to accept payments fr
 payment.gateway.offline.display_name: 'Offline Payment'
 payment.gateway.offline.overview: 'Use this to record payments you receive outside the app - a cheque, a card taken in person, or any other method. Nothing is charged automatically; you simply mark the invoice as paid.'
 payment.gateway.offline.tagline: 'Record a payment made outside SolidInvoice.'
+payment.gateway.offline.tagline.customer: 'Record a payment made outside your invoicing workspace.'
 payment.gateway.payex.display_name: PayEx
 payment.gateway.payex.tagline: 'Legacy PayEx integration.'
 payment.gateway.paypal.comparison: 'PayPal Express Checkout (recommended): works with a standard PayPal Business account and is the right choice for almost everyone. PayPal Pro (Payflow): keeps customers on your site but needs a paid PayPal Payments Pro / Payflow account. Only choose Pro if PayPal has specifically set you up with it.'
 payment.gateway.paypal.setup_label: 'Get your PayPal API credentials'
 payment.gateway.paypal_express_checkout.display_name: 'PayPal Express Checkout'
 payment.gateway.paypal_express_checkout.overview: 'PayPal Express Checkout sends your client to PayPal to approve the payment, then returns them to SolidInvoice. Clients can pay with their PayPal balance or a credit/debit card - no PayPal account required for card payments.'
+payment.gateway.paypal_express_checkout.overview.customer: 'PayPal Express Checkout sends your client to PayPal to approve the payment, then returns them to your invoicing workspace. Clients can pay with their PayPal balance or a credit/debit card - no PayPal account required for card payments.'
 payment.gateway.paypal_express_checkout.tagline: 'Let clients pay with their PayPal account or a card.'
 payment.gateway.paypal_pro_checkout.display_name: 'PayPal Pro (Payflow)'
 payment.gateway.paypal_pro_checkout.overview: "PayPal Pro (Payflow) processes card payments without sending customers to PayPal. It requires a paid PayPal Payments Pro or Payflow account. If you don't have one, use PayPal Express Checkout instead."
@@ -1571,22 +1576,27 @@ payment.gateway.paypal_pro_checkout.tagline: 'Take card payments on-site (needs 
 payment.gateway.section.credentials.subtitle: "Connect your account. You'll find these keys in your provider's dashboard."
 payment.gateway.section.credentials.title: Credentials
 payment.gateway.section.details.subtitle: 'How this payment method is identified inside SolidInvoice.'
+payment.gateway.section.details.subtitle.customer: 'How this payment method is identified inside your invoicing workspace.'
 payment.gateway.section.details.title: Details
 payment.gateway.section.more.subtitle: 'Additional and legacy processors. Only use these if you already have an account with them.'
 payment.gateway.section.more.title: 'More gateways'
 payment.gateway.section.offline.subtitle: 'Record payments you receive outside SolidInvoice, such as cash or a bank transfer.'
+payment.gateway.section.offline.subtitle.customer: 'Record payments you receive outside your invoicing workspace, such as cash or a bank transfer.'
 payment.gateway.section.offline.title: 'Offline & manual methods'
 payment.gateway.section.online.subtitle: 'Charge cards automatically - your client pays through a secure checkout.'
 payment.gateway.section.online.title: 'Online payment gateways'
 payment.gateway.setup.default_label: 'How to get your API keys'
 payment.gateway.stripe.comparison: "Stripe Checkout (recommended): Stripe hosts the payment page - it's the simplest to set up and the most secure, with no extra compliance work for you. Stripe.js: the card fields are embedded directly in SolidInvoice for a more seamless look, but you take on more PCI-compliance responsibility. If you're unsure, choose Stripe Checkout."
+payment.gateway.stripe.comparison.customer: "Stripe Checkout (recommended): Stripe hosts the payment page - it's the simplest to set up and the most secure, with no extra compliance work for you. Stripe.js: the card fields are embedded directly in your invoicing workspace for a more seamless look, but you take on more PCI-compliance responsibility. If you're unsure, choose Stripe Checkout."
 payment.gateway.stripe.setup_label: 'Get your Stripe API keys'
 payment.gateway.stripe_checkout.display_name: 'Stripe Checkout'
 payment.gateway.stripe_checkout.overview: "Stripe redirects your client to a secure payment page hosted by Stripe, then brings them back once they've paid. It's the quickest and safest way to accept cards, because Stripe handles all the sensitive card data for you."
 payment.gateway.stripe_checkout.tagline: 'Accept cards on a secure, Stripe-hosted payment page.'
 payment.gateway.stripe_js.display_name: Stripe.js
 payment.gateway.stripe_js.overview: 'Stripe.js embeds the card input fields directly inside SolidInvoice instead of redirecting to Stripe. It gives a more seamless checkout, but you take on more responsibility for PCI compliance. Most businesses should use Stripe Checkout instead.'
+payment.gateway.stripe_js.overview.customer: 'Stripe.js embeds the card input fields directly inside your invoicing workspace instead of redirecting to Stripe. It gives a more seamless checkout, but you take on more responsibility for PCI compliance. Most businesses should use Stripe Checkout instead.'
 payment.gateway.stripe_js.tagline: 'Embed card fields directly in SolidInvoice (advanced).'
+payment.gateway.stripe_js.tagline.customer: 'Embed card fields directly in your invoicing workspace (advanced).'
 payment.history.title: 'Payment History'
 payment.invoice_details: 'Invoice Details'
 payment.invoice_summary: 'Invoice Summary'

@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\PaymentBundle\Form\Type;
 
 use Override;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -26,6 +27,12 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class PaymentMethodType extends AbstractType
 {
+    public function __construct(
+        #[Autowire('%env(bool:SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES)%')]
+        private readonly bool $developerFeaturesEnabled = true,
+    ) {
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder->add(
@@ -33,7 +40,7 @@ class PaymentMethodType extends AbstractType
             null,
             [
                 'label' => 'payment.gateway.field.name.label',
-                'help' => 'payment.gateway.field.name.help',
+                'help' => $this->developerFeaturesEnabled ? 'payment.gateway.field.name.help' : 'payment.gateway.field.name.help.customer',
                 'attr' => ['placeholder' => 'payment.gateway.field.name.placeholder'],
             ]
         );
