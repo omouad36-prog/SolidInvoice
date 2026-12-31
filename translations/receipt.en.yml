@@ -1,0 +1,3 @@
+automatic_receipt.sent: 'Automatic receipt sent.'
+automatic_receipt.failed: 'Automatic receipt could not be sent. You can send it manually.'
+automatic_receipt.unknown: 'Automatic receipt delivery could not be confirmed. Check with your customer before sending another receipt manually.'
