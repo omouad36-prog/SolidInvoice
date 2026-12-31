@@ -721,3 +721,775 @@
     color: var(--tblr-text-muted);
 }
 
+
+
+// =============================================================================
+// ZFacture premium dashboard — scoped review candidate
+// =============================================================================
+// The widgets' Twig/data contracts are untouched. This surface deliberately
+// scopes the lighter shell and visual system to the dashboard route only;
+// Tabler continues to own navigation collapse, dropdowns and focus behaviour.
+
+.dashboard-page--premium,
+body:has(.dashboard-page--premium) {
+    --zf-dashboard-canvas: #f5f3ef;
+    --zf-dashboard-paper: #fff;
+    --zf-dashboard-ink: #152238;
+    --zf-dashboard-muted: #526175;
+    --zf-dashboard-line: #dedbd3;
+    --zf-dashboard-accent: #205d55;
+    --zf-dashboard-accent-hover: #17473f;
+    --zf-dashboard-accent-soft: #e5eeea;
+    --zf-dashboard-danger: #9c3022;
+    --zf-dashboard-danger-soft: #faeee9;
+}
+
+body:has(.dashboard-page--premium) {
+    background: var(--zf-dashboard-canvas);
+
+    .page-wrapper {
+        background: var(--zf-dashboard-canvas);
+    }
+
+    .page-header .page-title {
+        color: var(--zf-dashboard-ink);
+        font-size: clamp(22px, 2.1vw, 28px);
+        font-weight: 650;
+        letter-spacing: -.025em;
+    }
+
+    .navbar.navbar-vertical,
+    .navbar.navbar-vertical.navbar-dark {
+        background-color: var(--zf-dashboard-canvas);
+        color: var(--zf-dashboard-ink);
+        border-color: var(--zf-dashboard-line);
+
+        .navbar-brand,
+        .navbar-brand a,
+        .navbar-brand .link-white {
+            color: var(--zf-dashboard-ink) !important;
+        }
+
+        .navbar-brand small {
+            font-size: 14px;
+            font-weight: 650;
+            line-height: 1.25;
+        }
+
+        .nav-link {
+            color: var(--zf-dashboard-ink);
+            font-size: 14px;
+            border-radius: 6px;
+
+            &:hover {
+                color: var(--zf-dashboard-accent-hover);
+                background: var(--zf-dashboard-accent-soft);
+            }
+        }
+
+        .nav-link.active,
+        .navbar-nav .nav-item.active > .nav-link.active {
+            color: var(--zf-dashboard-accent-hover);
+            background: var(--zf-dashboard-accent-soft);
+
+            .nav-link-icon,
+            .nav-link-title {
+                color: inherit;
+            }
+        }
+
+        .nav-subtitle,
+        .nav-header,
+        .nav-link-toggle,
+        .dropdown-toggle::after {
+            color: var(--zf-dashboard-muted);
+        }
+
+        .navbar-nav .dropdown-menu {
+            background: var(--zf-dashboard-paper);
+            border-color: var(--zf-dashboard-line);
+
+            .dropdown-item {
+                color: var(--zf-dashboard-ink);
+
+                &:hover,
+                &:focus,
+                &.active {
+                    background: var(--zf-dashboard-accent-soft);
+                    color: var(--zf-dashboard-accent-hover);
+                }
+            }
+        }
+
+        .navbar-toggler {
+            color: var(--zf-dashboard-ink);
+            border-color: var(--zf-dashboard-line);
+
+            // Tabler's dark-shell hamburger defaults to white. Keep the same
+            // actual button and accessible label, changing only its contrast.
+            .navbar-toggler-icon {
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23152238' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");
+            }
+        }
+    }
+
+    .navbar:not(.navbar-vertical) {
+        background-color: var(--zf-dashboard-canvas);
+        border-bottom: 1px solid var(--zf-dashboard-line);
+
+        .nav-link {
+            color: var(--zf-dashboard-ink);
+            font-size: 14px;
+        }
+    }
+
+    .navbar .si-create-menu .btn-primary,
+    .navbar .si-locale-switcher .btn-primary {
+        background: var(--zf-dashboard-accent);
+        border-color: var(--zf-dashboard-accent);
+        color: #fff;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--zf-dashboard-accent-hover);
+            border-color: var(--zf-dashboard-accent-hover);
+        }
+    }
+
+    @media (width >= 992px) {
+        .navbar.navbar-vertical .navbar-nav > .nav-item > .nav-link {
+            min-height: 40px;
+            padding-top: .5rem;
+            padding-bottom: .5rem;
+        }
+    }
+
+    @media (width < 992px) {
+        .navbar.navbar-vertical.navbar-expand-lg {
+            .navbar-collapse {
+                background-color: var(--zf-dashboard-canvas);
+            }
+
+            .navbar-nav.flex-row.d-lg-none {
+                .si-company-switcher > .btn,
+                .si-locale-switcher .btn-outline-secondary {
+                    background-color: var(--zf-dashboard-paper);
+                    color: var(--zf-dashboard-ink);
+                    border-color: #b9b8b0;
+                }
+            }
+        }
+    }
+}
+
+.dashboard-page--premium {
+    color: var(--zf-dashboard-ink);
+    font-variant-numeric: tabular-nums;
+    padding-bottom: 28px;
+
+    .dashboard-command-bar,
+    .dashboard-overview,
+    .dashboard-work-grid,
+    .dashboard-insights-grid {
+        margin-bottom: 24px;
+    }
+
+    .dashboard-overview {
+        display: grid;
+        gap: 16px;
+    }
+
+    .dashboard-work-grid,
+    .dashboard-insights-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 24px;
+    }
+
+    .dashboard-work-primary,
+    .dashboard-work-secondary,
+    .dashboard-insight-revenue,
+    .dashboard-insight-distribution {
+        min-width: 0;
+    }
+
+    .dashboard-command-bar > .col-12,
+    .dashboard-overview > .col-12,
+    .dashboard-work-grid .col-12,
+    .dashboard-insights-grid .col-12,
+    .dashboard-extras > .col-12 {
+        margin-bottom: 0 !important;
+        min-width: 0;
+    }
+
+    .dashboard-extras:not(:has(> *)) {
+        display: none;
+    }
+
+    .card {
+        background: var(--zf-dashboard-paper);
+        border: 1px solid var(--zf-dashboard-line);
+        border-radius: 8px;
+        box-shadow: none;
+        color: var(--zf-dashboard-ink);
+    }
+
+    .card-header {
+        padding: 17px 20px;
+        min-height: 0;
+        border-bottom-color: var(--zf-dashboard-line);
+    }
+
+    .card-body {
+        padding: 18px 20px;
+        min-width: 0;
+    }
+
+    .card-title {
+        color: var(--zf-dashboard-ink);
+        font-size: 16px;
+        font-weight: 650;
+        letter-spacing: -.01em;
+    }
+
+    .text-muted,
+    .text-secondary {
+        color: var(--zf-dashboard-muted) !important;
+    }
+
+    .btn-primary {
+        background: var(--zf-dashboard-accent);
+        border-color: var(--zf-dashboard-accent);
+        color: #fff;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--zf-dashboard-accent-hover);
+            border-color: var(--zf-dashboard-accent-hover);
+        }
+    }
+
+    // Real quick action links, styled as quiet page-level controls rather than
+    // four colourful tiles. Their destinations, labels and keyboard order stay
+    // exactly the same as the shared widget.
+    .dashboard-command-bar {
+        margin-bottom: 18px;
+
+        .card {
+            border: 0;
+            background: transparent;
+        }
+
+        .card-header {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .card-body {
+            padding: 0;
+        }
+
+        .quick-actions-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .quick-action-btn {
+            flex-direction: row;
+            gap: 8px;
+            min-height: 44px;
+            padding: 9px 14px;
+            border: 1px solid #bbbcb5;
+            border-radius: 5px;
+            color: var(--zf-dashboard-ink);
+            background: var(--zf-dashboard-paper);
+            transform: none;
+            transition: background-color .12s ease;
+
+            &--primary {
+                border-color: var(--zf-dashboard-accent);
+                background: var(--zf-dashboard-accent);
+                color: #fff;
+            }
+
+            &:hover {
+                background: var(--zf-dashboard-accent-soft);
+                color: var(--zf-dashboard-accent-hover);
+                box-shadow: none;
+                transform: none;
+            }
+
+            &--primary:hover {
+                background: var(--zf-dashboard-accent-hover);
+                color: #fff;
+            }
+        }
+
+        .quick-action-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        .quick-action-label {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+    }
+
+    // Preserve the checklist's actual offcanvas, progress and error/complete
+    // states. Only compress the visible banner and tame its decorative stamp.
+    .onboarding-widget {
+        .card-body {
+            padding: 15px 18px;
+        }
+
+        .card-stamp {
+            display: none;
+        }
+
+        .card-title {
+            font-size: 15px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            border-radius: 6px;
+        }
+
+        .avatar svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .mb-3 {
+            margin-bottom: 10px !important;
+        }
+
+        .text-muted,
+        .text-secondary {
+            font-size: 13px;
+        }
+    }
+
+    // A contiguous ledger-style KPI panel. Existing currency rendering is
+    // intact (separate currency lines, neutral totals, conditional overdue).
+    .dashboard-hero-stats {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+        gap: 0;
+        background: var(--zf-dashboard-paper);
+        border: 1px solid var(--zf-dashboard-line);
+        border-radius: 8px;
+        overflow: visible;
+    }
+
+    .stat-card,
+    .stat-card--urgent {
+        grid-column: auto;
+        min-width: 0;
+        margin: 0;
+        padding: 20px 16px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        container-type: inline-size;
+
+        &:not(:first-child) {
+            border-left: 1px solid var(--zf-dashboard-line);
+        }
+    }
+
+    .stat-card--danger {
+        background: var(--zf-dashboard-danger-soft);
+    }
+
+    .stat-card-content {
+        display: block;
+        position: relative;
+    }
+
+    .stat-icon {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 22px;
+        height: 22px;
+        color: var(--zf-dashboard-muted);
+        background: transparent;
+        border-radius: 0;
+
+        svg {
+            width: 18px;
+            height: 18px;
+        }
+    }
+
+    .stat-card--danger .stat-icon {
+        color: var(--zf-dashboard-danger);
+    }
+
+    .stat-info {
+        gap: 7px;
+    }
+
+    .stat-label {
+        padding-right: 24px;
+        font-size: 13px;
+        line-height: 1.25;
+        color: var(--zf-dashboard-muted);
+        font-weight: 550;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .stat-value,
+    .stat-card--urgent .stat-value {
+        color: var(--zf-dashboard-ink);
+        font-size: 22px;
+        font-size: clamp(14px, 10cqw, 28px);
+        font-weight: 650;
+        line-height: 1.25;
+        letter-spacing: -.025em;
+    }
+
+    .stat-card:first-child .stat-value {
+        font-size: 28px;
+        font-size: clamp(15px, 11cqw, 32px);
+    }
+
+    .stat-card--danger .stat-value--danger {
+        color: var(--zf-dashboard-danger);
+    }
+
+    .stat-value .money--total .money-amount {
+        color: inherit;
+    }
+
+    .stat-subvalue {
+        font-size: 12px;
+        color: var(--zf-dashboard-muted);
+    }
+
+    // Existing total expenses and net profit remain lifetime totals, not a
+    // fictional current-month breakdown. Links still go to Expenses/Reports.
+    .dashboard-overview .row.row-cards {
+        margin-top: 12px !important;
+
+        .card-sm .card-body {
+            padding: 13px 15px;
+            flex-wrap: wrap;
+        }
+
+        .avatar {
+            min-width: 30px;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 5px;
+        }
+
+        .h3 {
+            font-family: inherit !important;
+            font-size: 17px;
+            line-height: 1.3;
+            letter-spacing: -.015em;
+        }
+    }
+
+    .dashboard-work-primary .card-body {
+        padding: 0 20px 12px;
+    }
+
+    .attention-sections {
+        gap: 0;
+    }
+
+    .attention-section {
+        padding: 13px 0;
+
+        &:not(:last-child) {
+            border-bottom: 1px solid var(--zf-dashboard-line);
+        }
+    }
+
+    .attention-section-header {
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 650;
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .attention-section-header--danger {
+        color: var(--zf-dashboard-danger);
+    }
+
+    .attention-item {
+        gap: 12px;
+        min-width: 0;
+        padding: 10px 8px;
+        border-radius: 4px;
+
+        &:hover {
+            background-color: var(--zf-dashboard-accent-soft);
+        }
+    }
+
+    .attention-item--danger {
+        background: var(--zf-dashboard-danger-soft);
+
+        &:hover {
+            background-color: #f7e3db;
+        }
+    }
+
+    .attention-item-main {
+        align-items: flex-start;
+        flex-direction: column-reverse;
+        gap: 3px;
+        overflow: hidden;
+    }
+
+    .attention-item-client {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        color: var(--zf-dashboard-ink);
+        font-weight: 600;
+    }
+
+    .attention-item-id {
+        font-family: inherit;
+        color: var(--zf-dashboard-muted);
+        font-weight: 500;
+        font-size: 12px;
+    }
+
+    .attention-item-meta {
+        align-items: flex-end;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .attention-item-date {
+        font-size: 12px;
+    }
+
+    .attention-empty {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 22px 0 12px;
+        text-align: start;
+        min-height: 76px;
+    }
+
+    .attention-empty-icon {
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        margin: 0;
+        background: var(--zf-dashboard-accent-soft);
+        color: var(--zf-dashboard-accent);
+
+        svg {
+            width: 22px;
+            height: 22px;
+        }
+    }
+
+    .dashboard-work-secondary .card-body {
+        padding-top: 8px;
+    }
+
+    .activity-item {
+        padding: 13px 0;
+        border-bottom-color: var(--zf-dashboard-line);
+    }
+
+    .activity-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .activity-doc-link {
+        color: var(--zf-dashboard-accent);
+        font-family: inherit;
+    }
+
+    .activity-content {
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-work-secondary .empty,
+    .dashboard-chart-empty,
+    .dashboard-chart-error {
+        padding: 26px 12px;
+    }
+
+    .dashboard-chart-empty-icon svg,
+    .dashboard-work-secondary .empty-icon svg {
+        width: 34px;
+        height: 34px;
+    }
+
+    .dashboard-chart-container,
+    .dashboard-donut-container {
+        min-height: 210px;
+    }
+
+    .dashboard-revenue-chart,
+    .dashboard-donut-chart {
+        height: 250px !important;
+    }
+
+    @media (width < 1200px) {
+        .dashboard-work-grid,
+        .dashboard-insights-grid {
+            gap: 18px;
+        }
+    }
+
+    @media (width < 1100px) {
+        .dashboard-work-grid,
+        .dashboard-insights-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .dashboard-hero-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .stat-card:nth-child(odd) {
+            border-left: 0;
+        }
+
+        .stat-card:nth-child(n+3) {
+            border-top: 1px solid var(--zf-dashboard-line);
+        }
+    }
+
+    @media (width < 577px) {
+        padding-bottom: 18px;
+
+        .dashboard-command-bar,
+        .dashboard-overview,
+        .dashboard-work-grid,
+        .dashboard-insights-grid {
+            margin-bottom: 18px;
+        }
+
+        .dashboard-command-bar .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .dashboard-command-bar .quick-action-btn {
+            justify-content: flex-start;
+            min-width: 0;
+            padding: 9px 10px;
+        }
+
+        .dashboard-command-bar .quick-action-label {
+            text-align: start;
+        }
+
+        .stat-card,
+        .stat-card--urgent {
+            padding: 14px 12px;
+        }
+
+        .stat-value,
+        .stat-card:first-child .stat-value,
+        .stat-card--urgent .stat-value {
+            font-size: 18px;
+            font-size: clamp(14px, 10cqw, 22px);
+        }
+
+        .stat-label {
+            font-size: 12px;
+        }
+
+        .stat-icon {
+            width: 18px;
+            height: 18px;
+
+            svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        .card-header,
+        .card-body {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        .dashboard-work-primary .card-body {
+            padding-left: 13px;
+            padding-right: 13px;
+        }
+
+        .attention-item {
+            padding: 10px 6px;
+        }
+
+        .onboarding-widget .card-body {
+            padding: 13px;
+        }
+    }
+
+    @media (width < 360px) {
+        // A single tight column keeps currency codes attached to their amounts
+        // even with very large or multiple legacy balances on a narrow phone.
+        .dashboard-hero-stats {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .stat-card:not(:first-child) {
+            border-left: 0;
+            border-top: 1px solid var(--zf-dashboard-line);
+        }
+
+        .stat-label {
+            padding-right: 22px;
+        }
+
+        .stat-card,
+        .stat-card--urgent {
+            padding: 12px 14px;
+        }
+
+        .attention-item {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .attention-item-meta {
+            align-items: flex-start;
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+    }
+}
