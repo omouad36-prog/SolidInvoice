@@ -96,7 +96,6 @@ final class ResetPasswordTest extends WebTestCase
             ->interceptRedirects()
             ->fillField('reset_password_request_form[email]', 'me@example.com')
             ->click('Reset Password')
-            ->assertRedirectedTo('/forgot-password/check')
             ->use(static function (MailerComponent $component) use (&$emailLink): void {
                 $component
                     ->assertSentEmailCount(1)
@@ -116,6 +115,7 @@ final class ResetPasswordTest extends WebTestCase
 
                 $component->sentEmails();
             })
+            ->assertRedirectedTo('/forgot-password/check')
             ->followRedirect()
             ->assertOn('/forgot-password/check')
             ->assertSee('An email has been sent. It contains a link you must click to reset your password')
@@ -158,12 +158,12 @@ final class ResetPasswordTest extends WebTestCase
             ->interceptRedirects()
             ->fillField('reset_password_request_form[email]', 'recovery-fr@example.test')
             ->click('Reset Password')
-            ->assertRedirectedTo('/forgot-password/check')
             ->use(static function (MailerComponent $component): void {
                 $component->assertSentEmailCount(1)->assertEmailSentTo('recovery-fr@example.test', static function (TestEmail $email): void {
                     $email->assertSubject('Votre demande de réinitialisation du mot de passe')
                         ->assertTextContains('https://reset.example.test/forgot-password/reset/');
                 });
-            });
+            })
+            ->assertRedirectedTo('/forgot-password/check');
     }
 }
