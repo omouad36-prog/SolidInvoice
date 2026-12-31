@@ -71,6 +71,21 @@ final class ResetPasswordTest extends WebTestCase
         $this->em->flush();
     }
 
+    public function testRecoveryRequestReturnsWithoutException(): void
+    {
+        $user = (new User())->setEmail('diagnostic-reset@example.test')->setPassword('synthetic-password');
+        $this->em->persist($user);
+        $this->em->flush();
+        self::getContainer()->get(UserSettingRepository::class)->saveSetting($user, UserSettingType::Locale, 'fr');
+        self::ensureKernelShutdown();
+        $client = self::createClient();
+        $client->catchExceptions(false);
+        $crawler = $client->request('GET', '/forgot-password');
+        $form = $crawler->filter('form')->first()->form(['reset_password_request_form[email]' => 'diagnostic-reset@example.test']);
+        $client->submit($form);
+        self::assertResponseRedirects('/forgot-password/check');
+    }
+
     public function testPasswordReset(): void
     {
         // Create a test user
