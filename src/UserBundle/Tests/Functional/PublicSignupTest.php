@@ -50,6 +50,27 @@ final class PublicSignupTest extends WebTestCase
         }
     }
 
+    public function testPlatformOwnerWithoutCompanyCanReachRecoveryWithoutChangingMembership(): void
+    {
+        self::ensureKernelShutdown();
+        $client = self::createClient();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $owner = (new User())->setEmail('reserved-owner@example.test')->setPassword('synthetic-owner-password-hash')->setEnabled(true)->setVerified(true)->setRoles(['ROLE_USER']);
+        $em->persist($owner);
+        $em->flush();
+        self::getContainer()->get(CompanySelector::class)->reset();
+        $client->loginUser($owner);
+        $client->request('GET', '/forgot-password/recover?lang=en');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('input[name="token"]');
+        $client->request('GET', '/forgot-password');
+        self::assertResponseIsSuccessful();
+        $client->request('GET', '/platform/access');
+        self::assertResponseIsSuccessful();
+        $current = self::getContainer()->get(EntityManagerInterface::class)->find(User::class, $owner->getId());
+        self::assertCount(0, $current->getCompanies());
+    }
+
     public function testExpiredAndTamperedSignupTokensAreRejected(): void
     {
         $secret = 'synthetic-expiry-test';
