@@ -94,7 +94,7 @@ final class UpdateCompanyAccess extends AbstractController
             $expiresAt = $company->getAccessExpiresAt();
             $hasUnexpiredTerm = $expiresAt !== null && $expiresAt > $now;
             $paidAction = in_array($action, ['activate', 'renew'], true);
-            if ($paidAction && $paymentReference === $company->getAccessPaymentReference()) {
+            if ($paidAction && $company->hasUsedAccessPaymentReference($paymentReference)) {
                 return 'commercial_access.flash.duplicate_reference';
             }
             // Never overwrite unused paid term time with a fresh activation or pilot.
