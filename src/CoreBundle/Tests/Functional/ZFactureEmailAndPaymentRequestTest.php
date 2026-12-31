@@ -796,6 +796,19 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
 
     public function testHostedCardLinksAreBilingualTenantScopedAndRecordedManually(): void
     {
+        $formFactory = self::getContainer()->get(\Symfony\Component\Form\FormFactoryInterface::class);
+        foreach ([
+            ['provider' => 'helcim', 'payment_url' => 'https://evil.test/checkout', 'reusable_confirmed' => '1'],
+            ['provider' => 'helcim', 'payment_url' => 'https://merchant-a.helcim.app/invoice', 'reusable_confirmed' => '0'],
+        ] as $invalid) {
+            $configForm = $formFactory->create(\SolidInvoice\PaymentBundle\Form\Methods\HostedCard::class, [], ['csrf_protection' => false]);
+            $configForm->submit($invalid);
+            self::assertFalse($configForm->isValid());
+        }
+        $configForm = $formFactory->create(\SolidInvoice\PaymentBundle\Form\Methods\HostedCard::class, [], ['csrf_protection' => false]);
+        $configForm->submit(['provider' => 'helcim', 'payment_url' => 'https://merchant-a.helcim.app/invoice', 'reusable_confirmed' => '1']);
+        self::assertTrue($configForm->isValid());
+
         $owner = $this->createUser('card-a@example.test');
         $company = $this->createWorkspace('Card A QA', $owner);
         $company->grantPilot(new DateTimeImmutable('now'), new DateTimeImmutable('+12 months'), 'Pilot');
@@ -964,6 +977,13 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             $crawler = $this->client->request('GET', '/payments/methods');
             self::assertResponseIsSuccessful();
             self::assertCount(1, $crawler->filter('[data-gateway="interac_etransfer"]'));
+            self::assertCount(1, $crawler->filter('[data-gateway="hosted_card"]'));
+            $crawler = $this->client->request('GET', '/payments/methods?selectedGateway=hosted_card');
+            self::assertResponseIsSuccessful();
+            self::assertCount(1, $crawler->filter('[name="payment_methods[config][provider]"]'));
+            self::assertCount(1, $crawler->filter('[name="payment_methods[config][payment_url]"]'));
+            self::assertCount(1, $crawler->filter('[name="payment_methods[config][reusable_confirmed]"]'));
+
             self::assertCount(0, $crawler->filter('[data-gateway="stripe_checkout"]'));
             $this->client->request('GET', '/payments/methods?selectedGateway=stripe_checkout');
             self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
