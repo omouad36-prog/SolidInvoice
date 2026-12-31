@@ -95,6 +95,7 @@ try {
     })()`);
     assert.equal(report.width,width);
     assert.equal(report.edition,'customer');
+    if (/^(fr|en)-/.test(name)) assert.equal(report.locale.split('-')[0],name.slice(0,2),name+' active locale mismatch');
     assert.ok(report.visible&&report.bad===0&&report.scroll<=width+2, name+' '+JSON.stringify(report));
     if(capture) {
       const shot=await command('Page.captureScreenshot',{format:'png'});
@@ -137,6 +138,7 @@ try {
     ['/reports','reports'],['/payments/','payments'],['/payments/methods','payment-methods'],
     ['/tax/rates','taxes'],['/settings','settings'],['/settings/automation','automation'],
     ['/storefront','storefront'],['/storefront/requests','requests'],['/profile/edit','profile'],
+    ['/users','users'],['/settings/custom-fields','custom-fields'],['/profile/change-password','change-password'],
   ];
   for(const locale of ['fr','en']) {
     await command('Page.navigate',{url:base+'/locale/'+locale});
@@ -144,7 +146,7 @@ try {
     for(const width of [390,1440]) {
       await setViewport(width);
       for(const [path,name] of pages) {
-        await inspectLayout(path,width,locale+'-'+name,['dashboard','invoices','invoice-create','quotes','clients','products','expenses','reports','settings','storefront'].includes(name));
+        await inspectLayout(path,width,locale+'-'+name,['dashboard','invoices','invoice-create','quotes','clients','products','expenses','reports','settings','storefront','payments','users'].includes(name));
       }
     }
   }
