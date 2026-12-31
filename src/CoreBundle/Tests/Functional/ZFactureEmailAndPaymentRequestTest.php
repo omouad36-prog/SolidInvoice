@@ -1194,6 +1194,89 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertSame(Response::HTTP_NOT_FOUND, $this->client->getResponse()->getStatusCode());
     }
 
+
+    public function testPremiumBillingVisualArtifacts(): void
+    {
+        $owner = $this->createUser('premium-render@example.test');
+        $company = $this->createWorkspace('Atelier Nord', $owner);
+        self::getContainer()->get(CompanySelector::class)->switchCompany($company->getId());
+        $this->addInteracMethod($company, 'payments@atelier-nord.example.test');
+        $invoice = $this->createSyntheticInvoice($company, 'INV-2026-0051', 25000, 15000, 'client@example.test');
+        $payment = new \SolidInvoice\PaymentBundle\Entity\Payment();
+        $payment->setInvoice($invoice);
+        $payment->setClient($invoice->getClient());
+        $payment->setTotalAmount(10000);
+        $payment->setCurrencyCode('CAD');
+        $payment->setStatus(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured);
+        $payment->setCompany($company);
+        $payment->setMethod($this->em->getRepository(PaymentMethod::class)->findOneBy(['company' => $company, 'gatewayName' => 'interac_etransfer']));
+        $invoice->addPayment($payment);
+        $this->em->persist($payment);
+        $this->em->flush();
+        $quote = \SolidInvoice\QuoteBundle\Test\Factory\QuoteFactory::createOne([
+            'company' => $company, 'client' => $invoice->getClient(),
+            'status' => \SolidInvoice\QuoteBundle\Enum\QuoteStatus::Pending,
+            'users' => $invoice->getUsers()->toArray(),
+        ]);
+        $paid = $this->createSyntheticInvoice($company, 'INV-2026-PAID', 10000, 0, 'client-paid@example.test', InvoiceStatus::Paid);
+        $long = $this->createSyntheticInvoice($company, 'INV-2026-LONG', 1000, 1000, 'client-long@example.test');
+        for ($i=2; $i<=45; ++$i) {
+            $line = (new Line())->setDescription('Service long ' . str_pad((string)$i, 2, '0', STR_PAD_LEFT))->setPrice(BigInteger::of(1000))->setQty(1);
+            $line->setCompany($company);
+            $long->addLine($line);
+        }
+        $long->setBaseTotal(BigInteger::of(45000))->setTotal(BigInteger::of(45000))->setBalance(BigInteger::of(45000));
+        $twig = self::getContainer()->get('twig');
+        $generator = self::getContainer()->get(Generator::class);
+        $scope = self::getContainer()->get(\SolidInvoice\CoreBundle\Locale\ManualEmailLocale::class);
+        $stack = self::getContainer()->get('request_stack');
+        $request = Request::create('/premium-preview');
+        $request->setLocale('en');
+        $stack->push($request);
+        $dir = 'build/premium-preview';
+        if (!is_dir($dir)) { mkdir($dir, 0777, true); }
+        try {
+            foreach (['fr', 'en'] as $locale) {
+                $scope->run($locale, function () use ($dir, $locale, $twig, $generator, $invoice, $quote, $payment, $long, $paid): void {
+                    foreach ([
+                        'invoice-partial' => ['@SolidInvoiceInvoice/Pdf/invoice.html.twig', ['invoice' => $invoice]],
+                        'invoice-paid' => ['@SolidInvoiceInvoice/Pdf/invoice.html.twig', ['invoice' => $paid]],
+                        'invoice-long' => ['@SolidInvoiceInvoice/Pdf/invoice.html.twig', ['invoice' => $long]],
+                        'quote' => ['@SolidInvoiceQuote/Pdf/quote.html.twig', ['quote' => $quote]],
+                        'receipt' => ['@SolidInvoicePayment/Pdf/receipt.html.twig', ['invoice' => $invoice, 'payment' => $payment]],
+                    ] as $name => [$template, $context]) {
+                        $html = $twig->render($template, $context);
+                        $pdf = $generator->generate($html);
+                        self::assertStringStartsWith('%PDF-', $pdf);
+                        file_put_contents("$dir/$name-$locale.pdf", $pdf);
+                    }
+                    foreach ([
+                        'invoice' => ['@SolidInvoiceInvoice/Email/invoice.html.twig', ['invoice' => $invoice]],
+                        'quote' => ['@SolidInvoiceQuote/Email/quote.html.twig', ['quote' => $quote, 'response_url' => 'https://example.test/synthetic-signed-review']],
+                        'receipt' => ['@SolidInvoicePayment/Email/payment_receipt.html.twig', ['invoice' => $invoice, 'payment' => $payment]],
+                        'payment-request' => ['@SolidInvoiceInvoice/Email/manual_reminder.html.twig', ['invoice' => $invoice]],
+                        'reminder' => ['@SolidInvoiceInvoice/Email/reminder.html.twig', ['invoice' => $invoice, 'reminder_type' => 'pre_due']],
+                    ] as $name => [$template, $context]) {
+                        $html = $twig->render($template, $context);
+                        self::assertStringContainsString('Atelier Nord', $html);
+                        if (in_array($name, ['invoice', 'payment-request', 'reminder'], true)) {
+                            self::assertStringContainsString('payments@atelier-nord.example.test', $html);
+                            self::assertStringContainsString('INV-2026-0051', $html);
+                            self::assertStringNotContainsString('View Invoice', $html);
+                            self::assertStringNotContainsString('Consulter ma facture', $html);
+                        }
+                        if ($name === 'quote') {
+                            self::assertStringContainsString('https://example.test/synthetic-signed-review', $html);
+                        }
+                        file_put_contents("$dir/$name-$locale.html", $html);
+                    }
+                });
+            }
+        } finally {
+            $stack->pop();
+        }
+    }
+
     private function createUser(string $email, array $roles = ['ROLE_USER']): User
     {
         $user = (new User())
