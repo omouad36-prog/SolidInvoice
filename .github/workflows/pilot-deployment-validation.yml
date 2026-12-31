@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety', 'qa/zfacture-combined-final']
   workflow_dispatch:
 permissions:
   contents: read
@@ -117,6 +117,24 @@ jobs:
           test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM storefronts")" = 0
           test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/shop/not-published)" = 404
           echo "Storefront tables migrated without publishing or changing existing users."
+      - name: Verify additive quote response and automatic receipt columns during upgrade
+        shell: bash
+        run: |
+          docker stop pilot-app >/dev/null
+          before="$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")"
+          test -n "$before"
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "ALTER TABLE quotes DROP COLUMN client_response_revision, DROP COLUMN client_response_contact, DROP COLUMN client_response_at, DROP COLUMN automatic_invoice_delivery"
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "ALTER TABLE invoices DROP COLUMN automatic_receipt_status"
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "DELETE FROM migration_versions WHERE version LIKE '%Version30104_21' OR version LIKE '%Version30104_22'"
+          docker start pilot-app >/dev/null
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS --max-time 15 http://127.0.0.1:8765/login >/dev/null
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND is_nullable='YES' AND ((table_name='quotes' AND column_name IN ('client_response_revision','client_response_contact','client_response_at','automatic_invoice_delivery')) OR (table_name='invoices' AND column_name='automatic_receipt_status'))")" = 5
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
+          echo "All five nullable columns restored; existing user identity preserved."
       - name: Check preserved state across application restart
         run: |
           docker restart pilot-app >/dev/null
