@@ -1,0 +1,38 @@
+name: mPDF security dependency resolution
+on:
+  push:
+    branches: ['qa/zfacture-mpdf-security-resolution']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, exif, mysql, pdo_mysql, pdo_sqlite, soap, zip, bcmath, xsl
+          coverage: none
+      - name: Before audit
+        run: composer audit --locked --format=json || true
+      - name: Resolve security release only
+        run: |
+          cp composer.lock /tmp/original.lock
+          composer require 'mpdf/mpdf:^8.4' --no-update --no-interaction
+          composer update mpdf/mpdf --no-install --no-scripts --no-interaction
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/original.lock')); b=json.load(open('composer.lock'))
+          diff={k:v for k,v in b.items() if k not in ('packages','packages-dev') and a.get(k)!=v}
+          for key in ('packages','packages-dev'):
+              before={p['name']:p for p in a[key]};after={p['name']:p for p in b[key]}
+              diff[key]={n:p for n,p in after.items() if before.get(n)!=p}
+              assert set(before)==set(after), 'Dependency package set changed'
+          print('LOCK_DELTA_START'+json.dumps(diff,separators=(',',':'))+'LOCK_DELTA_END')
+          assert set(diff['packages'])=={'mpdf/mpdf'} and not diff['packages-dev'], 'Unrelated dependency churn'
+          PY
+          composer validate --strict --no-check-publish
+          composer audit --locked --format=json
