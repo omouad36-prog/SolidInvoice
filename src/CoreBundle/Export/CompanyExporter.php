@@ -72,7 +72,8 @@ final readonly class CompanyExporter
         // forgets to switch (tests, console commands) fails loudly rather than
         // silently exporting another tenant's rows for child entities that fall
         // back to repository->findAll().
-        if (! $this->companySelector->getCompany() instanceof Ulid) {
+        $activeCompanyId = $this->companySelector->getCompany();
+        if (! $activeCompanyId instanceof Ulid || ! $activeCompanyId->equals($job->getCompany()->getId())) {
             throw new RuntimeException('CompanyExporter requires an active company context (CompanySelector::switchCompany).');
         }
 
@@ -160,6 +161,15 @@ final readonly class CompanyExporter
      */
     private function fetchEntities(EntityManagerInterface $manager, EntityExportSpec $spec): array
     {
+        if ($spec->directCompanyScope) {
+            return $manager->getRepository($spec->entityClass)
+                ->createQueryBuilder('e')
+                ->andWhere('e.company = :company')
+                ->setParameter('company', $this->companySelector->getCompany(), UlidType::NAME)
+                ->getQuery()
+                ->getResult();
+        }
+
         if ($spec->companyScopeAssociation === null) {
             /** @var list<object> $result */
             $result = $manager->getRepository($spec->entityClass)->findAll();
