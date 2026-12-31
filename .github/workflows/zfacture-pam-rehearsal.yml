@@ -1,7 +1,7 @@
 name: ZFacture PAM print pilot workflow rehearsal
 on:
   push:
-    branches: ['fix/zfacture-tax-choice-rendering']
+    branches: ['qa/zfacture-pam-pilot-rehearsal']
 permissions:
   contents: read
 jobs:

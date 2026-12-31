@@ -78,7 +78,13 @@ final class ProductTaxFormHttpTest extends WebTestCase
         self::assertTrue($product->getSecondaryTax()->getId()->equals($qst));
         $productId = $product->getId();
 
+        $page = $browser->request('GET', '/products/edit/' . $productId);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('select[name="product[defaultTax]"]', 'En sus');
         $browser->request('GET', '/locale/en');
+        $browser->request('GET', '/products/add');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('select[name="product[defaultTax]"]', 'Exclusive');
         $page = $browser->request('GET', '/products/edit/' . $productId);
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('select[name="product[defaultTax]"]', 'Exclusive');
