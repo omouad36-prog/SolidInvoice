@@ -19,6 +19,7 @@ use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\QuoteBundle\Email\QuoteEmail;
 use SolidInvoice\QuoteBundle\Event\QuoteEvent;
 use SolidInvoice\QuoteBundle\Event\QuoteEvents;
+use SolidInvoice\QuoteBundle\Mailer\QuoteResponseMailSender;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -36,6 +37,7 @@ class QuoteMailerListener implements EventSubscriberInterface
         private readonly LoggerInterface $logger,
         private readonly RequestStack $requestStack,
         private readonly ?ManualEmailLocale $manualEmailLocale = null,
+        private readonly ?QuoteResponseMailSender $responseMailer = null,
     ) {
     }
 
@@ -49,6 +51,10 @@ class QuoteMailerListener implements EventSubscriberInterface
     public function onQuoteSend(QuoteEvent $event): void
     {
         try {
+            if ($this->responseMailer !== null) {
+                $this->responseMailer->send($event->getQuote());
+                return;
+            }
             $email = new QuoteEmail($event->getQuote());
             if (($locale = $this->manualEmailLocale?->selected()) !== null) {
                 $email->locale($locale);

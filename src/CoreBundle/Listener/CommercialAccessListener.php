@@ -56,6 +56,7 @@ final readonly class CommercialAccessListener implements EventSubscriberInterfac
         '_register',
         '_public_signup',
         '_public_signup_verify',
+        '_public_quote_response',
         '_shop_public',
         '_shop_image',
         '_user_forgot_password',

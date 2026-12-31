@@ -33,6 +33,10 @@ use SolidInvoice\PaymentBundle\Event\PaymentCompleteEvent;
 use SolidInvoice\PaymentBundle\Event\PaymentEvents;
 use SolidInvoice\PaymentBundle\Form\Type\PaymentType;
 use SolidInvoice\PaymentBundle\Repository\PaymentMethodRepository;
+use SolidInvoice\PaymentBundle\Service\AutomaticReceipt;
+use SolidInvoice\UserBundle\Entity\User;
+use SolidInvoice\CoreBundle\Entity\Company;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Form\FormFactoryInterface;
@@ -75,6 +79,7 @@ final class Prepare
         private readonly RouterInterface $router,
         private readonly CompanySelector $companySelector,
         private readonly InvoiceRepository $invoiceRepository,
+        private readonly ?AutomaticReceipt $automaticReceipt = null,
     ) {
     }
 
@@ -242,12 +247,26 @@ final class Prepare
                 return new RedirectResponse($captureToken->getTargetUrl());
             }
 
-            $payment->setStatus(PaymentStatus::Captured);
-            $payment->setCompleted(Carbon::now());
-            $this->save($payment);
+            $em = $this->doctrine?->getManager();
+            assert($em instanceof EntityManagerInterface);
+            $event = $em->wrapInTransaction(function () use ($payment): PaymentCompleteEvent {
+                $payment->setStatus(PaymentStatus::Captured);
+                $payment->setCompleted(Carbon::now());
+                $this->save($payment);
 
-            $event = new PaymentCompleteEvent($payment);
-            $this->eventDispatcher->dispatch($event, PaymentEvents::PAYMENT_COMPLETE);
+                $event = new PaymentCompleteEvent($payment);
+                $this->eventDispatcher->dispatch($event, PaymentEvents::PAYMENT_COMPLETE);
+
+                return $event;
+            });
+
+            $merchant = $this->getUser();
+            if ($isAuthenticated && $paymentMethod->isOffline()
+                && $merchant instanceof User
+                && $merchant->getCompanies()->exists(static fn (int $key, Company $company): bool => $company->getId()->equals($invoice->getCompany()->getId()))
+            ) {
+                $this->automaticReceipt?->afterManualPayment($payment);
+            }
 
             if (($response = $event->getResponse()) instanceof Response) {
                 return $response;

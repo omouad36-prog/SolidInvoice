@@ -1,0 +1,34 @@
+{% extends '@SolidInvoiceCore/Layout/default.html.twig' %}
+{% block page_title %}{{ 'automation.title'|trans }}{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 48rem">
+    <div class="card-body">
+        <h2>{{ 'automation.title'|trans }}</h2>
+        <p class="text-secondary">{{ 'automation.explain'|trans }}</p>
+        <form method="post">
+            <input type="hidden" name="_token" value="{{ csrf_token(token_id) }}">
+            <div class="mb-3 pb-3 border-bottom">
+                <label class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="automatic_invoice" value="1"{{ automatic_invoice ? ' checked' : '' }}>
+                    <span class="form-check-label fw-semibold">{{ 'automation.invoice'|trans }}</span>
+                </label>
+                <p class="text-secondary ms-4">{{ 'automation.invoice_help'|trans }}</p>
+            </div>
+            <div class="mb-3 pb-3 border-bottom">
+                <label class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="automatic_receipt" value="1"{{ automatic_receipt ? ' checked' : '' }}>
+                    <span class="form-check-label fw-semibold">{{ 'automation.receipt'|trans }}</span>
+                </label>
+                <p class="text-secondary ms-4">{{ 'automation.receipt_help'|trans }}</p>
+            </div>
+            <label class="form-label" for="automation-locale">{{ 'automation.locale'|trans }}</label>
+            <select id="automation-locale" name="email_locale" class="form-select mb-4">
+                <option value="fr"{{ email_locale == 'fr' ? ' selected' : '' }}>Français (Canada)</option>
+                <option value="en"{{ email_locale == 'en' ? ' selected' : '' }}>English (Canada)</option>
+            </select>
+            <button class="btn btn-primary">{{ 'action.save'|trans }}</button>
+            <a href="{{ path('_settings') }}" class="btn btn-outline-secondary">{{ 'action.back'|trans }}</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

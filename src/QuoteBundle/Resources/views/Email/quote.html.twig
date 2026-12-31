@@ -9,7 +9,7 @@
 {% extends "@SolidInvoiceCore/Layout/Email/base.html.twig" %}
 {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
 
-{% set quotePath = url("_view_quote_external", {"uuid" : quote.uuid}) %}
+{% set quotePath = response_url|default(url("_view_quote_external", {"uuid" : quote.uuid})) %}
 
 {%- block title -%}
     {{ "quote.title"|trans({"%id%" : quote.quoteId}, 'email') }}
@@ -105,7 +105,7 @@
 
     {# View Quote button #}
     {{ email.divider('lg') }}
-    {{ email.button('quote.view'|trans([], 'email'), quotePath, 'primary', 'large') }}
+    {{ email.button((response_url is defined ? 'quote.respond' : 'quote.view')|trans([], 'email'), quotePath, 'primary', 'large') }}
 
     {{ email.spacer('md') }}
 {%- endblock -%}

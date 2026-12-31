@@ -169,6 +169,15 @@ class Invoice extends BaseInvoice implements Stringable
     )]
     private BigNumber $balance;
 
+    // Once-only automatic delivery indication; never part of public invoice APIs.
+    #[ORM\Column(name: 'automatic_receipt_status', type: Types::STRING, length: 12, nullable: true)]
+    private ?string $automaticReceiptStatus = null;
+
+    public function getAutomaticReceiptStatus(): ?string
+    {
+        return $this->automaticReceiptStatus;
+    }
+
     #[ORM\Column(name: 'due', type: Types::DATE_IMMUTABLE, nullable: true)]
     #[Assert\Type(type: DateTimeInterface::class)]
     #[Groups(['invoice_api:read', 'invoice_api:write'])]
@@ -453,6 +462,7 @@ class Invoice extends BaseInvoice implements Stringable
 
     public function __clone()
     {
+        $this->automaticReceiptStatus = null;
         $originalLines = $this->lines;
         $this->lines = new ArrayCollection();
         foreach ($originalLines as $line) {

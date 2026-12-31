@@ -371,3 +371,4 @@ reset_password.mail_subject: 'Your password reset request'
 
 payment.hosted_card.pay: "Pay by card (external checkout)"
 payment.hosted_card.steps: "On the payment provider page, enter the exact outstanding amount %amount% and invoice number %invoice%. If already paid or the balance changed, contact the merchant before paying. Payment will be recorded after manual verification."
+quote.respond: 'Respond to quote'

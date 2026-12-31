@@ -122,6 +122,7 @@ $config = LoginExtension::defaultFormLoginConfig([
                 '/(?:login|register)$|' .
                 '/forgot-password|' .
                 '/signup(?:/verify)?$|' .
+                '/quote-response$|' .
                 '/shop/[a-z0-9][a-z0-9-]{1,62}[a-z0-9](?:/image/[A-Z0-9]{26})?$|' .
                 '/oauth/connect|' .
                 '/oauth/(token|register|revoke)$|' .
