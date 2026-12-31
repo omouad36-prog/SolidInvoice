@@ -16,17 +16,31 @@
 {% endblock %}
 
 {% block content %}
-    <div class="dashboard-page">
-        <div class="row mb-4">
+    <div class="dashboard-page dashboard-page--premium">
+        <div class="dashboard-command-bar">
+            {{ render_dashboard_widget('actions') }}
+        </div>
+        <div class="dashboard-overview">
             {{ render_dashboard_widget('top') }}
         </div>
-        <div class="row">
-            <div class="col-lg-8">
+        <div class="dashboard-work-grid">
+            <div class="dashboard-work-primary">
                 {{ render_dashboard_widget('left_column') }}
             </div>
-            <div class="col-lg-4">
+            <div class="dashboard-work-secondary">
                 {{ render_dashboard_widget('right_column') }}
             </div>
+        </div>
+        <div class="dashboard-insights-grid">
+            <div class="dashboard-insight-revenue">
+                {{ render_dashboard_widget('revenue') }}
+            </div>
+            <div class="dashboard-insight-distribution">
+                {{ render_dashboard_widget('distribution') }}
+            </div>
+        </div>
+        <div class="dashboard-extras">
+            {{ render_dashboard_widget('extras') }}
         </div>
     </div>
 {% endblock content %}
