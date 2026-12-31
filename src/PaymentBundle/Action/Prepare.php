@@ -34,6 +34,8 @@ use SolidInvoice\PaymentBundle\Event\PaymentEvents;
 use SolidInvoice\PaymentBundle\Form\Type\PaymentType;
 use SolidInvoice\PaymentBundle\Repository\PaymentMethodRepository;
 use SolidInvoice\PaymentBundle\Service\AutomaticReceipt;
+use SolidInvoice\UserBundle\Entity\User;
+use SolidInvoice\CoreBundle\Entity\Company;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Twig\Attribute\Template;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
@@ -258,7 +260,11 @@ final class Prepare
                 return $event;
             });
 
-            if ($isAuthenticated && $paymentMethod->isOffline()) {
+            $merchant = $this->getUser();
+            if ($isAuthenticated && $paymentMethod->isOffline()
+                && $merchant instanceof User
+                && $merchant->getCompanies()->exists(static fn (int $key, Company $company): bool => $company->getId()->equals($invoice->getCompany()->getId()))
+            ) {
                 $this->automaticReceipt?->afterManualPayment($payment);
             }
 

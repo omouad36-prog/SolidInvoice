@@ -52,6 +52,8 @@ final readonly class AutomaticReceipt
                 || $payment->getMethod()?->isOffline() !== true
                 || $payment->getMethod()?->getGatewayName() === 'credit'
                 || ! $company->getId()->equals($invoice->getCompany()->getId())
+                || ! $company->getId()->equals($payment->getMethod()?->getCompany()->getId())
+                || ! $company->getId()->equals($payment->getClient()?->getCompany()->getId())
                 || ! $company->getId()->equals($this->companies->getCompany())
                 || $company->getEffectiveAccessStatus() !== CompanyAccessStatus::Active
                 || $this->em->getConnection()->isTransactionActive()

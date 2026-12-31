@@ -7,6 +7,8 @@ namespace SolidInvoice\CoreBundle\Tests\Functional;
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\Before;
+use PHPUnit\Framework\Attributes\After;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Entity\Contact;
 use SolidInvoice\ClientBundle\Enum\ClientStatus;
@@ -43,6 +45,25 @@ final class AutomaticReceiptHttpTest extends WebTestCase
 
     private KernelBrowser $client;
     private EntityManagerInterface $em;
+    private array $enforcementEnv = [];
+
+    #[Before(priority: 200)]
+    public function enableCommercialEnforcement(): void
+    {
+        self::ensureKernelShutdown();
+        $key = 'SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT';
+        $this->enforcementEnv = [$_SERVER[$key] ?? null, $_ENV[$key] ?? null];
+        $_SERVER[$key] = $_ENV[$key] = '1';
+    }
+
+    #[After]
+    public function restoreCommercialEnforcement(): void
+    {
+        $key = 'SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT';
+        [$server, $env] = $this->enforcementEnv;
+        if ($server === null) { unset($_SERVER[$key]); } else { $_SERVER[$key] = $server; }
+        if ($env === null) { unset($_ENV[$key]); } else { $_ENV[$key] = $env; }
+    }
 
     protected function setUp(): void
     {
@@ -80,8 +101,23 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         self::assertSame(InvoiceStatus::Paid, $saved->getStatus());
         self::assertSame('0', (string) $saved->getBalance());
         self::assertSame('sent', $saved->getAutomaticReceiptStatus());
+        $settlingPayment = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Payment::class)->findOneBy(['invoice' => $saved, 'reference' => 'VERIFIED-75']);
+        self::assertInstanceOf(Payment::class, $settlingPayment);
+        $never = $this->createMock(MailerInterface::class);
+        $never->expects(self::never())->method('send');
+        $replay = new AutomaticReceipt(
+            self::getContainer()->get(EntityManagerInterface::class),
+            self::getContainer()->get(CompanySelector::class),
+            self::getContainer()->get(\SolidInvoice\PaymentBundle\Repository\PaymentRepository::class),
+            self::getContainer()->get(\SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy::class),
+            self::getContainer()->get(\SolidInvoice\CoreBundle\Locale\ManualEmailLocale::class),
+            self::getContainer()->get(PaymentReceiptSender::class),
+            $never,
+        );
+        $replay->afterManualPayment($settlingPayment);
 
         // Reposting the exact settled form cannot generate another payment or receipt.
+        $this->client->enableProfiler();
         $this->client->submit($form);
         self::assertResponseRedirects();
         self::assertEmailCount(0);
@@ -136,20 +172,25 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         $form['payment[payment_method]']->select($methodId);
         $form['payment[amount]'] = '100';
         $form['payment[reference]'] = 'VERIFIED-FAIL';
-        $mailer = $this->createMock(MailerInterface::class);
-        $mailer->expects(self::once())->method('send')->willReturnCallback(static function ($message): void {
-            self::assertInstanceOf(PaymentReceiptEmail::class, $message);
-            self::assertSame('fr', $message->getLocale());
-            throw new TransportException('Synthetic ambiguous transport error');
-        });
-        // Actual receipt service for the POST with a failing transport. No real mail.
-        self::getContainer()->set(MailerInterface::class, $mailer);
+        $attempts = 0;
+        $actualLocale = null;
+        // Fail this receipt in the real captured-mail transport, after normal email rendering.
+        self::getContainer()->get('event_dispatcher')->addListener(\Symfony\Component\Mailer\Event\MessageEvent::class, static function (\Symfony\Component\Mailer\Event\MessageEvent $event) use (&$attempts, &$actualLocale): void {
+            $message = $event->getMessage();
+            if ($message instanceof PaymentReceiptEmail) {
+                ++$attempts;
+                $actualLocale = $message->getLocale();
+                throw new TransportException('Synthetic ambiguous transport error');
+            }
+        }, -1000);
         $this->client->submit($form);
         self::assertResponseRedirects('/view/invoice/' . $uuid);
         $saved = $this->saved($id);
         self::assertSame(InvoiceStatus::Paid, $saved->getStatus());
         self::assertSame('0', (string) $saved->getBalance());
         self::assertSame('unknown', $saved->getAutomaticReceiptStatus());
+        self::assertSame(1, $attempts);
+        self::assertSame('fr', $actualLocale);
         $this->client->submit($form);
         self::assertResponseRedirects();
         self::assertCount(1, $this->saved($id)->getPayments());
