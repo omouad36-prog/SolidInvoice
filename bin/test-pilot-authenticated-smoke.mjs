@@ -93,12 +93,13 @@ try {
     await command('Page.navigate',{url:base+'/locale/'+locale});
     await eventually('Public login locale '+locale,()=>evaluate('location.pathname==="/login" && document.readyState==="complete" && document.documentElement.lang.toLowerCase().startsWith('+JSON.stringify(locale)+')'));
     await openPage('/login','form input[autocomplete="username"]');
-    assert.ok(await evaluate('document.title.includes("ZFacture")&&!document.title.includes("SolidInvoice")'),'Customer login title must use ZFacture');
+    await captureBrand('login-'+locale+'-1440',1440,900);
+    await captureBrand('login-'+locale+'-390',390,844);
+    const title=await evaluate('document.title');
+    assert.ok(title.includes("ZFacture")&&!title.includes("SolidInvoice"),'Customer login title must use ZFacture: '+title);
     const logoSrc=await evaluate('document.querySelector("img.navbar-brand-image").getAttribute("src")');
     assert.equal(logoSrc,expectedBrandSrc,'Customer login default monogram');
     assert.ok(await evaluate('document.querySelector(".h1").textContent.includes("ZFacture")'),'Customer login wordmark');
-    await captureBrand('login-'+locale+'-1440',1440,900);
-    await captureBrand('login-'+locale+'-390',390,844);
     console.log('Customer login '+locale+' exact ZFacture brand verified.');
   }
   await command('Emulation.clearDeviceMetricsOverride');
@@ -129,6 +130,8 @@ try {
     await sleep(700);
     await eventually('Merchant dashboard locale '+locale,()=>evaluate('location.pathname==="/dashboard" && document.readyState==="complete" && document.documentElement.lang.toLowerCase().startsWith('+JSON.stringify(locale)+')'));
     await openPage('/dashboard','.dashboard-page');
+    const dashboardTitle=await evaluate('document.title');
+    assert.ok(dashboardTitle.includes("ZFacture")&&!dashboardTitle.includes("SolidInvoice"),'Customer dashboard title: '+dashboardTitle);
     const logo=await evaluate('document.querySelector(".navbar-vertical .navbar-brand img.navbar-brand-image").getAttribute("src")');
     assert.equal(logo,expectedBrandSrc,'Customer sidebar fallback monogram');
     assert.ok(await evaluate('document.querySelector(".navbar-vertical .navbar-brand").textContent.includes("Synthetic Icon Smoke")'),'Actual merchant name must remain');
