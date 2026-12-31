@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['fix/zfacture-logo-auto-adjust', 'release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
   workflow_dispatch:
 permissions:
   contents: read
@@ -159,7 +159,7 @@ jobs:
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
         with:
           php-version: '8.4'
-          extensions: intl, gd, mysql, pdo_mysql, pdo_sqlite, soap, zip, bcmath, xsl
+          extensions: intl, gd, exif, mysql, pdo_mysql, pdo_sqlite, soap, zip, bcmath, xsl
           ini-values: date.timezone=Africa/Johannesburg, memory_limit=-1, opcache.jit=disable, opcache.jit_buffer_size=0
           coverage: none
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6

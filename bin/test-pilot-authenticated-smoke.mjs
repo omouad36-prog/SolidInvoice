@@ -2,7 +2,7 @@
 // Only the disposable pilot-db container is updated to simulate annual activation.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -13,7 +13,7 @@ const base = 'http://127.0.0.1:8765';
 const admin = 'pilot-admin@example.invalid';
 const company = 'Synthetic Icon Smoke';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let folder, chrome, ws;
+let folder, chrome, ws, logoFolder;
 async function eventually(label, fn, timeout = 30000) {
   const deadline = Date.now() + timeout;
   let last;
@@ -100,9 +100,37 @@ try {
   await openPage('/dashboard','a[href="/storefront"]');
   assert.equal(await evaluate('!!document.querySelector(\'a[href="/storefront/requests"]\')'),true,'Requests sidebar link missing');
   await openPage('/storefront','input[name="slug"]');
+  // Exercise a genuine >2 MiB multipart upload through the production PHP
+  // limits and the existing authenticated merchant form. Keep shop private.
+  const runtime = spawnSync('docker',['exec','pilot-app','php','-r','echo ini_get("upload_max_filesize")," ",ini_get("post_max_size")," ",(int)(function_exists("imagewebp") && function_exists("imagecreatefromwebp") && function_exists("imagejpeg") && function_exists("imagepng") && function_exists("exif_read_data"));'],{encoding:'utf8'});
+  assert.equal(runtime.status,0);
+  assert.equal(runtime.stdout.trim(),'8M 9M 1','Production upload limits or raster support missing');
+  logoFolder = await mkdtemp(join(tmpdir(),'pilot-logo-upload-'));
+  const logoPath = join(logoFolder,'synthetic-logo.png');
+  const generated = spawnSync('docker',['exec','pilot-app','php','-r','$im=imagecreatetruecolor(1600,900);imagealphablending($im,false);imagesavealpha($im,true);$state=8127;for($y=0;$y<900;++$y){for($x=0;$x<1600;++$x){$state=($state*1664525+1013904223)&0xffffffff;$c=($state>>8)&0xffffff;if($x<100&&$y<100){$c|=127<<24;}imagesetpixel($im,$x,$y,$c);}}imagepng($im,"/tmp/zfacture-smoke-logo.png",3);'],{encoding:'utf8'});
+  assert.equal(generated.status,0,'Could not generate disposable image');
+  const copied = spawnSync('docker',['cp','pilot-app:/tmp/zfacture-smoke-logo.png',logoPath],{encoding:'utf8'});
+  assert.equal(copied.status,0);
+  const originalSize = (await stat(logoPath)).size;
+  assert.ok(originalSize>2*1024*1024 && originalSize<=8*1024*1024,'Ensure upload exceeds old PHP default');
+  await command('DOM.enable');
+  const doc = await command('DOM.getDocument');
+  const input = await command('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'input[name="logo"]'});
+  assert.ok(input.nodeId,'Logo file field missing');
+  await command('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[logoPath]});
+  await evaluate('(() => {const slug=document.querySelector("input[name=slug]");slug.value="synthetic-icon-smoke";const form=slug.form;form.querySelector("select[name=mode]").value="services";form.querySelector("input[name=enabled]").checked=false;setTimeout(()=>form.querySelector("button[type=submit]").click(),50);return true;})()');
+  await eventually('actual logo upload saved',()=>evaluate('document.readyState==="complete" && location.pathname==="/storefront" && location.search.includes("saved=1") && !!document.querySelector("form img")'));
+  const normalized = await evaluate('(() => {const img=document.querySelector("form img");return {bytes:atob(img.getAttribute("src").split(",")[1]).length,width:img.naturalWidth,height:img.naturalHeight};})()');
+  assert.ok(normalized.bytes<=256*1024 && normalized.width<=768 && normalized.height<=768);
+  assert.ok(Math.abs(normalized.width/normalized.height-1600/900)<0.02);
+  await openPage('/storefront','img[src^="data:image/"]');
+  assert.equal(await evaluate('document.querySelector("input[name=enabled]").checked'),false,'Private status must stay disabled');
+  console.log('Production image: actual >2 MiB logo upload normalized within 256 KiB/768px, aspect preserved, private storefront unchanged.');
+
   await openPage('/storefront/requests','a[href="/storefront"]');
   console.log('Production image: real authenticated login, dashboard 200, storefront settings 200, request inbox 200.');
 } finally {
   ws?.close();chrome?.kill();await sleep(300);
   if(folder) await rm(folder,{recursive:true,force:true});
+  if(logoFolder) await rm(logoFolder,{recursive:true,force:true});
 }

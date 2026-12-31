@@ -15,6 +15,8 @@ use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
 use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Service\ProductImageStorage;
 use SolidInvoice\CoreBundle\Service\StorefrontProducts;
+use SolidInvoice\CoreBundle\Service\StorefrontLogoProcessor;
+use SolidInvoice\CoreBundle\Tests\Service\StorefrontLogoProcessorTest;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Enum\QuoteStatus;
@@ -83,14 +85,33 @@ final class StorefrontHttpTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-storefront-settings-error="invalid"]');
         $logo = tempnam(sys_get_temp_dir(), 'shop-logo');
-        file_put_contents($logo, $image);
+        StorefrontLogoProcessorTest::writeNoise($logo, 'image/png', true);
+        self::assertGreaterThan(StorefrontLogoProcessor::MAX_OUTPUT_BYTES, filesize($logo));
         $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId]], ['logo' => new UploadedFile($logo, 'synthetic-logo.png', 'image/png', null, true)]);
         @unlink($logo);
         self::assertResponseRedirects('/storefront?saved=1', 303);
         $savedShop = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Storefront::class)->findOneBy(['company' => $company->getId()]);
         self::assertInstanceOf(Storefront::class, $savedShop);
         self::assertSame([$itemId], $savedShop->productIds);
+        $normalized = base64_decode($savedShop->logoData, true);
+        self::assertIsString($normalized);
+        self::assertLessThanOrEqual(StorefrontLogoProcessor::MAX_OUTPUT_BYTES, strlen($normalized));
+        $info = getimagesizefromstring($normalized);
+        self::assertLessThanOrEqual(StorefrontLogoProcessor::MAX_OUTPUT_DIMENSION, max($info[0], $info[1]));
+        self::assertEqualsWithDelta(1600 / 900, $info[0] / $info[1], 0.02);
+        $savedLogoData = $savedShop->logoData;
+        $savedLogoMime = $savedShop->logoMime;
         self::assertCount(1, self::getContainer()->get(StorefrontProducts::class)->published($savedShop));
+        // Invalid replacement (even with a removal checkbox) leaves the saved logo intact.
+        $invalid = tempnam(sys_get_temp_dir(), 'shop-invalid-logo');
+        file_put_contents($invalid, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+        $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId], 'remove_logo' => '1'], ['logo' => new UploadedFile($invalid, 'invalid.svg', 'image/svg+xml', null, true)]);
+        @unlink($invalid);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-storefront-settings-error="logo_unsupported"]');
+        $savedShop = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Storefront::class)->findOneBy(['company' => $company->getId()]);
+        self::assertSame($savedLogoData, $savedShop->logoData);
+        self::assertSame($savedLogoMime, $savedShop->logoMime);
 
         // A visitor (including a logged-in member) sees only selected active items,
         // and viewing someone else's public slug does not switch merchant sessions.
@@ -100,7 +121,8 @@ final class StorefrontHttpTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="fr"]');
         self::assertSelectorExists('body[data-palette="navy"]');
-        self::assertSelectorExists('img.logo[src^="data:image/png;base64,"]');
+        self::assertSelectorExists('img.logo[src^="data:image/"]');
+        self::assertSame('data:' . $savedLogoMime . ';base64,' . $savedLogoData, $crawler->filter('img.logo')->attr('src'));
         if (getenv('ZFACTURE_STOREFRONT_FIXTURE') === '1') {
             file_put_contents('build/logs/storefront-fr.html', (string) $guest->getResponse()->getContent());
         }
@@ -202,6 +224,16 @@ final class StorefrontHttpTest extends WebTestCase
         self::assertSame('1234', (string) $quote->getLines()->first()->getPrice());
         self::assertGreaterThan(0, (int) (string) $quote->getTax());
         self::assertSame(1, $em->getRepository(Quote::class)->count(['company' => $company->getId()]));
+
+        // Explicit deletion clears only the public logo, without disabling the shop.
+        $settings = $merchantBrowser->request('GET', '/storefront');
+        self::assertResponseIsSuccessful();
+        $removeToken = $settings->filter('input[name="_token"]')->attr('value');
+        $merchantBrowser->request('POST', '/storefront', array_replace($fields, ['_token' => $removeToken]) + ['product_ids' => [$itemId], 'remove_logo' => '1']);
+        self::assertResponseRedirects('/storefront?saved=1', 303);
+        $merchantBrowser->request('GET', '/shop/synthetic-workshop-a');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('img.logo');
 
         // Even a valid CSRF token does not authorize another tenant's request.
         $merchantBrowser->loginUser($other);
