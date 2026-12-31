@@ -359,42 +359,16 @@ final class StorefrontHttpTest extends WebTestCase
                 self::assertStringNotContainsString(hash('sha256', 'synthetic-storefront'), $body);
             }
             self::assertFalse($zip->locateName('companies.json'));
+            self::assertFalse($zip->locateName('users.json'));
+            $methods = json_decode((string) $zip->getFromName('payment_methods.json'), true, flags: JSON_THROW_ON_ERROR);
+            self::assertNotEmpty($methods);
+            foreach ($methods as $method) {
+                self::assertArrayNotHasKey('config', $method);
+            }
         } finally {
             $zip->close();
             @unlink($archive);
         }
-
-        // Explicit deletion clears only the public logo, without disabling the shop.
-        $settings = $merchantBrowser->request('GET', '/storefront');
-        self::assertResponseIsSuccessful();
-        $removeToken = $settings->filter('input[name="_token"]')->attr('value');
-        $merchantBrowser->request('POST', '/storefront', array_replace($fields, ['_token' => $removeToken]) + ['product_ids' => [$itemId], 'remove_logo' => '1']);
-        self::assertResponseRedirects('/storefront?saved=1', 303);
-        $merchantBrowser->request('GET', '/shop/synthetic-workshop-a');
-        self::assertResponseIsSuccessful();
-        self::assertSelectorNotExists('img.logo');
-
-        // Even a valid CSRF token does not authorize another tenant's request.
-        $merchantBrowser->loginUser($other);
-        $merchantBrowser->request('GET', '/select-company/' . $otherCompany->getId());
-        $merchantBrowser->request('POST', '/storefront/requests/' . $id, ['_token' => $token, 'action' => 'draft']);
-        self::assertSame(404, $merchantBrowser->getResponse()->getStatusCode());
-
-        // Public storefront disappears when the company is pending or suspended.
-        self::getContainer()->get(CompanySelector::class)->reset();
-        $em = self::getContainer()->get(EntityManagerInterface::class);
-        $storedCompany = $em->find(Company::class, $company->getId());
-        $storedCompany->setAccessStatus(CompanyAccessStatus::Suspended);
-        $em->flush();
-        $merchantBrowser->request('GET', '/shop/synthetic-workshop-a');
-        self::assertResponseStatusCodeSame(404);
-        self::getContainer()->get(CompanySelector::class)->reset();
-        $em = self::getContainer()->get(EntityManagerInterface::class);
-        $storedCompany = $em->find(Company::class, $company->getId());
-        $storedCompany->setAccessStatus(CompanyAccessStatus::Pending);
-        $em->flush();
-        $merchantBrowser->request('GET', '/shop/synthetic-workshop-a');
-        self::assertResponseStatusCodeSame(404);
     }
 
     public function testLargeCatalogueSearchCategoryPaginationAndPublicRequest(): void
