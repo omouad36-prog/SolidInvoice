@@ -14,6 +14,7 @@ use SolidInvoice\CoreBundle\Entity\Storefront;
 use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
 use SolidInvoice\CoreBundle\Service\StorefrontQuoteDraft;
 use SolidInvoice\CoreBundle\Service\StorefrontEligibility;
+use SolidInvoice\CoreBundle\Service\StorefrontLogoProcessor;
 use SolidInvoice\UserBundle\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -29,6 +30,7 @@ final class Manage extends AbstractController
         private readonly CompanySelector $selector,
         private readonly StorefrontQuoteDraft $drafts,
         private readonly StorefrontEligibility $eligibility,
+        private readonly StorefrontLogoProcessor $logos,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -39,7 +41,11 @@ final class Manage extends AbstractController
         $shop = $this->em->getRepository(Storefront::class)->findOneBy(['company' => $company]) ?? new Storefront($company);
         $products = $this->em->getRepository(Product::class)->findBy(['company' => $company, 'active' => true], ['name' => 'ASC']);
         $error = null;
-        if ($request->isMethod('POST')) {
+        if ($request->isMethod('POST') && (int) $request->server->get('CONTENT_LENGTH', 0) > StorefrontLogoProcessor::MAX_POST_BYTES) {
+            // PHP discards POST data at post_max_size; explain the bounded limit
+            // without attempting any settings mutation or treating it as CSRF.
+            $error = 'logo_too_large';
+        } elseif ($request->isMethod('POST')) {
             if (! $this->isCsrfTokenValid('storefront_settings_' . $company->getId(), $request->request->getString('_token'))) {
                 throw $this->createAccessDeniedException();
             }
@@ -81,15 +87,16 @@ final class Manage extends AbstractController
                 if ($request->request->getBoolean('remove_logo')) {
                     $logoMime = $logoData = null;
                 }
-                if ($logo instanceof UploadedFile) {
-                    $mime = $logo->isValid() ? $logo->getMimeType() : null;
-                    $dimensions = $logo->isValid() && $logo->getSize() <= 262144 ? @getimagesize($logo->getPathname()) : false;
-                    if (! in_array($mime, ['image/png', 'image/jpeg', 'image/webp'], true) || $dimensions === false || $dimensions[0] > 2048 || $dimensions[1] > 2048) {
-                        $error = 'logo';
-                    } else {
-                        $logoMime = $mime;
-                        $logoData = base64_encode((string) file_get_contents($logo->getPathname()));
+                if ($error === null && $logo instanceof UploadedFile) {
+                    try {
+                        $normalized = $this->logos->process($logo);
+                        $logoMime = $normalized['mime'];
+                        $logoData = $normalized['data'];
+                    } catch (\InvalidArgumentException $exception) {
+                        $error = $exception->getMessage();
                     }
+                } elseif ($error === null && $logo !== null) {
+                    $error = 'logo_invalid';
                 }
                 if ($error === null) {
                     $shop->slug = $slug;

@@ -16,6 +16,7 @@ RUN apk add --no-cache \
     && install-php-extensions \
         bcmath \
         gd \
+        exif \
         intl \
         opcache \
         pdo_pgsql \
@@ -23,7 +24,7 @@ RUN apk add --no-cache \
         soap \
         xsl \
         zip \
-    && printf 'memory_limit = 256M\n' > /usr/local/etc/php/conf.d/99-solidinvoice.ini
+    && printf 'memory_limit = 256M\nupload_max_filesize = 8M\npost_max_size = 9M\n' > /usr/local/etc/php/conf.d/99-solidinvoice.ini
 
 FROM php-base AS composer-builder
 

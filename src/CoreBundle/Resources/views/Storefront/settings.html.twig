@@ -24,7 +24,7 @@
 </div>
 <label class="form-label" for="storefront-hours">{{ 'storefront.hours'|trans({},'storefront') }}</label><textarea class="form-control mb-3" id="storefront-hours" name="hours" rows="3" maxlength="500">{{ shop.hours }}</textarea>
 <label class="form-label" for="storefront-logo">{{ 'storefront.settings.logo'|trans({},'storefront') }}</label>
-{% if shop.logoUrl %}<img src="{{ shop.logoUrl }}" alt="{{ company.name }}" class="avatar avatar-xl mb-2"><label class="form-check"><input type="checkbox" class="form-check-input" name="remove_logo" value="1"><span class="form-check-label">{{ 'storefront.settings.remove_logo'|trans({},'storefront') }}</span></label>{% endif %}
+{% if shop.logoUrl %}<img src="{{ shop.logoUrl }}" alt="{{ company.name }}" class="img-fluid rounded border mb-2" style="max-width:160px;max-height:96px;width:auto;height:auto;object-fit:contain"><label class="form-check"><input type="checkbox" class="form-check-input" name="remove_logo" value="1"><span class="form-check-label">{{ 'storefront.settings.remove_logo'|trans({},'storefront') }}</span></label>{% endif %}
 <input class="form-control" type="file" name="logo" id="storefront-logo" accept="image/png,image/jpeg,image/webp"><p class="form-hint mb-4">{{ 'storefront.settings.logo_hint'|trans({},'storefront') }}</p>
 <h3 class="card-title">{{ 'storefront.settings.published'|trans({},'storefront') }}</h3><p class="text-secondary">{{ 'storefront.settings.published_hint'|trans({},'storefront') }}</p>
 <div class="row g-2 mb-4">
