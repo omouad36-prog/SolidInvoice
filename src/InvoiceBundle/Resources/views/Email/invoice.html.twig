@@ -18,7 +18,12 @@
 
 
 {%- block content -%}
-    {{ email.info_row('invoice.balance'|trans({}, 'email'), invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code, true) }}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #14213a;border-bottom:1px solid #c9c4b7;">
+        <tr><td style="padding:18px 0;color:#14213a;">
+            <p style="font-size:13px;line-height:19px;font-weight:bold;color:#566074;margin:0 0 4px;">{{ 'invoice.balance'|trans({}, 'email') }}</p>
+            <p style="font-size:30px;line-height:38px;font-weight:bold;color:#14213a;margin:0;">{{ invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code }}</p>
+        </td></tr>
+    </table>
     {{ email.spacer('md') }}
     {# Invoice intro message #}
     {% apply inky_to_html %}
@@ -120,6 +125,9 @@
     {% endif %}
 
     {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
+    {% if can_print_pdf() %}
+        <p style="border-top:1px solid #c9c4b7;padding-top:12px;font-size:14px;line-height:21px;color:#394559;"><strong>{{ 'invoice.payment_request.attachment_title'|trans({}, 'email') }}</strong><br>{{ 'invoice.payment_request.attachment_note'|trans({}, 'email') }}</p>
+    {% endif %}
 
     {{ email.spacer('md') }}
 {%- endblock -%}

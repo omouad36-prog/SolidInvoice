@@ -137,19 +137,19 @@
                         <tr>
                             <td colspan="2" style="text-align: left; padding: 2px 0 4px 0;">
                                 {% if isExpired %}
-                                    <span style="font-size: 8pt; font-weight: bold; color: #a33a24; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    <span style="font-size: 8pt; font-weight: bold; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.5px;">
                                         {{ 'quote.pdf.expired'|trans }}
                                     </span>
                                 {% elseif daysDiff == 0 %}
-                                    <span style="font-size: 8pt; font-weight: bold; color: #a33a24; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    <span style="font-size: 8pt; font-weight: bold; color: #92400e; text-transform: uppercase; letter-spacing: 0.5px;">
                                         {{ 'quote.pdf.expires_today'|trans }}
                                     </span>
                                 {% elseif daysDiff <= 7 %}
-                                    <span style="font-size: 8pt; font-weight: 600; color: #a33a24;">
+                                    <span style="font-size: 8pt; font-weight: 600; color: #92400e;">
                                         {{ 'quote.pdf.valid_for_days'|trans({'%days%': daysDiff}) }}
                                     </span>
                                 {% else %}
-                                    <span style="font-size: 8pt; color: #566074;">
+                                    <span style="font-size: 8pt; color: #475569;">
                                         {{ 'quote.pdf.valid_for_days'|trans({'%days%': daysDiff}) }}
                                     </span>
                                 {% endif %}
