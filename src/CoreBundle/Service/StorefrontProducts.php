@@ -26,7 +26,7 @@ final readonly class StorefrontProducts
         }
         $qb = $this->products->createQueryBuilder('p')
             ->where('p.company = :company AND p.active = true')
-            ->setParameter('company', $storefront->company)
+            ->setParameter('company', $storefront->company->getId(), UlidType::NAME)
             ->orderBy('p.name', 'ASC');
         $ids = [];
         foreach (array_slice($storefront->productIds, 0, 100) as $id) {
