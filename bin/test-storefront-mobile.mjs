@@ -1,7 +1,7 @@
 // Inspect actual FR/EN storefront HTML rendered by the synthetic HTTP test.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -56,8 +56,8 @@ try {
     return r.result.value;
   };
   await command('Page.enable');
-  for (const width of [390,320]) {
-    await command('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:3,mobile:true});
+  for (const width of [1280,390,320]) {
+    await command('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<700});
     for (const locale of ['fr','en']) {
       const url=pathToFileURL(resolve('build/logs/storefront-'+locale+'.html')).href;
       await command('Page.navigate',{url});
@@ -74,6 +74,39 @@ try {
       assert.ok(report.scroll<=width+1,locale+' '+width+' viewport overflow: '+JSON.stringify(report));
       assert.deepEqual(report.overflow,[],locale+' '+width+' content overflow');
       console.log('Actual storefront '+locale.toUpperCase()+' at '+width+'px: products, open forms and CTA fit without horizontal clipping.');
+    }
+  }
+  for (const width of [1280,390,320]) {
+    await command('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:width<700});
+    for (const locale of ['fr','en']) {
+      const url=pathToFileURL(resolve('build/logs/storefront-catalogue-'+locale+'.html')).href;
+      await command('Page.navigate',{url});
+      await eventually('Large '+locale+' '+width+' catalogue',()=>evaluate('document.readyState === "complete" && document.documentElement.lang === '+JSON.stringify(locale)+' && document.querySelectorAll("[data-published-product]").length === 24'));
+      const initial=await evaluate(`(() => {
+        const grid=document.querySelector('[data-catalogue-grid]');
+        return {viewport:innerWidth,scroll:document.documentElement.scrollWidth,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+          filter:!!document.querySelector('form[role="search"] input[type="search"]'),categories:!!document.querySelector('select[name="category"]'),next:!!document.querySelector('a[rel="next"]')};
+      })()`);
+      assert.equal(initial.viewport,width);
+      assert.equal(initial.columns,width===1280?4:2);
+      assert.ok(initial.scroll<=width+1,JSON.stringify(initial));
+      assert.ok(initial.filter && initial.categories && initial.next);
+      await evaluate('window.scrollTo(0,document.querySelector("#products").offsetTop); true');
+      if (locale==='fr' && width!==320) {
+        const shot=await command('Page.captureScreenshot',{format:'png'});
+        await writeFile('build/logs/storefront-catalogue-'+width+'.png',Buffer.from(shot.data,'base64'));
+      }
+      await evaluate('document.querySelector("[data-published-product] details").open=true; true');
+      const opened=await evaluate(`(() => {
+        const grid=document.querySelector('[data-catalogue-grid]').getBoundingClientRect();
+        const card=document.querySelector('[data-published-product]').getBoundingClientRect();
+        const visible=[...document.querySelectorAll('input:not([type="hidden"]),textarea,button,summary,select')].filter(x=>x.getClientRects().length>0);
+        return {width:card.width,gridWidth:grid.width,scroll:document.documentElement.scrollWidth,overflow:visible.filter(x=>{const r=x.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1;}).map(x=>x.tagName)};
+      })()`);
+      assert.ok(Math.abs(opened.width-opened.gridWidth)<2,'Native detail must span full catalogue: '+JSON.stringify(opened));
+      assert.ok(opened.scroll<=width+1,JSON.stringify(opened));
+      assert.deepEqual(opened.overflow,[]);
+      console.log('Actual '+locale.toUpperCase()+' large catalogue '+width+'px: '+initial.columns+' columns, search/category/pagination, full-width request form without clipping.');
     }
   }
 } finally {

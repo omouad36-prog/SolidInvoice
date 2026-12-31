@@ -316,6 +316,148 @@ final class StorefrontHttpTest extends WebTestCase
         self::assertSame(1, $em->getRepository(Quote::class)->count(['company' => $company->getId()]));
     }
 
+    public function testLargeCatalogueSearchCategoryPaginationAndPublicRequest(): void
+    {
+        self::ensureKernelShutdown();
+        $browser = self::createClient([], ['REMOTE_ADDR' => '203.0.113.91']);
+        self::getContainer()->get('cache.zfacture_storefront')->clear();
+        [, $company] = $this->workspace('catalogue-owner@example.invalid', 'Synthetic Catalogue');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $items = [];
+        foreach (range(1, 30) as $number) {
+            $item = (new Product())->setName(sprintf('Catalogue demo %02d', $number))
+                ->setCategory($number <= 25 ? 'Clothing' : 'Home')
+                ->setDescription($number === 4 ? 'Individual search needle' : 'Synthetic catalogue item')
+                ->setSize($number === 25 ? 'XL special' : 'M')
+                ->setPrice(1999);
+            $em->persist($item);
+            $items[] = $item;
+        }
+        $hidden = (new Product())->setName('Unpublished hidden item')->setCategory('Private category')->setPrice(100);
+        $inactive = (new Product())->setName('Inactive item')->setCategory('Inactive category')->setPrice(100)->setActive(false);
+        $em->persist($hidden);
+        $em->persist($inactive);
+        $em->flush();
+        $ids = array_map(static fn (Product $item): string => $item->getId()->toBase32(), $items);
+        $hiddenId = $hidden->getId()->toBase32();
+        $inactiveId = $inactive->getId()->toBase32();
+        $shop = new Storefront($company);
+        $shop->slug = 'synthetic-large-catalogue';
+        $shop->enabled = true;
+        // Stale selected IDs must never appear if the item is now inactive.
+        $shop->productIds = [...$ids, $inactiveId];
+        $em->persist($shop);
+        $em->flush();
+
+        [, $foreignCompany] = $this->workspace('catalogue-other@example.invalid', 'Other Catalogue');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $foreign = (new Product())->setName('Foreign item')->setCategory('Foreign category')->setPrice(100);
+        $em->persist($foreign);
+        $em->flush();
+        $foreignId = $foreign->getId()->toBase32();
+        self::getContainer()->get(CompanySelector::class)->reset();
+        // Exercise defence in depth even if legacy or damaged data contains a foreign ULID.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $shop = $em->getRepository(Storefront::class)->findOneBy(['slug' => 'synthetic-large-catalogue']);
+        self::assertInstanceOf(Storefront::class, $shop);
+        $shop->productIds[] = $foreignId;
+        $em->flush();
+
+        $route = '/shop/synthetic-large-catalogue';
+        foreach (['fr', 'en'] as $locale) {
+            $crawler = $browser->request('GET', $route . '?lang=' . $locale);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('html[lang="' . $locale . '"]');
+            self::assertSelectorExists('[data-catalogue-results="30"]');
+            self::assertCount(24, $crawler->filter('[data-published-product]'));
+            self::assertSelectorExists('option[value="Clothing"]');
+            self::assertSelectorExists('option[value="Home"]');
+            foreach (['Private category', 'Inactive category', 'Foreign category'] as $secretCategory) {
+                self::assertStringNotContainsString($secretCategory, (string) $browser->getResponse()->getContent());
+            }
+            foreach ([$hiddenId, $inactiveId, $foreignId, $ids[24]] as $excluded) {
+                self::assertSelectorNotExists('[data-published-product="' . $excluded . '"]');
+            }
+            self::assertSelectorExists('a[rel="next"]');
+            self::assertSelectorNotExists('a[rel="prev"]');
+            if (getenv('ZFACTURE_STOREFRONT_FIXTURE') === '1') {
+                file_put_contents('build/logs/storefront-catalogue-' . $locale . '.html', (string) $browser->getResponse()->getContent());
+            }
+        }
+
+        $filteredRoute = $route . '?lang=en&q=CATALOGUE+DEMO&category=Clothing&page=2';
+        $crawler = $browser->request('GET', $filteredRoute);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-catalogue-results="25"]');
+        self::assertCount(1, $crawler->filter('[data-published-product]'));
+        self::assertSelectorExists('[data-published-product="' . $ids[24] . '"]');
+        self::assertSelectorExists('option[value="Clothing"][selected]');
+        self::assertSelectorExists('a[rel="prev"]');
+        self::assertSelectorNotExists('a[rel="next"]');
+        parse_str((string) parse_url($crawler->filter('.language a[lang="fr"]')->attr('href'), PHP_URL_QUERY), $query);
+        self::assertSame('fr', $query['lang']);
+        self::assertSame('CATALOGUE DEMO', $query['q']);
+        self::assertSame('Clothing', $query['category']);
+        self::assertSame('2', $query['page']);
+
+        $form = $crawler->filter('[data-published-product="' . $ids[24] . '"] form');
+        $request = [
+            '_token' => $form->filter('input[name="_token"]')->attr('value'),
+            'request_key' => $form->filter('input[name="request_key"]')->attr('value'),
+            'kind' => 'product', 'product_id' => $ids[24], 'quantity' => '2',
+            'name' => 'Catalogue Visitor', 'email' => 'catalogue-visitor@example.invalid',
+        ];
+        $browser->request('POST', $filteredRoute, array_replace($request, ['quantity' => '0']));
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-storefront-error="invalid"]');
+        self::assertSelectorExists('[data-published-product="' . $ids[24] . '"] details[open]');
+        $browser->request('POST', $filteredRoute, $request);
+        self::assertResponseRedirects();
+        $redirect = $browser->getResponse()->headers->get('Location');
+        parse_str((string) parse_url($redirect, PHP_URL_QUERY), $query);
+        self::assertSame('1', $query['sent']);
+        self::assertSame('2', $query['page']);
+        self::assertSame('Clothing', $query['category']);
+        $browser->request('POST', $filteredRoute, $request);
+        self::assertResponseRedirects($redirect, 303);
+        $browser->request('GET', $redirect);
+        self::assertSelectorExists('[data-storefront-received]');
+        self::assertSelectorExists('[data-published-product="' . $ids[24] . '"]');
+
+        // Literal case-insensitive search covers descriptions and variants.
+        $crawler = $browser->request('GET', $route . '?q=NEEDLE&lang=en');
+        self::assertSelectorExists('[data-catalogue-results="1"]');
+        self::assertSelectorExists('[data-published-product="' . $ids[3] . '"]');
+        $crawler = $browser->request('GET', $route . '?q=xl+special');
+        self::assertSelectorExists('[data-catalogue-results="1"]');
+        self::assertSelectorExists('[data-published-product="' . $ids[24] . '"]');
+        foreach (['Private+category', 'Foreign+category', '%25', 'missing+item'] as $search) {
+            $crawler = $browser->request('GET', $route . '?q=' . $search);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('[data-catalogue-results="0"]');
+            self::assertCount(0, $crawler->filter('[data-published-product]'));
+        }
+        $crawler = $browser->request('GET', $route . '?category=Foreign+category&page=999999');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('option[value="Foreign category"]');
+        self::assertCount(6, $crawler->filter('[data-published-product]'));
+        $browser->request('GET', $route . '?q%5B%5D=x&page%5B%5D=x&category%5B%5D=x');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-catalogue-results="30"]');
+        foreach ([$hiddenId, $inactiveId, $foreignId] as $privateId) {
+            $browser->request('GET', $route . '/image/' . $privateId);
+            self::assertResponseStatusCodeSame(404);
+        }
+
+        // The successful request remains tenant-owned and idempotent.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $requests = $em->getRepository(StorefrontRequest::class)->findBy(['company' => $company->getId(), 'email' => 'catalogue-visitor@example.invalid']);
+        self::assertCount(1, $requests);
+        self::assertSame('1999', $requests[0]->productSnapshot['price']);
+        self::assertSame($ids[24], $requests[0]->productSnapshot['id']);
+        self::assertSame(2, $requests[0]->quantity);
+    }
+
     /** @return array{User,Company} */
     private function workspace(string $email, string $name): array
     {
