@@ -1223,6 +1223,7 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             'terms' => 'Synthetic document / Document de démonstration',
         ]);
         $quote->setQuoteId('DEV-2026-0071');
+        $quote->setDiscount((new \SolidInvoice\CoreBundle\Entity\Discount())->setType(null));
         $quoteLine = (new \SolidInvoice\QuoteBundle\Entity\Line())->setName('Service design')->setDescription('Synthetic service / Service de démonstration')->setQty(2)->setPrice(BigInteger::of(12500))->setTotal(BigInteger::of(25000));
         $quoteLine->setCompany($company);
         $quote->addLine($quoteLine);
@@ -1257,6 +1258,10 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                         'receipt' => ['@SolidInvoicePayment/Pdf/receipt.html.twig', ['invoice' => $invoice, 'payment' => $payment]],
                     ] as $name => [$template, $context]) {
                         $html = $twig->render($template, $context);
+                        if ($name === 'invoice-partial') {
+                            self::assertMatchesRegularExpression('/150[,.]00/', $html);
+                            self::assertMatchesRegularExpression('/250[,.]00/', $html);
+                        }
                         $pdf = $generator->generate($html);
                         self::assertStringStartsWith('%PDF-', $pdf);
                         file_put_contents("$dir/$name-$locale.pdf", $pdf);
