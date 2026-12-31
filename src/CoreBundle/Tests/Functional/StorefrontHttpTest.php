@@ -226,6 +226,63 @@ final class StorefrontHttpTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testIndependentLockedDraftConversionPreservesExactTaxSnapshotAndOpensEditor(): void
+    {
+        self::ensureKernelShutdown();
+        $browser = self::createClient();
+        [$merchant, $company] = $this->workspace('independent-draft-merchant@example.invalid', 'Independent Draft Merchant');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $tax = (new Tax())->setName('GST')->setRate(5)->setType(TaxType::Exclusive->value);
+        $em->persist($tax);
+        $product = (new Product())->setName('Snapshot item')->setPrice(1234)->setDefaultTax($tax);
+        $em->persist($product);
+        $em->flush();
+        $shop = new Storefront($company);
+        $shop->slug = 'independent-draft-shop';
+        $shop->enabled = true;
+        $shop->productIds = [$product->getId()->toBase32()];
+        $em->persist($shop);
+        $submission = new StorefrontRequest($shop, bin2hex(random_bytes(16)), 'product', 'Independent Visitor', 'independent-visitor@example.invalid');
+        $submission->quantity = 2;
+        $submission->productSnapshot = self::getContainer()->get(StorefrontProducts::class)->snapshot($product, $shop);
+        $em->persist($submission);
+        $em->flush();
+        $submissionId = $submission->id->toBase32();
+
+        // Change the catalogue after the request; the draft must still use the
+        // explicit previously recorded price and tax basis.
+        $product->setPrice(9999);
+        $tax->setRate(12);
+        $em->flush();
+
+        self::getContainer()->get(CompanySelector::class)->reset();
+        $browser->loginUser($merchant);
+        $browser->request('GET', '/select-company/' . $company->getId());
+        $crawler = $browser->request('GET', '/storefront/requests');
+        self::assertResponseIsSuccessful();
+        $csrf = $crawler->filter('[data-storefront-request="' . $submissionId . '"] input[name="_token"]')->first()->attr('value');
+        $route = '/storefront/requests/' . $submissionId;
+        $browser->request('POST', $route, ['_token' => $csrf, 'action' => 'draft']);
+        self::assertResponseRedirects();
+        $location = $browser->getResponse()->headers->get('Location');
+        self::assertStringContainsString('/quotes/edit/', (string) $location);
+        $browser->request('GET', $location);
+        self::assertResponseIsSuccessful();
+        $browser->request('POST', $route, ['_token' => $csrf, 'action' => 'draft']);
+        self::assertResponseRedirects($location, 303);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $request = $em->getRepository(StorefrontRequest::class)->findOneBy(['email' => 'independent-visitor@example.invalid']);
+        $quote = $request->quote;
+        self::assertInstanceOf(Quote::class, $quote);
+        self::assertSame(QuoteStatus::Draft, $quote->getStatus());
+        self::assertSame('CAD', $quote->getCurrency()->getCode());
+        self::assertSame('1234', (string) $quote->getLines()->first()->getPrice());
+        self::assertSame(0, $quote->getBaseTotal()->compareTo(2468));
+        self::assertSame(0, $quote->getTax()->compareTo(123));
+        self::assertSame(0, $quote->getTotal()->compareTo(2591));
+        self::assertSame(1, $em->getRepository(Quote::class)->count(['company' => $company->getId()]));
+    }
+
     /** @return array{User,Company} */
     private function workspace(string $email, string $name): array
     {

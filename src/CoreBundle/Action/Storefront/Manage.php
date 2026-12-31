@@ -158,7 +158,9 @@ final class Manage extends AbstractController
                 ->setLockMode(LockMode::PESSIMISTIC_WRITE)
                 ->getOneOrNullResult();
             if (! $submission instanceof StorefrontRequest) {
-                throw $this->createNotFoundException();
+                // End the transaction normally; throwing inside wrapInTransaction
+                // would close Doctrine's manager for an ordinary denied lookup.
+                return false;
             }
             if ($action === 'draft') {
                 if ($submission->quote !== null) {
@@ -183,6 +185,9 @@ final class Manage extends AbstractController
 
             return null;
         });
+        if ($quote === false) {
+            throw $this->createNotFoundException();
+        }
         if ($quote !== null) {
             return $this->redirectToRoute('_quotes_edit', ['id' => $quote->getId()], Response::HTTP_SEE_OTHER);
         }
