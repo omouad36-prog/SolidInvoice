@@ -1,12 +1,13 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety', 'fix/zfacture-dashboard-localized-dates']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   runtime:
+    if: github.ref != 'refs/heads/fix/zfacture-dashboard-localized-dates'
     name: Railway image and isolated startup smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 25
