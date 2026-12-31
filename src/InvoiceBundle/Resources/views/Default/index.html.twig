@@ -53,12 +53,12 @@
 {% endblock %}
 
 {% block content %}
-    {% if not developer_features_enabled %}<div class="zf-invoice-list">{% endif %}
+    {% if not developer_features_enabled %}<div class="zf-invoice-list zf-billing-list">{% endif %}
     {{ feature_usage_banner('invoices_per_month', invoicesThisMonth) }}
 
     {% if recurring %}
         {# Recurring Invoices Stats Row #}
-        <div class="row row-deck row-cards mb-4">
+        <div class="row row-deck row-cards mb-4{% if not developer_features_enabled %} zf-billing-summary{% endif %}">
             <div class="col-sm-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
@@ -192,7 +192,7 @@
         </twig:Ui:Card>
     {% else %}
         {# Stats Row #}
-        <div class="row row-deck row-cards mb-4">
+        <div class="row row-deck row-cards mb-4{% if not developer_features_enabled %} zf-billing-summary{% endif %}">
             <div class="col-sm-6 col-lg-3">
                 <div class="card card-sm">
                     <div class="card-body">
