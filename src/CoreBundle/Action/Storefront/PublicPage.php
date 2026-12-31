@@ -7,6 +7,7 @@ namespace SolidInvoice\CoreBundle\Action\Storefront;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use SolidInvoice\CoreBundle\Entity\Product;
 use SolidInvoice\CoreBundle\Entity\Storefront;
 use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
 use SolidInvoice\CoreBundle\Service\ProductImageStorage;
@@ -21,6 +22,8 @@ use Symfony\Component\RateLimiter\RateLimiterFactory;
 
 final class PublicPage extends AbstractController
 {
+    private const PRODUCTS_PER_PAGE = 24;
+
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly StorefrontProducts $catalogue,
@@ -49,7 +52,7 @@ final class PublicPage extends AbstractController
                 throw $this->createNotFoundException();
             }
             if ($this->em->getRepository(StorefrontRequest::class)->findOneBy(['storefront' => $shop, 'requestKey' => $key]) instanceof StorefrontRequest) {
-                return $this->received($shop, $locale);
+                return $this->received($shop, $locale, $request);
             }
 
             $email = mb_strtolower(trim($request->request->getString('email')));
@@ -101,29 +104,83 @@ final class PublicPage extends AbstractController
                         // Simultaneous replay of the same form key is idempotent.
                     }
 
-                    return $this->received($shop, $locale);
+                    return $this->received($shop, $locale, $request);
                 }
             }
         }
 
-        $products = [];
-        foreach ($this->catalogue->published($shop) as $product) {
-            $price = (string) $product->getPrice()->toBigDecimal()->dividedBy(100, 2);
-            $products[] = [
-                'id' => $product->getId()?->toBase32(),
-                'name' => $product->getName(),
-                'description' => (string) $product->getDescription(),
-                'size' => $product->getSize(),
-                'colour' => $product->getColour(),
-                'image' => $product->getImagePath() !== null,
-                'price' => $locale === 'fr' ? str_replace('.', ',', $price) . ' $ CAD' : chr(36) . $price . ' CAD',
-                'request_key' => bin2hex(random_bytes(16)),
-            ];
+        // The publication list is capped at 100 items and already tenant-scoped.
+        // Only these active, explicitly selected products may contribute to
+        // search, categories, feature imagery, pagination, or result counts.
+        $published = $this->catalogue->published($shop);
+        $categories = [];
+        $featured = null;
+        foreach ($published as $product) {
+            $categoryName = $product->getCategory();
+            if ($categoryName !== null && $categoryName !== '') {
+                $categories[] = $categoryName;
+            }
+            if ($featured === null && $product->getImagePath() !== null) {
+                $featured = $this->project($product, $locale);
+            }
+        }
+        $categories = array_values(array_unique($categories));
+        sort($categories, SORT_NATURAL | SORT_FLAG_CASE);
+
+        $search = mb_substr(trim($this->queryString($request, 'q')), 0, 120);
+        $category = mb_substr($this->queryString($request, 'category'), 0, 120);
+        // A caller cannot add a private/foreign category to the public list.
+        if (! in_array($category, $categories, true)) {
+            $category = '';
+        }
+        $filtered = array_values(array_filter($published, static function (Product $product) use ($search, $category): bool {
+            if ($category !== '' && $product->getCategory() !== $category) {
+                return false;
+            }
+            if ($search === '') {
+                return true;
+            }
+
+            foreach ([$product->getName(), $product->getDescription(), $product->getCategory(), $product->getSize(), $product->getColour()] as $field) {
+                if (mb_stripos((string) $field, $search) !== false) {
+                    return true;
+                }
+            }
+
+            return false;
+        }));
+        $total = count($filtered);
+        $pages = max(1, (int) ceil($total / self::PRODUCTS_PER_PAGE));
+        $requestedPage = filter_var($this->queryString($request, 'page'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $page = min($pages, $requestedPage === false ? 1 : $requestedPage);
+        $products = array_map(
+            fn (Product $product): array => $this->project($product, $locale),
+            array_slice($filtered, ($page - 1) * self::PRODUCTS_PER_PAGE, self::PRODUCTS_PER_PAGE),
+        );
+        $catalogueParameters = ['slug' => $shop->slug, 'lang' => $locale];
+        if ($search !== '') {
+            $catalogueParameters['q'] = $search;
+        }
+        if ($category !== '') {
+            $catalogueParameters['category'] = $category;
+        }
+        if ($page > 1) {
+            $catalogueParameters['page'] = $page;
         }
 
         $response = $this->render('@SolidInvoiceCore/Storefront/public.html.twig', [
             'shop' => $shop,
             'products' => $products,
+            'featured' => $featured,
+            'categories' => $categories,
+            'search' => $search,
+            'category' => $category,
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+            'published_total' => count($published),
+            'catalogue_parameters' => $catalogueParameters,
+            'open_product' => $error !== null && $request->isMethod('POST') ? $request->request->getString('product_id') : '',
             'locale' => $locale,
             'request_key' => bin2hex(random_bytes(16)),
             'error' => $error,
@@ -134,6 +191,24 @@ final class PublicPage extends AbstractController
         $response->headers->set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
 
         return $response;
+    }
+
+    /** @return array<string, mixed> */
+    private function project(Product $product, string $locale): array
+    {
+        $price = (string) $product->getPrice()->toBigDecimal()->dividedBy(100, 2);
+
+        return [
+            'id' => $product->getId()?->toBase32(),
+            'name' => $product->getName(),
+            'description' => (string) $product->getDescription(),
+            'category' => $product->getCategory(),
+            'size' => $product->getSize(),
+            'colour' => $product->getColour(),
+            'image' => $product->getImagePath() !== null,
+            'price' => $locale === 'fr' ? str_replace('.', ',', $price) . ' $ CAD' : chr(36) . $price . ' CAD',
+            'request_key' => bin2hex(random_bytes(16)),
+        ];
     }
 
     public function image(string $slug, string $id): Response
@@ -163,8 +238,29 @@ final class PublicPage extends AbstractController
         return $shop;
     }
 
-    private function received(Storefront $shop, string $locale): Response
+    private function queryString(Request $request, string $key): string
     {
-        return $this->redirectToRoute('_shop_public', ['slug' => $shop->slug, 'lang' => $locale, 'sent' => '1'], Response::HTTP_SEE_OTHER);
+        $value = $request->query->all()[$key] ?? '';
+
+        return is_string($value) ? $value : '';
+    }
+
+    private function received(Storefront $shop, string $locale, Request $request): Response
+    {
+        $parameters = ['slug' => $shop->slug, 'lang' => $locale, 'sent' => '1'];
+        $search = mb_substr(trim($this->queryString($request, 'q')), 0, 120);
+        $category = mb_substr($this->queryString($request, 'category'), 0, 120);
+        $page = filter_var($this->queryString($request, 'page'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 2, 'max_range' => 5]]);
+        if ($search !== '') {
+            $parameters['q'] = $search;
+        }
+        if ($category !== '') {
+            $parameters['category'] = $category;
+        }
+        if ($page !== false) {
+            $parameters['page'] = $page;
+        }
+
+        return $this->redirectToRoute('_shop_public', $parameters, Response::HTTP_SEE_OTHER);
     }
 }

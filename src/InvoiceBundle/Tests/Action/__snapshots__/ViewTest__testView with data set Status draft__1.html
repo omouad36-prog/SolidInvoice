@@ -80,13 +80,10 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
                         <li>
-                                                            <form method="post" action="/invoices/action/send/0R3AQMM04Q27QSPS2T5KS1MNM0">
-                                    <input type="hidden" name="_token" value="send_invoice">
-                                    <button type="submit" class="dropdown-item">
+                                                            <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#send-invoice-modal">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14L21 3m0 0l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z"></path></svg>
                                         Publish and Send
-                                    </button>
-                                </form>
+                                </button>
                                                     </li>
                     </ul>
                 </div>
@@ -235,5 +232,41 @@
     </div>
 
         
+            
+
+
+    
+
+<div class="modal fade" tabindex="-1" aria-hidden="true" aria-labelledby="send-invoice-modal-title" id="send-invoice-modal" data-controller="solidworx--platform--modal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            
+                                                <div class="modal-header">
+                                                            <h5 class="modal-title">Send invoice by email</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            
+                                            </div>
+                
+                <div class="modal-body">
+                                            <form method="post" action="/invoices/action/send/0R3AQMM04Q27QSPS2T5KS1MNM0">
+                <input type="hidden" name="_token" value="send_invoice">
+                <div class="mb-3 text-start">
+    <label for="invoice-email-locale" class="form-label fw-semibold">Email and PDF language</label>
+    <select id="invoice-email-locale" name="email_locale" class="form-select" required>
+        <option value="fr">Français (Canada)</option>
+        <option value="en" selected>English (Canada)</option>
+    </select>
+    <div class="form-hint">The email subject, message and attached PDF use this language. Your dashboard language stays unchanged.</div>
+</div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send</button>
+                </div>
+            </form>
+                                            </div>
+
+                                    </div>
+    </div>
+</div>
     </div>
 </body></html>

@@ -170,6 +170,8 @@ final readonly class QuoteFormManager
      */
     public function updateQuoteFromDTO(Quote $quote, QuoteFormDTO $dto): void
     {
+        // Explicitly editing a quote invalidates previous client response links.
+        $quote->rotateClientResponseRevision();
         $client = $this->resolveClient($dto);
         $quote->setClient($client);
         if (in_array($quote->getStatusValue(), [null, 'new', 'draft'], true)) {

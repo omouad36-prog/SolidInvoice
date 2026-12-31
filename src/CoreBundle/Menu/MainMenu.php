@@ -89,6 +89,7 @@ class MainMenu
             self::users($section);
         }
         self::settings($section);
+        $section->addChild('automation.title', ['route' => '_settings_automation', 'extras' => ['icon' => 'settings']]);
         $this->addCustomFields($section);
     }
 

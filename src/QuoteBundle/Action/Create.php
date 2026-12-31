@@ -19,6 +19,7 @@ use InvalidArgumentException;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Repository\ClientRepository;
 use SolidInvoice\CoreBundle\Billing\TotalCalculator;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\QuoteBundle\DTO\QuoteFormDTO;
 use SolidInvoice\QuoteBundle\Entity\Line;
 use SolidInvoice\QuoteBundle\Enum\QuoteClientMode;
@@ -49,6 +50,7 @@ final class Create extends AbstractController
         private readonly QuoteFormManager $formManager,
         private readonly FeatureGate $featureGate,
         private readonly QuoteMailer $quoteMailer,
+        private readonly ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -95,36 +97,45 @@ final class Create extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $action = $request->request->get('save');
-
-            // Convert DTO to Quote entity
-            // If clientMode=New, manager creates unpersisted client
-            // Client will be persisted via cascade when quote is saved
-            $quote = $this->formManager->createQuoteFromDTO($dto);
-            $quote->setAutomaticBillingNumber($dto->quoteId === $suggestedBillingId);
-
-            if (! $quote->getId() instanceof Ulid) {
-                $this->quoteStateMachine->apply($quote, Graph::TRANSITION_NEW);
+            $emailLocale = $action === 'send' ? ManualEmailLocale::fromRequest($request) : null;
+            if (! ManualEmailLocale::valid($emailLocale)) {
+                throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException('Unsupported email locale.');
             }
 
-            // Send the quote (publish and notify client)
-            if ('send' === $action) {
-                $this->quoteMailer->send($quote);
-            }
+            $operation = function () use ($request, $dto, $action, $suggestedBillingId, $emailLocale): Response {
 
-            // Publish the quote (without sending)
-            if ('publish' === $action && $this->quoteStateMachine->can($quote, Graph::TRANSITION_PUBLISH)) {
-                $this->quoteStateMachine->apply($quote, Graph::TRANSITION_PUBLISH);
-            }
+                // Convert DTO to Quote entity
+                // If clientMode=New, manager creates unpersisted client
+                // Client will be persisted via cascade when quote is saved
+                $quote = $this->formManager->createQuoteFromDTO($dto);
+                $quote->setAutomaticBillingNumber($dto->quoteId === $suggestedBillingId);
 
-            $entityManager = $this->doctrine->getManager();
-            $entityManager->persist($quote);
-            $entityManager->flush();
+                if (! $quote->getId() instanceof Ulid) {
+                    $this->quoteStateMachine->apply($quote, Graph::TRANSITION_NEW);
+                }
 
-            $session = $request->getSession();
-            assert($session instanceof Session);
-            $session->getFlashBag()->add('success', 'quote.action.create.success');
+                // Send the quote (publish and notify client)
+                if ('send' === $action) {
+                    $this->quoteMailer->send($quote);
+                }
 
-            return new RedirectResponse($this->router->generate('_quotes_view', ['id' => $quote->getId()]));
+                // Publish the quote (without sending)
+                if ('publish' === $action && $this->quoteStateMachine->can($quote, Graph::TRANSITION_PUBLISH)) {
+                    $this->quoteStateMachine->apply($quote, Graph::TRANSITION_PUBLISH);
+                }
+
+                $entityManager = $this->doctrine->getManager();
+                $entityManager->persist($quote);
+                $entityManager->flush();
+
+                $session = $request->getSession();
+                assert($session instanceof Session);
+                $session->getFlashBag()->add('success', 'quote.action.create.success');
+
+                return new RedirectResponse($this->router->generate('_quotes_view', ['id' => $quote->getId()]));
+            };
+
+            return $this->manualEmailLocale !== null ? $this->manualEmailLocale->run($emailLocale, $operation) : $operation();
         }
 
         if ($form->isSubmitted() && ! $form->isValid()) {

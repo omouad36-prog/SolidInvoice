@@ -161,6 +161,18 @@ class Quote implements HasFrozenCurrencyInterface
     #[ApiProperty(writable: false)]
     private ?QuoteStatus $status = null;
 
+    #[ORM\Column(name: 'client_response_revision', type: Types::STRING, length: 64, nullable: true)]
+    private ?string $clientResponseRevision = null;
+
+    #[ORM\Column(name: 'client_response_contact', type: Types::STRING, length: 26, nullable: true)]
+    private ?string $clientResponseContact = null;
+
+    #[ORM\Column(name: 'client_response_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $clientResponseAt = null;
+
+    #[ORM\Column(name: 'automatic_invoice_delivery', type: Types::STRING, length: 20, nullable: true)]
+    private ?string $automaticInvoiceDelivery = null;
+
     #[ApiProperty(
         example: '/api/clients/3fa85f64-5717-4562-b3fc-2c963f66afa6',
         iris: ['https://schema.org/Organization']
@@ -392,6 +404,9 @@ class Quote implements HasFrozenCurrencyInterface
 
     public function setStatus(QuoteStatus $status): static
     {
+        if ($this->status !== $status) {
+            $this->rotateClientResponseRevision();
+        }
         $this->status = $status;
         return $this;
     }
@@ -403,8 +418,43 @@ class Quote implements HasFrozenCurrencyInterface
 
     public function setStatusValue(string $status): static
     {
-        $this->status = QuoteStatus::from($status);
-        return $this;
+        return $this->setStatus(QuoteStatus::from($status));
+    }
+
+    public function rotateClientResponseRevision(): void
+    {
+        $this->clientResponseRevision = bin2hex(random_bytes(32));
+    }
+
+    public function getClientResponseRevision(): ?string
+    {
+        return $this->clientResponseRevision;
+    }
+
+    public function recordClientResponse(Contact $contact, \DateTimeImmutable $date): void
+    {
+        $this->clientResponseContact = $contact->getId()->toBase32();
+        $this->clientResponseAt = $date;
+    }
+
+    public function getClientResponseContact(): ?string
+    {
+        return $this->clientResponseContact;
+    }
+
+    public function getClientResponseAt(): ?\DateTimeImmutable
+    {
+        return $this->clientResponseAt;
+    }
+
+    public function getAutomaticInvoiceDelivery(): ?string
+    {
+        return $this->automaticInvoiceDelivery;
+    }
+
+    public function setAutomaticInvoiceDelivery(string $status): void
+    {
+        $this->automaticInvoiceDelivery = $status;
     }
 
     public function getClient(): ?Client

@@ -21,6 +21,7 @@ use Psr\Clock\ClockInterface;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Repository\ClientRepository;
 use SolidInvoice\CoreBundle\Billing\TotalCalculator;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\InvoiceBundle\DTO\InvoiceFormDTO;
 use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
 use SolidInvoice\InvoiceBundle\Entity\Line;
@@ -58,6 +59,7 @@ final class Create extends AbstractController
         private readonly FeatureGate $featureGate,
         private readonly ClockInterface $clock,
         private readonly SystemConfig $systemConfig,
+        private readonly ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -113,36 +115,49 @@ final class Create extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $action = $request->request->get('save');
-
-            // Convert DTO to Invoice entity
-            // If clientMode=New, manager creates unpersisted client
-            // Client will be persisted via cascade when invoice is saved
-            $invoice = $this->formManager->createInvoiceFromDTO($dto);
-            $invoice->setAutomaticBillingNumber($dto->invoiceId === $suggestedBillingId);
-
-            if (! $invoice->getId() instanceof Ulid) {
-                $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_NEW);
+            $emailLocale = $action === 'send' ? ManualEmailLocale::fromRequest($request) : null;
+            if (! ManualEmailLocale::valid($emailLocale)) {
+                throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException('Unsupported email locale.');
             }
 
-            // Publish the invoice if the action is 'send' or 'publish'
-            if ('send' === $action || 'publish' === $action) {
-                $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
-            }
+            $operation = function () use ($request, $dto, $action, $suggestedBillingId, $emailLocale): Response {
 
-            $entityManager = $this->doctrine->getManager();
-            $entityManager->persist($invoice);
-            $entityManager->flush();
+                // Convert DTO to Invoice entity
+                // If clientMode=New, manager creates unpersisted client
+                // Client will be persisted via cascade when invoice is saved
+                $invoice = $this->formManager->createInvoiceFromDTO($dto);
+                $invoice->setAutomaticBillingNumber($dto->invoiceId === $suggestedBillingId);
 
-            // Send the invoice only if the action is 'send'
-            if ('send' === $action) {
-                $this->mailer->send(new InvoiceEmail($invoice));
-            }
+                if (! $invoice->getId() instanceof Ulid) {
+                    $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_NEW);
+                }
 
-            $session = $request->getSession();
-            assert($session instanceof Session);
-            $session->getFlashBag()->add('success', 'invoice.create.success');
+                // Publish the invoice if the action is 'send' or 'publish'
+                if ('send' === $action || 'publish' === $action) {
+                    $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
+                }
 
-            return new RedirectResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
+                $entityManager = $this->doctrine->getManager();
+                $entityManager->persist($invoice);
+                $entityManager->flush();
+
+                // Send the invoice only if the action is 'send'
+                if ('send' === $action) {
+                    $email = new InvoiceEmail($invoice);
+                    if ($emailLocale !== null) {
+                        $email->locale($emailLocale);
+                    }
+                    $this->mailer->send($email);
+                }
+
+                $session = $request->getSession();
+                assert($session instanceof Session);
+                $session->getFlashBag()->add('success', 'invoice.create.success');
+
+                return new RedirectResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
+            };
+
+            return $this->manualEmailLocale !== null ? $this->manualEmailLocale->run($emailLocale, $operation) : $operation();
         }
 
         if ($form->isSubmitted() && ! $form->isValid()) {

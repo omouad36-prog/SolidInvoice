@@ -51,10 +51,12 @@ return static function (RoutingConfigurator $routingConfigurator): void {
 
     $routingConfigurator
         ->add('_send_quote', '/action/send/{id}')
+        ->methods(['POST'])
         ->controller(Send::class);
 
     $routingConfigurator
         ->add('_transition_quote', '/action/{action}/{id}')
         ->controller(Transition::class)
+        ->requirements(['action' => '(?!send/)[^/]+'])
         ->methods(['GET', 'POST']);
 };

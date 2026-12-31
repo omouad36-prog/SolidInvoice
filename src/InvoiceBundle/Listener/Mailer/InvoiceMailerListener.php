@@ -15,6 +15,7 @@ namespace SolidInvoice\InvoiceBundle\Listener\Mailer;
 
 use Psr\Log\LoggerInterface;
 use SolidInvoice\CoreBundle\Traits\FlashErrorTrait;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Event\InvoiceEvent;
@@ -35,6 +36,7 @@ class InvoiceMailerListener implements EventSubscriberInterface
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
         private readonly RequestStack $requestStack,
+        private readonly ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -61,7 +63,11 @@ class InvoiceMailerListener implements EventSubscriberInterface
         }
 
         try {
-            $this->mailer->send(new InvoiceEmail($invoice));
+            $email = new InvoiceEmail($invoice);
+            if (($locale = $this->manualEmailLocale?->selected()) !== null) {
+                $email->locale($locale);
+            }
+            $this->mailer->send($email);
         } catch (TransportExceptionInterface $e) {
             $this->logger->error('Failed to send invoice email: ' . $e->getMessage(), [
                 'exception' => $e,

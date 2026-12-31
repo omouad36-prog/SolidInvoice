@@ -16,6 +16,7 @@ namespace SolidInvoice\InvoiceBundle\Action\Transition;
 use Generator;
 use Psr\Log\LoggerInterface;
 use SolidInvoice\CoreBundle\Response\FlashResponse;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\CoreBundle\Traits\SaveableTrait;
 use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
@@ -47,6 +48,7 @@ final class Send
         private readonly LoggerInterface $logger,
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
+        private readonly ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -98,31 +100,49 @@ final class Send
             };
         }
 
-        if (InvoiceStatus::Pending !== $invoice->getStatus() && $this->invoiceStateMachine->can($invoice, Graph::TRANSITION_ACCEPT)) {
-            $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
-        }
-
-        $this->save($invoice);
-
-        try {
-            $this->mailer->send(new InvoiceEmail($invoice));
-        } catch (TransportExceptionInterface $e) {
-            $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
-            $this->logger->error('Failed to send invoice email: ' . $safeError);
-
+        $emailLocale = ManualEmailLocale::fromRequest($request);
+        if (! ManualEmailLocale::valid($emailLocale)) {
             return new class($route) extends RedirectResponse implements FlashResponse {
                 public function getFlash(): Generator
                 {
-                    yield FlashResponse::FLASH_ERROR => 'invoice.email.send_failed';
+                    yield FlashResponse::FLASH_ERROR => 'invoice.payment_request.error.invalid_locale';
                 }
             };
         }
 
-        return new class($route) extends RedirectResponse implements FlashResponse {
-            public function getFlash(): Generator
-            {
-                yield FlashResponse::FLASH_SUCCESS => 'invoice.transition.action.sent';
+        $operation = function () use ($invoice, $route, $emailLocale): RedirectResponse {
+            if (InvoiceStatus::Pending !== $invoice->getStatus() && $this->invoiceStateMachine->can($invoice, Graph::TRANSITION_ACCEPT)) {
+                $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
             }
+
+            $this->save($invoice);
+
+            try {
+                $email = new InvoiceEmail($invoice);
+                if ($emailLocale !== null) {
+                    $email->locale($emailLocale);
+                }
+                $this->mailer->send($email);
+            } catch (TransportExceptionInterface $e) {
+                $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+                $this->logger->error('Failed to send invoice email: ' . $safeError);
+
+                return new class($route) extends RedirectResponse implements FlashResponse {
+                    public function getFlash(): Generator
+                    {
+                        yield FlashResponse::FLASH_ERROR => 'invoice.email.send_failed';
+                    }
+                };
+            }
+
+            return new class($route) extends RedirectResponse implements FlashResponse {
+                public function getFlash(): Generator
+                {
+                    yield FlashResponse::FLASH_SUCCESS => 'invoice.transition.action.sent';
+                }
+            };
         };
+
+        return $this->manualEmailLocale !== null ? $this->manualEmailLocale->run($emailLocale, $operation) : $operation();
     }
 }

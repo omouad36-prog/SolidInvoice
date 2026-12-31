@@ -54,7 +54,7 @@ final class SendTest extends KernelTestCase
         $csrfTokenManager = self::getContainer()->get('security.csrf.token_manager');
         self::assertInstanceOf(CsrfTokenManagerInterface::class, $csrfTokenManager);
 
-        return new Send($workflow, $mailer, $router, $gate, $logger, $csrfTokenManager);
+        return new Send($workflow, $mailer, $router, $gate, $logger, $csrfTokenManager, null, self::getContainer()->get(\SolidInvoice\CoreBundle\Locale\ManualEmailLocale::class));
     }
 
     private function createRequestWithCsrfToken(): Request
@@ -236,7 +236,10 @@ final class SendTest extends KernelTestCase
         $mailer = $this->createMock(MailerInterface::class);
         $mailer->expects($this->once())
             ->method('send')
-            ->with(self::isInstanceOf(InvoiceEmail::class));
+            ->willReturnCallback(static function (InvoiceEmail $email): void {
+                self::assertSame('fr', $email->getLocale());
+                self::assertSame('fr', self::getContainer()->get(\Symfony\Component\Translation\LocaleSwitcher::class)->getLocale());
+            });
 
         $router = $this->createMock(RouterInterface::class);
         $router->expects($this->once())
@@ -254,7 +257,14 @@ final class SendTest extends KernelTestCase
         $action = $this->createAction($workflow, $mailer, $router, $this->createGate(false), $this->createLogger());
         $action->setDoctrine($doctrine);
 
-        $response = $action($this->createRequestWithCsrfToken(), $invoice);
+        $request = $this->createRequestWithCsrfToken();
+        $request->setLocale('en');
+        $request->request->set('email_locale', 'fr');
+        $switcher = self::getContainer()->get(\Symfony\Component\Translation\LocaleSwitcher::class);
+        $switcher->setLocale('en');
+        $response = $action($request, $invoice);
+        self::assertSame('en', $request->getLocale());
+        self::assertSame('en', $switcher->getLocale());
 
         self::assertInstanceOf(FlashResponse::class, $response);
         self::assertSame('/invoices/view/123', $response->getTargetUrl());

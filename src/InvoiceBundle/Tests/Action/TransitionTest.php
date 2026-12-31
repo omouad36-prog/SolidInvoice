@@ -22,6 +22,7 @@ use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
 use SolidInvoice\InvoiceBundle\Model\Graph;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Workflow\Marking;
 use Symfony\Component\Workflow\WorkflowInterface;
@@ -70,6 +71,17 @@ final class TransitionTest extends TestCase
         self::assertInstanceOf(FlashResponse::class, $response);
         $flashes = iterator_to_array($response->getFlash());
         self::assertSame(['success' => 'invoice.transition.action.archive'], $flashes);
+    }
+
+    public function testGenericPayActionCannotMutateAnInvoice(): void
+    {
+        $invoice = new Invoice();
+        $workflow = $this->createMock(WorkflowInterface::class);
+        $workflow->expects($this->never())->method('can');
+        $workflow->expects($this->never())->method('apply');
+        $action = new Transition($this->createStub(RouterInterface::class), $workflow);
+        $this->expectException(NotFoundHttpException::class);
+        $action(Request::create('/invoices/action/pay/123', 'POST'), Graph::TRANSITION_PAY, $invoice);
     }
 
     private function createDoctrineStub(): ManagerRegistry

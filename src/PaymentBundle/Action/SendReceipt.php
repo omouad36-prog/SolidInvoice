@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\PaymentBundle\Action;
 
 use SolidInvoice\CoreBundle\Company\CompanySelector;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\CoreBundle\Pdf\Generator;
 use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SolidInvoice\PaymentBundle\Email\PaymentReceiptEmail;
@@ -46,6 +47,7 @@ final class SendReceipt extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly CompanySelector $companySelector,
         private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
+        private readonly ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -100,44 +102,57 @@ final class SendReceipt extends AbstractController
             return $redirect;
         }
 
-        $companyName = trim((string) ($this->systemConfig->get('system/company/company_name') ?? CentralizedEmailPolicy::PLATFORM_BRAND));
-        $invoiceId = $invoice?->getInvoiceId() ?? (string) $payment->getId();
-
-        $email = new PaymentReceiptEmail($payment);
-        $email->subject($this->translator->trans('payment_receipt.subject', [
-            '%id%' => $invoiceId,
-            '%company%' => $companyName,
-        ], 'email'));
-
-        foreach ($recipients as $recipient) {
-            $email->addTo($recipient);
+        $emailLocale = ManualEmailLocale::fromRequest($request);
+        if (! ManualEmailLocale::valid($emailLocale)) {
+            $this->addFlash('danger', 'invoice.payment_request.error.invalid_locale');
+            return $redirect;
         }
 
-        if ($this->centralizedEmailPolicy?->isCentralized() !== true) {
-            $fromAddress = trim((string) ($this->systemConfig->get('email/from_address') ?? ''));
-            $fromName = trim((string) ($this->systemConfig->get('email/from_name') ?? $companyName));
-            if ($fromAddress !== '' && filter_var($fromAddress, FILTER_VALIDATE_EMAIL) !== false) {
-                $email->from(new Address($fromAddress, $fromName !== '' ? $fromName : $companyName));
+        $operation = function () use ($payment, $invoice, $recipients, $redirect, $emailLocale): RedirectResponse {
+            $companyName = trim((string) ($this->systemConfig->get('system/company/company_name') ?? CentralizedEmailPolicy::PLATFORM_BRAND));
+            $invoiceId = $invoice?->getInvoiceId() ?? (string) $payment->getId();
+
+            $email = new PaymentReceiptEmail($payment);
+            if ($emailLocale !== null) {
+                $email->locale($emailLocale);
             }
-        }
+            $email->subject($this->translator->trans('payment_receipt.subject', [
+                '%id%' => $invoiceId,
+                '%company%' => $companyName,
+            ], 'email', $emailLocale));
 
-        if ($this->pdfGenerator->canPrintPdf()) {
-            $html = $this->twig->render('@SolidInvoicePayment/Pdf/receipt.html.twig', [
-                'payment' => $payment,
-                'invoice' => $invoice,
-            ]);
-            $safeId = preg_replace('/[^A-Za-z0-9_-]+/', '-', $invoiceId) ?: 'payment';
-            $email->attach($this->pdfGenerator->generate($html), 'receipt-' . $safeId . '.pdf', 'application/pdf');
-        }
+            foreach ($recipients as $recipient) {
+                $email->addTo($recipient);
+            }
 
-        try {
-            $this->mailer->send($email);
-            $this->addFlash('success', 'payment.receipt.sent');
-        } catch (Throwable $e) {
-            $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
-            $this->addFlash('danger', $this->translator->trans('payment.receipt.send_failed', ['%error%' => $safeError]));
-        }
+            if ($this->centralizedEmailPolicy?->isCentralized() !== true) {
+                $fromAddress = trim((string) ($this->systemConfig->get('email/from_address') ?? ''));
+                $fromName = trim((string) ($this->systemConfig->get('email/from_name') ?? $companyName));
+                if ($fromAddress !== '' && filter_var($fromAddress, FILTER_VALIDATE_EMAIL) !== false) {
+                    $email->from(new Address($fromAddress, $fromName !== '' ? $fromName : $companyName));
+                }
+            }
 
-        return $redirect;
+            if ($this->pdfGenerator->canPrintPdf()) {
+                $html = $this->twig->render('@SolidInvoicePayment/Pdf/receipt.html.twig', [
+                    'payment' => $payment,
+                    'invoice' => $invoice,
+                ]);
+                $safeId = preg_replace('/[^A-Za-z0-9_-]+/', '-', $invoiceId) ?: 'payment';
+                $email->attach($this->pdfGenerator->generate($html), 'receipt-' . $safeId . '.pdf', 'application/pdf');
+            }
+
+            try {
+                $this->mailer->send($email);
+                $this->addFlash('success', 'payment.receipt.sent');
+            } catch (Throwable $e) {
+                $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+                $this->addFlash('danger', $this->translator->trans('payment.receipt.send_failed', ['%error%' => $safeError]));
+            }
+
+            return $redirect;
+        };
+
+        return $this->manualEmailLocale !== null ? $this->manualEmailLocale->run($emailLocale, $operation) : $operation();
     }
 }

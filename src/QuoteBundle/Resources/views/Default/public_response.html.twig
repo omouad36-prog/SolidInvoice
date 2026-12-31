@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ 'quote.response.title'|trans }}</title>
+<style nonce="{{ nonce }}">
+    *{box-sizing:border-box} body{margin:0;background:#f1f5f9;color:#17283b;font-family:system-ui,sans-serif;line-height:1.55}
+    .container-tight{max-width:42rem;padding:1rem;margin:2rem auto}.card{background:white;border:1px solid #dce4ed;border-radius:16px;box-shadow:0 8px 28px #20324c12}.card-body{padding:clamp(1rem,4vw,2rem)}
+    h1{font-size:1.55rem;line-height:1.25;margin:0 0 1rem} h2{font-size:1.2rem;line-height:1.3;margin:.5rem 0} p{margin:.25rem 0 1rem}
+    .text-secondary{color:#546276}.mb-3{margin-bottom:1rem}.mb-2{margin-bottom:.5rem}.fw-bold,.fw-semibold{font-weight:650}.badge{color:#7c4b00;background:#fff0c2;padding:.25rem .6rem;border-radius:999px;font-size:.84rem}
+    .table-responsive{overflow:auto;margin:.75rem 0 1rem}.table{width:100%;border-collapse:collapse;table-layout:fixed;overflow-wrap:anywhere}
+    th,td{padding:.6rem .3rem;text-align:left;border-bottom:1px solid #e3e8ef;vertical-align:top}th:first-child{width:55%}th:nth-child(2){width:15%}th:last-child{width:30%}
+    td small{display:block}.d-flex{display:flex;gap:1rem}.justify-content-between{justify-content:space-between}.d-grid{display:grid;gap:.75rem}
+    .form-label{display:block;font-weight:600}.form-control{display:block;width:100%;min-height:44px;border:1px solid #aab7c5;border-radius:8px;padding:.6rem;font-size:1rem}
+    .btn{display:block;width:100%;min-height:46px;font:inherit;font-weight:650;padding:.65rem 1rem;border-radius:8px;cursor:pointer;border:1px solid transparent}.btn-primary{color:white;background:#17385e}.btn-success{background:#197047;color:white}.btn-outline-danger{color:#8b2532;background:white;border-color:#8b2532}
+    .btn:focus-visible,.form-control:focus-visible{outline:3px solid #79b6ff;outline-offset:2px}.alert{border-radius:10px;padding:1rem}.alert-warning{background:#fff2cf;color:#6d4708}.alert-success{background:#dff8e7;color:#174c2d}
+</style>
+</head>
+<body>
+<div class="container-tight py-4">
+    <div class="card card-md">
+        <div class="card-body">
+            <h1>{{ 'quote.response.title'|trans }}</h1>
+            {% if stage == 'open' %}
+                <p>{{ 'quote.response.open'|trans }}</p>
+                <form id="quote-response-open" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('quote_response') }}">
+                    <input type="hidden" name="intent" value="review">
+                    <label class="form-label" for="quote-response-token">{{ 'quote.response.token'|trans }}</label>
+                    <input class="form-control mb-3" name="token" id="quote-response-token" required maxlength="2048" autocomplete="off">
+                    <button class="btn btn-primary w-100">{{ 'quote.response.review'|trans }}</button>
+                </form>
+                <script nonce="{{ nonce }}">
+                (() => {
+                    let submitted = false;
+                    const openLink = () => {
+                        const token = window.location.hash.slice(1);
+                        if (!submitted && token && token.length <= 2048 && /^[A-Za-z0-9_-]+$/.test(token)) {
+                            submitted = true;
+                            document.getElementById('quote-response-token').value = token;
+                            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                            document.getElementById('quote-response-open').requestSubmit();
+                        }
+                    };
+                    window.addEventListener('hashchange', openLink);
+                    openLink();
+                })();
+                </script>
+            {% elseif stage == 'review' %}
+                <div class="mb-3">
+                    <span class="badge bg-warning-lt">{{ 'quote.response.pending'|trans }}</span>
+                    <h2 class="h3 mt-2">{{ quote.company.name }} · {{ quote.quoteId }}</h2>
+                    <p class="text-secondary">{{ 'quote.response.expires'|trans }} {{ expires|date('Y-m-d H:i', 'America/Toronto') }} ET</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>{{ 'quote.item.heading.description'|trans }}</th><th>{{ 'quote.item.heading.qty'|trans }}</th><th>{{ 'quote.item.heading.total'|trans }}</th></tr></thead>
+                        <tbody>
+                        {% for line in quote.lines %}
+                            <tr><td>{{ line.name }}{% if line.description %}<small class="d-block text-secondary">{{ line.description }}</small>{% endif %}</td><td>{{ line.qty }}</td><td>{{ line.total|formatCurrency(quote.currency) }}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>{{ 'quote.subtotal'|trans }}</span><span>{{ quote.baseTotal|formatCurrency(quote.currency) }}</span>
+                </div>
+                {% if quote.discount.type is not empty %}
+                <div class="d-flex justify-content-between"><span>{{ 'quote.discount'|trans }}</span><span>-{{ discount(quote)|formatCurrency(quote.currency) }}</span></div>
+                {% endif %}
+                {% set breakdown = tax_breakdown(quote) %}
+                {% if quote.tax.positive %}
+                <div class="d-flex justify-content-between"><span>{{ 'quote.tax'|trans }}</span><span>{{ quote.tax|formatCurrency(quote.currency) }}</span></div>
+                {% for row in breakdown.lineTaxRows %}
+                <small class="d-flex justify-content-between text-secondary"><span>{{ row.name }} ({{ row.rate }}%)</span><span>{{ row.amount|formatCurrency(quote.currency) }}</span></small>
+                {% endfor %}
+                {% endif %}
+                {% for row in breakdown.additiveRows %}
+                <small class="d-flex justify-content-between text-secondary"><span>{{ row.name }} ({{ row.rate }}%)</span><span>{{ row.amount|formatCurrency(quote.currency) }}</span></small>
+                {% endfor %}
+                <div class="d-flex justify-content-between fw-bold mb-2">
+                    <span>{{ 'quote.total'|trans }}</span><span>{{ quote.total|formatCurrency(quote.currency) }}</span>
+                </div>
+                {% if quote.withholdingAmount.positive %}<p>{{ 'quote.amount_payable'|trans }}: {{ quote.payableAmount|formatCurrency(quote.currency) }}</p>{% endif %}
+                {% if quote.terms %}<div class="text-secondary mb-3">{{ quote.terms|nl2br }}</div>{% endif %}
+                <p>{{ 'quote.response.confirm'|trans }}</p>
+                <form method="post" class="d-grid gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('quote_response') }}">
+                    <input type="hidden" name="token" value="{{ token }}">
+                    <button class="btn btn-success" type="submit" name="intent" value="accept">{{ 'quote.response.accept'|trans }}</button>
+                    <button class="btn btn-outline-danger" type="submit" name="intent" value="decline">{{ 'quote.response.decline'|trans }}</button>
+                </form>
+            {% else %}
+                <div class="alert {{ stage == 'unavailable' ? 'alert-warning' : 'alert-success' }}" role="status" data-quote-response-stage="{{ stage }}">
+                    {{ ('quote.response.' ~ stage)|trans }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

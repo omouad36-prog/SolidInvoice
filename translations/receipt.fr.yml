@@ -1,0 +1,3 @@
+automatic_receipt.sent: 'Reçu automatique envoyé.'
+automatic_receipt.failed: 'Impossible d’envoyer automatiquement le reçu. Vous pouvez l’envoyer manuellement.'
+automatic_receipt.unknown: 'L’envoi automatique du reçu n’a pas pu être confirmé. Vérifiez auprès de votre client avant de renvoyer un reçu manuellement.'

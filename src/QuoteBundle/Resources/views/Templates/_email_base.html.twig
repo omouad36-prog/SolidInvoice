@@ -13,7 +13,7 @@
 {% extends "@SolidInvoiceCore/Layout/Email/base.html.twig" %}
 {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
 
-{% set quotePath = url("_view_quote_external", {"uuid" : quote.uuid}) %}
+{% set quotePath = response_url|default(url("_view_quote_external", {"uuid" : quote.uuid})) %}
 {% set headingFont = headingFont|default('helvetica, Arial, sans-serif') %}
 {# JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT — keep dynamic
  # values inside the JSON-LD script tag from breaking out via `</script>`. #}
@@ -119,7 +119,7 @@
     {% endif %}
 
     {{ email.divider('lg') }}
-    {{ email.button('quote.view'|trans([], 'email'), quotePath, 'primary', 'large') }}
+    {{ email.button((response_url is defined ? 'quote.respond' : 'quote.view')|trans([], 'email'), quotePath, 'primary', 'large') }}
 
     {% block signoff %}{% endblock %}
 

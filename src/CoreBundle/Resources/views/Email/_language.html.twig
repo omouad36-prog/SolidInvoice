@@ -1,0 +1,8 @@
+<div class="mb-3 text-start">
+    <label for="{{ language_id }}" class="form-label fw-semibold">{{ 'invoice.payment_request.modal.language'|trans }}</label>
+    <select id="{{ language_id }}" name="email_locale" class="form-select" required>
+        <option value="fr"{{ current_locale() == 'fr' ? ' selected' : '' }}>Français (Canada)</option>
+        <option value="en"{{ current_locale() == 'en' ? ' selected' : '' }}>English (Canada)</option>
+    </select>
+    <div class="form-hint">{{ 'email.manual.language_help'|trans }}</div>
+</div>
