@@ -1,0 +1,147 @@
+name: Combined premium dashboard production visual and migration smoke
+on:
+  push:
+    branches: ['fix/zfacture-premium-final']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime:
+    name: Railway image and isolated startup smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: Build actual Railway Dockerfile
+        run: docker build -f Dockerfile.railway -t zfacture-pilot-ci .
+      - name: Start with disposable local PostgreSQL and synthetic admin
+        shell: bash
+        run: |
+          docker network create zfacture-ci
+          export PG_PASSWORD="$(openssl rand -hex 24)"
+          export ADMIN_PASSWORD="$(openssl rand -hex 24)Aa1!"
+          docker run -d --name pilot-db --network zfacture-ci -e POSTGRES_USER=solidinvoice -e POSTGRES_DB=solidinvoice -e POSTGRES_PASSWORD="$PG_PASSWORD" postgres:16-alpine
+          docker run -d --name pilot-app --network zfacture-ci -p 127.0.0.1:8765:8765 \
+            -e PG_HOST=pilot-db -e PG_USER=solidinvoice -e PG_DATABASE=solidinvoice -e PG_PASSWORD \
+            -e ADMIN_EMAIL=pilot-admin@example.invalid -e ADMIN_PASSWORD \
+            -e SOLIDINVOICE_ENABLE_BACKGROUND_WORKER=0 -e SOLIDINVOICE_MAILER_DSN=null://null \
+            -e SOLIDINVOICE_APPLICATION_URL=http://127.0.0.1:8765 -e PORT=8765 \
+            -e SOLIDINVOICE_ALLOW_REGISTRATION=false -e SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
+            -v zfacture-ci-config:/etc/solidinvoice zfacture-pilot-ci
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/health >/dev/null && curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then
+              echo "Health and login available"
+              break
+            fi
+            sleep 3
+          done
+          for pair in 'health 200' 'login 200' 'register 404' 'platform/access 302' 'api/docs 404' 'api/invoices 404' 'profile/api 404' 'profile/connected-apps 404' 'notifications/integrations 404' '_mcp 404' 'oauth/token 404' '.well-known/api-catalog 404' 'install 404'; do
+            read -r route expected <<< "$pair"
+            code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:8765/$route")
+            echo "/$route $code expected $expected"
+            test "$code" = "$expected"
+          done
+          # The installer creates a synthetic user without a company. Mark only
+          # that test user's onboarding as complete, so the real login follows
+          # the existing create-company UI. The browser activates that one row.
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "INSERT INTO user_settings (id,user_id,setting_key,setting_value,created,updated) SELECT gen_random_uuid(),id,'onboard_complete','true',now(),now() FROM users WHERE email='pilot-admin@example.invalid' ON CONFLICT (setting_key,user_id) DO UPDATE SET setting_value='true',updated=now()"
+          bun bin/test-pilot-authenticated-smoke.mjs
+      - name: Preserve realistic synthetic dashboard screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: zfacture-premium-dashboard-final-visual
+          path: build/logs/dashboard-premium/*.png
+      - name: Verify upgrade of existing users schema
+        shell: bash
+        run: |
+          # This is the disposable CI database only; simulate the old schema.
+          # Keep the existing synthetic admin and assert its identity is preserved.
+          docker stop pilot-app >/dev/null
+          before=$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")
+          test -n "$before"
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c 'ALTER TABLE users DROP COLUMN timezone, DROP COLUMN locale, DROP COLUMN preferences'
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "DELETE FROM migration_versions WHERE version LIKE '%Version30104_5'"
+          docker start pilot-app >/dev/null
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then
+              break
+            fi
+            sleep 3
+          done
+          curl -fsS --max-time 15 http://127.0.0.1:8765/login >/dev/null
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name='users' AND column_name IN ('timezone','locale','preferences')")" = 3
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM migration_versions WHERE version LIKE '%Version30104_5'")" = 1
+          echo "Existing user preserved and all three missing columns migrated."
+      - name: Verify additive numbering and discount schema upgrade
+        shell: bash
+        run: |
+          # Only the isolated, disposable CI database is altered. Simulate pre-repair schema.
+          docker stop pilot-app >/dev/null
+          before=$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")
+          test -n "$before"
+          for table in invoices quotes; do
+            docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "ALTER TABLE $table DROP COLUMN billing_number_automatic, DROP COLUMN billing_number_claim, DROP COLUMN canadian_sale_discount, DROP COLUMN discount_percentage_basis_points"
+          done
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c 'ALTER TABLE recurring_invoices DROP COLUMN canadian_sale_discount, DROP COLUMN discount_percentage_basis_points'
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c 'ALTER TABLE companies DROP COLUMN invoice_number_sequence, DROP COLUMN quote_number_sequence'
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "DELETE FROM migration_versions WHERE version LIKE '%Version30104_6' OR version LIKE '%Version30104_7'"
+          docker start pilot-app >/dev/null
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS --max-time 15 http://127.0.0.1:8765/login >/dev/null
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('invoices','quotes','recurring_invoices','companies') AND column_name IN ('billing_number_automatic','billing_number_claim','canadian_sale_discount','discount_percentage_basis_points','invoice_number_sequence','quote_number_sequence')")" = 12
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM migration_versions WHERE version LIKE '%Version30104_6' OR version LIKE '%Version30104_7'")" = 2
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
+          for index in uniq_invoice_company_number_claim uniq_quote_company_number_claim; do
+            test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND lower(indexname)='$index' AND indexdef LIKE 'CREATE UNIQUE INDEX%'")" = 1
+          done
+          echo "Both additive migrations and unique billing-number indexes passed with synthetic users preserved."
+      - name: Verify additive storefront migration on disposable PostgreSQL
+        shell: bash
+        run: |
+          docker stop pilot-app >/dev/null
+          before=$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")
+          test -n "$before"
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c 'DROP TABLE IF EXISTS storefront_requests; DROP TABLE IF EXISTS storefronts'
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "DELETE FROM migration_versions WHERE version LIKE '%Version30104_20'"
+          docker start pilot-app >/dev/null
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS --max-time 15 http://127.0.0.1:8765/login >/dev/null
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('storefronts','storefront_requests')")" = 2
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM migration_versions WHERE version LIKE '%Version30104_20'")" = 1
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM storefronts")" = 0
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/shop/not-published)" = 404
+          echo "Storefront tables migrated without publishing or changing existing users."
+      - name: Check preserved state across application restart
+        run: |
+          docker restart pilot-app >/dev/null
+          for attempt in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then
+              docker exec pilot-app test -f /etc/solidinvoice/.railway-installed
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Capture container logs on failure
+        if: failure()
+        run: |
+          docker ps -a || true
+          docker logs --tail 200 pilot-app || true
+      - name: Dispose isolated containers and volumes
+        if: always()
+        run: |
+          docker rm -f pilot-app pilot-db || true
+          docker volume rm zfacture-ci-config || true
+          docker network rm zfacture-ci || true
