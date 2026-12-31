@@ -60,6 +60,19 @@
                 <div class="d-flex justify-content-between">
                     <span>{{ 'quote.subtotal'|trans }}</span><span>{{ quote.baseTotal|formatCurrency(quote.currency) }}</span>
                 </div>
+                {% if quote.discount.type is not empty %}
+                <div class="d-flex justify-content-between"><span>{{ 'quote.discount'|trans }}</span><span>-{{ discount(quote)|formatCurrency(quote.currency) }}</span></div>
+                {% endif %}
+                {% set breakdown = tax_breakdown(quote) %}
+                {% if quote.tax.positive %}
+                <div class="d-flex justify-content-between"><span>{{ 'quote.tax'|trans }}</span><span>{{ quote.tax|formatCurrency(quote.currency) }}</span></div>
+                {% for row in breakdown.lineTaxRows %}
+                <small class="d-flex justify-content-between text-secondary"><span>{{ row.name }} ({{ row.rate }}%)</span><span>{{ row.amount|formatCurrency(quote.currency) }}</span></small>
+                {% endfor %}
+                {% endif %}
+                {% for row in breakdown.additiveRows %}
+                <small class="d-flex justify-content-between text-secondary"><span>{{ row.name }} ({{ row.rate }}%)</span><span>{{ row.amount|formatCurrency(quote.currency) }}</span></small>
+                {% endfor %}
                 <div class="d-flex justify-content-between fw-bold mb-2">
                     <span>{{ 'quote.total'|trans }}</span><span>{{ quote.total|formatCurrency(quote.currency) }}</span>
                 </div>

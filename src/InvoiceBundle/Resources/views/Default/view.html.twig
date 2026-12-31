@@ -573,11 +573,11 @@
                             {{ ux_icon('tabler:external-link', {width: 14, height: 14}) }}
                             {{ 'quote.title'|trans({'%id%': invoice.quote.quoteId}) }}
                         </a>
-                        {% if invoice.quote.automaticInvoiceDelivery in ['claimed', 'failed', 'sent'] %}
+{% if invoice.quote.automaticInvoiceDelivery in ['claimed', 'failed', 'sent'] %}
                             <div class="small mt-2 {{ invoice.quote.automaticInvoiceDelivery == 'sent' ? 'text-success' : 'text-warning' }}" role="status">
                                 {{ ('automation.delivery.' ~ invoice.quote.automaticInvoiceDelivery)|trans }}
                             </div>
-                        {% endif %}
+{% endif %}
                     </div>
                 </div>
             {% endif %}

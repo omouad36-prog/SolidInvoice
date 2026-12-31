@@ -126,6 +126,7 @@ final class PublicQuoteResponseTest extends WebTestCase
         $quoteId = $this->createPendingQuote('AUTOMATIC-TEST');
         $declineId = $this->createPendingQuote('DECLINE-TEST');
         $staleId = $this->createPendingQuote('STALE-CONTACT-TEST');
+        $failureId = $this->createPendingQuote('FAILED-DELIVERY-TEST');
         $this->loginInto($browser, $owner, $company);
         $page = $browser->request('GET', '/settings/automation');
         self::assertResponseIsSuccessful();
@@ -166,16 +167,26 @@ final class PublicQuoteResponseTest extends WebTestCase
         $expired = rtrim(strtr(base64_encode($nonce . $tag . $cipher), '+/', '-_'), '=');
         self::assertNull($tokenService->verify($expired));
 
+        $failureQuote = $em->find(Quote::class, $failureId);
+        $failureToken = $tokenService->issue($failureQuote, $failureQuote->getUsers()->first(), 'en');
+        [$inactiveOwner, $inactiveCompany] = $this->createWorkspace('inactive-quote-owner@example.invalid', 'Synthetic Inactive Company');
+        $inactiveId = $this->createPendingQuote('INACTIVE-QUOTE-TEST');
+        $inactive = $em->find(Quote::class, $inactiveId);
+        $inactiveToken = $tokenService->issue($inactive, $inactive->getUsers()->first(), 'en');
+        $inactiveCompany->suspend('Synthetic test');
+        $em->flush();
+
         self::ensureKernelShutdown();
         $guest = self::createClient();
         $open = $guest->request('GET', '/quote-response');
         $csrf = $open->filter('input[name="_token"]')->attr('value');
-        foreach ([$token, $expired, $staleToken . 'x', $staleToken] as $invalid) {
+        foreach ([$token, $expired, $staleToken . 'x', $staleToken, $inactiveToken] as $invalid) {
             $guest->request('POST', '/quote-response', ['_token' => $csrf, 'intent' => 'accept', 'token' => $invalid]);
             self::assertSelectorExists('[data-quote-response-stage="unavailable"]');
         }
         $this->assertQuote($quoteId, QuoteStatus::Pending, 0);
         $this->assertQuote($staleId, QuoteStatus::Pending, 0);
+        $this->assertQuote($inactiveId, QuoteStatus::Pending, 0);
         $guest->enableProfiler();
         $guest->request('POST', '/quote-response', ['_token' => $csrf, 'intent' => 'accept', 'token' => $fresh]);
         self::assertSelectorExists('[data-quote-response-stage="accepted"]');
@@ -197,6 +208,22 @@ final class PublicQuoteResponseTest extends WebTestCase
         $guest->request('POST', '/quote-response', ['_token' => $csrf, 'intent' => 'decline', 'token' => $declineToken]);
         self::assertSelectorExists('[data-quote-response-stage="declined"]');
         $this->assertQuote($declineId, QuoteStatus::Declined, 0);
+
+        // A transport failure cannot roll back the acceptance or create a
+        // second invoice/email claim. Merchant can explicitly send manually.
+        self::getContainer()->get('event_dispatcher')->addListener(\Symfony\Component\Mailer\Event\MessageEvent::class, static function (\Symfony\Component\Mailer\Event\MessageEvent $event): void {
+            if ($event->getMessage() instanceof InvoiceEmail) {
+                throw new \Symfony\Component\Mailer\Exception\TransportException('Synthetic provider failure');
+            }
+        });
+        $guest->request('POST', '/quote-response', ['_token' => $csrf, 'intent' => 'accept', 'token' => $failureToken]);
+        self::assertSelectorExists('[data-quote-response-stage="accepted"]');
+        $failedInvoice = $this->assertQuote($failureId, QuoteStatus::Accepted, 1);
+        self::assertSame(InvoiceStatus::Pending, $failedInvoice->getStatus());
+        self::assertSame('failed', $failedInvoice->getQuote()->getAutomaticInvoiceDelivery());
+        $guest->request('POST', '/quote-response', ['_token' => $csrf, 'intent' => 'accept', 'token' => $failureToken]);
+        self::assertSelectorExists('[data-quote-response-stage="unavailable"]');
+        $this->assertQuote($failureId, QuoteStatus::Accepted, 1);
     }
 
     /** @return array{User, Company} */

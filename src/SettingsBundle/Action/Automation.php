@@ -43,7 +43,8 @@ final class Automation extends AbstractController
             }
             // Existing accounts have no rows until explicitly opted in.
             $this->em->wrapInTransaction(function () use ($company, $request, $locale): void {
-                $this->em->refresh($company, LockMode::PESSIMISTIC_WRITE);
+                $this->em->lock($company, LockMode::PESSIMISTIC_WRITE);
+                $this->em->refresh($company);
                 foreach ([
                     'automatic_invoice' => $request->request->getString('automatic_invoice') === '1' ? '1' : '0',
                     'automatic_receipt' => $request->request->getString('automatic_receipt') === '1' ? '1' : '0',

@@ -27,7 +27,8 @@ final readonly class StorefrontProducts
         $qb = $this->products->createQueryBuilder('p')
             ->where('p.company = :company AND p.active = true')
             ->setParameter('company', $storefront->company->getId(), UlidType::NAME)
-            ->orderBy('p.name', 'ASC');
+            ->orderBy('p.name', 'ASC')
+            ->addOrderBy('p.id', 'ASC');
         $ids = [];
         foreach (array_slice($storefront->productIds, 0, 100) as $id) {
             if (! is_string($id) || ! Ulid::isValid($id)) {
@@ -47,13 +48,20 @@ final readonly class StorefrontProducts
 
     public function findPublished(Storefront $storefront, string $id): ?Product
     {
-        foreach ($this->published($storefront) as $product) {
-            if ($product->getId()?->toBase32() === $id) {
-                return $product;
-            }
+        if (! $storefront->showsProducts() || ! Ulid::isValid($id) || ! in_array($id, array_slice($storefront->productIds, 0, 100), true)) {
+            return null;
         }
 
-        return null;
+        // Public image and request endpoints must check the same explicit
+        // tenant-specific publication list, without loading every product.
+        $product = $this->products->createQueryBuilder('p')
+            ->where('p.company = :company AND p.active = true AND p.id = :id')
+            ->setParameter('company', $storefront->company->getId(), UlidType::NAME)
+            ->setParameter('id', Ulid::fromString($id), UlidType::NAME)
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        return $product instanceof Product && $product->getId()?->toBase32() === $id ? $product : null;
     }
 
     /** @return array<string,mixed> */

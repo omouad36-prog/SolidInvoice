@@ -18,6 +18,7 @@ use SolidInvoice\QuoteBundle\Model\Graph;
 use SolidInvoice\QuoteBundle\Security\QuoteResponseToken;
 use SolidInvoice\SettingsBundle\SystemConfig;
 use SolidWorx\Platform\PlatformBundle\Security\EmailVerification\EmailVerificationGateInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 
@@ -34,6 +35,8 @@ final readonly class QuoteDecisionService
         private ManualEmailLocale $locale,
         private MailerInterface $mailer,
         private LoggerInterface $logger,
+        #[Autowire('%env(SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT)%')]
+        private string $commercialAccessEnforcement = '1',
     ) {
     }
 
@@ -48,9 +51,14 @@ final readonly class QuoteDecisionService
         // second invoice or send a second automatic invoice email.
         $result = $this->em->wrapInTransaction(function () use ($quote, $action, $payload): bool {
             $company = $quote->getCompany();
-            $this->em->refresh($company, LockMode::PESSIMISTIC_WRITE);
-            $this->em->refresh($quote, LockMode::PESSIMISTIC_WRITE);
-            if (! $this->quoteStateMachine->can($quote, $action)) {
+            // Lock the base rows separately, then reload state. This avoids
+            // PostgreSQL locking the nullable inverse invoice join on refresh.
+            $this->em->lock($company, LockMode::PESSIMISTIC_WRITE);
+            $this->em->refresh($company);
+            $this->em->lock($quote, LockMode::PESSIMISTIC_WRITE);
+            $this->em->refresh($quote);
+            if (! $company->allowsCommercialOperations($payload === null ? $this->commercialAccessEnforcement : '1')
+                || ! $this->quoteStateMachine->can($quote, $action)) {
                 return false;
             }
             $contact = null;
