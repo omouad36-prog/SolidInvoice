@@ -58,13 +58,13 @@ final class LogoutHttpTest extends WebTestCase
 
         $browser->loginUser($user);
         $browser->request('GET', '/select-company/' . $company->getId());
-        $page = $browser->request('GET', '/');
+        $page = $browser->request('GET', '/dashboard');
         self::assertResponseStatusCodeSame($workspaceStatus);
 
         // A bare logout navigation must remain rejected by the CSRF-protected firewall.
         $browser->request('GET', '/logout');
         self::assertResponseStatusCodeSame(403);
-        $page = $browser->request('GET', '/');
+        $page = $browser->request('GET', '/dashboard');
         self::assertResponseStatusCodeSame($workspaceStatus);
 
         // Submit the actual same-origin browser form, for both restricted and normal navigation.
@@ -73,11 +73,13 @@ final class LogoutHttpTest extends WebTestCase
         self::assertNotEmpty($form->getValues()['_csrf_token'] ?? null);
         $origin = $browser->getRequest()->getSchemeAndHttpHost();
         $browser->submit($form, [], ['HTTP_ORIGIN' => $origin]);
-        self::assertResponseRedirects('/login');
+        self::assertResponseRedirects();
+        self::assertSame('/login', parse_url((string) $browser->getResponse()->headers->get('Location'), PHP_URL_PATH));
         $browser->followRedirect();
         self::assertResponseIsSuccessful();
 
-        $browser->request('GET', '/');
-        self::assertResponseRedirects('/login');
+        $browser->request('GET', '/dashboard');
+        self::assertResponseRedirects();
+        self::assertSame('/login', parse_url((string) $browser->getResponse()->headers->get('Location'), PHP_URL_PATH));
     }
 }
