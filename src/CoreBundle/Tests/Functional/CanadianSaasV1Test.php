@@ -625,11 +625,29 @@ final class CanadianSaasV1Test extends WebTestCase
         $submit($fields + ['payment_reference' => 'PAY-2'], 'renew');
         self::assertSame($renewedExpiry, $readCompany()->getAccessExpiresAt()?->getTimestamp());
 
+        // Historical references cannot be applied again even with a fresh revision.
+        $submit($formFields() + ['payment_reference' => 'PAY-1'], 'renew');
+        self::assertSame($renewedExpiry, $readCompany()->getAccessExpiresAt()?->getTimestamp());
+        $submit($formFields() + ['payment_reference' => ' pay-1 '], 'renew');
+        self::assertSame($renewedExpiry, $readCompany()->getAccessExpiresAt()?->getTimestamp());
+
         $submit($formFields(), 'suspend');
         self::assertSame(CompanyAccessStatus::Suspended, $readCompany()->getAccessStatus());
         $submit($formFields(), 'resume');
         self::assertSame(CompanyAccessStatus::Active, $readCompany()->getAccessStatus());
         self::assertSame($renewedExpiry, $readCompany()->getAccessExpiresAt()?->getTimestamp());
+
+        $submit($formFields(), 'expire');
+        self::assertSame(CompanyAccessStatus::Expired, $readCompany()->getAccessStatus());
+        $expiredAt = $readCompany()->getAccessExpiresAt()?->getTimestamp();
+        $submit($formFields(), 'resume');
+        self::assertSame(CompanyAccessStatus::Expired, $readCompany()->getAccessStatus());
+        self::assertSame($expiredAt, $readCompany()->getAccessExpiresAt()?->getTimestamp());
+        $submit($formFields() + ['payment_reference' => 'PAY-2'], 'activate');
+        self::assertSame(CompanyAccessStatus::Expired, $readCompany()->getAccessStatus());
+        $submit($formFields() + ['payment_reference' => 'PAY-3'], 'renew');
+        self::assertSame(CompanyAccessStatus::Active, $readCompany()->getAccessStatus());
+        self::assertSame('PAY-3', $readCompany()->getAccessPaymentReference());
     }
 
     public function testUserPreferredLocalePersistsInUserSettings(): void
