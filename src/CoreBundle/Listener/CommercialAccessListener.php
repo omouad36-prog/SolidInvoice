@@ -62,6 +62,7 @@ final readonly class CommercialAccessListener implements EventSubscriberInterfac
         '_user_forgot_password',
         '_user_forgot_password_check_email',
         '_user_password_reset',
+        '_user_password_recover',
         '_accept_invitation',
         '_switch_locale',
         '_select_company',

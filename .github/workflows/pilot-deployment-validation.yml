@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety', 'fix/zfacture-restricted-recovery', 'qa/zfacture-restricted-recovery-repro']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,7 @@ jobs:
             -e SOLIDINVOICE_APPLICATION_URL=http://127.0.0.1:8765 -e PORT=8765 \
             -e SOLIDINVOICE_ADDITIONAL_APPLICATION_HOSTS=legacy.example -e SOLIDINVOICE_PUBLIC_SIGNUP_V1=0 \
             -e SOLIDINVOICE_ALLOW_REGISTRATION=false -e SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
+            -e SOLIDINVOICE_PLATFORM_OWNERS=pilot-admin@example.invalid \
             -v zfacture-ci-config:/etc/solidinvoice zfacture-pilot-ci
           for attempt in $(seq 1 90); do
             if curl -fsS --max-time 5 http://127.0.0.1:8765/health >/dev/null && curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then

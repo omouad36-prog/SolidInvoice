@@ -215,6 +215,21 @@ final class PublicSignupTest extends WebTestCase
         // The pending account cannot change its email through crafted profile submissions.
         $client->request('POST', '/profile/edit', ['profile' => ['email' => 'reserved-owner@example.test']]);
         self::assertResponseStatusCodeSame(403);
+        // Account recovery remains available in every restricted workspace;
+        // this is not a billing permission or access bypass.
+        foreach ([CompanyAccessStatus::Pending, CompanyAccessStatus::Suspended, CompanyAccessStatus::Expired] as $status) {
+            $em = self::getContainer()->get(EntityManagerInterface::class);
+            $restricted = $em->find(Company::class, $companyId);
+            $restricted->setAccessStatus($status);
+            $em->flush();
+            $client->request('GET', '/forgot-password/recover?lang=fr');
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('input[name="token"]');
+            self::assertStringContainsString('no-store', (string) $client->getResponse()->headers->get('Cache-Control'));
+            $client->request('GET', '/dashboard');
+            self::assertResponseStatusCodeSame(403);
+        }
+
         // Simulate owner activation only on this disposable fixture, then check the existing form.
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $active = $em->find(Company::class, $companyId);
