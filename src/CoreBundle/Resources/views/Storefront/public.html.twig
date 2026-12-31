@@ -22,7 +22,7 @@ body[data-palette="plum"]{--green:#674066;--strong:#4e2b4d;--tint:#efe6ee;--line
 body{margin:0;background:var(--cream);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);overflow-wrap:anywhere}
 a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
 a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:3px}
-.wrap{width:min(100%,1280px);margin:auto;padding:0 48px}
+.wrap{width:min(100%,1280px);margin:auto;padding:0 80px}
 header{border-bottom:1px solid var(--line)}.head{min-height:80px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:650;min-width:0;line-height:1.25}
 .logo{width:48px;height:48px;object-fit:contain;display:grid;place-items:center;font:700 23px/1 Georgia,serif;color:var(--green);flex:none}
@@ -32,7 +32,7 @@ header{border-bottom:1px solid var(--line)}.head{min-height:80px;display:flex;al
 .language{display:flex;gap:15px;flex:none}.language a[aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px;color:var(--green)}
 .hero{padding:56px 0 60px;border-bottom:1px solid var(--line);display:grid;gap:40px;align-items:center;grid-template-columns:minmax(0,1fr)}
 .hero.with-feature{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:60px}
-.hero-content{min-width:0}
+.hero-content{min-width:0}.hero.with-feature .hero-content{align-self:stretch;display:flex;flex-direction:column}.hero.with-feature h1{margin-bottom:auto;padding-bottom:26px}
 h1{font-size:clamp(36px,6.7vw,88px);font-weight:550;line-height:1.04;letter-spacing:-.06em;margin:0 0 26px}
 h2{font-size:clamp(26px,4vw,43px);font-weight:550;line-height:1.15;letter-spacing:-.045em;margin:0}
 .lede{font-size:clamp(16px,2vw,20px);max-width:640px;white-space:pre-line}
@@ -48,19 +48,19 @@ button:hover,.button:hover{background:var(--strong);text-decoration:none}.text-l
 .catalogue-filter.no-categories{grid-template-columns:minmax(0,1fr) auto auto}
 .catalogue-filter .clear{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;white-space:nowrap}
 .result-bar{display:flex;align-items:center;justify-content:space-between;margin:14px 0 17px;font-size:13px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 20px;align-items:start}
-.card{min-width:0;border-bottom:1px solid var(--line);padding:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;align-items:start}
+.card{min-width:0;padding:0 0 12px}
 .product-image,.placeholder{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--tint);display:block}
 .placeholder{display:grid;place-items:center;color:var(--muted);font:italic 15px Georgia,serif}
 .body{padding:13px 0 0;min-width:0}
 .card h3{font-size:16px;line-height:1.3;margin:0;font-weight:650}
-.card-heading{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
-.price{color:var(--ink);font-size:15px;font-weight:650;white-space:nowrap}
+.card-heading{display:grid;gap:4px}
+.price{color:var(--ink);font-size:15px;font-weight:500;white-space:nowrap}
 .meta,.hint{color:var(--muted);font-size:14px}.product-category{font-size:12px;color:var(--muted);margin:5px 0 0}
 .description{white-space:pre-line;color:var(--muted);margin:12px 0;font-size:15px}
 details{margin-top:12px}
-summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;color:var(--green);cursor:pointer;padding:10px 12px;border:1px solid var(--green);border-radius:3px;font-weight:650;font-size:13px;line-height:1.3}
-summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:20px;line-height:1;flex:none}details[open] summary::after{content:"−"}summary:hover,details[open] summary{background:var(--tint)}
+summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;color:var(--green);cursor:pointer;padding:5px 0;border:0;border-radius:0;font-weight:650;font-size:13px;line-height:1.3}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:20px;line-height:1;flex:none}details[open] summary::after{content:"−"}summary:hover{text-decoration:underline;text-underline-offset:4px}details[open] summary{border-bottom:1px solid var(--line)}
 /* A native disclosure opens to a full grid row, so request fields never
    become cramped on a two-column phone catalogue. No script is needed. */
 .card:has(details[open]){grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding:18px 0}
@@ -86,7 +86,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .pagination a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:3px;font-size:14px;font-weight:650}
 .pagination span{font-size:14px;color:var(--muted)}
 @media(max-width:960px){.wrap{padding:0 32px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.hero.with-feature{gap:32px}.navigation{gap:14px}}
-@media(max-width:680px){.wrap{padding:0 20px}.head{padding-block:10px;min-height:68px;gap:8px 15px;flex-wrap:wrap}.brand{flex:1}.logo{width:38px;height:38px}.navigation{order:3;flex-basis:100%;justify-content:flex-start;border-top:1px solid var(--line);gap:16px}.navigation a{font-size:13px}.hero,.hero.with-feature{display:block;padding:34px 0}.hero h1{margin-bottom:16px}.callout{gap:10px;margin-top:19px}.hero-notice{margin-top:12px}.feature{margin:24px 0 0}.feature img{max-height:320px}.section{padding:34px 0}.section-head{display:block;margin-bottom:18px}.section-head .hint{margin:9px 0 0}.catalogue-filter,.catalogue-filter.no-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.catalogue-filter label{grid-column:1/-1}.catalogue-filter .button{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.card h3{font-size:15px}.body{padding-top:10px}.price{font-size:14px;white-space:normal}summary{padding:9px 8px;font-size:12px}.result-bar{margin:11px 0}.card:has(details[open]){display:block;padding:10px 0 18px}.card:has(details[open]) .product-image,.card:has(details[open]) .placeholder{max-height:260px}.card:has(details[open]) .body{padding-top:13px}.request-form,.service form{grid-template-columns:minmax(0,1fr)}.request-form label,.service form label{grid-column:1/-1}.service-section,.contact-section{display:block}.service{margin-top:22px}.contact{margin-top:20px}.service-section .hint{margin:12px 0}.footer-content{font-size:12px}}
+@media(max-width:680px){.wrap{padding:0 20px}.head{padding-block:10px;min-height:68px;gap:8px 15px;flex-wrap:wrap}.brand{flex:1}.logo{width:38px;height:38px}.navigation{order:3;flex-basis:100%;justify-content:flex-start;border-top:1px solid var(--line);gap:16px}.navigation a{font-size:13px}.hero,.hero.with-feature{display:block;padding:34px 0}.hero h1,.hero.with-feature h1{margin-bottom:16px;padding-bottom:0}.callout{gap:10px;margin-top:19px}.hero-notice{margin-top:12px}.feature{margin:24px 0 0}.feature img{max-height:320px}.section{padding:34px 0}.section-head{display:block;margin-bottom:18px}.section-head .hint{margin:9px 0 0}.catalogue-filter,.catalogue-filter.no-categories{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.catalogue-filter label{grid-column:1/-1}.catalogue-filter .button{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.card h3{font-size:15px}.body{padding-top:10px}.price{font-size:14px;white-space:normal}summary{padding:5px 0;font-size:12px}.result-bar{margin:11px 0}.card:has(details[open]){display:block;padding:10px 0 18px}.card:has(details[open]) .product-image,.card:has(details[open]) .placeholder{max-height:260px}.card:has(details[open]) .body{padding-top:13px}.request-form,.service form{grid-template-columns:minmax(0,1fr)}.request-form label,.service form label{grid-column:1/-1}.service-section,.contact-section{display:block}.service{margin-top:22px}.contact{margin-top:20px}.service-section .hint{margin:12px 0}.footer-content{font-size:12px}}
 @media(max-width:359px){.wrap{padding:0 14px}.grid{gap:16px 10px}.navigation{gap:11px}.callout .button{width:100%}.hero h1{font-size:36px}.feature figcaption{font-size:12px}}
 </style>
 </head>
