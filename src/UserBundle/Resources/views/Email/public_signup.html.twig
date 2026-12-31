@@ -1,0 +1,19 @@
+{#
+ # This file is part of SolidInvoice package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% include '@SolidInvoiceCore/Layout/Email/account_action.html.twig' with {
+    emailLocale: emailLocale,
+    actionTitle: 'signup.email.title'|trans({}, 'email', emailLocale),
+    actionIntro: 'signup.email.intro'|trans({}, 'email', emailLocale),
+    accountEmail: accountEmail,
+    actionLabel: 'signup.email.button'|trans({}, 'email', emailLocale),
+    actionUrl: verificationUrl,
+    expiresMessage: 'signup.email.expires'|trans({}, 'email', emailLocale),
+    securityNotice: 'signup.email.security'|trans({}, 'email', emailLocale),
+} only %}

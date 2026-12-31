@@ -103,11 +103,9 @@ final class Request extends AbstractController
             $locale = $this->settings->getSetting($user, UserSettingType::Locale)?->getValue();
             $locale = in_array($locale, ['fr', 'en'], true) ? $locale : null;
             $linkLocale = $locale ?? ($requestLocale === 'en' ? 'en' : 'fr');
-            $email = new ResetPasswordEmail($user, $resetToken, $base . '/forgot-password/recover?lang=' . $linkLocale . '#' . rawurlencode($resetToken->getToken()));
-            $email->subject($this->translator->trans('reset_password.mail_subject', [], 'email', $locale));
-            if ($locale !== null) {
-                $email->locale($locale);
-            }
+            $email = new ResetPasswordEmail($user, $resetToken, $base . '/forgot-password/recover?lang=' . $linkLocale . '#' . rawurlencode($resetToken->getToken()), $linkLocale);
+            $email->subject($this->translator->trans('reset_password.mail_subject', [], 'email', $linkLocale));
+            $email->locale($linkLocale);
             $this->mailer->send($email);
         } catch (TransportExceptionInterface $e) {
             $redactedError = str_replace($resetToken->getToken(), '[REDACTED]', $e->getMessage());

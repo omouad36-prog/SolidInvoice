@@ -25,7 +25,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Email;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -79,9 +79,12 @@ final class PublicSignup extends AbstractController
                     // verification page explicitly POSTs it with a CSRF token.
                     $link = $base . '/signup/verify#' . $token;
                     try {
-                        $this->mailer->send((new Email())->to($email)
+                        $this->mailer->send((new TemplatedEmail())->to($email)
                             ->subject($this->translator->trans('signup.email.subject', [], 'email', $locale))
-                            ->text($this->translator->trans('signup.email.body', ['%link%' => $link], 'email', $locale)));
+                            ->locale($locale)
+                            ->htmlTemplate('@SolidInvoiceUser/Email/public_signup.html.twig')
+                            ->textTemplate('@SolidInvoiceUser/Email/public_signup.txt.twig')
+                            ->context(['emailLocale' => $locale, 'accountEmail' => $email, 'verificationUrl' => $link]));
                     } catch (\Throwable) {
                         $this->logger->warning('Signup verification email delivery failed.');
                     }

@@ -84,6 +84,30 @@ final class PublicSignupTest extends WebTestCase
         self::assertNull($service->verify($service->issue('test@example.test', 'Test Company', 'en') . 'x'));
     }
 
+    public function testEnglishSignupEmailHasPremiumHtmlAndTextWithoutCreatingAccount(): void
+    {
+        self::ensureKernelShutdown();
+        $client = self::createClient();
+        $crawler = $client->request('GET', '/signup');
+        $csrf = $crawler->filter('input[name="_token"]')->attr('value');
+        $client->enableProfiler();
+        $client->request('POST', '/signup', ['_token' => $csrf, 'email' => 'signup-premium-en@example.test', 'company' => 'Synthetic English Signup', 'locale' => 'en']);
+        self::assertResponseIsSuccessful();
+        self::assertEmailCount(1);
+        $email = self::getMailerMessage();
+        self::assertInstanceOf(Email::class, $email);
+        self::assertSame('Verify your ZFacture email', $email->getSubject());
+        self::assertStringContainsString('Confirm my email address', (string) $email->getHtmlBody());
+        self::assertStringContainsString('lang="en-CA"', (string) $email->getHtmlBody());
+        self::assertStringContainsString('https://signup.example.test/signup/verify#', (string) $email->getHtmlBody());
+        self::assertStringContainsString('https://signup.example.test/signup/verify#', (string) $email->getTextBody());
+        self::assertStringContainsString('30 minutes', (string) $email->getTextBody());
+        self::assertStringNotContainsString('&lt;strong&gt;', (string) $email->getHtmlBody());
+        if (getenv('ZFACTURE_AUTH_MAIL_FIXTURE') === '1') { file_put_contents('build/logs/auth-signup-en.html', (string) $email->getHtmlBody()); }
+        self::getContainer()->get(CompanySelector::class)->reset();
+        self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-premium-en@example.test']));
+    }
+
     public function testPublicSignupRequestCapturesCanonicalVerificationMailWithoutCreatingAccount(): void
     {
         self::ensureKernelShutdown();
@@ -101,6 +125,12 @@ final class PublicSignupTest extends WebTestCase
         self::assertSame('support@example.test', $email->getFrom()[0]->getAddress());
         self::assertSame('signup-capture@example.test', $email->getTo()[0]->getAddress());
         self::assertStringContainsString('https://signup.example.test/signup/verify#', (string) $email->getTextBody());
+        self::assertStringContainsString('Confirmer mon adresse', (string) $email->getHtmlBody());
+        self::assertStringContainsString('lang="fr-CA"', (string) $email->getHtmlBody());
+        self::assertStringContainsString('https://signup.example.test/signup/verify#', (string) $email->getHtmlBody());
+        self::assertStringNotContainsString('&lt;strong&gt;', (string) $email->getHtmlBody());
+        if (getenv('ZFACTURE_AUTH_MAIL_FIXTURE') === '1') { file_put_contents('build/logs/auth-signup-fr.html', (string) $email->getHtmlBody()); }
+        self::assertStringContainsString('30 minutes', (string) $email->getTextBody());
         self::getContainer()->get(CompanySelector::class)->reset();
         self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-capture@example.test']));
 

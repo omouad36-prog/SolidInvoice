@@ -314,25 +314,16 @@ quote.title: 'Quote %id%'
 quote.total: Total
 quote.view: 'View Quote'
 quote.withholding: Withholding
-reset_password.alternative: "If the button above doesn't work, copy and paste this link into your browser:"
-reset_password.button_text: 'Reset Password'
-reset_password.expires: 'This link will expire in %resetTimestamp%.'
-reset_password.message_html: |
-    A password reset was requested for user <strong>%username%</strong>.
-
-    If you did not request your password to be reset, you can safely ignore this message.
-
-    To reset your password, please follow the link below
-reset_password.message_text: |
-    A password reset was requested for user %username%.
-
-    If you did not request your password to be reset, you can safely ignore this message.
-
-    To reset your password, please copy and paste the below link in your browser
-
-    %confirmationUrl%
-reset_password.security: "If you didn't request a password reset, you can safely ignore this email. Your password won't be changed."
-reset_password.subject: 'Reset your password for %username%'
+account_email.security_label: 'Account security'
+account_email.account_label: 'Account'
+account_email.alternative_link: 'Open the link directly'
+account_email.not_you: 'Wasn’t you?'
+account_email.support_label: 'Need help?'
+reset_password.button_text: 'Reset my password'
+reset_password.expires: 'This link expires in %resetTimestamp%.'
+reset_password.message_html: 'We received a request to reset the password for your ZFacture account.'
+reset_password.security: 'If you did not request this, ignore this email. Your password will not be changed.'
+reset_password.subject: 'Reset your password'
 test_email.body: 'This is a test email sent from your %company% workspace to confirm that your email delivery configuration is working properly.'
 test_email.subject: 'Test Email — %company%'
 
@@ -366,7 +357,11 @@ invoice.reminder.pre_due.closing: "Thank you for your business."
 invoice.reminder.overdue.closing: "Thank you for your attention."
 
 signup.email.subject: 'Verify your ZFacture email'
-signup.email.body: 'You requested a ZFacture workspace. Open this link and choose your password to verify your email and create your independent workspace: %link% . The link expires in 30 minutes. If you did not request this, ignore this email.'
+signup.email.title: 'Confirm your email address'
+signup.email.intro: 'Welcome to ZFacture! Confirm your address and choose a password to create your workspace. Access will be activated after your subscription is confirmed.'
+signup.email.button: 'Confirm my email address'
+signup.email.expires: 'This link expires in 30 minutes.'
+signup.email.security: 'If you did not request this signup, ignore this email. No account will be created from this message alone.'
 reset_password.mail_subject: 'Your password reset request'
 
 payment.hosted_card.pay: "Pay by card (external checkout)"

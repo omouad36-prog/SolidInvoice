@@ -1,0 +1,25 @@
+{#
+ # This file is part of SolidInvoice package.
+ #
+ # (c) Pierre du Plessis <open-source@solidworx.co>
+ #
+ # This source file is subject to the MIT license that is bundled
+ # with this source code in the file LICENSE.
+ #}
+
+{% autoescape false -%}
+ZFacture
+
+{{ 'signup.email.title'|trans({}, 'email', emailLocale) }}
+
+{{ 'signup.email.intro'|trans({}, 'email', emailLocale) }}
+{{ 'account_email.account_label'|trans({}, 'email', emailLocale) }}: {{ accountEmail }}
+
+{{ 'signup.email.button'|trans({}, 'email', emailLocale) }}:
+{{ verificationUrl }}
+{{ 'signup.email.expires'|trans({}, 'email', emailLocale) }}
+
+{{ 'signup.email.security'|trans({}, 'email', emailLocale) }}
+
+{{ 'account_email.support_label'|trans({}, 'email', emailLocale) }} support@zfacture.ca
+{%- endautoescape -%}

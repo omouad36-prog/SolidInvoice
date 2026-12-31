@@ -314,25 +314,16 @@ quote.title: 'Devis %id%'
 quote.total: Total
 quote.view: 'Voir le devis'
 quote.withholding: Retenue
-reset_password.alternative: 'Si le bouton ci-dessus ne fonctionne pas, copiez et collez ce lien dans votre navigateur :'
-reset_password.button_text: 'Réinitialiser le mot de passe'
-reset_password.expires: 'Ce lien expirera dans %resetTimestamp%.'
-reset_password.message_html: |
-    Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur <strong>%username%</strong>.
-
-    Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.
-
-    Pour réinitialiser votre mot de passe, veuillez suivre le lien ci-dessous :
-reset_password.message_text: |
-    Une demande de réinitialisation de mot de passe a été effectuée pour l'utilisateur %username%.
-
-    Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce courriel.
-
-    Pour réinitialiser votre mot de passe, copiez et collez ce lien dans votre navigateur :
-
-    %confirmationUrl%
-reset_password.security: "Si vous n'avez pas demandé la réinitialisation de votre mot de passe, ignorez ce message."
-reset_password.subject: 'Réinitialisez votre mot de passe pour %username%'
+account_email.security_label: 'Sécurité de votre compte'
+account_email.account_label: 'Compte concerné'
+account_email.alternative_link: 'Ouvrir le lien directement'
+account_email.not_you: 'Ce n’est pas vous ?'
+account_email.support_label: 'Besoin d’aide ?'
+reset_password.button_text: 'Réinitialiser mon mot de passe'
+reset_password.expires: 'Ce lien expire dans %resetTimestamp%.'
+reset_password.message_html: 'Nous avons reçu une demande de réinitialisation du mot de passe de votre compte ZFacture.'
+reset_password.security: 'Si vous n’avez pas demandé cette réinitialisation, ignorez ce courriel. Votre mot de passe ne sera pas modifié.'
+reset_password.subject: 'Réinitialisez votre mot de passe'
 test_email.body: "Ceci est un courriel de test envoyé depuis votre espace %company% afin de confirmer que votre configuration d'envoi de courriels fonctionne correctement."
 test_email.subject: 'Courriel de test — %company%'
 
@@ -366,7 +357,11 @@ invoice.reminder.pre_due.closing: "Merci de votre confiance."
 invoice.reminder.overdue.closing: "Merci de votre attention."
 
 signup.email.subject: 'Vérifiez votre courriel ZFacture'
-signup.email.body: 'Vous avez demandé un espace ZFacture. Ouvrez ce lien et choisissez votre mot de passe pour vérifier votre courriel et créer votre espace indépendant : %link% . Le lien expire dans 30 minutes. Si vous n’avez pas demandé cette inscription, ignorez ce courriel.'
+signup.email.title: 'Confirmez votre adresse courriel'
+signup.email.intro: 'Bienvenue chez ZFacture ! Confirmez votre adresse et choisissez votre mot de passe pour créer votre espace. Votre accès sera activé après confirmation de votre abonnement.'
+signup.email.button: 'Confirmer mon adresse'
+signup.email.expires: 'Ce lien expire dans 30 minutes.'
+signup.email.security: 'Si vous n’avez pas demandé cette inscription, ignorez ce courriel. Aucun compte ne sera créé à partir de ce message seul.'
 reset_password.mail_subject: 'Votre demande de réinitialisation du mot de passe'
 
 payment.hosted_card.pay: "Payer par carte (page externe)"

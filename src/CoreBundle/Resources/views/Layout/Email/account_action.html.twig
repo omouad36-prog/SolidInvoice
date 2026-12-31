@@ -1,0 +1,53 @@
+{#
+ # Platform account emails use static ZFacture branding, never company data.
+ # Distributed under the MIT license.
+ #}
+<!DOCTYPE html>
+<html lang="{{ emailLocale == 'en' ? 'en-CA' : 'fr-CA' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>{{ actionTitle }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f0efec;color:#14213a;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#f0efec;">
+        <tr><td align="center" style="padding:24px 12px;">
+            <table role="presentation" class="zf-account-mail" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background:#ffffff;border:1px solid #d9d5cb;table-layout:fixed;">
+                <tr><td style="height:5px;background:#205c56;font-size:0;line-height:0;">&nbsp;</td></tr>
+                <tr><td style="padding:28px 24px 18px;border-bottom:1px solid #e4e1da;">
+                    <p style="font-weight:bold;font-size:22px;line-height:28px;margin:0;color:#14213a;letter-spacing:-0.5px;"><span style="color:#205c56;">Z</span>Facture</p>
+                    <p style="margin:6px 0 0;font-size:12px;line-height:18px;color:#566074;">{{ 'account_email.security_label'|trans({}, 'email', emailLocale) }}</p>
+                </td></tr>
+                <tr><td style="padding:28px 24px;overflow-wrap:anywhere;word-wrap:break-word;">
+                    <h1 style="font-size:25px;line-height:32px;font-weight:bold;color:#14213a;margin:0 0 14px;">{{ actionTitle }}</h1>
+                    <p style="font-size:16px;line-height:25px;color:#334155;margin:0 0 22px;">{{ actionIntro }}</p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;background:#f5f4f0;border:1px solid #e4e1da;">
+                        <tr><td style="padding:15px 16px;overflow-wrap:anywhere;word-wrap:break-word;">
+                            <p style="font-size:12px;line-height:18px;color:#566074;margin:0 0 4px;">{{ 'account_email.account_label'|trans({}, 'email', emailLocale) }}</p>
+                            <p style="font-size:15px;line-height:21px;font-weight:bold;color:#14213a;margin:0;word-break:break-word;overflow-wrap:anywhere;">{{ accountEmail }}</p>
+                        </td></tr>
+                    </table>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin-top:22px;">
+                        <tr><td bgcolor="#205c56" align="center" style="background:#205c56;border-radius:5px;">
+                            <a href="{{ actionUrl }}" style="display:block;padding:15px 12px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:16px;line-height:24px;text-decoration:none;text-align:center;border-radius:5px;" rel="noreferrer noopener" target="_blank">{{ actionLabel }}</a>
+                        </td></tr>
+                    </table>
+                    <p style="font-size:13px;line-height:20px;color:#566074;text-align:center;margin:12px 0 0;">{{ expiresMessage }}</p>
+                    <p style="font-size:13px;line-height:20px;text-align:center;margin:10px 0 24px;"><a href="{{ actionUrl }}" style="color:#205c56;text-decoration:underline;" rel="noreferrer noopener" target="_blank">{{ 'account_email.alternative_link'|trans({}, 'email', emailLocale) }}</a></p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;background:#f5f4f0;">
+                        <tr><td style="padding:16px;border-left:3px solid #205c56;">
+                            <p style="font-size:13px;font-weight:bold;line-height:19px;color:#14213a;margin:0 0 6px;">{{ 'account_email.not_you'|trans({}, 'email', emailLocale) }}</p>
+                            <p style="font-size:14px;line-height:21px;color:#334155;margin:0;">{{ securityNotice }}</p>
+                        </td></tr>
+                    </table>
+                </td></tr>
+                <tr><td style="border-top:1px solid #e4e1da;padding:18px 24px 24px;">
+                    <p style="font-size:13px;line-height:20px;color:#566074;margin:0;">{{ 'account_email.support_label'|trans({}, 'email', emailLocale) }} <a href="mailto:support@zfacture.ca" style="color:#205c56;text-decoration:underline;">support@zfacture.ca</a></p>
+                    <p style="font-size:12px;line-height:18px;color:#566074;margin:5px 0 0;">ZFacture · <a href="https://app.zfacture.ca" style="color:#205c56;text-decoration:none;">app.zfacture.ca</a></p>
+                </td></tr>
+            </table>
+        </td></tr>
+    </table>
+</body>
+</html>

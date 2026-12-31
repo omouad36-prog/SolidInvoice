@@ -106,12 +106,18 @@ final class ResetPasswordTest extends WebTestCase
                     ->assertEmailSentTo('me@example.com', function (TestEmail $email) use (&$emailLink, &$recoveryToken): void {
                         $email
                             ->assertSubject('Your password reset request')
-                            ->assertTextContains('A password reset was requested for user me@example.com.')
-                            ->assertTextContains('If you did not request your password to be reset, you can safely ignore this message.')
-                            ->assertTextContains('To reset your password, please copy and paste the below link in your browser')
+                            ->assertTextContains('We received a request to reset the password for your ZFacture account.')
+                            ->assertTextContains('Account: me@example.com')
+                            ->assertTextContains('If you did not request this, ignore this email. Your password will not be changed.')
                             ->assertTextContains('https://reset.example.test/forgot-password/recover?lang=en#')
-                            ->assertHtmlContains('A password reset was requested for user')
+                            ->assertHtmlContains('Reset my password')
                             ->assertHtmlContains('https://reset.example.test/forgot-password/recover?lang=en#');
+                        self::assertStringNotContainsString('&lt;strong&gt;', (string) $email->getHtmlBody());
+                        self::assertStringNotContainsString('&lt;/strong&gt;', (string) $email->getHtmlBody());
+                        self::assertStringNotContainsString('<strong>', (string) $email->getTextBody());
+                        self::assertStringContainsString('lang="en-CA"', (string) $email->getHtmlBody());
+                        self::assertSame(1, substr_count((string) $email->getTextBody(), 'https://reset.example.test/forgot-password/recover?lang=en#'));
+                        if (getenv('ZFACTURE_AUTH_MAIL_FIXTURE') === '1') { file_put_contents('build/logs/auth-reset-en.html', (string) $email->getHtmlBody()); }
 
                         self::assertSame(1, preg_match('~(/forgot-password/recover\?lang=en)#([a-zA-Z0-9]+)~', $email->getTextBody(), $resetLink));
                         $emailLink = $resetLink[1];
@@ -188,7 +194,15 @@ final class ResetPasswordTest extends WebTestCase
             ->use(static function (MailerComponent $component): void {
                 $component->assertSentEmailCount(1)->assertEmailSentTo('recovery-fr@example.test', static function (TestEmail $email): void {
                     $email->assertSubject('Votre demande de réinitialisation du mot de passe')
-                        ->assertTextContains('https://reset.example.test/forgot-password/recover?lang=fr#');
+                        ->assertTextContains('https://reset.example.test/forgot-password/recover?lang=fr#')
+                        ->assertTextContains('Compte concerné: recovery-fr@example.test')
+                        ->assertHtmlContains('Réinitialiser mon mot de passe');
+                    self::assertStringContainsString('lang="fr-CA"', (string) $email->getHtmlBody());
+                    self::assertStringNotContainsString('&lt;strong&gt;', (string) $email->getHtmlBody());
+                    self::assertStringNotContainsString('&lt;/strong&gt;', (string) $email->getHtmlBody());
+                    self::assertStringNotContainsString('<strong>', (string) $email->getTextBody());
+                    self::assertSame(1, substr_count((string) $email->getTextBody(), 'https://reset.example.test/forgot-password/recover?lang=fr#'));
+                    if (getenv('ZFACTURE_AUTH_MAIL_FIXTURE') === '1') { file_put_contents('build/logs/auth-reset-fr.html', (string) $email->getHtmlBody()); }
                 });
             })
             ->assertRedirectedTo('/forgot-password/check');
