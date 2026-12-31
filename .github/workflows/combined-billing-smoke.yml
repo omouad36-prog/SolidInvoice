@@ -1,0 +1,74 @@
+name: Combined premium billing documents real local SMTP and browser
+on:
+  push:
+    branches: ['fix/zfacture-premium-theme-flow-qa']
+permissions:
+  contents: read
+jobs:
+  pilot-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [fr, en]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - name: Run exact release in disposable containers and local SMTP sink
+        shell: bash
+        run: |
+          docker build -f Dockerfile.railway -t zfacture-quote-qa .
+          docker network create zfacture-mobile-qa
+          PG_PASSWORD="$(openssl rand -hex 24)"
+          QA_PASSWORD="$(openssl rand -hex 24)Aa1!"
+          echo "::add-mask::$PG_PASSWORD"
+          echo "::add-mask::$QA_PASSWORD"
+          echo "QA_PASSWORD=$QA_PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name mobile-db --network zfacture-mobile-qa -e POSTGRES_USER=solidinvoice -e POSTGRES_DB=solidinvoice -e POSTGRES_PASSWORD="$PG_PASSWORD" postgres:16-alpine
+          docker run -d --name qa-mailpit --network zfacture-mobile-qa -p 127.0.0.1:8025:8025 axllent/mailpit:latest
+          docker run -d --name mobile-app --network zfacture-mobile-qa -p 127.0.0.1:8765:8765 \
+            -e PG_HOST=mobile-db -e PG_USER=solidinvoice -e PG_DATABASE=solidinvoice -e PG_PASSWORD="$PG_PASSWORD" \
+            -e ADMIN_EMAIL=qa-mobile@example.invalid -e ADMIN_PASSWORD="$QA_PASSWORD" \
+            -e SOLIDINVOICE_ENABLE_BACKGROUND_WORKER=0 -e SOLIDINVOICE_MAILER_DSN=smtp://qa-mailpit:1025 \
+            -e SOLIDINVOICE_CENTRALIZED_EMAIL=1 -e SOLIDINVOICE_SENDER_VERIFIED=1 \
+            -e SOLIDINVOICE_MAILER_SENDER="ZFacture <billing@example.invalid>" \
+            -e SOLIDINVOICE_APPLICATION_URL=https://quote.example.test -e PORT=8765 \
+            -e SOLIDINVOICE_ALLOW_REGISTRATION=true -e SOLIDINVOICE_PUBLIC_SIGNUP_V1=1 -e SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES=0 -e SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
+            -v zfacture-mobile-config:/etc/solidinvoice zfacture-quote-qa
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/health >/dev/null && curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null && curl -fsS --max-time 5 http://127.0.0.1:8025/api/v1/messages >/dev/null; then exit 0; fi
+            sleep 3
+          done
+          exit 1
+      - name: Install isolated browser tooling
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          python -m pip install --disable-pip-version-check playwright==1.51.0 requests Pillow
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
+          if [ -n "$CHROME" ]; then
+            echo "QA_CHROME=$CHROME" >> "$GITHUB_ENV"
+          else
+            python -m playwright install --with-deps chromium
+          fi
+      - name: Rehearse storefront quote to paid receipt with synthetic customer
+        env:
+          QA_LANGUAGE: ${{ matrix.language }}
+        run: python qa/pam_rehearsal.py
+      - name: Preserve synthetic QA results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: premium-theme-flow-${{ matrix.language }}
+          path: qa-results/
+          retention-days: 7
+      - name: Inspect synthetic application errors on failure
+        if: failure()
+        run: docker logs --tail 100 mobile-app || true
+      - name: Dispose all synthetic containers
+        if: always()
+        run: |
+          docker rm -f mobile-app mobile-db qa-mailpit || true
+          docker volume rm zfacture-mobile-config || true
+          docker network rm zfacture-mobile-qa || true
