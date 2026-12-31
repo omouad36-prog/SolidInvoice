@@ -505,3 +505,175 @@ html[data-zfacture-edition='customer'] .invoice-dates-row {
     > * { min-width: 0; }
     .form-select, .form-control { width: 100%; min-width: 0; }
 }
+
+// Editorial customer finish. All tables and controls remain their native
+// components. Use the same hierarchy everywhere rather than one-off cards.
+html[data-zfacture-edition='customer'] body:not(:has(.ext-doc-page)):not(.zf-account-page) {
+    --zf-canvas: #f6f5f1;
+    --zf-line: #dfdfd7;
+
+    .page-wrapper,
+    .page-body { background: var(--zf-canvas); }
+
+    .page-wrapper > .page-body > .container-xl,
+    .page-wrapper > .page-header > .container-xl {
+        max-width: 1520px;
+    }
+
+    .page-header .page-title {
+        color: var(--zf-ink);
+        font-weight: 620;
+        letter-spacing: -.035em;
+    }
+
+    .page-header .page-title svg {
+        color: var(--zf-teal);
+    }
+
+    .navbar.navbar-vertical .nav-link,
+    .navbar.navbar-vertical.navbar-dark .nav-link {
+        font-weight: 500;
+        letter-spacing: -.012em;
+
+        &.active {
+            font-weight: 650;
+        }
+    }
+
+    .navbar.navbar-vertical .nav-link-icon,
+    .navbar.navbar-vertical.navbar-dark .nav-link-icon {
+        opacity: .88;
+    }
+
+    .card-header,
+    .card-footer {
+        background-color: var(--zf-paper);
+    }
+
+    .datagrid-toolbar {
+        padding: 14px 18px;
+        background: var(--zf-paper);
+    }
+
+    .datagrid-table th {
+        border-top: 0;
+        background: var(--zf-quiet);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .datagrid-table td {
+        padding-block: 12px;
+        line-height: 1.45;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .datagrid-table tbody tr:hover {
+        background-color: #f8f9f6;
+    }
+
+    .form-label,
+    .control-label {
+        font-size: 13px;
+        letter-spacing: -.01em;
+    }
+
+    .modal-header .modal-title,
+    .offcanvas-header .offcanvas-title {
+        font-size: 19px;
+        font-weight: 620;
+        letter-spacing: -.025em;
+    }
+
+    .dashboard-page--premium {
+        .dashboard-command-bar {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .dashboard-command-bar > .col-12 {
+            flex: 1 1 390px;
+            min-width: min(100%, 330px);
+            width: auto;
+            margin-bottom: 0 !important;
+        }
+
+        .zf-dashboard-heading {
+            min-width: 0;
+        }
+
+        .zf-dashboard-kicker {
+            margin: 0 0 5px;
+            font-size: 11px;
+            color: var(--zf-teal);
+            font-weight: 650;
+            letter-spacing: .07em;
+            text-transform: uppercase;
+        }
+
+        .zf-dashboard-heading h2 {
+            font-size: clamp(23px, 2.6vw, 33px);
+            font-family: Georgia, 'Times New Roman', serif;
+            color: var(--zf-ink);
+            font-weight: 400;
+            letter-spacing: -.04em;
+            line-height: 1.1;
+            margin: 0;
+        }
+
+        .zf-dashboard-section-title {
+            letter-spacing: -.025em;
+            color: var(--zf-ink);
+            font-size: 18px;
+            font-weight: 620;
+            margin: 26px 0 12px;
+        }
+
+        .dashboard-hero-stats {
+            border-radius: 8px;
+            border-color: var(--zf-line);
+        }
+
+        .dashboard-hero-stats .stat-card {
+            padding-block: 22px;
+        }
+
+        .dashboard-insights-grid,
+        .dashboard-work-grid {
+            gap: 18px;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .btn,
+        .nav-link,
+        .dropdown-item {
+            transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .dashboard-page--premium {
+            .dashboard-command-bar {
+                align-items: start;
+            }
+            .dashboard-command-bar > .col-12 {
+                flex-basis: 100%;
+                width: 100%;
+            }
+            .dashboard-command-bar .quick-actions-grid {
+                justify-content: flex-start;
+            }
+            .dashboard-hero-stats .stat-card {
+                padding-block: 15px;
+            }
+            .zf-dashboard-section-title {
+                margin-top: 20px;
+            }
+        }
+    }
+}

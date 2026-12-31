@@ -7,25 +7,27 @@
  # with this source code in the file LICENSE.
  #}
 
-{% extends "@SolidInvoiceCore/Layout/default_no_nav.html.twig" %}
+{% extends developer_features_enabled ? '@SolidInvoiceCore/Layout/default_no_nav.html.twig' : '@SolidInvoiceCore/Layout/account.html.twig' %}
+{% set body_class = developer_features_enabled ? '' : 'zf-account-page' %}
 
 {% block page_title %}
     {{ 'commercial_access.restricted.title'|trans }}
 {% endblock %}
 
-{% block content %}
+{% block content %}{% if developer_features_enabled %}{{ block('account_contents') }}{% else %}{{ parent() }}{% endif %}{% endblock %}
+{% block account_contents %}
     <div class="container-tight py-5">
         <div class="card">
             <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <span class="badge bg-warning-lt">{{ access_status.labelKey|trans }}</span>
-                    <div class="btn-group btn-group-sm" role="group">
+                    {% if developer_features_enabled %}<div class="btn-group btn-group-sm" role="group">
                         <a href="{{ path('_switch_locale', {'locale': 'fr'}) }}" class="btn {{ current_locale() == 'fr' ? 'btn-primary' : 'btn-outline-secondary' }}">FR</a>
                         <a href="{{ path('_switch_locale', {'locale': 'en'}) }}" class="btn {{ current_locale() == 'en' ? 'btn-primary' : 'btn-outline-secondary' }}">EN</a>
-                    </div>
+                    </div>{% endif %}
                 </div>
 
-                <h2 class="h3 mb-2">{{ company.name }} — {{ ('commercial_access.restricted.' ~ access_status.value ~ '.heading')|trans }}</h2>
+                <h1 class="h3 mb-2">{{ company.name }} — {{ ('commercial_access.restricted.' ~ access_status.value ~ '.heading')|trans }}</h1>
                 <p class="text-secondary mb-3">{{ ('commercial_access.restricted.' ~ access_status.value ~ '.body')|trans }}</p>
 
                 {% if access_status.value == 'pending' %}

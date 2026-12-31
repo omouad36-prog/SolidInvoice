@@ -2,7 +2,7 @@
 // Only the disposable pilot-db container is updated to simulate annual activation.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -80,6 +80,34 @@ try {
     assert.equal(documentStatuses.get(path),200,'Unexpected production HTTP status for '+path);
     assert.equal(await evaluate('!!document.querySelector('+JSON.stringify(selector)+')'),true,'Expected authenticated markup for '+path);
   }
+  await mkdir('build/logs', {recursive:true});
+  async function setViewport(width) {
+    await command('Emulation.setDeviceMetricsOverride', {width,height:width<700?900:1000,deviceScaleFactor:1,mobile:width<700});
+    await command('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  }
+  async function inspectLayout(path, width, name, capture=false) {
+    await openPage(path,'html[data-zfacture-edition="customer"]');
+    await sleep(200);
+    const report=await evaluate(`(() => {
+      const active=document.activeElement;
+      const bad=[...document.querySelectorAll('.page-header .page-title, .zf-account-form input:not([type=hidden]), .zf-dashboard-heading h2')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>innerWidth+1;}).length;
+      return {width:innerWidth,scroll:document.documentElement.scrollWidth,bad,edition:document.documentElement.dataset.zfactureEdition,locale:document.documentElement.lang,visible:!!document.body};
+    })()`);
+    assert.equal(report.width,width);
+    assert.equal(report.edition,'customer');
+    assert.ok(report.visible&&report.bad===0&&report.scroll<=width+2, name+' '+JSON.stringify(report));
+    if(capture) {
+      const shot=await command('Page.captureScreenshot',{format:'png'});
+      await writeFile('build/logs/premium-'+name+'-'+width+'.png',Buffer.from(shot.data,'base64'));
+    }
+    console.log('Premium customer layout '+name+' '+width+'px: HTTP 200; no horizontal clipping.');
+  }
+  for(const width of [390,1440]) {
+    await setViewport(width);
+    await inspectLayout('/login',width,'login',true);
+    await inspectLayout('/forgot-password',width,'recovery',true);
+  }
+  await setViewport(1440);
   await openPage('/login','form input[autocomplete="username"]');
   // Let the real stateless-CSRF Stimulus controller attach before submitting.
   await sleep(400);
@@ -99,6 +127,28 @@ try {
   assert.match(activate.stdout.trim(),/^[a-f0-9-]{36}$/i,'Expected exactly one synthetic company activation');
   await openPage('/dashboard','a[href="/storefront"]');
   assert.equal(await evaluate('!!document.querySelector(\'a[href="/storefront/requests"]\')'),true,'Requests sidebar link missing');
+  // Read-only browser coverage on the synthetic tenant. Use the actual
+  // customer routes and both supported languages; no live merchant data.
+  const pages=[
+    ['/dashboard','dashboard'],['/invoices/','invoices'],['/invoices/create','invoice-create'],
+    ['/invoices/recurring','recurring'],['/quotes/','quotes'],['/quotes/create','quote-create'],
+    ['/clients/','clients'],['/clients/add','client-create'],['/products','products'],
+    ['/products/add','product-create'],['/expenses','expenses'],['/expenses/add','expense-create'],
+    ['/reports','reports'],['/payments/','payments'],['/payments/methods','payment-methods'],
+    ['/tax/rates','taxes'],['/settings','settings'],['/settings/automation','automation'],
+    ['/storefront','storefront'],['/storefront/requests','requests'],['/profile/edit','profile'],
+  ];
+  for(const locale of ['fr','en']) {
+    await command('Page.navigate',{url:base+'/locale/'+locale});
+    await eventually('locale switch '+locale,()=>evaluate('document.readyState==="complete" && !location.pathname.startsWith("/locale/")'));
+    for(const width of [390,1440]) {
+      await setViewport(width);
+      for(const [path,name] of pages) {
+        await inspectLayout(path,width,locale+'-'+name,['dashboard','invoices','invoice-create','quotes','clients','products','expenses','reports','settings','storefront'].includes(name));
+      }
+    }
+  }
+  await setViewport(1440);
   await openPage('/storefront','input[name="slug"]');
   // Exercise a genuine >2 MiB multipart upload through the production PHP
   // limits and the existing authenticated merchant form. Keep shop private.

@@ -1,9 +1,11 @@
-{% extends '@SolidInvoiceCore/Layout/default_no_nav.html.twig' %}
-{% block page_title %}ZFacture{% endblock %}
-{% block content %}
+{% extends developer_features_enabled ? '@SolidInvoiceCore/Layout/default_no_nav.html.twig' : '@SolidInvoiceCore/Layout/account.html.twig' %}
+{% set body_class = developer_features_enabled ? '' : 'zf-account-page' %}
+{% block page_title %}{{ 'signup.heading'|trans({}, 'signup') }}{% endblock %}
+{% block content %}{% if developer_features_enabled %}{{ block('account_contents') }}{% else %}{{ parent() }}{% endif %}{% endblock %}
+{% block account_contents %}
 <div class="container-tight py-4">
   <div class="card card-md"><div class="card-body">
-    <div class="d-flex justify-content-end gap-2 mb-3"><a href="{{ path('_switch_locale', {'locale':'fr'}) }}">FR</a><a href="{{ path('_switch_locale', {'locale':'en'}) }}">EN</a></div>
+    {% if developer_features_enabled %}<div class="d-flex justify-content-end gap-2 mb-3"><a href="{{ path('_switch_locale', {'locale':'fr'}) }}">FR</a><a href="{{ path('_switch_locale', {'locale':'en'}) }}">EN</a></div>{% endif %}
     {% if stage == 'request' %}
       <h1>{{ 'signup.heading'|trans({},'signup') }}</h1>
       <p>{{ 'signup.intro'|trans({},'signup') }}</p>
@@ -88,7 +90,7 @@
       <p>{{ 'signup.complete'|trans({},'signup') }}</p>
       <a class="btn btn-primary w-100" href="{{ path('_login_main') }}">{{ 'signup.login'|trans({},'signup') }}</a>
     {% endif %}
-    {% if stage != 'complete' %}<div class="mt-3"><a href="{{ path('_login_main') }}">{{ 'signup.login'|trans({},'signup') }}</a></div>{% endif %}
+    {% if stage != 'complete' %}<div class="{{ developer_features_enabled ? 'mt-3' : 'zf-account-switch' }}"><a href="{{ path('_login_main') }}">{{ 'signup.login'|trans({},'signup') }}</a></div>{% endif %}
   </div></div>
 </div>
 {% endblock %}

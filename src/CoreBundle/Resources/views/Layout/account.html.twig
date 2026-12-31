@@ -1,0 +1,81 @@
+{# Customer account shell. Forms, server actions and security tokens stay in their
+   existing templates. The illustrative panel is original, static and never shows
+   merchant data. #}
+{% extends '@Ui/Layout/security.html.twig' %}
+{% set body_class = 'zf-account-page' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    {{ encore_entry_link_tags('app') }}
+    <link rel="stylesheet" href="{{ asset('/zfacture-account-v2.css') }}" />
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {{ encore_entry_script_tags('app') }}
+{% endblock %}
+
+{% block head_title %}
+    {%- set title = block('page_title')|striptags|trim -%}
+    {{- title is empty ? app_name : (app_name in title ? title : title ~ ' · ' ~ app_name) -}}
+{% endblock %}
+
+{% block content %}
+    {% set account_locale = current_locale() == 'en' ? 'en' : 'fr' %}
+    <main class="zf-account" data-zfacture-account-shell>
+        <section class="zf-account-main" aria-label="{{ app_name }}">
+            <header class="zf-account-header">
+                <a href="{{ path('_login_main') }}" class="zf-account-brand" aria-label="{{ app_name }}">
+                    <img src="{{ asset('/zfacture-icon.png') }}" alt="" width="32" height="32">
+                    <span>{{ app_name }}</span>
+                </a>
+                <nav aria-label="{{ 'locale.switch.label'|trans }}" class="zf-account-languages">
+                    <a href="{{ path('_switch_locale', {'locale':'fr'}) }}" hreflang="fr-CA" {% if account_locale == 'fr' %}aria-current="true"{% endif %}>FR</a>
+                    <a href="{{ path('_switch_locale', {'locale':'en'}) }}" hreflang="en-CA" {% if account_locale == 'en' %}aria-current="true"{% endif %}>EN</a>
+                </nav>
+            </header>
+            <div class="zf-account-form-wrap">
+                <div class="zf-account-form">
+                    <div class="zf-account-eyebrow"><span></span>{{ 'account.design.eyebrow'|trans({}, 'account_design') }}</div>
+                    {% include '@SolidInvoiceCore/flash.html.twig' %}
+                    {% block account_contents %}{% endblock %}
+                </div>
+            </div>
+            <footer class="zf-account-footer">
+                <span>© {{ 'now'|date('Y') }} {{ app_name }}</span>
+                <a href="mailto:support@zfacture.ca">{{ 'account.design.support'|trans({}, 'account_design') }}</a>
+            </footer>
+        </section>
+        <aside class="zf-account-story" aria-label="{{ 'account.design.preview_label'|trans({}, 'account_design') }}">
+            <div class="zf-account-story-caption"><span class="zf-account-story-dot"></span>{{ 'account.design.story_label'|trans({}, 'account_design') }}</div>
+            <div class="zf-account-story-body">
+                <p class="zf-account-story-kicker">{{ 'account.design.story_kicker'|trans({}, 'account_design') }}</p>
+                <h2>{{ 'account.design.story_title'|trans({}, 'account_design') }}</h2>
+                <p class="zf-account-story-description">{{ 'account.design.story_description'|trans({}, 'account_design') }}</p>
+                <div class="zf-account-preview" aria-hidden="true">
+                    <div class="zf-preview-top"><span><i></i><i></i><i></i></span><span>{{ app_name }} / {{ 'account.design.preview_label'|trans({}, 'account_design') }}</span></div>
+                    <div class="zf-preview-app">
+                        <div class="zf-preview-nav">
+                            <b>{{ app_name }}</b>
+                            <span class="zf-preview-active">{{ 'account.design.preview_home'|trans({}, 'account_design') }}</span>
+                            <span>{{ 'account.design.preview_invoices'|trans({}, 'account_design') }}</span>
+                            <span>{{ 'account.design.preview_quotes'|trans({}, 'account_design') }}</span>
+                            <span>{{ 'account.design.preview_clients'|trans({}, 'account_design') }}</span>
+                        </div>
+                        <div class="zf-preview-content">
+                            <div class="zf-preview-heading"><b>{{ 'account.design.preview_invoices'|trans({}, 'account_design') }}</b><span>+</span></div>
+                            <div class="zf-preview-summary"><div><small>{{ 'account.design.preview_paid'|trans({}, 'account_design') }}</small><strong>1 250 <sup>CAD</sup></strong></div><div><small>{{ 'account.design.preview_due'|trans({}, 'account_design') }}</small><strong>480 <sup>CAD</sup></strong></div></div>
+                            <div class="zf-preview-row"><span>FAC-001</span><span>750 CAD</span><em>{{ 'account.design.preview_paid'|trans({}, 'account_design') }}</em></div>
+                            <div class="zf-preview-row"><span>FAC-002</span><span>500 CAD</span><em>{{ 'account.design.preview_paid'|trans({}, 'account_design') }}</em></div>
+                            <div class="zf-preview-row"><span>FAC-003</span><span>480 CAD</span><em class="zf-preview-pending">{{ 'account.design.preview_due'|trans({}, 'account_design') }}</em></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="zf-account-workflow" aria-hidden="true">
+                    <span>{{ 'account.design.preview_quotes'|trans({}, 'account_design') }}</span><span class="zf-account-arrow">→</span><span>{{ 'account.design.preview_invoices'|trans({}, 'account_design') }}</span><span class="zf-account-arrow">→</span><span>{{ 'account.design.preview_payments'|trans({}, 'account_design') }}</span>
+                </div>
+            </div>
+            <small class="zf-account-story-foot">{{ 'account.design.preview_disclaimer'|trans({}, 'account_design') }}</small>
+        </aside>
+    </main>
+{% endblock %}

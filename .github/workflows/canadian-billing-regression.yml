@@ -52,12 +52,13 @@ jobs:
           git diff --name-only --diff-filter=ACM origin/canadian-invoicing-v1 HEAD -- '*.php' | while IFS= read -r f; do php -l "$f" || exit 1; done
       - name: Validate mail templates and translations
         run: |
-          bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views src/CoreBundle/Resources/views/Storefront src/UserBundle/Resources/views/Email src/CoreBundle/Resources/views/Layout/Email/account_action.html.twig src/UserBundle/Resources/views/Security/public_signup.html.twig src/UserBundle/Resources/views/ForgotPassword/reset.html.twig src/UserBundle/Resources/views/ChangePassword/change_password.html.twig --env=test
-          bin/console lint:yaml translations/email.fr.yml translations/email.en.yml translations/signup.fr.yml translations/signup.en.yml translations/storefront.fr.yml translations/storefront.en.yml translations/validators.fr.yml translations/validators.en.yml translations/messages.fr.yml translations/messages.en.yml --env=test
+          bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views src/CoreBundle/Resources/views/Storefront src/UserBundle/Resources/views/Email src/CoreBundle/Resources/views/Layout/Email/account_action.html.twig src/CoreBundle/Resources/views/Layout/account.html.twig src/CoreBundle/Resources/views/Access/restricted.html.twig src/UserBundle/Resources/views/Security src/UserBundle/Resources/views/ForgotPassword src/DashboardBundle/Resources/views/Default src/UserBundle/Resources/views/ChangePassword/change_password.html.twig --env=test
+          bin/console lint:yaml translations/email.fr.yml translations/email.en.yml translations/signup.fr.yml translations/signup.en.yml translations/account_design.fr.yml translations/account_design.en.yml translations/storefront.fr.yml translations/storefront.en.yml translations/validators.fr.yml translations/validators.en.yml translations/messages.fr.yml translations/messages.en.yml --env=test
       - name: Run isolated Canadian billing regression suite
         env:
           ZFACTURE_STOREFRONT_FIXTURE: '1'
           ZFACTURE_AUTH_MAIL_FIXTURE: '1'
+          ZFACTURE_ACCOUNT_UI_FIXTURE: '1'
         run: |
           mkdir -p build/logs var/log
           bin/phpunit --filter 'CompanyDomainResolverTest|HostRoutingListenerTest|CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|HostedCardLinkTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|CreateInvoiceFromRecurringHandlerTest|SendRecurringInvoicesCommandTest|SendInvoiceReminderHandlerFeatureGateTest|PdfBaseCustomBrandingGateTest|testCanadianPilot|DiscountTypeTest|TotalCalculatorTest|testCanadianNewClientOnlyAllowsCad|testCanadianValidClientPersistsCad|testCanadianExistingLegacyCurrencyCannotBeOverwritten|testFrenchRecurringFrequencyAndCalendarDate|AutoIncrementIdGeneratorTest|DiscountTransformerTest|ResetPasswordTest|ChangePasswordTest|ChangePasswordTypeTest|PasswordChangeHttpTest|LogoutHttpTest|StorefrontMenuIconTest|StorefrontLogoProcessorTest|StorefrontHttpTest|PublicSignupTest|QuoteConfirmationHttpTest|InvoiceReminderFlowTest|EntityNormalizerCurrencyDefaultTest|InvoiceCurrencyFreezeTest|QuoteCurrencyFreezeTest|testRecordPaymentResolvesTheCompanyDefaultCurrencyWhenTheClientNeverSetOne|testStandaloneDocumentUsesTheLightPalette|OnboardingFlowTest|CompanySetupStepTest' --log-junit build/logs/canadian-billing.xml
@@ -69,6 +70,15 @@ jobs:
       - name: Audit locked PHP dependencies
         if: always()
         run: composer audit --locked --no-interaction --abandoned=report
+      - name: Actual FR/EN account UI across viewports
+        run: bun bin/test-account-shell-browser.mjs
+      - name: Preserve synthetic account UI screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-account-ui-previews
+          path: build/logs/account-ui-*.png
+          if-no-files-found: ignore
       - name: Actual FR/EN password recovery and signup email layout
         run: bun bin/test-auth-email-mobile.mjs
       - name: Preserve synthetic account email screenshots

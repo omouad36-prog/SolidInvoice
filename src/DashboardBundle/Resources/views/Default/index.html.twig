@@ -18,29 +18,50 @@
 {% block content %}
     <div class="dashboard-page dashboard-page--premium">
         <div class="dashboard-command-bar">
+            {% if not developer_features_enabled %}
+                <div class="zf-dashboard-heading">
+                    <p class="zf-dashboard-kicker">{{ 'account.design.dashboard_kicker'|trans({}, 'account_design') }}</p>
+                    <h2>{{ 'account.design.dashboard_heading'|trans({}, 'account_design') }}</h2>
+                </div>
+            {% endif %}
             {{ render_dashboard_widget('actions') }}
         </div>
         <div class="dashboard-overview">
             {{ render_dashboard_widget('top') }}
         </div>
-        <div class="dashboard-work-grid">
-            <div class="dashboard-work-primary">
-                {{ render_dashboard_widget('left_column') }}
-            </div>
-            <div class="dashboard-work-secondary">
-                {{ render_dashboard_widget('right_column') }}
-            </div>
-        </div>
-        <div class="dashboard-insights-grid">
-            <div class="dashboard-insight-revenue">
-                {{ render_dashboard_widget('revenue') }}
-            </div>
-            <div class="dashboard-insight-distribution">
-                {{ render_dashboard_widget('distribution') }}
-            </div>
-        </div>
+        {% if developer_features_enabled %}
+            {{ block('work_grid') }}
+            {{ block('insights_grid') }}
+        {% else %}
+            <h2 class="zf-dashboard-section-title">{{ 'account.design.dashboard_insights'|trans({}, 'account_design') }}</h2>
+            {{ block('insights_grid') }}
+            <h2 class="zf-dashboard-section-title">{{ 'account.design.dashboard_activity'|trans({}, 'account_design') }}</h2>
+            {{ block('work_grid') }}
+        {% endif %}
         <div class="dashboard-extras">
             {{ render_dashboard_widget('extras') }}
         </div>
     </div>
 {% endblock content %}
+
+{% block insights_grid %}
+    <div class="dashboard-insights-grid">
+        <div class="dashboard-insight-revenue">
+            {{ render_dashboard_widget('revenue') }}
+        </div>
+        <div class="dashboard-insight-distribution">
+            {{ render_dashboard_widget('distribution') }}
+        </div>
+    </div>
+{% endblock %}
+
+{% block work_grid %}
+    <div class="dashboard-work-grid">
+        <div class="dashboard-work-primary">
+            {{ render_dashboard_widget('left_column') }}
+        </div>
+        <div class="dashboard-work-secondary">
+            {{ render_dashboard_widget('right_column') }}
+        </div>
+    </div>
+{% endblock %}

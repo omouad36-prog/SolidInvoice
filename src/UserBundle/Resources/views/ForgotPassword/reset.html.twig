@@ -7,13 +7,16 @@
 # with this source code in the file LICENSE.
 #}
 
-{% extends "@SolidInvoiceCore/Layout/default_no_nav.html.twig" %}
+{% extends developer_features_enabled ? '@SolidInvoiceCore/Layout/default_no_nav.html.twig' : '@SolidInvoiceCore/Layout/account.html.twig' %}
+{% set body_class = developer_features_enabled ? '' : 'zf-account-page' %}
 
-{% block title %}{{ 'forgot_password.reset.title'|trans }}{% endblock title %}
+{% block page_title %}{{ 'forgot_password.reset.title'|trans }}{% endblock page_title %}
+{% block title %}{{ block('page_title') }}{% endblock %}
 
-{% block content %}
+{% block content %}{% if developer_features_enabled %}{{ block('account_contents') }}{% else %}{{ parent() }}{% endif %}{% endblock %}
+{% block account_contents %}
     <div class="container-tight py-4">
-        <div class="text-center mb-4">
+        <div class="text-center mb-4 zf-account-form-brand">
             <span class="navbar-brand navbar-brand-autodark h1">
                 {{ app_logo(showDefault: true, showOnlyAppIcon: true) }} {{ app_name }}
             </span>
@@ -23,7 +26,7 @@
 
         <div class="card card-md">
             <div class="card-body">
-                <h2 class="h2 text-center mb-4">{{ 'forgot_password.reset.heading'|trans }}</h2>
+                <h1 class="h2 text-center mb-4">{{ 'forgot_password.reset.heading'|trans }}</h1>
 
                 <p class="text-secondary small mb-3">{{ 'change_password.requirements.passphrase'|trans }}</p>
 

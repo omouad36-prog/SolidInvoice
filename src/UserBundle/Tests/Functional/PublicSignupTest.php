@@ -71,6 +71,38 @@ final class PublicSignupTest extends WebTestCase
         self::assertCount(0, $current->getCompanies());
     }
 
+    public function testPremiumAccountShellRendersBothLanguagesWithExistingForms(): void
+    {
+        self::ensureKernelShutdown();
+        $key = 'SOLIDINVOICE_ENABLE_DEVELOPER_FEATURES';
+        $this->signupEnvironment[$key] = [$_SERVER[$key] ?? null, $_ENV[$key] ?? null];
+        $_SERVER[$key] = $_ENV[$key] = '0';
+        $client = self::createClient();
+
+        foreach (['fr', 'en'] as $locale) {
+            $client->request('GET', '/locale/' . $locale);
+            foreach ([
+                'login' => ['/login', 'form input[autocomplete="username"]'],
+                'signup' => ['/signup', 'form input[name="company"]'],
+                'verify' => ['/signup/verify', 'form input[name="confirm_password"]'],
+                'recovery' => ['/forgot-password', 'form input[name="reset_password_request_form[email]"]'],
+            ] as $name => [$path, $selector]) {
+                $client->request('GET', $path);
+                self::assertResponseIsSuccessful();
+                self::assertSame($locale, $client->getRequest()->getLocale());
+                self::assertSelectorExists('[data-zfacture-account-shell]');
+                self::assertSelectorExists('.zf-account-form ' . $selector);
+                self::assertSelectorExists('.zf-account-languages a[hreflang="fr-CA"]');
+                self::assertSelectorExists('.zf-account-languages a[hreflang="en-CA"]');
+                self::assertSelectorExists('.zf-account-story .zf-account-preview');
+                self::assertSelectorExists('link[href*="zfacture-account-v2.css"]');
+                if (getenv('ZFACTURE_ACCOUNT_UI_FIXTURE') === '1') {
+                    file_put_contents('build/logs/account-ui-' . $name . '-' . $locale . '.html', (string) $client->getResponse()->getContent());
+                }
+            }
+        }
+    }
+
     public function testExpiredAndTamperedSignupTokensAreRejected(): void
     {
         $secret = 'synthetic-expiry-test';

@@ -7,15 +7,17 @@
 # with this source code in the file LICENSE.
 #}
 
-{% extends '@Ui/Security/login.html.twig' %}
+{% extends developer_features_enabled ? '@Ui/Security/login.html.twig' : '@SolidInvoiceCore/Layout/account.html.twig' %}
 
 {% block page_title %}{{ app_name }} - {{ "security.login.login"|trans }}{% endblock page_title %}
 
 {% block stylesheets %}
     {{ parent() }}
 
-    {{ encore_entry_link_tags('app') }}
-    {{ encore_entry_link_tags('login') }}
+    {% if developer_features_enabled %}
+        {{ encore_entry_link_tags('app') }}
+        {{ encore_entry_link_tags('login') }}
+    {% endif %}
 {% endblock stylesheets %}
 
 {% block social_login %}
@@ -42,9 +44,13 @@
 
 {% endblock brand %}
 
-{% set body_class = developer_features_enabled ? '' : 'zfacture-auth' %}
+{% set body_class = developer_features_enabled ? '' : 'zf-account-page' %}
 
 {% block content %}
+    {% if developer_features_enabled %}{{ block('account_contents') }}{% else %}{{ parent() }}{% endif %}
+{% endblock content %}
+
+{% block account_contents %}
     {% if error %}
         <div class="alert alert-danger alert-dismissible" role="alert">
             <div class="alert-icon">
@@ -57,19 +63,20 @@
 
     <div class="card card-md" {{ stimulus_controller('@solidworx/platform/loading') }}>
         <div class="card-body">
-            <h2 class="h2 text-center mb-4">
+            <h1 class="h2 text-center mb-4">
                 {{ 'Login to your account'|trans }}
-            </h2>
+            </h1>
 
             <form action="{{ options.check_path starts with '/' ? options.check_path : url(options.check_path) }}" method="post" {{ stimulus_action('@solidworx/platform/loading', 'onSubmit', 'submit') }} role="form">
                 <div class="mb-3">
-                    <label class="form-label">{{ 'Email address'|trans }}</label>
+                    <label for="zf-login-email" class="form-label">{{ 'Email address'|trans }}</label>
                     <div class="input-group input-group-flat">
                         <div class="input-group-text">
                             {{ ux_icon('tabler:mail', {width: 24, height: 24}) }}
                         </div>
                         <input
                             type="email"
+                            id="zf-login-email"
                             class="form-control"
                             placeholder="{{ 'security.login.email_placeholder'|trans }}"
                             autocomplete="username"
@@ -81,12 +88,13 @@
                     </div>
                 </div>
                 <div class="mb-2">
-                    <label class="form-label">
+                    <label for="zf-login-password" class="form-label">
                         {{ 'Password'|trans }}
                     </label>
                     <twig:Ui:PasswordField>
                         <input
                             type="password"
+                            id="zf-login-password"
                             class="form-control"
                             placeholder="{{ 'security.login.password_placeholder'|trans }}"
                             autocomplete="current-password"
@@ -117,10 +125,11 @@
             </form>
         </div>
 
-        <div class="text-center mt-3"><a href="{{ path('_user_forgot_password') }}">{{ 'signup.forgot_password'|trans({}, 'signup') }}</a></div>
+        <div class="{{ developer_features_enabled ? 'text-center mt-3' : 'zf-account-inline-link' }}"><a href="{{ path('_user_forgot_password') }}">{{ 'signup.forgot_password'|trans({}, 'signup') }}</a></div>
         {{ block('social_login') }}
     </div>
 
+    {% if developer_features_enabled %}
     <div class="text-center mt-3">
         <div class="btn-group btn-group-sm" role="group" aria-label="{{ 'locale.switch.label'|trans }}">
             <a href="{{ path('_switch_locale', {'locale': 'fr'}) }}"
@@ -131,12 +140,13 @@
                hreflang="en-CA">English</a>
         </div>
     </div>
+    {% endif %}
 
     {% toggle 'allow_registration' %}
     {% if public_signup_link_available() %}
-        <div class="text-center text-secondary mt-3 bg-white p-2">
+        <div class="{{ developer_features_enabled ? 'text-center text-secondary mt-3 bg-white p-2' : 'zf-account-switch' }}">
             {{ 'security.login.no_account'|trans }}
-            <a href="{{ path('_register') }}" tabindex="-1">
+            <a href="{{ path('_register') }}">
                 {{ 'security.login.register_now'|trans }}
             </a>
         </div>
@@ -151,7 +161,7 @@
         <span class="d-inline-block p-1">Julian Zett</span>
     </a>
 {% endif %}
-{% endblock content %}
+{% endblock account_contents %}
 
 {# Keep the vendor's configured title in developer edition. Customer edition
    uses the scoped display brand without the vendor's upstream suffix. #}
