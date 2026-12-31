@@ -73,7 +73,7 @@ try {
   });
   const evaluate = async expression => {
     const r = await send('Runtime.evaluate', {expression, returnByValue: true});
-    if (r.exceptionDetails) throw Error('Browser evaluation failed');
+    if (r.exceptionDetails) throw Error('Browser evaluation failed: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
     return r.result.value;
   };
   const waitState = (expr) => eventually(() => evaluate(expr));
@@ -82,25 +82,28 @@ try {
   await send('Page.navigate', {url: base + '/signup/verify#' + synthetic});
   const expected = 'document.querySelector("#signup-token")?.type === "hidden" && document.querySelector("#signup-token").value === ' + JSON.stringify(synthetic);
   await waitState(expected + ' && location.hash === ""');
+  console.log('Mobile fragment capture passed');
   const first = await evaluate('JSON.parse(sessionStorage.getItem(' + JSON.stringify(storeKey) + ')).expires');
   assert.ok(first > Date.now());
   let previous = await evaluate('document.body.dataset.generation');
   await send('Page.reload');
   await waitState('document.body.dataset.generation !== ' + JSON.stringify(previous) + ' && ' + expected);
   assert.equal(await evaluate('JSON.parse(sessionStorage.getItem(' + JSON.stringify(storeKey) + ')).expires'), first);
-  await evaluate('document.querySelector("#locale").click(); true');
+  console.log('Mobile reload passed');
+  await evaluate('setTimeout(() => document.querySelector("#locale").click(), 50); true');
   await waitState('location.search === "?locale=en" && ' + expected);
+  console.log('Mobile language switch passed');
   for (const error of ['password', 'mismatch', 'rate']) {
-    await evaluate('document.querySelector("#test-case").value = ' + JSON.stringify(error) + '; document.querySelector("form").submit(); true');
+    await evaluate('document.querySelector("#test-case").value = ' + JSON.stringify(error) + '; HTMLFormElement.prototype.submit.call(document.querySelector("form")); true');
     await waitState('document.body.dataset.error === ' + JSON.stringify(error) + ' && ' + expected);
     assert.equal(await evaluate('JSON.parse(sessionStorage.getItem(' + JSON.stringify(storeKey) + ')).expires'), first);
   }
-  await evaluate('document.querySelector("#test-case").value = "complete"; document.querySelector("form").submit(); true');
+  await evaluate('document.querySelector("#test-case").value = "complete"; HTMLFormElement.prototype.submit.call(document.querySelector("form")); true');
   await waitState('document.body.dataset.error === "complete" && sessionStorage.getItem(' + JSON.stringify(storeKey) + ') === null');
   // Re-open a synthetic link then check an invalid/used response discards it.
   await send('Page.navigate', {url:base + '/signup/verify#' + synthetic});
   await waitState(expected + ' && location.hash === ""');
-  await evaluate('document.querySelector("#test-case").value = "token"; document.querySelector("form").submit(); true');
+  await evaluate('document.querySelector("#test-case").value = "token"; HTMLFormElement.prototype.submit.call(document.querySelector("form")); true');
   await waitState('document.body.dataset.error === "token" && document.getElementById("signup-token").value === "" && sessionStorage.getItem(' + JSON.stringify(storeKey) + ') === null');
   console.log('Mobile Chromium verification script: fragment, reload, locale, retry, expiry retention and cleanup passed.');
 } finally {
