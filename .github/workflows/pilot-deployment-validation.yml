@@ -29,6 +29,7 @@ jobs:
             -e ADMIN_EMAIL=pilot-admin@example.invalid -e ADMIN_PASSWORD \
             -e SOLIDINVOICE_ENABLE_BACKGROUND_WORKER=0 -e SOLIDINVOICE_MAILER_DSN=null://null \
             -e SOLIDINVOICE_APPLICATION_URL=http://127.0.0.1:8765 -e PORT=8765 \
+            -e SOLIDINVOICE_ADDITIONAL_APPLICATION_HOSTS=legacy.example -e SOLIDINVOICE_PUBLIC_SIGNUP_V1=0 \
             -e SOLIDINVOICE_ALLOW_REGISTRATION=false -e SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
             -v zfacture-ci-config:/etc/solidinvoice zfacture-pilot-ci
           for attempt in $(seq 1 90); do
@@ -42,6 +43,14 @@ jobs:
             read -r route expected <<< "$pair"
             code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' "http://127.0.0.1:8765/$route")
             echo "/$route $code expected $expected"
+            test "$code" = "$expected"
+          done
+          # The app must accept only explicitly configured legacy hosts, without
+          # treating arbitrary or look-alike hosts as the canonical app.
+          for pair in 'legacy.example 200' 'legacy.example.attacker.test 404' 'unknown.example 404'; do
+            read -r host expected <<< "$pair"
+            code=$(curl -sS --max-time 15 -H "Host: $host" -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/login)
+            echo "$host /login $code expected $expected"
             test "$code" = "$expected"
           done
           # The installer creates a synthetic user without a company. Mark only

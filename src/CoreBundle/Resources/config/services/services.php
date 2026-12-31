@@ -58,6 +58,7 @@ return static function (ContainerConfigurator $containerConfigurator, ContainerB
         ->bind('$cacheDir', param('kernel.cache_dir'))
         ->bind('$installed', env('SOLIDINVOICE_INSTALLED'))
         ->bind('$applicationUrl', env('SOLIDINVOICE_APPLICATION_URL'))
+        ->bind('$additionalApplicationHosts', env('SOLIDINVOICE_ADDITIONAL_APPLICATION_HOSTS'))
         ->bind('$vault', service('secrets.vault'))
     ;
 

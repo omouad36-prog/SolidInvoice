@@ -54,6 +54,24 @@ final class CompanyDomainResolverTest extends TestCase
         self::assertSame('https', $resolved->scheme);
     }
 
+    public function testAllowsExplicitLegacyApplicationHostOnly(): void
+    {
+        $repository = M::mock(CompanyRepository::class);
+        $repository->shouldReceive('findOneByCustomDomain')->once()->with('legacy.example.attacker.test')->andReturnNull();
+        $repository->shouldReceive('findOneByCustomDomain')->once()->with('other.example')->andReturnNull();
+        $resolver = new CompanyDomainResolver($repository, 'https://app.example.com', ' Legacy.Example. , other-legacy.example ');
+
+        foreach (['app.example.com', 'legacy.example', 'OTHER-LEGACY.EXAMPLE.'] as $host) {
+            $result = $resolver->resolve($host);
+            self::assertTrue($result->isDefaultHost());
+            self::assertSame('app.example.com', $result->host);
+            self::assertSame('https', $result->scheme);
+        }
+
+        self::assertSame(HostType::Unknown, $resolver->resolve('legacy.example.attacker.test')->type);
+        self::assertSame(HostType::Unknown, $resolver->resolve('other.example')->type);
+    }
+
     public function testResolvesCustomDomainCompany(): void
     {
         $company = new Company();

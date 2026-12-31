@@ -18,6 +18,7 @@ use SolidInvoice\CoreBundle\Entity\Company;
 use SolidInvoice\CoreBundle\Repository\CompanyRepository;
 use Symfony\Contracts\Service\ResetInterface;
 use Throwable;
+use function explode;
 use function in_array;
 use function rtrim;
 use function strtolower;
@@ -46,6 +47,7 @@ final class CompanyDomainResolver implements ResetInterface
     public function __construct(
         private readonly CompanyRepository $companyRepository,
         private readonly string $applicationUrl = '',
+        private readonly string $additionalApplicationHosts = '',
     ) {
     }
 
@@ -59,7 +61,7 @@ final class CompanyDomainResolver implements ResetInterface
 
         $this->parseDefaultHost();
 
-        if ($this->defaultHost === null || $host === $this->defaultHost || $this->isLoopbackHost($host)) {
+        if ($this->defaultHost === null || $host === $this->defaultHost || $this->isAdditionalApplicationHost($host) || $this->isLoopbackHost($host)) {
             return $this->cache[$host] = new ResolvedHost(
                 HostType::DefaultHost,
                 $this->defaultHost ?? $host,
@@ -93,6 +95,21 @@ final class CompanyDomainResolver implements ResetInterface
         $this->cache = [];
         $this->defaultHostParsed = false;
         $this->defaultHost = null;
+    }
+
+    private function isAdditionalApplicationHost(string $host): bool
+    {
+        if ($host === '') {
+            return false;
+        }
+
+        foreach (explode(',', $this->additionalApplicationHosts) as $additionalHost) {
+            if ($host === rtrim(strtolower(trim($additionalHost)), '.')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function isLoopbackHost(string $host): bool

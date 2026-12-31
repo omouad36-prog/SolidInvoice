@@ -42,6 +42,7 @@ return static function (ContainerConfigurator $containerConfigurator): void {
     $parameters->set('solidinvoice.fallback_secret', bin2hex(random_bytes(16)));
     $parameters->set('env(SOLIDINVOICE_INSTALLED)', null);
     $parameters->set('env(SOLIDINVOICE_APPLICATION_URL)', '');
+    $parameters->set('env(SOLIDINVOICE_ADDITIONAL_APPLICATION_HOSTS)', '');
     $parameters->set('env(SYMFONY_TRUSTED_PROXIES)', 'private_ranges');
     $parameters->set('env(SOLIDINVOICE_CUSTOM_DOMAIN_DNS_RECORD)', '');
     $parameters->set('env(SOLIDINVOICE_RUNTIME)', null);
