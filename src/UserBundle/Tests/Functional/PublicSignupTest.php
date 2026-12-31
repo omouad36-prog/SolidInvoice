@@ -158,7 +158,7 @@ final class PublicSignupTest extends WebTestCase
         // Simulate owner activation only on this disposable fixture, then check the existing form.
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $active = $em->find(Company::class, $companyId);
-        $active->activateAnnual(new \\DateTimeImmutable('now'), 'SYNTHETIC-TEST');
+        $active->activateAnnual(new \DateTimeImmutable('now'), 'SYNTHETIC-TEST');
         $em->flush();
         $client->request('GET', '/profile/edit');
         self::assertResponseIsSuccessful();
