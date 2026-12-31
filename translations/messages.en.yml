@@ -245,8 +245,9 @@ change_password.form.current_password: 'Current Password'
 change_password.form.new_password: 'New Password'
 change_password.form.repeat_password: 'Repeat Password'
 change_password.requirements.breach: 'Avoid passwords that have been compromised in data breaches'
-change_password.requirements.length: 'At least 8 characters long'
-change_password.requirements.mix: 'Use a mix of letters, numbers, and symbols for better security'
+change_password.requirements.length: 'At least 12 characters'
+change_password.requirements.mix: 'Use a long, unique passphrase.'
+change_password.requirements.passphrase: 'Choose at least 12 characters. Spaces are allowed; one repeated character is not accepted. Use a unique passphrase.'
 change_password.requirements.title: 'Password Requirements'
 change_password.section.description: 'Enter your current password and choose a new one'
 change_password.section.title: 'Update Your Password'
@@ -2674,3 +2675,6 @@ quote.confirm.archive: 'Archive this quote?'
 quote.confirm.new: 'Mark this quote as a draft?'
 quote.confirm.send: 'Send this quote?'
 quote.confirm.back: 'Back to quote'
+
+Show: Show
+Hide: Hide

@@ -63,9 +63,11 @@
                         {{ 'commercial_access.restricted.switch_company'|trans }}
                     </a>
 
-                    <a href="{{ path('_logout') }}" class="btn btn-ghost-secondary">
-                        {{ 'menu.top.logout'|trans }}
-                    </a>
+                    {# Use the same CSRF-protected POST as the normal user-menu logout. #}
+                    <form method="post" action="{{ logout_path('main') }}">
+                        <input type="hidden" {{ stimulus_controller('csrf-protection') }} name="_csrf_token" value="{{ csrf_token('logout') }}"/>
+                        <button type="submit" class="btn btn-ghost-secondary">{{ 'menu.top.logout'|trans }}</button>
+                    </form>
                 </div>
             </div>
         </div>

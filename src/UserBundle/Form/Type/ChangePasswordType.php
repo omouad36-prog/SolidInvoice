@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\UserBundle\Form\Type;
 
 use SolidInvoice\UserBundle\DTO\ChangePassword;
+use SolidInvoice\UserBundle\Security\NewPasswordPolicy;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
@@ -42,6 +43,8 @@ class ChangePasswordType extends AbstractType
             'options' => [
                 'attr' => [
                     'autocomplete' => 'new-password',
+                    'minlength' => NewPasswordPolicy::MIN_LENGTH,
+                    'maxlength' => NewPasswordPolicy::MAX_BYTES,
                 ],
             ],
             'first_options' => [

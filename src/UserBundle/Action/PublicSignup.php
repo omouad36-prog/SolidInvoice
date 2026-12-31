@@ -16,6 +16,7 @@ use SolidInvoice\SettingsBundle\Entity\Setting;
 use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Enum\UserSettingType;
 use SolidInvoice\UserBundle\Repository\UserSettingRepository;
+use SolidInvoice\UserBundle\Security\NewPasswordPolicy;
 use SolidInvoice\UserBundle\Security\PublicSignupToken;
 use SolidInvoice\UserBundle\Security\SignupOrigin;
 use SolidWorx\Toggler\ToggleInterface;
@@ -27,8 +28,6 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class PublicSignup extends AbstractController
@@ -133,7 +132,7 @@ final class PublicSignup extends AbstractController
             // Explicit, predictable password policy: allow passphrases without
             // composition rules; reject short, blank, repeated-character or
             // unreasonably long inputs before hashing.
-            if (mb_strlen($password) < 12 || strlen($password) > 4096 || trim($password) === '' || preg_match('/^(.)\\1*$/usD', $password) === 1) {
+            if (! NewPasswordPolicy::isValid($password)) {
                 return $this->verificationError('password', $token);
             }
 

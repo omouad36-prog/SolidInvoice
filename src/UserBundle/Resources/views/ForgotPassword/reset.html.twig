@@ -25,16 +25,18 @@
             <div class="card-body">
                 <h2 class="h2 text-center mb-4">{{ 'forgot_password.reset.heading'|trans }}</h2>
 
+                <p class="text-secondary small mb-3">{{ 'change_password.requirements.passphrase'|trans }}</p>
+
                 {{ form_start(form) }}
                     {{ form_row(form) }}
-                    <div class="form-footer d-flex gap-2">
-                        <button type="submit" class="btn btn-primary flex-fill">
+                    <div class="form-footer d-grid gap-2">
+                        <button type="submit" class="btn btn-primary w-100 text-wrap justify-content-center">
                             {{ ux_icon('tabler:lock', {width: 20, height: 20}) }}
-                            {{ 'forgot_password.request.submit'|trans }}
+                            <span class="text-wrap">{{ 'forgot_password.request.submit'|trans }}</span>
                         </button>
-                        <a href="{{ path('_login_main') }}" class="btn btn-ghost">
+                        <a href="{{ path('_login_main') }}" class="btn btn-ghost w-100 text-wrap justify-content-center">
                             {{ ux_icon('tabler:arrow-left', {width: 20, height: 20}) }}
-                            {{ 'security.login.login'|trans }}
+                            <span class="text-wrap">{{ 'security.login.login'|trans }}</span>
                         </a>
                     </div>
                 {{ form_end(form) }}
