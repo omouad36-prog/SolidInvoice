@@ -16,6 +16,8 @@ namespace SolidInvoice\CoreBundle\Tests\Functional;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Before;
+use PHPUnit\Framework\Attributes\After;
 use SolidInvoice\CoreBundle\Company\CompanySelector;
 use SolidInvoice\CoreBundle\Entity\Company;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
@@ -25,6 +27,26 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 final class LogoutHttpTest extends WebTestCase
 {
     use EnsureApplicationInstalled;
+
+    private array $commercialAccessEnvironment = [];
+
+    #[Before(priority: 200)]
+    public function enableCommercialAccess(): void
+    {
+        self::ensureKernelShutdown();
+        $key = 'SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT';
+        $this->commercialAccessEnvironment = [$_SERVER[$key] ?? null, $_ENV[$key] ?? null];
+        $_SERVER[$key] = $_ENV[$key] = '1';
+    }
+
+    #[After]
+    public function restoreCommercialAccess(): void
+    {
+        $key = 'SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT';
+        [$server, $env] = $this->commercialAccessEnvironment;
+        if ($server === null) { unset($_SERVER[$key]); } else { $_SERVER[$key] = $server; }
+        if ($env === null) { unset($_ENV[$key]); } else { $_ENV[$key] = $env; }
+    }
 
     public static function accessStatuses(): iterable
     {
