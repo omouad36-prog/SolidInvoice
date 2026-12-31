@@ -55,14 +55,19 @@ class PaymentRepository extends EntityRepository
      * Report in the selected company's calendar, not the UTC storage calendar.
      * Older workspaces without a configured timezone retain the process timezone.
      */
-    public function getReportingMonthStart(): CarbonImmutable
+    public function getReportingTimezone(): DateTimeZone
     {
         $configured = $this->systemConfig->get('system/company/timezone');
         $timezone = is_string($configured) && in_array($configured, DateTimeZone::listIdentifiers(), true)
             ? $configured
             : date_default_timezone_get();
 
-        return CarbonImmutable::now($timezone)->startOfMonth();
+        return new DateTimeZone($timezone);
+    }
+
+    public function getReportingMonthStart(): CarbonImmutable
+    {
+        return CarbonImmutable::now($this->getReportingTimezone())->startOfMonth();
     }
 
     /**
@@ -356,10 +361,10 @@ class PaymentRepository extends EntityRepository
         $monthStart ??= $this->getReportingMonthStart();
         $qb = $this->createQueryBuilder('p');
 
-        $qb->select('p.totalAmount', 'p.created', 'p.currencyCode')
-            ->where('p.created >= :date')
+        $qb->select('p.totalAmount', 'p.created', 'p.completed', 'p.currencyCode')
+            ->where('COALESCE(p.completed, p.created) >= :date')
             ->andWhere('p.status = :status')
-            ->andWhere('p.created < :end')
+            ->andWhere('COALESCE(p.completed, p.created) < :end')
             ->setParameter('date', $monthStart->subMonthsNoOverflow($months - 1), Types::DATETIME_IMMUTABLE)
             ->setParameter('end', $monthStart->addMonthNoOverflow(), Types::DATETIME_IMMUTABLE)
             ->setParameter('status', PaymentStatus::Captured->value)
@@ -378,9 +383,9 @@ class PaymentRepository extends EntityRepository
                 continue;
             }
 
-            /** @var DateTime $created */
-            $created = $result['created'];
-            $month = CarbonImmutable::instance($created)->setTimezone($monthStart->getTimezone())->format('Y-m');
+            /** @var DateTimeInterface $received */
+            $received = $result['completed'] ?? $result['created'];
+            $month = CarbonImmutable::instance($received)->setTimezone($monthStart->getTimezone())->format('Y-m');
 
             $results[$month] ??= [];
 
@@ -407,8 +412,8 @@ class PaymentRepository extends EntityRepository
 
         $qb->select('SUM(p.totalAmount) as total', 'p.currencyCode')
             ->where('p.status = :status')
-            ->andWhere('p.created >= :start')
-            ->andWhere('p.created < :end')
+            ->andWhere('COALESCE(p.completed, p.created) >= :start')
+            ->andWhere('COALESCE(p.completed, p.created) < :end')
             ->groupBy('p.currencyCode')
             ->setParameter('status', PaymentStatus::Captured->value)
             ->setParameter('start', $startOfMonth, Types::DATETIME_IMMUTABLE)

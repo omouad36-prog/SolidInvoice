@@ -83,7 +83,7 @@ final class ExportCsv extends AbstractController
             $pDate = $payment->getCompleted() ?? $payment->getCreated();
             $writeRow([
                 $this->translator->trans('report.section.payments'),
-                $pDate ? $pDate->format('Y-m-d') : '',
+                $pDate ? $pDate->setTimezone($report['timezone'])->format('Y-m-d') : '',
                 $payment->getInvoice()?->getInvoiceId() ?? '',
                 $payment->getClient()?->getName() ?? '',
                 $payment->getMethod()?->getName() ?? '',

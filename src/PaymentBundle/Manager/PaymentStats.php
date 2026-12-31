@@ -129,8 +129,8 @@ final readonly class PaymentStats
 
         $qb->select('COUNT(p.id)')
             ->where('p.status = :status')
-            ->andWhere('p.created >= :start')
-            ->andWhere('p.created < :end')
+            ->andWhere('COALESCE(p.completed, p.created) >= :start')
+            ->andWhere('COALESCE(p.completed, p.created) < :end')
             ->setParameter('status', PaymentStatus::Captured->value)
             ->setParameter('start', $startOfMonth, Types::DATETIME_IMMUTABLE)
             ->setParameter('end', $endOfMonth, Types::DATETIME_IMMUTABLE);

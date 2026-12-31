@@ -15,6 +15,7 @@ namespace SolidInvoice\CoreBundle\Repository;
 
 use Brick\Math\BigInteger;
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use SolidInvoice\CoreBundle\Entity\Expense;
@@ -53,10 +54,10 @@ final class ExpenseRepository extends ServiceEntityRepository
             ->addOrderBy('e.created', 'DESC');
 
         if ($from instanceof DateTimeImmutable) {
-            $qb->andWhere('e.expenseDate >= :from')->setParameter('from', $from);
+            $qb->andWhere('e.expenseDate >= :from')->setParameter('from', $from, Types::DATE_IMMUTABLE);
         }
         if ($to instanceof DateTimeImmutable) {
-            $qb->andWhere('e.expenseDate <= :to')->setParameter('to', $to);
+            $qb->andWhere('e.expenseDate <= :to')->setParameter('to', $to, Types::DATE_IMMUTABLE);
         }
         if ($category !== null && $category !== '') {
             $qb->andWhere('e.category = :category')->setParameter('category', $category);

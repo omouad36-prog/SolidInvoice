@@ -18,10 +18,12 @@ use Brick\Math\Exception\MathException;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Test\Factory\ClientFactory;
+use SolidInvoice\CoreBundle\Service\FinancialReportService;
 use SolidInvoice\CoreBundle\Test\Traits\DoctrineTestTrait;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Test\Factory\InvoiceFactory;
@@ -432,23 +434,40 @@ final class PaymentRepositoryTest extends KernelTestCase
                 PaymentFactory::createOne([
                     'company' => $this->company,
                     'created' => CarbonImmutable::parse($timestamp, 'UTC'),
+                    'completed' => CarbonImmutable::parse($timestamp, 'UTC'),
                     'totalAmount' => $amount,
                     'status' => PaymentStatus::Captured,
                     'currencyCode' => 'CAD',
                 ]);
             }
+            // A payment initiated in November and captured in December belongs in December income.
+            PaymentFactory::createOne([
+                'company' => $this->company,
+                'created' => CarbonImmutable::parse('2026-12-01 04:59:59', 'UTC'),
+                'completed' => CarbonImmutable::parse('2026-12-01 05:00:00', 'UTC'),
+                'totalAmount' => 50,
+                'status' => PaymentStatus::Captured,
+                'currencyCode' => 'CAD',
+            ]);
             $this->em->clear();
 
             $repository = $this->em->getRepository(Payment::class);
             $monthStart = $repository->getReportingMonthStart();
             self::assertSame('2026-12-01 00:00:00 -05:00', $monthStart->format('Y-m-d H:i:s P'));
-            self::assertTrue($repository->getPaymentsThisMonth()['CAD']->isEqualTo(500));
+            self::assertTrue($repository->getPaymentsThisMonth()['CAD']->isEqualTo(550));
 
             $revenue = $repository->getRevenueByMonthGrouped(12, $monthStart);
             self::assertTrue($revenue['2026-11']['CAD']->isEqualTo(100));
-            self::assertTrue($revenue['2026-12']['CAD']->isEqualTo(500));
+            self::assertTrue($revenue['2026-12']['CAD']->isEqualTo(550));
             self::assertArrayNotHasKey('2027-01', $revenue);
-            self::assertSame(['November 2026' => 100, 'December 2026' => 500, 'January 2027' => 400], $repository->getPaymentsByMonth());
+            self::assertSame(['November 2026' => 150, 'December 2026' => 500, 'January 2027' => 400], $repository->getPaymentsByMonth());
+
+            $financial = self::getContainer()->get(FinancialReportService::class);
+            $report = $financial->build(new DateTimeImmutable('2026-12-01'), new DateTimeImmutable('2026-12-31'));
+            self::assertTrue($report['revenue']->isEqualTo(550));
+            self::assertCount(3, $report['payments']);
+            self::assertSame('America/Toronto', $report['timezone']->getName());
+            self::assertTrue($financial->build(new DateTimeImmutable('2027-01-01'), new DateTimeImmutable('2027-01-01'))['revenue']->isEqualTo(400));
 
             Carbon::setTestNow(CarbonImmutable::parse('2027-01-01 05:00:00', 'UTC'));
             self::assertTrue($repository->getPaymentsThisMonth()['CAD']->isEqualTo(400));

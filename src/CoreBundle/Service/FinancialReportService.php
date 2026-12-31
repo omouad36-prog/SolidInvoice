@@ -16,6 +16,8 @@ namespace SolidInvoice\CoreBundle\Service;
 use Brick\Math\BigInteger;
 use Brick\Math\RoundingMode;
 use DateTimeImmutable;
+use DateTimeZone;
+use Doctrine\DBAL\Types\Types;
 use Money\Currency;
 use SolidInvoice\CoreBundle\Entity\Expense;
 use SolidInvoice\CoreBundle\Enum\ExpenseCategory;
@@ -48,6 +50,7 @@ final class FinancialReportService
      *     from: ?DateTimeImmutable,
      *     to: ?DateTimeImmutable,
      *     currency: Currency,
+     *     timezone: DateTimeZone,
      *     revenue: BigInteger,
      *     invoiced: BigInteger,
      *     outstanding: BigInteger,
@@ -64,19 +67,23 @@ final class FinancialReportService
      */
     public function build(?DateTimeImmutable $from = null, ?DateTimeImmutable $to = null): array
     {
-        $fromStart = $from?->setTime(0, 0, 0);
-        $toEnd = $to?->setTime(23, 59, 59);
+        // Invoice/expense dates are calendar dates; payments are stored UTC instants.
+        // Rebuild report boundaries in the merchant's timezone rather than converting
+        // the submitted calendar date from the PHP/server timezone.
+        $timezone = $this->paymentRepository->getReportingTimezone();
+        $paymentFrom = $from === null ? null : new DateTimeImmutable($from->format('Y-m-d'), $timezone);
+        $paymentToExclusive = $to === null ? null : (new DateTimeImmutable($to->format('Y-m-d'), $timezone))->modify('+1 day');
 
         $invoiceQb = $this->invoiceRepository->createQueryBuilder('i')
             ->andWhere('i.status NOT IN (:excludedStatuses)')
             ->setParameter('excludedStatuses', [InvoiceStatus::Draft->value, InvoiceStatus::Cancelled->value])
             ->orderBy('i.invoiceDate', 'DESC');
 
-        if ($fromStart instanceof DateTimeImmutable) {
-            $invoiceQb->andWhere('i.invoiceDate >= :from')->setParameter('from', $fromStart);
+        if ($from instanceof DateTimeImmutable) {
+            $invoiceQb->andWhere('i.invoiceDate >= :from')->setParameter('from', $from, Types::DATE_IMMUTABLE);
         }
-        if ($toEnd instanceof DateTimeImmutable) {
-            $invoiceQb->andWhere('i.invoiceDate <= :to')->setParameter('to', $toEnd);
+        if ($to instanceof DateTimeImmutable) {
+            $invoiceQb->andWhere('i.invoiceDate <= :to')->setParameter('to', $to, Types::DATE_IMMUTABLE);
         }
 
         /** @var list<Invoice> $invoices */
@@ -97,11 +104,11 @@ final class FinancialReportService
             ->orderBy('p.completed', 'DESC')
             ->addOrderBy('p.created', 'DESC');
 
-        if ($fromStart instanceof DateTimeImmutable) {
-            $paymentQb->andWhere('COALESCE(p.completed, p.created) >= :from')->setParameter('from', $fromStart);
+        if ($paymentFrom instanceof DateTimeImmutable) {
+            $paymentQb->andWhere('COALESCE(p.completed, p.created) >= :from')->setParameter('from', $paymentFrom, Types::DATETIME_IMMUTABLE);
         }
-        if ($toEnd instanceof DateTimeImmutable) {
-            $paymentQb->andWhere('COALESCE(p.completed, p.created) <= :to')->setParameter('to', $toEnd);
+        if ($paymentToExclusive instanceof DateTimeImmutable) {
+            $paymentQb->andWhere('COALESCE(p.completed, p.created) < :to')->setParameter('to', $paymentToExclusive, Types::DATETIME_IMMUTABLE);
         }
 
         /** @var list<Payment> $payments */
@@ -150,6 +157,7 @@ final class FinancialReportService
             'from' => $from,
             'to' => $to,
             'currency' => $currency,
+            'timezone' => $timezone,
             'revenue' => $revenue,
             'invoiced' => $invoiced,
             'outstanding' => $outstanding,

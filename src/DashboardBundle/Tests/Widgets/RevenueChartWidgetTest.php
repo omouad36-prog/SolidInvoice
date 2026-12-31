@@ -85,6 +85,7 @@ final class RevenueChartWidgetTest extends WidgetTestCase
             'currencyCode' => 'USD',
             'status' => PaymentStatus::Captured,
             'created' => Carbon::now(),
+            'completed' => Carbon::now(),
         ]);
 
         $widget = self::getContainer()->get(RevenueChartWidget::class);
@@ -133,6 +134,7 @@ final class RevenueChartWidgetTest extends WidgetTestCase
                 'currencyCode' => 'USD',
                 'status' => PaymentStatus::Captured,
                 'created' => Carbon::now(),
+                'completed' => Carbon::now(),
             ]);
 
             $chartData = self::getContainer()->get(RevenueChartWidget::class)->getData()['chart']->createView()['data'];
@@ -175,6 +177,7 @@ final class RevenueChartWidgetTest extends WidgetTestCase
             'currencyCode' => 'USD',
             'status' => PaymentStatus::Captured,
             'created' => Carbon::now(),
+            'completed' => Carbon::now(),
         ]);
 
         $widget = self::getContainer()->get(RevenueChartWidget::class);
@@ -223,6 +226,7 @@ final class RevenueChartWidgetTest extends WidgetTestCase
             'currencyCode' => 'JPY',
             'status' => PaymentStatus::Captured,
             'created' => Carbon::now(),
+            'completed' => Carbon::now(),
         ]);
 
         $widget = self::getContainer()->get(RevenueChartWidget::class);
@@ -280,6 +284,7 @@ final class RevenueChartWidgetTest extends WidgetTestCase
             'currencyCode' => 'USD',
             'status' => PaymentStatus::Captured,
             'created' => Carbon::now(),
+            'completed' => Carbon::now(),
         ]);
 
         $widget = self::getContainer()->get(RevenueChartWidget::class);

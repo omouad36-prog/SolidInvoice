@@ -69,7 +69,7 @@ final class ExportXlsx extends AbstractController
         foreach ($report['payments'] as $payment) {
             $pDate = $payment->getCompleted() ?? $payment->getCreated();
             $paymentRows[] = [
-                $pDate ? $pDate->format('Y-m-d') : '',
+                $pDate ? $pDate->setTimezone($report['timezone'])->format('Y-m-d') : '',
                 $payment->getInvoice()?->getInvoiceId() ?? '',
                 $payment->getClient()?->getName() ?? '',
                 $payment->getMethod()?->getName() ?? '',
