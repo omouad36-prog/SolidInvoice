@@ -2,7 +2,7 @@
 // Only the disposable pilot-db container is updated to simulate annual activation.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -80,6 +80,60 @@ try {
     assert.equal(documentStatuses.get(path),200,'Unexpected production HTTP status for '+path);
     assert.equal(await evaluate('!!document.querySelector('+JSON.stringify(selector)+')'),true,'Expected authenticated markup for '+path);
   }
+
+  const shotDir='build/branding-smoke';
+  await mkdir(shotDir,{recursive:true});
+  async function checkBrand(path, expectedStatus, locale, width, capture=true) {
+    await command('Emulation.setDeviceMetricsOverride',{width,height:width<768?844:900,deviceScaleFactor:1,mobile:false});
+    documentStatuses.clear();
+    await command('Page.navigate',{url:base+path});
+    await eventually('brand screen '+path+' '+locale,()=>evaluate('document.readyState==="complete" && location.pathname.replace(/\\/$/,"")==='+JSON.stringify(path.split('?')[0].replace(/\/$/,""))));
+    const destination=await evaluate('location.pathname');
+    await eventually('brand response status',()=>documentStatuses.get(destination));
+    assert.equal(documentStatuses.get(destination),expectedStatus,'HTTP '+path);
+    const audit=await evaluate(`({title:document.title,lang:document.documentElement.lang,body:document.body.innerText,attrs:[...document.querySelectorAll('[title],[aria-label],[placeholder],[alt]')].map(e=>['title','aria-label','placeholder','alt'].map(a=>e.getAttribute(a)||'').join(' ')).join(' '),links:[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href')),icons:[...document.querySelectorAll('link[rel*=icon]')].map(a=>a.getAttribute('href')),overflow:document.documentElement.scrollWidth>innerWidth+2,background:document.querySelector('.page')?getComputedStyle(document.querySelector('.page')).backgroundImage:'',edition:document.documentElement.dataset.zfactureEdition,ink:getComputedStyle(document.body).getPropertyValue('--tblr-text-primary').trim(),canvas:getComputedStyle(document.body).getPropertyValue('--tblr-body-bg').trim(),accent:getComputedStyle(document.body).getPropertyValue('--tblr-primary').trim(),pageBg:getComputedStyle(document.body).backgroundColor,primary:document.querySelector('.btn-primary')?getComputedStyle(document.querySelector('.btn-primary')).backgroundColor:'',sidebar:document.querySelector('.navbar-vertical')?getComputedStyle(document.querySelector('.navbar-vertical')).backgroundColor:'',offenders:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+4&&getComputedStyle(e).position!=='fixed').map(e=>({tag:e.tagName,cls:String(e.className).slice(0,80),right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)})).slice(0,15)})`);
+    if(path==='/brand-not-found') assert.ok(['fr','en'].includes(audit.lang.slice(0,2)),'Error page has a supported locale');
+    else assert.equal(audit.lang.slice(0,2),locale,'Locale '+path);
+    assert.doesNotMatch(audit.title+' '+audit.body+' '+audit.attrs,/SolidInvoice|SolidWorx|Julian Zett|Unsplash/i,'Old customer-visible wording on '+path);
+    assert.equal(audit.links.some(u=>u.includes('solidinvoice.co')||u.includes('solidinvoice.app')),false,'Old external link on '+path);
+    if (audit.icons.length) assert.ok(audit.icons.every(u=>u.includes('zfacture-icon.png')),'Old favicon on '+path);
+    assert.equal(audit.edition,'customer','Missing customer edition marker '+path);
+    assert.equal(audit.ink.toLowerCase(),'#152238','Missing premium ink token '+path);
+    assert.equal(audit.canvas.toLowerCase(),'#f5f3ef','Missing warm canvas token '+path);
+    assert.equal(audit.accent.toLowerCase(),'#205d55','Missing teal accent token '+path);
+    assert.equal(audit.pageBg,'rgb(245, 243, 239)','Warm shell not rendered '+path);
+    if(audit.sidebar) assert.equal(audit.sidebar,'rgb(245, 243, 239)','Sidebar appearance inconsistent '+path);
+    if(audit.primary) assert.equal(audit.primary,'rgb(32, 93, 85)','Primary button not teal '+path);
+    if(audit.overflow) { console.log('OVERFLOW DETAILS',path,locale,width,JSON.stringify(audit.offenders)); console.log('TABLE CONTAINMENT', await evaluate('(()=>{let e=document.querySelector(".datagrid-table");const a=[];while(e){const r=e.getBoundingClientRect(),s=getComputedStyle(e);a.push({tag:e.tagName,cls:String(e.className).slice(0,100),width:r.width,left:r.left,right:r.right,scroll:e.scrollWidth,overflow:s.overflowX,display:s.display,min:s.minWidth,max:s.maxWidth,contain:s.contain});e=e.parentElement}return a})()')); }
+    assert.equal(audit.overflow,false,'Document overflow '+path+' '+locale+' '+width);
+    if(path==='/login') {
+      assert.ok(audit.background.includes('gradient')&&!audit.background.includes('login.webp'),'Expected original image-free login background: '+audit.background);
+      assert.match(audit.title,/ZFacture/);
+    }
+    if(capture) {
+      const png=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+      await writeFile(join(shotDir,path.replace(/[^a-z0-9]+/gi,'-')+'-'+locale+'-'+width+'.png'),Buffer.from(png.data,'base64'));
+    }
+    console.log('Brand screen OK',path,locale,width, 'overflow='+audit.overflow);
+  }
+  async function selectLocale(locale) {
+    await openPage('/login','form input[autocomplete="username"]');
+    await evaluate('setTimeout(()=>document.querySelector("a[href=\\\"/locale/'+locale+'\\\"]").click(),50);true');
+    await eventually('locale '+locale,()=>evaluate('document.readyState==="complete" && document.documentElement.lang.startsWith('+JSON.stringify(locale)+')'));
+  }
+  for(const locale of ['fr','en']) {
+    await selectLocale(locale);
+    for(const width of [320,390,1280]) {
+      for(const path of ['/login','/signup','/signup/verify','/forgot-password','/brand-not-found']) {
+        await checkBrand(path,path==='/brand-not-found'?404:200,locale,width,width!==320);
+      }
+    }
+  }
+  await command('Emulation.clearDeviceMetricsOverride');
+
+  // Explicit static asset check, not only the rel=icon link.
+  const icon=await fetch(base+'/zfacture-icon.png');
+  assert.equal(icon.status,200);assert.ok((icon.headers.get('content-type')||'').includes('image/png'));assert.ok(Buffer.from(await icon.arrayBuffer()).subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])));
   await openPage('/login','form input[autocomplete="username"]');
   // Let the real stateless-CSRF Stimulus controller attach before submitting.
   await sleep(400);
@@ -99,6 +153,16 @@ try {
   assert.match(activate.stdout.trim(),/^[a-f0-9-]{36}$/i,'Expected exactly one synthetic company activation');
   await openPage('/dashboard','a[href="/storefront"]');
   assert.equal(await evaluate('!!document.querySelector(\'a[href="/storefront/requests"]\')'),true,'Requests sidebar link missing');
+
+  for (const locale of ['fr','en']) {
+    await command('Page.navigate',{url:base+'/locale/'+locale});
+    await eventually('authenticated locale '+locale,()=>evaluate('document.readyState==="complete" && document.documentElement.lang.startsWith('+JSON.stringify(locale)+')'));
+    for(const width of [320,390,1280]) for(const path of ['/dashboard','/clients/','/clients/add','/quotes/','/invoices/','/invoices/recurring','/invoices/create','/invoices/recurring/create','/quotes/create','/payments/','/payments/methods','/products','/products/add','/expenses','/expenses/add','/reports','/settings','/settings/automation','/profile','/profile/edit','/profile/change-password','/profile/exports','/profile/2fa','/storefront','/storefront/requests']) {
+      await checkBrand(path,200,locale,width,width===1280||width===390);
+    }
+  }
+  await command('Emulation.clearDeviceMetricsOverride');
+
   await openPage('/storefront','input[name="slug"]');
   // Exercise a genuine >2 MiB multipart upload through the production PHP
   // limits and the existing authenticated merchant form. Keep shop private.
