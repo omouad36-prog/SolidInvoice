@@ -178,3 +178,67 @@ jobs:
           name: pilot-full-suite
           path: build/logs/pilot-full.xml
           retention-days: 7
+
+  premium-render:
+    name: Synthetic bilingual billing documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOLIDINVOICE_ENV: test
+      SOLIDINVOICE_DEBUG: '0'
+      SOLIDINVOICE_APP_SECRET: '$ecretf0rt3st'
+      PANTHER_NO_HEADLESS: '0'
+      PANTHER_APP_ENV: test
+      PANTHER_NO_SANDBOX: '1'
+      PANTHER_CHROME_ARGUMENTS: --disable-dev-shm-usage
+      COVERAGE: '0'
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, exif, mysql, pdo_mysql, pdo_sqlite, soap, zip, bcmath, xsl
+          ini-values: date.timezone=Africa/Johannesburg, memory_limit=-1, upload_max_filesize=8M, post_max_size=9M
+          coverage: none
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda
+      - run: bin/bdi detect drivers
+      - run: bun install --frozen-lockfile && bun run build
+      - name: Generate and verify actual documents
+        run: |
+          mkdir -p build/logs var/log
+          chmod 777 var/log
+          bin/phpunit --filter testPremiumBillingVisualArtifacts
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+          for f in build/premium-preview/*.pdf; do
+            pdfinfo "$f" | grep Pages
+            pdftotext -layout "$f" "${f%.pdf}.txt"
+            pdftoppm -png -r 110 "$f" "${f%.pdf}"
+          done
+          grep -q 'INV-2026-0051' build/premium-preview/invoice-partial-fr.txt
+          grep -q 'INV-2026-0051' build/premium-preview/invoice-partial-en.txt
+          grep -q 'Service long 45' build/premium-preview/invoice-long-en.txt
+          test "$(pdfinfo build/premium-preview/invoice-long-en.pdf | awk '/Pages:/ {print $2}')" -ge 2
+          python -m pip install playwright
+          python -m playwright install chromium
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              browser = p.chromium.launch(args=['--no-sandbox'])
+              for f in Path('build/premium-preview').glob('*.html'):
+                  for width in [390, 780]:
+                      page = browser.new_page(viewport={'width':width,'height':1200})
+                      page.goto(f.resolve().as_uri())
+                      page.screenshot(path=str(f.with_suffix(''))+f'-{width}.png',full_page=True)
+                      page.close()
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: premium-billing-preview
+          path: build/premium-preview
+          retention-days: 7
