@@ -30,6 +30,7 @@ jobs:
             -e SOLIDINVOICE_ENABLE_BACKGROUND_WORKER=0 -e SOLIDINVOICE_MAILER_DSN=null://null \
             -e SOLIDINVOICE_APPLICATION_URL=http://127.0.0.1:8765 -e PORT=8765 \
             -e SOLIDINVOICE_ALLOW_REGISTRATION=false -e SOLIDINVOICE_COMMERCIAL_ACCESS_ENFORCEMENT=1 \
+            -e SOLIDINVOICE_PLATFORM_OWNERS=pilot-admin@example.invalid \
             -v zfacture-ci-config:/etc/solidinvoice zfacture-pilot-ci
           for attempt in $(seq 1 90); do
             if curl -fsS --max-time 5 http://127.0.0.1:8765/health >/dev/null && curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then

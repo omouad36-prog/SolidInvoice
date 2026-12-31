@@ -129,6 +129,37 @@ try {
 
   await openPage('/storefront/requests','a[href="/storefront"]');
   console.log('Production image: real authenticated login, dashboard 200, storefront settings 200, request inbox 200.');
+  // Exercise the actual owner-only form against the disposable PostgreSQL row.
+  // Browser submits normal same-origin HTML forms including CSRF and revision.
+  function entitlement() {
+    const result = spawnSync('docker',['exec','pilot-db','psql','-U','solidinvoice','-d','solidinvoice','-Atq','-c',"SELECT access_status || '|' || COALESCE(access_payment_reference,'') || '|' || COALESCE(EXTRACT(EPOCH FROM access_expires_at)::bigint::text,'') FROM companies WHERE name='Synthetic Icon Smoke'"],{encoding:'utf8'});
+    assert.equal(result.status,0);
+    return result.stdout.trim().split('|');
+  }
+  async function ownerAction(action, reference='') {
+    await openPage('/platform/access','form[action^="/platform/access/"] input[name="revision"]');
+    await sleep(250);
+    const result = await evaluate('(() => {const forms=[...document.querySelectorAll("form[action^=\\"/platform/access/\\"]")];const form=forms.find(f=>f.closest("tr")?.textContent.includes("Synthetic Icon Smoke")) || forms.find(f=>f.parentElement.textContent.includes("Synthetic Icon Smoke"));if(!form)return false;form.querySelector("input[name=payment_reference]").value='+JSON.stringify(reference)+';form.querySelector("input[name=confirmed]").checked=true;const action=document.createElement("input");action.type="hidden";action.name="action";action.value='+JSON.stringify(action)+';form.append(action);window.__qaPendingAction=true;setTimeout(()=>form.requestSubmit(),50);return true;})()');
+    assert.equal(result,true,'Synthetic owner form not found');
+    await eventually('owner action POST redirect '+action, async () => {
+      return await evaluate('document.readyState==="complete" && !window.__qaPendingAction && location.pathname==="/platform/access" && !!document.querySelector("form[action^=\\"/platform/access/\\"]")');
+    });
+    await sleep(450);
+  }
+  await ownerAction('expire');
+  assert.equal(entitlement()[0],'expired');
+  await ownerAction('activate','CI-ANNUAL-ONE');
+  const first = entitlement(); assert.equal(first[0],'active');assert.equal(first[1],'CI-ANNUAL-ONE');
+  await ownerAction('renew','CI-ANNUAL-TWO');
+  const renewed = entitlement(); assert.equal(renewed[1],'CI-ANNUAL-TWO');assert.ok(Number(renewed[2])>Number(first[2]));
+  await ownerAction('renew','CI-ANNUAL-ONE');
+  assert.deepEqual(entitlement(),renewed,'Previously applied payment reference extended entitlement');
+  await ownerAction('suspend');
+  assert.deepEqual(entitlement(),['suspended',renewed[1],renewed[2]]);
+  await ownerAction('resume');
+  assert.deepEqual(entitlement(),renewed);
+  console.log('Production PostgreSQL: owner HTTP expire, activate, renew, historical reference rejection, suspend and resume all verified.');
+
 } finally {
   ws?.close();chrome?.kill();await sleep(300);
   if(folder) await rm(folder,{recursive:true,force:true});
