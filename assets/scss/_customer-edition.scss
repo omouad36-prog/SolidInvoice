@@ -832,3 +832,66 @@ html[data-zfacture-edition='customer'] .zf-billing-list {
         }
     }
 }
+
+// Keep the list tools within the phone viewport. Tables may intentionally
+// scroll in their own container, but search/filter/export controls must not.
+@media (max-width: 575.98px) {
+    html[data-zfacture-edition='customer'] {
+        .datagrid-toolbar {
+            display: flex;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            width: 100%;
+            min-width: 0;
+            gap: 9px;
+            padding: 12px;
+        }
+
+        .datagrid-toolbar-start,
+        .datagrid-toolbar-end {
+            display: flex;
+            flex: 0 1 auto;
+            width: 100%;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .datagrid-toolbar-end {
+            justify-content: flex-end;
+        }
+
+        .datagrid-search {
+            width: 100%;
+            max-width: none;
+            min-width: 0;
+        }
+
+        .datagrid-toolbar-end .btn {
+            min-height: 40px;
+        }
+
+        .zf-billing-list .zf-billing-summary > [class*='col-'] {
+            flex: 0 0 50%;
+            width: 50%;
+            max-width: 50%;
+        }
+
+        .zf-billing-list .zf-billing-summary .card-sm .card-body {
+            min-height: 105px;
+            padding: 13px 11px;
+        }
+
+        .zf-billing-list .zf-billing-summary .card-body > .row > .col {
+            padding-right: 0;
+        }
+
+        .zf-billing-list .zf-billing-summary .text-secondary {
+            padding-right: 22px;
+            font-size: 12px;
+        }
+
+        .zf-billing-list .zf-billing-summary .fw-medium {
+            font-size: clamp(17px, 5.3vw, 22px);
+        }
+    }
+}

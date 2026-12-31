@@ -90,7 +90,7 @@ try {
     await sleep(200);
     const report=await evaluate(`(() => {
       const active=document.activeElement;
-      const bad=[...document.querySelectorAll('.page-header .page-title, .zf-account-form input:not([type=hidden]), .zf-dashboard-heading h2')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>innerWidth+1;}).length;
+      const bad=[...document.querySelectorAll('.page-header .page-title, .zf-account-form input:not([type=hidden]), .zf-dashboard-heading h2, .datagrid-toolbar-end > button, .datagrid-toolbar-end > a, .datagrid-toolbar-end > .dropdown > button, .datagrid-toolbar-start input')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.left< -1||r.right>innerWidth+1;}).length;
       return {width:innerWidth,scroll:document.documentElement.scrollWidth,bad,edition:document.documentElement.dataset.zfactureEdition,locale:document.documentElement.lang,visible:!!document.body};
     })()`);
     assert.equal(report.width,width);
@@ -148,6 +148,10 @@ try {
       for(const [path,name] of pages) {
         await inspectLayout(path,width,locale+'-'+name,['dashboard','invoices','invoice-create','quotes','clients','products','expenses','reports','settings','storefront','payments','users'].includes(name));
       }
+    }
+    await setViewport(320);
+    for(const [path,name] of pages.filter(([,name])=>['invoices','recurring','quotes','clients','payments','users'].includes(name))) {
+      await inspectLayout(path,320,locale+'-'+name,true);
     }
   }
   await setViewport(1440);
