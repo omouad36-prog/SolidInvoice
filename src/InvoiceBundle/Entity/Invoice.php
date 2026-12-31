@@ -462,6 +462,7 @@ class Invoice extends BaseInvoice implements Stringable
 
     public function __clone()
     {
+        $this->automaticReceiptStatus = null;
         $originalLines = $this->lines;
         $this->lines = new ArrayCollection();
         foreach ($originalLines as $line) {

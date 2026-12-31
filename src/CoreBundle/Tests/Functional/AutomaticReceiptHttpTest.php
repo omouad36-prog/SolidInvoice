@@ -81,6 +81,18 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         $methodId = $method->getId()->toString();
         $this->loginUserIntoCompany($owner, $company);
 
+        // An invalid payment POST cannot create a payment or send mail.
+        $crawler = $this->client->request('GET', '/payments/create/' . $uuid);
+        $invalid = $crawler->filter('button.btn-pay')->form();
+        $invalid['payment[payment_method]']->select($methodId);
+        $invalid['payment[amount]'] = '100';
+        $invalid['payment[_token]'] = 'invalid';
+        $this->client->enableProfiler();
+        $this->client->submit($invalid);
+        self::assertResponseIsSuccessful();
+        self::assertEmailCount(0);
+        self::assertCount(0, $this->saved($id)->getPayments());
+
         // Actual payment form requires the authenticated merchant and valid CSRF.
         $this->record($uuid, $methodId, '25', 'VERIFIED-25');
         self::assertEmailCount(0);
@@ -95,12 +107,15 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         self::assertSame('customer-auto-full@example.test', $mail->getTo()[0]->getAddress());
         self::assertSame('billing@example.test', $mail->getFrom()[0]->getAddress());
         self::assertSame('en', $mail->getLocale());
+        self::assertStringContainsString('Payment Receipt', (string) $mail->getSubject());
+        self::assertStringContainsString('We confirm receipt', (string) $mail->getHtmlBody());
         self::assertStringContainsString('AUTO-FULL', (string) $mail->getSubject());
         self::assertStringContainsString('AUTO-FULL', (string) $mail->getHtmlBody());
         $saved = $this->saved($id);
         self::assertSame(InvoiceStatus::Paid, $saved->getStatus());
         self::assertSame('0', (string) $saved->getBalance());
         self::assertSame('sent', $saved->getAutomaticReceiptStatus());
+        self::assertNull((clone $saved)->getAutomaticReceiptStatus());
         $settlingPayment = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Payment::class)->findOneBy(['invoice' => $saved, 'reference' => 'VERIFIED-75']);
         self::assertInstanceOf(Payment::class, $settlingPayment);
         $never = $this->createMock(MailerInterface::class);
@@ -117,10 +132,18 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         $replay->afterManualPayment($settlingPayment);
 
         // Reposting the exact settled form cannot generate another payment or receipt.
-        $this->client->enableProfiler();
+        // A direct transport spy is necessary here: Symfony's redirect profiler
+        // can retain the previous request's recorded mail event.
+        $replayEmails = 0;
+        $this->client->disableReboot();
+        self::getContainer()->get('event_dispatcher')->addListener(\Symfony\Component\Mailer\Event\MessageEvent::class, static function (\Symfony\Component\Mailer\Event\MessageEvent $event) use (&$replayEmails): void {
+            if ($event->getMessage() instanceof PaymentReceiptEmail) {
+                ++$replayEmails;
+            }
+        });
         $this->client->submit($form);
         self::assertResponseRedirects();
-        self::assertEmailCount(0);
+        self::assertSame(0, $replayEmails);
         $saved = $this->saved($id);
         self::assertCount(2, $saved->getPayments());
         self::assertSame('sent', $saved->getAutomaticReceiptStatus());
@@ -158,6 +181,27 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         self::assertSame(InvoiceStatus::Pending, $this->saved($id)->getStatus());
     }
 
+    public function testMissingInvoiceRecipientsFailsClosedAndLeavesManualReceiptAvailable(): void
+    {
+        [$owner, $company, $invoice, $method] = $this->fixture('auto-no-contact', true, 'fr');
+        $id = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        foreach ($invoice->getUsers()->toArray() as $contact) {
+            $invoice->removeUser($contact);
+        }
+        $this->em->flush();
+        $this->loginUserIntoCompany($owner, $company);
+        $this->record($uuid, $method->getId()->toString(), '100', 'VERIFIED-NO-CONTACT');
+        self::assertEmailCount(0);
+        $saved = $this->saved($id);
+        self::assertSame(InvoiceStatus::Paid, $saved->getStatus());
+        self::assertSame('failed', $saved->getAutomaticReceiptStatus());
+        $this->client->request('GET', '/invoices/view/' . $id);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-automatic-receipt-status="failed"]');
+        self::assertSelectorExists('form[action$="/send-receipt"]');
+    }
+
     public function testFrenchReceiptAndTransportFailureDoNotRollbackPayment(): void
     {
         [$owner, $company, $invoice, $method] = $this->fixture('auto-fail', true, 'fr');
@@ -174,12 +218,16 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         $form['payment[reference]'] = 'VERIFIED-FAIL';
         $attempts = 0;
         $actualLocale = null;
+        $actualSubject = null;
+        $actualBody = null;
         // Fail this receipt in the real captured-mail transport, after normal email rendering.
-        self::getContainer()->get('event_dispatcher')->addListener(\Symfony\Component\Mailer\Event\MessageEvent::class, static function (\Symfony\Component\Mailer\Event\MessageEvent $event) use (&$attempts, &$actualLocale): void {
+        self::getContainer()->get('event_dispatcher')->addListener(\Symfony\Component\Mailer\Event\MessageEvent::class, static function (\Symfony\Component\Mailer\Event\MessageEvent $event) use (&$attempts, &$actualLocale, &$actualSubject, &$actualBody): void {
             $message = $event->getMessage();
             if ($message instanceof PaymentReceiptEmail) {
                 ++$attempts;
                 $actualLocale = $message->getLocale();
+                $actualSubject = $message->getSubject();
+                $actualBody = $message->getHtmlBody();
                 throw new TransportException('Synthetic ambiguous transport error');
             }
         }, -1000);
@@ -191,6 +239,8 @@ final class AutomaticReceiptHttpTest extends WebTestCase
         self::assertSame('unknown', $saved->getAutomaticReceiptStatus());
         self::assertSame(1, $attempts);
         self::assertSame('fr', $actualLocale);
+        self::assertStringContainsString('Reçu de paiement', (string) $actualSubject);
+        self::assertStringContainsString('Nous confirmons', (string) $actualBody);
         $this->client->submit($form);
         self::assertResponseRedirects();
         self::assertCount(1, $this->saved($id)->getPayments());
