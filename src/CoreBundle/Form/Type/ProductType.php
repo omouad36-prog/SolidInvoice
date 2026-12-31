@@ -27,7 +27,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
-use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\Validator\Constraints\Image;
 use Throwable;
 
@@ -38,6 +38,7 @@ final class ProductType extends AbstractType
 {
     public function __construct(
         private readonly SystemConfig $systemConfig,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -111,6 +112,7 @@ final class ProductType extends AbstractType
             ->add('defaultTax', EntityType::class, [
                 'class' => Tax::class,
                 'choice_label' => $this->taxChoiceLabel(...),
+                'choice_translation_domain' => false,
                 'label' => 'product.form.default_tax',
                 'placeholder' => 'product.form.tax_placeholder',
                 'required' => false,
@@ -118,6 +120,7 @@ final class ProductType extends AbstractType
             ->add('secondaryTax', EntityType::class, [
                 'class' => Tax::class,
                 'choice_label' => $this->taxChoiceLabel(...),
+                'choice_translation_domain' => false,
                 'label' => 'product.form.secondary_tax',
                 'help' => 'product.form.secondary_tax_help',
                 'placeholder' => 'product.form.tax_placeholder',
@@ -136,14 +139,14 @@ final class ProductType extends AbstractType
         ]);
     }
 
-    private function taxChoiceLabel(Tax $tax): TranslatableMessage
+    private function taxChoiceLabel(Tax $tax): string
     {
         $rate = $tax->getRate() ?? 0;
 
-        return new TranslatableMessage('tax.choice.product', [
+        return $this->translator->trans('tax.choice.product', [
             '%rate%' => $tax->getType() === Tax::TYPE_FLAT_RATE ? (string) $rate : $rate . '%',
             '%name%' => $tax->getName() ?? '',
-            '%type%' => new TranslatableMessage((string) $tax->getType()),
+            '%type%' => $this->translator->trans((string) $tax->getType()),
         ]);
     }
 
