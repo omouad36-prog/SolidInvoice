@@ -516,6 +516,11 @@
                     </div>
                     <div class="doc-sidebar-card-body">
                         <div class="payments-list">
+                            {% if invoice.automaticReceiptStatus in ['sent','failed','unknown'] %}
+                                <div class="alert {{ invoice.automaticReceiptStatus == 'sent' ? 'alert-success' : 'alert-warning' }} small" data-automatic-receipt-status="{{ invoice.automaticReceiptStatus }}">
+                                    {{ ('automatic_receipt.' ~ invoice.automaticReceiptStatus)|trans({}, 'receipt') }}
+                                </div>
+                            {% endif %}
                             {% for payment in payments %}
                                 <div class="payment-card {{ payment.status == enum('SolidInvoice\\PaymentBundle\\Enum\\PaymentStatus').Captured ? 'payment-card-captured' : '' }}">
                                     <div class="payment-card-header">

@@ -1,0 +1,330 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SolidInvoice\CoreBundle\Tests\Functional;
+
+use Brick\Math\BigInteger;
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use SolidInvoice\ClientBundle\Entity\Client;
+use SolidInvoice\ClientBundle\Entity\Contact;
+use SolidInvoice\ClientBundle\Enum\ClientStatus;
+use SolidInvoice\CoreBundle\Company\CompanySelector;
+use SolidInvoice\CoreBundle\Company\DefaultData;
+use SolidInvoice\CoreBundle\Entity\Company;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
+use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
+use SolidInvoice\InvoiceBundle\Entity\Invoice;
+use SolidInvoice\InvoiceBundle\Entity\Line;
+use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
+use SolidInvoice\PaymentBundle\Email\PaymentReceiptEmail;
+use SolidInvoice\PaymentBundle\Entity\Payment;
+use SolidInvoice\PaymentBundle\Entity\PaymentMethod;
+use SolidInvoice\PaymentBundle\Enum\PaymentStatus;
+use SolidInvoice\PaymentBundle\Service\AutomaticReceipt;
+use SolidInvoice\PaymentBundle\Service\PaymentReceiptSender;
+use SolidInvoice\SettingsBundle\Entity\Setting;
+use SolidInvoice\Test\Mail\WithCapturedMail;
+use SolidInvoice\UserBundle\Entity\User;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Uid\Uuid;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+final class AutomaticReceiptHttpTest extends WebTestCase
+{
+    use EnsureApplicationInstalled;
+    use WithCapturedMail;
+
+    private KernelBrowser $client;
+    private EntityManagerInterface $em;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        self::ensureKernelShutdown();
+        $this->client = static::createClient();
+        $this->em = self::getContainer()->get(EntityManagerInterface::class);
+    }
+
+    public function testManualPartialThenFullPaymentSendsExactlyOneReceipt(): void
+    {
+        [$owner, $company, $invoice, $method] = $this->fixture('auto-full', true, 'en');
+        $id = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        $methodId = $method->getId()->toString();
+        $this->loginUserIntoCompany($owner, $company);
+
+        // Actual payment form requires the authenticated merchant and valid CSRF.
+        $this->record($uuid, $methodId, '25', 'VERIFIED-25');
+        self::assertEmailCount(0);
+        $saved = $this->saved($id);
+        self::assertSame('7500', (string) $saved->getBalance());
+        self::assertNull($saved->getAutomaticReceiptStatus());
+
+        $form = $this->record($uuid, $methodId, '75', 'VERIFIED-75');
+        self::assertEmailCount(1);
+        $mail = self::getMailerMessage();
+        self::assertInstanceOf(PaymentReceiptEmail::class, $mail);
+        self::assertSame('customer-auto-full@example.test', $mail->getTo()[0]->getAddress());
+        self::assertSame('billing@example.test', $mail->getFrom()[0]->getAddress());
+        self::assertSame('en', $mail->getLocale());
+        self::assertStringContainsString('AUTO-FULL', (string) $mail->getSubject());
+        self::assertStringContainsString('AUTO-FULL', (string) $mail->getHtmlBody());
+        $saved = $this->saved($id);
+        self::assertSame(InvoiceStatus::Paid, $saved->getStatus());
+        self::assertSame('0', (string) $saved->getBalance());
+        self::assertSame('sent', $saved->getAutomaticReceiptStatus());
+
+        // Reposting the exact settled form cannot generate another payment or receipt.
+        $this->client->submit($form);
+        self::assertResponseRedirects();
+        self::assertEmailCount(0);
+        $saved = $this->saved($id);
+        self::assertCount(2, $saved->getPayments());
+        self::assertSame('sent', $saved->getAutomaticReceiptStatus());
+
+        $this->client->request('GET', '/invoices/view/' . $id);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-automatic-receipt-status="sent"]');
+        self::assertSelectorExists('form[action$="/send-receipt"]');
+    }
+
+    public function testOffAndSuspendedDoNotAutoSend(): void
+    {
+        [$owner, $company, $invoice, $method] = $this->fixture('auto-off', false, 'fr');
+        $id = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        $this->loginUserIntoCompany($owner, $company);
+        $this->record($uuid, $method->getId()->toString(), '100', 'VERIFIED-OFF');
+        self::assertEmailCount(0);
+        self::assertSame(InvoiceStatus::Paid, $this->saved($id)->getStatus());
+        self::assertNull($this->saved($id)->getAutomaticReceiptStatus());
+
+        self::ensureKernelShutdown();
+        $this->client = static::createClient();
+        $this->em = self::getContainer()->get(EntityManagerInterface::class);
+        [$owner, $company, $invoice, $method] = $this->fixture('auto-suspended', true, 'fr');
+        $id = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        $company->suspend();
+        $this->em->flush();
+        $this->loginUserIntoCompany($owner, $company);
+        $this->client->enableProfiler();
+        $this->client->request('GET', '/payments/create/' . $uuid);
+        self::assertResponseStatusCodeSame(403);
+        self::assertEmailCount(0);
+        self::assertSame(InvoiceStatus::Pending, $this->saved($id)->getStatus());
+    }
+
+    public function testFrenchReceiptAndTransportFailureDoNotRollbackPayment(): void
+    {
+        [$owner, $company, $invoice, $method] = $this->fixture('auto-fail', true, 'fr');
+        $id = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        $methodId = $method->getId()->toString();
+        $this->loginUserIntoCompany($owner, $company);
+        $this->client->disableReboot();
+        $crawler = $this->client->request('GET', '/payments/create/' . $uuid);
+        self::assertResponseIsSuccessful();
+        $form = $crawler->filter('button.btn-pay')->form();
+        $form['payment[payment_method]']->select($methodId);
+        $form['payment[amount]'] = '100';
+        $form['payment[reference]'] = 'VERIFIED-FAIL';
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects(self::once())->method('send')->willReturnCallback(static function ($message): void {
+            self::assertInstanceOf(PaymentReceiptEmail::class, $message);
+            self::assertSame('fr', $message->getLocale());
+            throw new TransportException('Synthetic ambiguous transport error');
+        });
+        // Actual receipt service for the POST with a failing transport. No real mail.
+        self::getContainer()->set(MailerInterface::class, $mailer);
+        $this->client->submit($form);
+        self::assertResponseRedirects('/view/invoice/' . $uuid);
+        $saved = $this->saved($id);
+        self::assertSame(InvoiceStatus::Paid, $saved->getStatus());
+        self::assertSame('0', (string) $saved->getBalance());
+        self::assertSame('unknown', $saved->getAutomaticReceiptStatus());
+        $this->client->submit($form);
+        self::assertResponseRedirects();
+        self::assertCount(1, $this->saved($id)->getPayments());
+    }
+
+    private function record(Uuid $uuid, string $method, string $amount, string $reference): \Symfony\Component\DomCrawler\Form
+    {
+        $crawler = $this->client->request('GET', '/payments/create/' . $uuid);
+        self::assertResponseIsSuccessful();
+        $form = $crawler->filter('button.btn-pay')->form();
+        $form['payment[payment_method]']->select($method);
+        $form['payment[amount]'] = $amount;
+        $form['payment[reference]'] = $reference;
+        $this->client->enableProfiler();
+        $this->client->submit($form);
+        self::assertResponseRedirects('/view/invoice/' . $uuid);
+        return $form;
+    }
+
+    private function saved(\Symfony\Component\Uid\Ulid $id): Invoice
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $invoice = $em->find(Invoice::class, $id);
+        self::assertInstanceOf(Invoice::class, $invoice);
+
+        return $invoice;
+    }
+
+    private function fixture(string $key, bool $enabled, string $locale): array
+    {
+        $owner = $this->createUser($key . '@example.test');
+        $company = $this->createWorkspace('Receipt ' . $key, $owner);
+        $company->grantPilot(new DateTimeImmutable('now'));
+        $this->em->flush();
+        foreach ([AutomaticReceipt::ENABLED => $enabled ? '1' : '0', AutomaticReceipt::LOCALE => $locale] as $name => $value) {
+            $setting = $this->em->getRepository(Setting::class)->findOneBy(['company' => $company, 'key' => $name]);
+            if (! $setting instanceof Setting) {
+                $setting = (new Setting())->setKey($name)->setType(TextType::class);
+                $setting->setCompany($company);
+                $this->em->persist($setting);
+            }
+            $setting->setValue($value);
+        }
+        $this->em->flush();
+        $this->addInteracMethod($company, 'merchant-' . $key . '@example.test');
+        $method = $this->em->getRepository(PaymentMethod::class)->findOneBy(['company' => $company, 'gatewayName' => 'interac_etransfer']);
+        self::assertInstanceOf(PaymentMethod::class, $method);
+        $invoice = $this->createSyntheticInvoice($company, strtoupper($key), 10000, 10000, 'customer-' . $key . '@example.test');
+
+        return [$owner, $company, $invoice, $method];
+    }
+
+    private function createUser(string $email, array $roles = ['ROLE_USER']): User
+    {
+        $user = (new User())
+            ->setEmail($email)
+            ->setPassword('hashed-test-password')
+            ->setEnabled(true)
+            ->setVerified(true)
+            ->setRoles($roles);
+
+        $this->em->persist($user);
+        $this->em->flush();
+
+        return $user;
+    }
+
+    private function createWorkspace(string $name, User $owner): Company
+    {
+        $company = new Company();
+        $company->setName($name);
+        $company->currency = 'CAD';
+        $company->setAccessStatus(CompanyAccessStatus::Active);
+        $company->setAccessIsPilot(true);
+        $company->addUser($owner);
+
+        $this->em->persist($company);
+        $this->em->flush();
+
+        /** @var CompanySelector $selector */
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+
+        $existingCurrency = $this->em->getRepository(Setting::class)->findOneBy(['key' => 'system/company/currency']);
+        if (! $existingCurrency instanceof Setting) {
+            /** @var DefaultData $defaultData */
+            $defaultData = self::getContainer()->get(DefaultData::class);
+            $defaultData($company, [
+                'currency' => 'CAD',
+                'company_name' => $name,
+                'locale' => 'fr',
+                'email' => $owner->getEmail(),
+            ]);
+        }
+
+        return $company;
+    }
+
+    private function loginUserIntoCompany(User $user, Company $company): void
+    {
+        $this->client->loginUser($user);
+        $this->client->request('GET', '/select-company/' . $company->getId());
+    }
+
+    private function addInteracMethod(Company $company, string $recipientEmail): void
+    {
+        // Use the exact gateway identifier created by the application's Interac settings.
+        $method = $this->em->getRepository(PaymentMethod::class)->findOneBy([
+            'company' => $company,
+            'gatewayName' => 'interac_etransfer',
+        ]) ?? new PaymentMethod();
+        $method->setName('Virement Interac')
+            ->setGatewayName('interac_etransfer')
+            ->setFactoryName('offline')
+            ->setEnabled(true)
+            ->setInternal(true)
+            ->setConfig([
+                'recipient_email' => $recipientEmail,
+                'instructions' => 'Utilisez le numéro de facture en référence.',
+            ]);
+        $method->setCompany($company);
+        $this->em->persist($method);
+        $this->em->flush();
+    }
+
+    private function createSyntheticInvoice(
+        Company $company,
+        string $invoiceNumber,
+        int $totalCents,
+        int $balanceCents,
+        string $contactEmail,
+        InvoiceStatus $status = InvoiceStatus::Pending,
+    ): Invoice {
+        $client = (new Client())
+            ->setName('Client ' . $invoiceNumber)
+            ->setCurrencyCode('CAD')
+            ->setStatus(ClientStatus::Active);
+        $client->setCompany($company);
+        $this->em->persist($client);
+
+        $contact = (new Contact())
+            ->setFirstName('Alex')
+            ->setLastName('Test')
+            ->setEmail($contactEmail)
+            ->setClient($client);
+        $contact->setCompany($company);
+        $this->em->persist($contact);
+
+        $line = (new Line())
+            ->setDescription('Service ' . $invoiceNumber)
+            ->setPrice(BigInteger::of($totalCents))
+            ->setQty(1);
+        $line->setCompany($company);
+
+        $invoice = (new Invoice())
+            ->setClient($client)
+            ->setInvoiceId($invoiceNumber)
+            ->setStatus($status)
+            ->setUuid(Uuid::v4())
+            ->setInvoiceDate(new DateTimeImmutable('2026-12-01'))
+            ->setDue(new DateTimeImmutable('2026-12-31'))
+            ->setBaseTotal(BigInteger::of($totalCents))
+            ->setTotal(BigInteger::of($totalCents))
+            ->setBalance(BigInteger::of($balanceCents))
+            ->setTax(BigInteger::zero())
+            ->addUser($contact)
+            ->addLine($line);
+        $invoice->setCompany($company);
+
+        $this->em->persist($invoice);
+        $this->em->flush();
+
+        return $invoice;
+    }
+
+
+}
