@@ -59,6 +59,12 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
+        // Public mini-sites are scoped by their published slug only. Never
+        // set, switch or reuse the visitor's merchant company session here.
+        if (in_array($request->attributes->get('_route'), ['_shop_public', '_shop_image'], true)) {
+            return;
+        }
+
         if (null === $this->installed || ! $event->isMainRequest() || $request->attributes->get('_stateless')) {
             return;
         }

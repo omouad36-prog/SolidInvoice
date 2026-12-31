@@ -87,3 +87,6 @@ user:
         accept_terms: 'Vous devez accepter les conditions générales pour vous inscrire'
     turnstile:
         failed: 'La vérification de sécurité a échoué. Veuillez réessayer.'
+
+payment.hosted_card.invalid_url: "Saisissez un lien HTTPS de paiement valide du fournisseur sélectionné."
+payment.hosted_card.confirm_required: "Confirmez que la page accepte un montant en CAD saisi par le client et exige la référence de facture."

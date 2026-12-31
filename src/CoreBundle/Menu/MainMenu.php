@@ -38,6 +38,8 @@ class MainMenu
     public function productsSidebar(ItemInterface $menu): void
     {
         self::products($menu);
+        $menu->addChild('menu.top.storefront', ['route' => '_storefront_settings', 'extras' => ['icon' => 'building-store']]);
+        $menu->addChild('menu.top.storefront_requests', ['route' => '_storefront_inbox', 'extras' => ['icon' => 'inbox']]);
     }
 
     #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_EXPENSE->value)]

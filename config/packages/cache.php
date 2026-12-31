@@ -20,6 +20,7 @@ return App::config([
                 // Verification attempts must survive ordinary request/kernel
                 // resets without requiring an additional paid service.
                 'cache.zfacture_verify' => ['adapter' => 'cache.adapter.filesystem'],
+                'cache.zfacture_storefront' => ['adapter' => 'cache.adapter.filesystem'],
             ],
         ],
     ],

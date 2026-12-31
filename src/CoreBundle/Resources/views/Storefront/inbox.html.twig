@@ -1,0 +1,27 @@
+{% extends "@SolidInvoiceCore/Layout/default.html.twig" %}
+{% block title %}{{ 'storefront.inbox.title'|trans({},'storefront') }}{% endblock %}
+{% block page_title %}<h1 class="page-title">{{ 'storefront.inbox.title'|trans({},'storefront') }}</h1>{% endblock %}
+{% block content %}
+<div class="mb-3 d-flex flex-wrap gap-2 align-items-center"><a class="btn btn-outline-secondary" href="{{ path('_storefront_settings') }}">{{ 'storefront.settings.title'|trans({},'storefront') }}</a><span class="text-secondary">{{ 'storefront.inbox.intro'|trans({},'storefront') }}</span></div>
+{% if review %}<div class="alert alert-warning">{{ 'storefront.inbox.manual_review'|trans({},'storefront') }}</div>{% endif %}
+{% for item in requests %}
+<article class="card mb-3" data-storefront-request="{{ item.id.toBase32 }}"><div class="card-body">
+<div class="d-flex flex-wrap justify-content-between gap-2"><h2 class="card-title">{{ item.name }} · {{ ('storefront.kind.' ~ item.kind)|trans({},'storefront') }}</h2><span class="badge {{ item.status == 'new' ? 'bg-blue-lt' : (item.status == 'accepted' ? 'bg-green-lt' : 'bg-red-lt') }}">{{ ('storefront.status.' ~ item.status)|trans({},'storefront') }}</span></div>
+<p class="text-secondary text-break">{{ item.email }}{% if item.phone %} · {{ item.phone }}{% endif %} · {{ item.createdAt|date('Y-m-d H:i') }}</p>
+{% if item.productSnapshot %}<div class="border rounded p-3 mb-3"><strong>{{ item.productSnapshot.name }}</strong><div>{{ item.productSnapshot.size }} {{ item.productSnapshot.colour }}</div><div>{{ 'storefront.quantity'|trans({},'storefront') }}: {{ item.quantity }} · {{ 'storefront.inbox.price'|trans({},'storefront') }} {{ (item.productSnapshot.price / 100)|number_format(2) }} CAD</div></div>{% endif %}
+{% if item.preferredTime %}<p><strong>{{ 'storefront.preferred_time'|trans({},'storefront') }}:</strong> {{ item.preferredTime|replace({'T':' '}) }}</p>{% endif %}
+{% if item.details %}<p class="text-break" style="white-space:pre-line">{{ item.details }}</p>{% endif %}
+<div class="d-flex flex-wrap gap-2">
+{% if item.status == 'new' %}
+<form method="post" action="{{ path('_storefront_update',{id:item.id.toBase32}) }}"><input type="hidden" name="_token" value="{{ csrf_token('storefront_update_' ~ item.id.toBase32) }}"><button type="submit" name="action" value="accepted" class="btn btn-outline-success">{{ 'storefront.inbox.accept'|trans({},'storefront') }}</button></form>
+<form method="post" action="{{ path('_storefront_update',{id:item.id.toBase32}) }}"><input type="hidden" name="_token" value="{{ csrf_token('storefront_update_' ~ item.id.toBase32) }}"><button type="submit" name="action" value="declined" class="btn btn-outline-danger">{{ 'storefront.inbox.decline'|trans({},'storefront') }}</button></form>
+{% endif %}
+{% if item.quote %}<a class="btn btn-primary" href="{{ path('_quotes_edit',{id:item.quote.id}) }}">{{ 'storefront.inbox.open_draft'|trans({},'storefront') }}</a>
+{% elseif item.status != 'declined' and not item.convertedAt %}
+<form method="post" action="{{ path('_storefront_update',{id:item.id.toBase32}) }}"><input type="hidden" name="_token" value="{{ csrf_token('storefront_update_' ~ item.id.toBase32) }}"><button type="submit" name="action" value="draft" class="btn btn-primary">{{ 'storefront.inbox.create_draft'|trans({},'storefront') }}</button></form>
+{% elseif item.convertedAt %}<span class="text-secondary">{{ 'storefront.inbox.already_converted'|trans({},'storefront') }}</span>{% endif %}
+</div>
+{% if item.status != 'declined' and not item.convertedAt %}<p class="form-hint mt-2">{{ 'storefront.inbox.draft_hint'|trans({},'storefront') }}</p>{% endif %}
+</div></article>
+{% else %}<div class="card"><div class="card-body text-center text-secondary py-5">{{ 'storefront.inbox.empty'|trans({},'storefront') }}</div></div>{% endfor %}
+{% endblock %}

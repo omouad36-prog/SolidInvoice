@@ -368,3 +368,6 @@ invoice.reminder.overdue.closing: "Merci de votre attention."
 signup.email.subject: 'Vérifiez votre courriel ZFacture'
 signup.email.body: 'Vous avez demandé un espace ZFacture. Ouvrez ce lien et choisissez votre mot de passe pour vérifier votre courriel et créer votre espace indépendant : %link% . Le lien expire dans 30 minutes. Si vous n’avez pas demandé cette inscription, ignorez ce courriel.'
 reset_password.mail_subject: 'Votre demande de réinitialisation du mot de passe'
+
+payment.hosted_card.pay: "Payer par carte (page externe)"
+payment.hosted_card.steps: "Sur la page de paiement, saisissez le solde exact de %amount% et le numéro de facture %invoice%. Si vous avez déjà payé ou si le solde a changé, contactez le commerçant avant de payer. Le paiement sera enregistré après vérification manuelle."

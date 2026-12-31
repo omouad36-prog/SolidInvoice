@@ -124,6 +124,14 @@ final class GatewayMetadataProvider
                 overview: $key('interac_etransfer', 'overview'),
             ),
             new GatewayInfo(
+                name: 'hosted_card',
+                displayName: $key('hosted_card', 'display_name'),
+                tagline: $key('hosted_card', 'tagline'),
+                icon: 'tabler:credit-card',
+                category: GatewayCategory::Offline,
+                overview: $key('hosted_card', 'overview'),
+            ),
+            new GatewayInfo(
                 name: 'offline',
                 displayName: $key('offline', 'display_name'),
                 tagline: $key('offline', 'tagline'),

@@ -164,6 +164,21 @@ final class Prepare
 
             $paymentName = $paymentMethod->getGatewayName();
 
+            // External card payment is always manually reconciled. Require the
+            // provider's transaction reference and prohibit over-recording.
+            if ($paymentName === 'hosted_card' && (trim((string) ($data['reference'] ?? '')) === '' || $amount->isGreaterThan($invoice->getBalance()))) {
+                $session = $request->getSession();
+                if ($session instanceof Session) {
+                    $session->getFlashbag()->add(FlashResponse::FLASH_DANGER, 'payment.hosted_card.record_required');
+                }
+
+                return [
+                    'form' => $form->createView(),
+                    'invoice' => $invoice,
+                    'internal' => $offlinePaymentGateways,
+                ];
+            }
+
             // @TODO: credit should be a gateway on it's own
             if ('credit' === $paymentName) {
                 $clientCredit = $invoice->getClient()->getCredit()->getValue();

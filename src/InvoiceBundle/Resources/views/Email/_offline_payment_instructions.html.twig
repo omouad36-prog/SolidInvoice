@@ -37,7 +37,10 @@
                         {% if method.gateway_name == 'interac_etransfer' %}
                             <p style="color: #334155; font-size: 13px; margin: 8px 0;">{{ 'payment.offline.interac_steps'|trans({}, 'email') }}</p>
                         {% endif %}
-                        {% if method.bank_details %}
+                        {% if method.payment_url|default(null) %}
+                            <p style="color:#334155;font-size:13px;">{{ 'payment.hosted_card.steps'|trans({'%amount%': invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code, '%invoice%': invoice.invoiceId}, 'email') }}</p>
+                            <p><a href="{{ method.payment_url }}" style="font-weight:bold;color:#162840;">{{ 'payment.hosted_card.pay'|trans({}, 'email') }}</a></p>
+                        {% endif %}{% if method.bank_details %}
                             <p style="color: #334155; font-size: 13px; margin: 0 0 4px 0; Margin: 0 0 4px 0;">
                                 <strong>{{ 'payment.offline.bank_details'|trans({}, 'email') }}:</strong><br>{{ method.bank_details|nl2br }}
                             </p>

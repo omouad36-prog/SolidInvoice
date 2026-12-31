@@ -794,6 +794,118 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertSame(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured, $payment->getStatus());
     }
 
+    public function testHostedCardLinksAreBilingualTenantScopedAndRecordedManually(): void
+    {
+        $formFactory = self::getContainer()->get(\Symfony\Component\Form\FormFactoryInterface::class);
+        foreach ([
+            ['provider' => 'helcim', 'payment_url' => 'https://evil.test/checkout', 'reusable_confirmed' => '1'],
+            ['provider' => 'helcim', 'payment_url' => 'https://merchant-a.helcim.app/invoice', 'reusable_confirmed' => '0'],
+        ] as $invalid) {
+            $configForm = $formFactory->create(\SolidInvoice\PaymentBundle\Form\Methods\HostedCard::class, [], ['csrf_protection' => false]);
+            $configForm->submit($invalid);
+            self::assertFalse($configForm->isValid());
+        }
+        $configForm = $formFactory->create(\SolidInvoice\PaymentBundle\Form\Methods\HostedCard::class, [], ['csrf_protection' => false]);
+        $configForm->submit(['provider' => 'helcim', 'payment_url' => 'https://merchant-a.helcim.app/invoice', 'reusable_confirmed' => '1']);
+        self::assertTrue($configForm->isValid());
+
+        $owner = $this->createUser('card-a@example.test');
+        $company = $this->createWorkspace('Card A QA', $owner);
+        $company->grantPilot(new DateTimeImmutable('now'), new DateTimeImmutable('+12 months'), 'Pilot');
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+        $this->addInteracMethod($company, 'interac-a@example.test');
+        $invoice = $this->createSyntheticInvoice($company, 'CARD-100', 10000, 10000, 'client-card@example.test');
+        $link = 'https://merchant-a.helcim.app/invoice';
+        $card = (new PaymentMethod())->setName('External card')->setGatewayName('hosted_card')
+            ->setFactoryName('offline')->setEnabled(true)->setInternal(true)->setConfig([
+                'provider' => 'helcim',
+                'payment_url' => $link,
+                'reusable_confirmed' => '1',
+            ]);
+        $card->setCompany($company);
+        $this->em->persist($card);
+        $this->em->flush();
+
+        $twig = self::getContainer()->get('twig');
+        $translator = self::getContainer()->get(TranslatorInterface::class);
+        $extension = self::getContainer()->get(\SolidInvoice\PaymentBundle\Twig\PaymentExtension::class);
+        foreach (['en', 'fr'] as $locale) {
+            if (method_exists($translator, 'setLocale')) {
+                $translator->setLocale($locale);
+            }
+            foreach ([new ManualInvoiceReminderEmail($invoice), new \SolidInvoice\InvoiceBundle\Email\InvoiceReminderEmail($invoice, ReminderType::PreDue, 3)] as $email) {
+                foreach ([$email->getHtmlTemplate(), $email->getTextTemplate()] as $template) {
+                    $rendered = $twig->render($template, $email->getContext());
+                    self::assertStringContainsString($link, $rendered);
+                    self::assertStringContainsString('100', $rendered);
+                    self::assertStringContainsString('CAD', $rendered);
+                    self::assertStringContainsString('CARD-100', $rendered);
+                    self::assertStringContainsString('interac-a@example.test', $rendered);
+                    self::assertStringContainsString($locale === 'fr' ? 'Payer par carte' : 'Pay by card', $rendered);
+                    self::assertStringNotContainsString('/view/invoice/', $rendered);
+                }
+            }
+        }
+        if (method_exists($translator, 'setLocale')) {
+            $translator->setLocale('en');
+        }
+
+        $pdf = $twig->createTemplate('{% import "@SolidInvoiceInvoice/Templates/_macros.html.twig" as inv %}{{ inv.payment_instructions_block(invoice) }}')->render(['invoice' => $invoice]);
+        self::assertStringContainsString($link, $pdf);
+        self::assertStringContainsString('CARD-100', $pdf);
+
+        // Unconfirmed, invalid and disabled configurations fail closed at render time,
+        // even if legacy or tampered values already exist in the database.
+        $card->setConfig(['provider' => 'helcim', 'payment_url' => $link, 'reusable_confirmed' => '0']);
+        self::assertNotContains($link, array_column($extension->getOfflinePaymentInstructions('en', $invoice), 'payment_url'));
+        $card->setConfig(['provider' => 'helcim', 'payment_url' => 'https://evil.test/checkout', 'reusable_confirmed' => '1']);
+        self::assertNotContains('https://evil.test/checkout', array_column($extension->getOfflinePaymentInstructions('en', $invoice), 'payment_url'));
+        $card->setConfig(['provider' => 'helcim', 'payment_url' => $link, 'reusable_confirmed' => '1']);
+        $card->disable();
+        $this->em->flush();
+        self::assertNotContains($link, array_column($extension->getOfflinePaymentInstructions('en', $invoice), 'payment_url'));
+        $card->enable();
+        $this->em->flush();
+
+        $other = $this->createWorkspace('Card B QA', $this->createUser('card-b@example.test'));
+        $selector->switchCompany($other->getId());
+        $otherInvoice = $this->createSyntheticInvoice($other, 'OTHER-CARD', 30000, 30000, 'other-card@example.test');
+        self::assertNotContains($link, array_column($extension->getOfflinePaymentInstructions('en', $otherInvoice), 'payment_url'));
+
+        $selector->switchCompany($company->getId());
+        self::assertNotContains($link, array_column($extension->getOfflinePaymentInstructions('en'), 'payment_url'));
+        $id = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        $methodId = $card->getId()->toString();
+        $this->loginUserIntoCompany($owner, $company);
+        $crawler = $this->client->request('GET', '/payments/create/' . $uuid);
+        $form = $crawler->filter('button.btn-pay')->form();
+        $form['payment[payment_method]']->select($methodId);
+        $form['payment[amount]'] = '25';
+        $form['payment[reference]'] = 'PROVIDER-VERIFIED-25';
+        $form['payment[capture_online]']->tick();
+        $this->client->submit($form);
+        self::assertResponseRedirects('/view/invoice/' . $uuid);
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $saved = $em->getRepository(Invoice::class)->find($id);
+        self::assertInstanceOf(Invoice::class, $saved);
+        self::assertSame('7500', (string) $saved->getBalance());
+        $payment = $em->getRepository(\SolidInvoice\PaymentBundle\Entity\Payment::class)->findOneBy(['invoice' => $saved]);
+        self::assertInstanceOf(\SolidInvoice\PaymentBundle\Entity\Payment::class, $payment);
+        self::assertSame(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured, $payment->getStatus());
+        self::assertSame('PROVIDER-VERIFIED-25', $payment->getReference());
+
+        $email = new ManualInvoiceReminderEmail($saved);
+        $rendered = self::getContainer()->get('twig')->render($email->getHtmlTemplate(), $email->getContext());
+        self::assertStringContainsString($link, $rendered);
+        self::assertStringContainsString('75', $rendered);
+        $saved->setBalance(BigInteger::of(0));
+        self::assertNotContains($link, array_column(self::getContainer()->get(\SolidInvoice\PaymentBundle\Twig\PaymentExtension::class)->getOfflinePaymentInstructions('en', $saved), 'payment_url'));
+    }
+
     public function testPreselectedClientContactsAreCheckedBeforeFirstLiveRender(): void
     {
         $user = $this->createUser('preselected-contact@example.test');
@@ -865,6 +977,13 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             $crawler = $this->client->request('GET', '/payments/methods');
             self::assertResponseIsSuccessful();
             self::assertCount(1, $crawler->filter('[data-gateway="interac_etransfer"]'));
+            self::assertCount(1, $crawler->filter('[data-gateway="hosted_card"]'));
+            $crawler = $this->client->request('GET', '/payments/methods?selectedGateway=hosted_card');
+            self::assertResponseIsSuccessful();
+            self::assertCount(1, $crawler->filter('[name="payment_methods[config][provider]"]'));
+            self::assertCount(1, $crawler->filter('[name="payment_methods[config][payment_url]"]'));
+            self::assertCount(1, $crawler->filter('[name="payment_methods[config][reusable_confirmed]"]'));
+
             self::assertCount(0, $crawler->filter('[data-gateway="stripe_checkout"]'));
             $this->client->request('GET', '/payments/methods?selectedGateway=stripe_checkout');
             self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
