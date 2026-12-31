@@ -40,3 +40,14 @@
         <span class="d-inline-block p-1">Julian Zett</span>
     </a>
 {% endblock content %}
+
+{# Keep the vendor's configured title in developer edition. Customer edition
+   uses the scoped display brand without the vendor's upstream suffix. #}
+{% block head_title %}
+    {%- if developer_features_enabled -%}
+        {{ parent() }}
+    {%- else -%}
+        {%- set title = block('page_title')|striptags|trim -%}
+        {{- title is empty ? app_name : (app_name in title ? title : title ~ ' · ' ~ app_name) -}}
+    {%- endif -%}
+{% endblock head_title %}
