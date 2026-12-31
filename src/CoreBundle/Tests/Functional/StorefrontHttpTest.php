@@ -17,6 +17,7 @@ use SolidInvoice\CoreBundle\Service\ProductImageStorage;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Enum\QuoteStatus;
+use SolidInvoice\SettingsBundle\Entity\Setting;
 use SolidInvoice\TaxBundle\Entity\Tax;
 use SolidInvoice\TaxBundle\Enum\TaxType;
 use SolidInvoice\UserBundle\Entity\User;
@@ -235,7 +236,9 @@ final class StorefrontHttpTest extends WebTestCase
         $em->persist($company);
         $em->flush();
         $selector->switchCompany($company->getId());
-        (self::getContainer()->get(DefaultData::class))($company, ['currency' => 'CAD']);
+        if (! $em->getRepository(Setting::class)->findOneBy(['key' => 'system/company/currency'])) {
+            (self::getContainer()->get(DefaultData::class))($company, ['currency' => 'CAD']);
+        }
 
         return [$user, $company];
     }

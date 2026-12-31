@@ -5,6 +5,7 @@
     <label>{{ words.t('storefront.name', locale) }}<input name="name" required minlength="2" maxlength="125" autocomplete="name"></label>
     <label>{{ words.t('storefront.email', locale) }}<input type="email" name="email" required maxlength="255" autocomplete="email"></label>
     <label>{{ words.t('storefront.phone_optional', locale) }}<input type="tel" name="phone" maxlength="64" autocomplete="tel"></label>
+    <p class="hint">{{ words.t('storefront.privacy_notice', locale) }}</p>
 {% endmacro %}
 <!doctype html>
 <html lang="{{ locale }}">

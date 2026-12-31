@@ -151,7 +151,7 @@ final class PublicPage extends AbstractController
     {
         // This route never selects a tenant or loads the visitor's merchant session.
         $shop = $this->em->getRepository(Storefront::class)->findOneBy(['slug' => $slug, 'enabled' => true]);
-        if (! $shop instanceof Storefront || $shop->company->getEffectiveAccessStatus() !== CompanyAccessStatus::Active) {
+        if (! $shop instanceof Storefront || $shop->company->currency !== 'CAD' || $shop->company->getEffectiveAccessStatus() !== CompanyAccessStatus::Active) {
             throw $this->createNotFoundException();
         }
 

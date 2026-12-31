@@ -81,8 +81,9 @@ final class Manage extends AbstractController
                     $logoMime = $logoData = null;
                 }
                 if ($logo instanceof UploadedFile) {
-                    $mime = $logo->getMimeType();
-                    if (! $logo->isValid() || $logo->getSize() > 262144 || ! in_array($mime, ['image/png', 'image/jpeg', 'image/webp'], true) || @getimagesize($logo->getPathname()) === false) {
+                    $mime = $logo->isValid() ? $logo->getMimeType() : null;
+                    $dimensions = $logo->isValid() && $logo->getSize() <= 262144 ? @getimagesize($logo->getPathname()) : false;
+                    if (! in_array($mime, ['image/png', 'image/jpeg', 'image/webp'], true) || $dimensions === false || $dimensions[0] > 2048 || $dimensions[1] > 2048) {
                         $error = 'logo';
                     } else {
                         $logoMime = $mime;
@@ -196,7 +197,7 @@ final class Manage extends AbstractController
             throw $this->createAccessDeniedException();
         }
         foreach ($user->getCompanies() as $company) {
-            if ($company->getId()->equals($id) && $company->getEffectiveAccessStatus() === CompanyAccessStatus::Active) {
+            if ($company->getId()->equals($id) && $company->currency === 'CAD' && $company->getEffectiveAccessStatus() === CompanyAccessStatus::Active) {
                 return $company;
             }
         }
