@@ -906,6 +906,96 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
         self::assertNotContains($link, array_column(self::getContainer()->get(\SolidInvoice\PaymentBundle\Twig\PaymentExtension::class)->getOfflinePaymentInstructions('en', $saved), 'payment_url'));
     }
 
+    public function testManualInvoiceQuoteAndReceiptLanguageOptionsAndLocaleRestoration(): void
+    {
+        $owner = $this->createUser('manual-language@example.test');
+        $company = $this->createWorkspace('Manual Language QA', $owner);
+        $company->grantPilot(new DateTimeImmutable('now'), new DateTimeImmutable('+12 months'), 'Pilot');
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+        $this->addInteracMethod($company, 'payments-language@example.test');
+        $invoice = $this->createSyntheticInvoice($company, 'MANUAL-LANG', 15000, 10000, 'language-client@example.test');
+        $payment = new \SolidInvoice\PaymentBundle\Entity\Payment();
+        $payment->setInvoice($invoice)->setClient($invoice->getClient())->setTotalAmount(5000)->setCurrencyCode('CAD')->setStatus(\SolidInvoice\PaymentBundle\Enum\PaymentStatus::Captured);
+        $payment->setCompany($company);
+        $payment->setMethod($this->em->getRepository(PaymentMethod::class)->findOneBy(['company' => $company, 'gatewayName' => 'interac_etransfer']));
+        $invoice->addPayment($payment);
+        $this->em->persist($payment);
+        $this->em->flush();
+        $quote = \SolidInvoice\QuoteBundle\Test\Factory\QuoteFactory::createOne([
+            'company' => $company, 'client' => $invoice->getClient(),
+            'status' => \SolidInvoice\QuoteBundle\Enum\QuoteStatus::Pending,
+            'users' => $invoice->getUsers()->toArray(),
+        ]);
+        $quoteId = $quote->getId();
+        $invoiceId = $invoice->getId();
+        $clientId = $invoice->getClient()->getId();
+
+        // Exact manual email scopes default to the current UI, support only FR/EN,
+        // and restore translator/request state even if the operation throws.
+        $scope = self::getContainer()->get(\SolidInvoice\CoreBundle\Locale\ManualEmailLocale::class);
+        $switcher = self::getContainer()->get(LocaleSwitcher::class);
+        $stack = self::getContainer()->get('request_stack');
+        $request = Request::create('/language-test', 'POST');
+        $request->setLocale('en');
+        $stack->push($request);
+        $previous = $switcher->getLocale();
+        try {
+            $switcher->setLocale('en');
+            $scope->run('fr', function () use ($scope, $switcher, $request): void {
+                self::assertSame('fr', $scope->selected());
+                self::assertSame('fr', $switcher->getLocale());
+                self::assertSame('fr', $request->getLocale());
+            });
+            self::assertSame('en', $switcher->getLocale());
+            self::assertSame('en', $request->getLocale());
+            self::assertNull($scope->selected());
+            try {
+                $scope->run('fr', static fn () => throw new \RuntimeException('synthetic'));
+                self::fail('Expected synthetic exception');
+            } catch (\RuntimeException $e) {
+                self::assertSame('synthetic', $e->getMessage());
+            }
+            self::assertSame('en', $request->getLocale());
+            self::assertSame('en', $switcher->getLocale());
+            self::assertFalse(\SolidInvoice\CoreBundle\Locale\ManualEmailLocale::valid('de'));
+            self::assertFalse(\SolidInvoice\CoreBundle\Locale\ManualEmailLocale::valid(['fr']));
+        } finally {
+            $stack->pop();
+            $switcher->setLocale($previous);
+        }
+
+        $this->loginUserIntoCompany($owner, $company);
+        foreach (['fr', 'en'] as $ui) {
+            $this->client->request('GET', '/locale/' . $ui);
+            $invoicePage = $this->client->request('GET', '/invoices/view/' . $invoiceId);
+            self::assertResponseIsSuccessful();
+            foreach (['#send-reminder-modal', '#send-invoice-modal', 'form[action*="/send-receipt"]'] as $selectorCss) {
+                $control = $invoicePage->filter($selectorCss . ' select[name="email_locale"]');
+                self::assertGreaterThan(0, $control->count(), $selectorCss);
+                self::assertCount(1, $control->first()->filter('option[value="fr"]'));
+                self::assertCount(1, $control->first()->filter('option[value="en"]'));
+                self::assertCount(1, $control->first()->filter('option[value="' . $ui . '"][selected]'));
+            }
+            $quotePage = $this->client->request('GET', '/quotes/view/' . $quoteId);
+            self::assertResponseIsSuccessful();
+            $quoteForm = $quotePage->filter('#send-quote-modal form');
+            self::assertCount(1, $quoteForm);
+            self::assertSame('post', strtolower((string) $quoteForm->attr('method')));
+            self::assertNotEmpty($quoteForm->filter('input[name="_token"]')->attr('value'));
+            foreach (['fr', 'en'] as $choice) {
+                self::assertCount(1, $quoteForm->filter('select[name="email_locale"] option[value="' . $choice . '"]'));
+            }
+            foreach (['/invoices/create/' . $clientId, '/quotes/create/' . $clientId] as $create) {
+                $page = $this->client->request('GET', $create);
+                self::assertResponseIsSuccessful();
+                foreach (['fr', 'en'] as $choice) {
+                    self::assertGreaterThan(0, $page->filter('button[data-live-action-param="saveSend"][data-live-email-locale-param="' . $choice . '"]')->count());
+                }
+            }
+        }
+    }
+
     public function testPreselectedClientContactsAreCheckedBeforeFirstLiveRender(): void
     {
         $user = $this->createUser('preselected-contact@example.test');
