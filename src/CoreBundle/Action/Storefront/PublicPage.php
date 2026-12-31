@@ -105,10 +105,18 @@ final class PublicPage extends AbstractController
         foreach ($this->catalogue->published($shop) as $product) {
             $price = (string) $product->getPrice()->toBigDecimal()->dividedBy(100, 2);
             $products[] = [
-                'id' => $product->getId()?->toBase32(), 'name' => $product->getName(),
-                'description' => (string) $product->getDescription(), 'size' => $product->getSize(),
-                'colour' => $product->getColour(), 'image' => $product->getImagePath() !== null,
-                'price' => $locale === 'fr' ? str_replace('.', ',', $price) . ' $ CAD' : '
+                'id' => $product->getId()?->toBase32(),
+                'name' => $product->getName(),
+                'description' => (string) $product->getDescription(),
+                'size' => $product->getSize(),
+                'colour' => $product->getColour(),
+                'image' => $product->getImagePath() !== null,
+                'price' => $locale === 'fr' ? str_replace('.', ',', $price) . ' $ CAD' : chr(36) . $price . ' CAD',
+                'request_key' => bin2hex(random_bytes(16)),
+            ];
+        }
+
+        $response = $this->render('@SolidInvoiceCore/Storefront/public.html.twig', [
             'shop' => $shop,
             'products' => $products,
             'locale' => $locale,
