@@ -22,6 +22,11 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
+        ->add('_settings_automation', '/settings/automation')
+        ->controller(\SolidInvoice\SettingsBundle\Action\Automation::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
         ->add('_settings', '/settings')
         ->controller(Index::class);
 

@@ -158,6 +158,9 @@ final class Settings extends AbstractController
         // Ordering by key would be alphabetical and would reorder the tabs.
         /** @var Setting $setting */
         foreach ($this->settingsRepository->findBy([], ['id' => 'ASC']) as $setting) {
+            if (str_starts_with($setting->getKey(), 'system/automation/')) {
+                continue; // Dedicated automation settings form owns these fields.
+            }
             if (! $this->developerFeaturesEnabled && (str_starts_with($setting->getKey(), 'system/domain/') || $setting->getKey() === 'system/general/hide_powered_by')) {
                 continue;
             }

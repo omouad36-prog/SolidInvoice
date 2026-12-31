@@ -45,6 +45,11 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
 return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
+        ->add('_public_quote_response', '/quote-response')
+        ->controller(\SolidInvoice\QuoteBundle\Action\PublicQuoteResponse::class)
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
         ->add('_home', '/')
         ->controller([RedirectController::class, 'redirectAction'])
         ->defaults(

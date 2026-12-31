@@ -22,6 +22,7 @@ use SolidInvoice\InvoiceBundle\Exception\InvalidTransitionException;
 use SolidInvoice\InvoiceBundle\Model\Graph;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Workflow\WorkflowInterface;
 
@@ -40,6 +41,11 @@ final class Transition
 
     public function __invoke(Request $request, string $action, Invoice $invoice): RedirectResponse
     {
+        // Only a captured and reconciled payment may settle an invoice.
+        if (Graph::TRANSITION_PAY === $action) {
+            throw new NotFoundHttpException();
+        }
+
         if (! $this->invoiceStateMachine->can($invoice, $action)) {
             throw new InvalidTransitionException($action);
         }

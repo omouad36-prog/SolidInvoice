@@ -17,6 +17,8 @@ return App::config([
     'framework' => [
         'rate_limiter' => [
             'limiters' => [
+                'zfacture_quote_response_ip' => ['policy' => 'sliding_window', 'limit' => 60, 'interval' => '1 hour'],
+                'zfacture_quote_response_token' => ['policy' => 'sliding_window', 'limit' => 12, 'interval' => '30 minutes'],
                 'zfacture_signup_ip' => ['policy' => 'sliding_window', 'limit' => 10, 'interval' => '1 hour'],
                 'zfacture_signup_email' => ['policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 hour'],
                 'zfacture_verify_ip' => ['policy' => 'sliding_window', 'limit' => 60, 'interval' => '1 hour', 'cache_pool' => 'cache.zfacture_verify'],

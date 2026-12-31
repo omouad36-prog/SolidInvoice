@@ -1,0 +1,66 @@
+{% extends "@SolidInvoiceCore/Layout/default_no_nav.html.twig" %}
+{% block page_title %}{{ 'quote.response.title'|trans }}{% endblock %}
+{% block content %}
+<div class="container-tight py-4">
+    <div class="card card-md">
+        <div class="card-body">
+            <h1>{{ 'quote.response.title'|trans }}</h1>
+            {% if stage == 'open' %}
+                <p>{{ 'quote.response.open'|trans }}</p>
+                <form id="quote-response-open" method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('quote_response') }}">
+                    <input type="hidden" name="intent" value="review">
+                    <label class="form-label" for="quote-response-token">{{ 'quote.response.token'|trans }}</label>
+                    <input class="form-control mb-3" name="token" id="quote-response-token" required maxlength="2048" autocomplete="off">
+                    <button class="btn btn-primary w-100">{{ 'quote.response.review'|trans }}</button>
+                </form>
+                <script>
+                (() => {
+                    const token = window.location.hash.slice(1);
+                    if (token && token.length <= 2048 && /^[A-Za-z0-9_-]+$/.test(token)) {
+                        document.getElementById('quote-response-token').value = token;
+                        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                        document.getElementById('quote-response-open').requestSubmit();
+                    }
+                })();
+                </script>
+            {% elseif stage == 'review' %}
+                <div class="mb-3">
+                    <span class="badge bg-warning-lt">{{ 'quote.response.pending'|trans }}</span>
+                    <h2 class="h3 mt-2">{{ quote.company.name }} · {{ quote.quoteId }}</h2>
+                    <p class="text-secondary">{{ 'quote.response.expires'|trans }} {{ expires|date('Y-m-d H:i', 'America/Toronto') }} ET</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>{{ 'quote.item.heading.description'|trans }}</th><th>{{ 'quote.item.heading.qty'|trans }}</th><th>{{ 'quote.item.heading.total'|trans }}</th></tr></thead>
+                        <tbody>
+                        {% for line in quote.lines %}
+                            <tr><td>{{ line.name }}{% if line.description %}<small class="d-block text-secondary">{{ line.description }}</small>{% endif %}</td><td>{{ line.qty }}</td><td>{{ line.total|formatCurrency(quote.currency) }}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>{{ 'quote.subtotal'|trans }}</span><span>{{ quote.baseTotal|formatCurrency(quote.currency) }}</span>
+                </div>
+                <div class="d-flex justify-content-between fw-bold mb-2">
+                    <span>{{ 'quote.total'|trans }}</span><span>{{ quote.total|formatCurrency(quote.currency) }}</span>
+                </div>
+                {% if quote.withholdingAmount.positive %}<p>{{ 'quote.amount_payable'|trans }}: {{ quote.payableAmount|formatCurrency(quote.currency) }}</p>{% endif %}
+                {% if quote.terms %}<div class="text-secondary mb-3">{{ quote.terms|nl2br }}</div>{% endif %}
+                <p>{{ 'quote.response.confirm'|trans }}</p>
+                <form method="post" class="d-grid gap-2">
+                    <input type="hidden" name="_token" value="{{ csrf_token('quote_response') }}">
+                    <input type="hidden" name="token" value="{{ token }}">
+                    <button class="btn btn-success" type="submit" name="intent" value="accept">{{ 'quote.response.accept'|trans }}</button>
+                    <button class="btn btn-outline-danger" type="submit" name="intent" value="decline">{{ 'quote.response.decline'|trans }}</button>
+                </form>
+            {% else %}
+                <div class="alert {{ stage == 'unavailable' ? 'alert-warning' : 'alert-success' }}" role="status" data-quote-response-stage="{{ stage }}">
+                    {{ ('quote.response.' ~ stage)|trans }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

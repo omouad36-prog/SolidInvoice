@@ -33,6 +33,7 @@ final readonly class QuoteMailer
         private MailerInterface $mailer,
         private NotificationManager $notification,
         private ?ManualEmailLocale $manualEmailLocale = null,
+        private ?QuoteResponseMailSender $responseMailer = null,
     ) {
     }
 
@@ -68,6 +69,8 @@ final readonly class QuoteMailer
     {
         if (QuoteStatus::Draft === $quote->getStatus()) {
             $this->applyTransition($quote);
+        } elseif ($this->responseMailer !== null) {
+            $this->responseMailer->send($quote);
         } else {
             $email = new QuoteEmail($quote);
             if (($locale = $this->manualEmailLocale?->selected()) !== null) {

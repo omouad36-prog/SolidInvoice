@@ -90,10 +90,9 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_action_invoice', '/action/{action}/{id}')
         ->controller(Transition::class)
-        // Exclude 'send' and 'send-reminder'. Those actions have their own POST-only
-        // route above. Without this, a GET request falls through to this route instead
-        // of getting a 405 from the route above.
-        ->requirements(['action' => '(?!send/|send-reminder/)[^/]+']);
+        // Email actions have their own POST-only routes. A settlement is never a
+        // generic invoice status action: it must come from a recorded payment.
+        ->requirements(['action' => '(?!send/|send-reminder/|pay/)[^/]+']);
 
     $routingConfigurator
         ->add('_action_recurring_invoice', '/recurring-action/{action}/{id}')
