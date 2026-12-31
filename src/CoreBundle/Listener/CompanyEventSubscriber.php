@@ -166,6 +166,10 @@ final readonly class CompanyEventSubscriber implements EventSubscriberInterface
                 '_platform_access_index',
                 '_platform_access_update',
                 '_switch_locale',
+                '_user_forgot_password',
+                '_user_forgot_password_check_email',
+                '_user_password_recover',
+                '_user_password_reset',
             ],
             true
         );
