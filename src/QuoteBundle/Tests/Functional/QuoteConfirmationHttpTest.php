@@ -101,7 +101,7 @@ final class QuoteConfirmationHttpTest extends WebTestCase
         }
 
         $em = self::getContainer()->get(EntityManagerInterface::class);
-        $interac = $em->getRepository(PaymentMethod::class)->findOneBy(['gatewayName' => 'interac_etransfer']);
+        $interac = $em->getRepository(PaymentMethod::class)->findOneBy(['company' => $company, 'gatewayName' => 'interac_etransfer']);
         self::assertInstanceOf(PaymentMethod::class, $interac);
         $methodId = $interac->getId()->toString();
 
