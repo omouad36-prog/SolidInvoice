@@ -1,150 +1,54 @@
 {#
- # This file is part of SolidInvoice package.
- #
- # (c) Pierre du Plessis <open-source@solidworx.co>
- #
- # This source file is subject to the MIT license that is bundled
- # with this source code in the file LICENSE.
+ # Billing-only fluid email shell. Keep authentication and other email layouts unchanged.
+ # This file is distributed under the MIT license.
  #}
-{% apply inline_css(source("@SolidInvoiceCore/Email/foundation.css.twig") ~ source("@SolidInvoiceCore/Email/modern.css.twig")) %}
-    <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-    <html xmlns="http://www.w3.org/1999/xhtml">
-    <head>
-        <meta charset="UTF-8"/>
-        <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1"/>
-        <meta name="x-apple-disable-message-reformatting"/>
-        <title>{{- block('title') is defined ? block('title') -}}</title>
-        <style type="text/css">html{min-height: 100%;background: #f0efec;}</style>
-        {{- block('head_extra') is defined ? block('head_extra') -}}
-    </head>
-
-    <body>
-    <table class="body">
+{% set fluidCss = '
+    body { min-width: 0 !important; }
+    table.billing-shell { width: 100% !important; max-width: 600px; }
+    center { min-width: 0 !important; }
+    table.row { width: 100% !important; table-layout: fixed; }
+    table.row th.columns { width: auto !important; padding-left: 0 !important; padding-right: 0 !important; }
+    table.row th.large-6.columns { width: 50% !important; }
+    table.row th.expander { width: 0 !important; }
+    td, th, p, a { overflow-wrap: anywhere; word-wrap: break-word; }
+' %}
+{% apply inline_css(source("@SolidInvoiceCore/Email/foundation.css.twig") ~ source("@SolidInvoiceCore/Email/modern.css.twig") ~ fluidCss) %}
+<!DOCTYPE html>
+<html lang="{{ current_locale() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>{{ block('title') is defined ? block('title') }}</title>
+    {{ block('head_extra') is defined ? block('head_extra') }}
+</head>
+<body style="margin:0;padding:0;background:#f0efec;color:#14213a;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background:#f0efec;">
         <tr>
-            <td class="float-center" align="center" valign="top">
-                <center data-parsed="">
-                    {# View online link (if provided in header block) #}
+            <td align="center" style="padding:16px 12px;">
+                <table class="billing-shell" role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #c9c4b7;">
+                    <tr><td style="padding:30px 24px 8px;color:#14213a;">
+                        <p style="font-weight:bold;font-size:20px;line-height:26px;margin:0;color:#14213a;">{{ company_name() }}</p>
+                    </td></tr>
+                    <tr><td style="padding:24px 24px 0;">
+                        <h1 style="font-size:25px;line-height:32px;font-weight:bold;color:#14213a;margin:0 0 18px;">{{ block('title') is defined ? block('title') }}</h1>
+                        {{ block('content') is defined ? block('content') }}
+                    </td></tr>
                     {% if block('header') is defined %}
-                        <table align="center" class="container float-center" style="margin-top: 16px; Margin-top: 16px;">
-                            <tbody>
-                            <tr>
-                                <td align="center">
-                                    {{- block('header') -}}
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
+                        <tr><td style="padding:0 24px 12px;">{{ block('header') }}</td></tr>
                     {% endif %}
-
-                    <table class="spacer float-center">
-                        <tbody>
-                        <tr>
-                            <td height="16px" style="font-size:16px;line-height:16px;">&#xA0;</td>
-                        </tr>
-                        </tbody>
-                    </table>
-
-                    {# Text branding is reliable across email clients; never include data-URI logos. #}
-                    <table align="center" class="container header float-center modern">
-                        <tbody>
-                        <tr>
-                            <td class="pad" style="background: #ffffff; padding: 28px 24px 8px;">
-                                {% apply inky_to_html %}
-                                    <row>
-                                        <columns large="12" small="12">
-                                            <p style="font-size: 20px; font-weight: 700; color: #14213a; margin: 12px 0 0 0; Margin: 12px 0 0 0; line-height: 1.3;">
-                                                    {{- company_name() -}}
-                                                </p>
-                                        </columns>
-                                    </row>
-                                {% endapply %}
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                    <table align="center" class="container body-drip float-center modern">
-                        <tbody>
-                        <tr>
-                            <td style="background: #ffffff; ">
-                                <table class="spacer">
-                                    <tbody>
-                                    <tr>
-                                        <td height="24px" style="font-size:24px;line-height:24px;">&#xA0;</td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                                <table class="row">
-                                    <tbody>
-                                    <tr>
-                                        <th class="small-12 large-12 columns first last">
-                                            <table>
-                                                <tr>
-                                                    <th style="padding: 0 24px;">
-                                                        <h2 class="text-left" style="color: #14213a; font-size: 25px; font-weight: 700; margin: 0 0 16px 0; Margin: 0 0 16px 0;">
-                                                            {{- block('title') is defined ? block('title') -}}
-                                                        </h2>
-                                                    </th>
-                                                    <th class="expander"></th>
-                                                </tr>
-                                            </table>
-                                        </th>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                                <hr style="border: none; border-top: 1px solid #c9c4b7; margin: 0; Margin: 0;">
-                                <table class="row">
-                                    <tbody>
-                                    <tr>
-                                        <th class="small-12 large-12 columns first last">
-                                            <table>
-                                                <tr>
-                                                    <th style="padding: 24px;">
-                                                        {{- block('content') is defined ? block('content') -}}
-                                                    </th>
-                                                    <th class="expander"></th>
-                                                </tr>
-                                            </table>
-                                        </th>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                                <table class="row collapsed footer modern">
-                                    <tbody>
-                                    <tr>
-                                        <th class="small-12 large-12 columns first last">
-                                            <table>
-                                                <tr>
-                                                    <th style="padding: 24px; background: #ffffff; border-top: 1px solid #c9c4b7; ">
-                                                        {% set footer = block('footer') is defined ? block('footer') %}
-                                                        {% if footer %}
-                                                            <center data-parsed="">
-                                                                {{- footer|raw -}}
-                                                            </center>
-                                                        {% endif %}
-                                                    </th>
-                                                    <th class="expander"></th>
-                                                </tr>
-                                            </table>
-                                        </th>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                                <table class="spacer">
-                                    <tbody>
-                                    <tr>
-                                        <td height="24px" style="font-size:24px;line-height:24px;">&#xA0;</td>
-                                    </tr>
-                                    </tbody>
-                                </table>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </center>
+                    <tr><td style="padding:12px 24px 24px;border-top:1px solid #c9c4b7;font-size:13px;color:#566074;">
+                        <strong>{{ company_name() }}</strong>
+                        {% set emailAddress = setting('system/company/contact_details/email') %}
+                        {% if emailAddress is not empty %}<br>{{ emailAddress }}{% endif %}
+                        {% set phoneNumber = setting('system/company/contact_details/phone_number') %}
+                        {% if phoneNumber is not empty %}<br>{{ phoneNumber }}{% endif %}
+                        {{ block('footer') is defined ? block('footer') }}
+                    </td></tr>
+                </table>
             </td>
         </tr>
     </table>
-    </body>
-    </html>
+</body>
+</html>
 {% endapply %}

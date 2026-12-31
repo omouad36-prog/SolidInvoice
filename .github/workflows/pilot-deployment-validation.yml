@@ -232,6 +232,7 @@ jobs:
                   for width in [390, 780]:
                       page = browser.new_page(viewport={'width':width,'height':1200})
                       page.goto(f.resolve().as_uri())
+                      assert page.evaluate('document.documentElement.scrollWidth') <= width, (f.name, width, page.evaluate('document.documentElement.scrollWidth'))
                       page.screenshot(path=str(f.with_suffix(''))+f'-{width}.png',full_page=True)
                       page.close()
               browser.close()
