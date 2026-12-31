@@ -24,6 +24,9 @@ use SolidInvoice\CoreBundle\Entity\Company;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\InvoiceBundle\Enum\InvoiceStatus;
+use SolidInvoice\PaymentBundle\Entity\Payment;
+use SolidInvoice\PaymentBundle\Entity\PaymentMethod;
+use SolidInvoice\PaymentBundle\Enum\PaymentStatus;
 use SolidInvoice\QuoteBundle\Entity\Line;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Enum\QuoteStatus;
@@ -78,6 +81,40 @@ final class QuoteConfirmationHttpTest extends WebTestCase
         $browser->request('POST', $acceptPath, ['_token' => $token]);
         self::assertGreaterThanOrEqual(400, $browser->getResponse()->getStatusCode());
         $this->assertQuoteState($acceptedId, QuoteStatus::Accepted, 1);
+
+        // The accepted quote's exact draft invoice is published by the merchant
+        // and only recorded funds can move it to Paid.
+        $invoice = $this->assertQuoteState($acceptedId, QuoteStatus::Accepted, 1);
+        $invoiceId = $invoice->getId();
+        $uuid = $invoice->getUuid();
+        $invoiceDetail = $browser->request('GET', '/invoices/view/' . $invoiceId);
+        self::assertResponseIsSuccessful();
+        $browser->click($invoiceDetail->filter('a[href="/invoices/action/accept/' . $invoiceId . '"]')->link());
+        self::assertResponseRedirects();
+        $this->assertInvoiceSettlement($invoiceId, InvoiceStatus::Pending, '10000', 0);
+
+        // Neither GET nor POST of a guessed legacy pay action is proof of funds.
+        foreach (['GET', 'POST'] as $verb) {
+            $browser->request($verb, '/invoices/action/pay/' . $invoiceId);
+            self::assertResponseStatusCodeSame(404);
+            $this->assertInvoiceSettlement($invoiceId, InvoiceStatus::Pending, '10000', 0);
+        }
+
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $interac = $em->getRepository(PaymentMethod::class)->findOneBy(['gatewayName' => 'interac_etransfer']);
+        self::assertInstanceOf(PaymentMethod::class, $interac);
+        $methodId = $interac->getId()->toString();
+
+        foreach ([['25', 'QA-INTERAC-25', InvoiceStatus::Pending, '7500', 1], ['75', 'QA-INTERAC-75', InvoiceStatus::Paid, '0', 2]] as [$amount, $reference, $status, $balance, $count]) {
+            $form = $browser->request('GET', '/payments/create/' . $uuid)->filter('button.btn-pay')->form();
+            self::assertResponseIsSuccessful();
+            $form['payment[payment_method]']->select($methodId);
+            $form['payment[amount]'] = $amount;
+            $form['payment[reference]'] = $reference;
+            $browser->submit($form);
+            self::assertResponseRedirects('/view/invoice/' . $uuid);
+            $this->assertInvoiceSettlement($invoiceId, $status, $balance, $count);
+        }
 
         $detail = $browser->request('GET', '/quotes/view/' . $declinedId);
         self::assertResponseIsSuccessful();
@@ -156,6 +193,21 @@ final class QuoteConfirmationHttpTest extends WebTestCase
         self::getContainer()->get(CompanySelector::class)->reset();
         $browser->loginUser($owner);
         $browser->request('GET', '/select-company/' . $company->getId());
+    }
+
+    private function assertInvoiceSettlement(Ulid $id, InvoiceStatus $status, string $balance, int $count): void
+    {
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $invoice = $em->getRepository(Invoice::class)->find($id);
+        self::assertInstanceOf(Invoice::class, $invoice);
+        self::assertSame($status, $invoice->getStatus());
+        self::assertTrue($invoice->getBalance()->isEqualTo($balance));
+        $payments = $em->getRepository(Payment::class)->findBy(['invoice' => $invoice]);
+        self::assertCount($count, $payments);
+        foreach ($payments as $payment) {
+            self::assertSame(PaymentStatus::Captured, $payment->getStatus());
+        }
     }
 
     private function assertQuoteState(Ulid $id, QuoteStatus $expectedStatus, int $invoiceCount): ?Invoice
