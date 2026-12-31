@@ -82,6 +82,65 @@ final class PublicSignupTest extends WebTestCase
         self::assertStringContainsString('https://signup.example.test/signup/verify#', (string) $email->getTextBody());
         self::getContainer()->get(CompanySelector::class)->reset();
         self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-capture@example.test']));
+
+        // Follow the exact synthetic emailed link, not a newly minted test token.
+        self::assertSame(1, preg_match('#https://signup\.example\.test/signup/verify\#([A-Za-z0-9_-]+)#', (string) $email->getTextBody(), $match));
+        $token = $match[1];
+        $crawler = $client->request('GET', '/signup/verify');
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('no-store', (string) $client->getResponse()->headers->get('Cache-Control'));
+        $csrf = $crawler->filter('input[name="_token"]')->attr('value');
+        $fields = ['_token' => $csrf, 'token' => $token];
+        foreach ([
+            ['short', 'short', 'password'],
+            ['aaaaaaaaaaaa', 'aaaaaaaaaaaa', 'password'],
+            ['twelve-plus-ab', 'twelve-plus-cd', 'mismatch'],
+        ] as [$password, $confirm, $reason]) {
+            $crawler = $client->request('POST', '/signup/verify', $fields + ['password' => $password, 'confirm_password' => $confirm]);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('[data-signup-error="' . $reason . '"]');
+            self::assertSame($token, $crawler->filter('#signup-token')->attr('value'));
+            self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-capture@example.test']));
+            self::assertNull($crawler->filter('#signup-password')->attr('value'));
+        }
+
+        // Long memorable passphrases are accepted without hidden scoring.
+        $passphrase = 'blue river seven';
+        $client->request('POST', '/signup/verify', $fields + ['password' => $passphrase, 'confirm_password' => $passphrase]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('[data-signup-error]');
+        self::getContainer()->get(CompanySelector::class)->reset();
+        $user = self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-capture@example.test']);
+        self::assertInstanceOf(User::class, $user);
+        self::assertTrue(self::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($user, $passphrase));
+        self::assertSame(CompanyAccessStatus::Pending, $user->getCompanies()->first()->getAccessStatus());
+        $crawler = $client->request('POST', '/signup/verify', $fields + ['password' => $passphrase, 'confirm_password' => $passphrase]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-signup-error="token"]');
+        self::assertSame('', $crawler->filter('#signup-token')->attr('value'));
+
+    }
+
+    public function testVerificationRetriesHaveSeparateTokenRateLimit(): void
+    {
+        self::ensureKernelShutdown();
+        $client = self::createClient([], ['REMOTE_ADDR' => '203.0.113.50']);
+        $crawler = $client->request('GET', '/signup/verify');
+        $csrf = $crawler->filter('input[name="_token"]')->attr('value');
+        $token = self::getContainer()->get(PublicSignupToken::class)->issue('signup-rate@example.test', 'Synthetic Rate', 'en');
+        $signupIp = self::getContainer()->get('limiter.zfacture_signup_ip')->create(hash('sha256', '203.0.113.50'));
+        $signupIp->consume(10);
+        $fields = ['_token' => $csrf, 'token' => $token, 'password' => 'short', 'confirm_password' => 'short'];
+        for ($i = 0; $i < 12; ++$i) {
+            $client->request('POST', '/signup/verify', $fields);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('[data-signup-error="password"]');
+        }
+        $crawler = $client->request('POST', '/signup/verify', $fields);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-signup-error="rate"]');
+        self::assertSame($token, $crawler->filter('#signup-token')->attr('value'));
+        self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => 'signup-rate@example.test']));
     }
 
     public function testPublicSignupVerificationIsolatedPendingWorkspaceAndReplayProtection(): void

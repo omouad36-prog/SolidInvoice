@@ -21,14 +21,19 @@
       <p>{{ 'signup.sent'|trans({},'signup') }}</p>
     {% elseif stage == 'verify' %}
       <h1>{{ 'signup.verify_title'|trans({},'signup') }}</h1>
-      {% if error|default(false) %}<div class="alert alert-warning">{{ 'signup.verify_error'|trans({},'signup') }}</div>{% endif %}
+      {% if error|default(false) %}
+        <div class="alert alert-warning" role="alert" data-signup-error="{{ error }}">{{ ('signup.verify_error_' ~ error)|trans({},'signup') }}
+          {% if error == 'token' %}<a href="{{ path('_public_signup') }}" class="alert-link">{{ 'signup.new_link'|trans({},'signup') }}</a>{% endif %}
+        </div>
+      {% endif %}
       <p>{{ 'signup.verify_help'|trans({},'signup') }}</p>
       <form method="post">
         <input type="hidden" name="_token" value="{{ csrf_token('public_signup_verify') }}">
         <label for="signup-token" id="signup-token-label" class="form-label">{{ 'signup.token'|trans({},'signup') }}</label>
-        <input id="signup-token" class="form-control mb-3" name="token" value="{{ token|default('') }}" required autocomplete="off">
+        <input id="signup-token" class="form-control mb-3" name="token" value="{{ token|default('') }}" required maxlength="2048" autocomplete="off">
+        <p class="text-secondary small" id="signup-password-help">{{ 'signup.password_rules'|trans({},'signup') }}</p>
         <label class="form-label" for="signup-password">{{ 'signup.password'|trans({},'signup') }}</label>
-        <input class="form-control mb-3" type="password" id="signup-password" name="password" minlength="12" maxlength="4096" required autocomplete="new-password">
+        <input class="form-control mb-3" type="password" id="signup-password" name="password" minlength="12" maxlength="4096" aria-describedby="signup-password-help" required autocomplete="new-password">
         <label class="form-label" for="signup-confirm">{{ 'signup.confirm'|trans({},'signup') }}</label>
         <input class="form-control mb-3" type="password" id="signup-confirm" name="confirm_password" minlength="12" maxlength="4096" required autocomplete="new-password">
         <button class="btn btn-primary w-100">{{ 'signup.create'|trans({},'signup') }}</button>
@@ -36,18 +41,49 @@
       <script>
         (() => {
           const input = document.getElementById('signup-token');
-          const token = window.location.hash.slice(1);
-          if (token && /^[A-Za-z0-9_-]+$/.test(token)) {
-            input.value = token;
-            window.history.replaceState(null, '', window.location.pathname);
+          const key = 'zfacture.signup.verify';
+          const valid = value => typeof value === 'string' && value.length <= 2048 && /^[A-Za-z0-9_-]+$/.test(value);
+          const discard = {{ discard_token|default(false) ? 'true' : 'false' }};
+          const clearHash = () => window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          if (discard) {
+            try { window.sessionStorage.removeItem(key); } catch (_) {}
+            if (window.location.hash) clearHash();
+            input.value = '';
+            return;
           }
-          if (input.value) {
+          const fragment = window.location.hash.slice(1);
+          let saved = null;
+          try {
+            saved = JSON.parse(window.sessionStorage.getItem(key) || 'null');
+            if (!saved || saved.expires <= Date.now() || !valid(saved.token)) {
+              window.sessionStorage.removeItem(key);
+              saved = null;
+            }
+          } catch (_) { saved = null; }
+          if (valid(fragment)) {
+            input.value = fragment;
+          } else if (!input.value && !fragment && saved) {
+            input.value = saved.token;
+          }
+          if (valid(input.value)) {
+            let stored = false;
+            try {
+              // A new link supersedes the previous link; retries never extend
+              // its original local expiry. Server token expiry is authoritative.
+              if (!saved || saved.token !== input.value) {
+                window.sessionStorage.setItem(key, JSON.stringify({token: input.value, expires: Date.now() + 30 * 60 * 1000}));
+              }
+              stored = true;
+            } catch (_) {}
+            // If privacy mode blocks storage, keep the fragment on refresh.
+            if (stored && window.location.hash) clearHash();
             input.type = 'hidden';
             document.getElementById('signup-token-label').hidden = true;
           }
         })();
       </script>
     {% else %}
+      <script>try { window.sessionStorage.removeItem('zfacture.signup.verify'); } catch (_) {} if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search);</script>
       <h1>{{ 'signup.complete_title'|trans({},'signup') }}</h1>
       <p>{{ 'signup.complete'|trans({},'signup') }}</p>
       <a class="btn btn-primary w-100" href="{{ path('_login_main') }}">{{ 'signup.login'|trans({},'signup') }}</a>
