@@ -91,14 +91,15 @@ try {
         const main=shell.querySelector('.zf-account-main');
         const relevant=[...f.querySelectorAll('h1,h2,form input:not([type=hidden]),button,a')].filter(e=>e.getClientRects().length);
         const clipping=relevant.filter(e=>{const r=e.getBoundingClientRect();return r.left < -1 || r.right > innerWidth+1;}).length;
-        return {viewport:innerWidth,scroll:document.documentElement.scrollWidth,clipping,storyVisible:getComputedStyle(story).display!=='none',formExists:!!f.querySelector('form'),language:shell.querySelector('.zf-account-languages [aria-current=true]')?.getAttribute('hreflang'),formWidth:f.getBoundingClientRect().width,mainWidth:main.getBoundingClientRect().width,styles: getComputedStyle(shell).display};
+        return {viewport:innerWidth,scroll:document.documentElement.scrollWidth,clipping,storyVisible:getComputedStyle(story).display!=='none',formExists:!!f.querySelector('form'),language:shell.querySelector('.zf-account-languages [aria-current=true]')?.getAttribute('hreflang'),formWidth:f.getBoundingClientRect().width,mainWidth:main.getBoundingClientRect().width,shellWidth:shell.getBoundingClientRect().width,outerBrand:[...document.querySelectorAll('.navbar-brand')].filter(x=>x.getClientRects().length).length,storyClips:story.scrollWidth>story.clientWidth+1,styles: getComputedStyle(shell).display};
       })()`);
       assert.equal(report.viewport,width);
       assert.ok(report.scroll<=width+1&&report.clipping===0,JSON.stringify(report));
       assert.equal(report.storyVisible,width>=900);
       assert.equal(report.styles,width>=900?'grid':'flex');
       assert.equal(report.language,locale+'-CA');
-      assert.ok(report.formExists&&report.formWidth>0&&report.formWidth<=report.mainWidth);
+      assert.ok(report.formExists&&report.formWidth>=Math.min(280,width-36)&&report.formWidth<=report.mainWidth,JSON.stringify(report));
+      assert.ok(report.shellWidth>=width-2&&!report.storyClips&&report.outerBrand===0,JSON.stringify(report));
       const shot=await command('Page.captureScreenshot',{format:'png'});
       await writeFile('build/logs/'+file+'-'+width+'.png',Buffer.from(shot.data,'base64'));
       console.log(file+' at '+width+'px: responsive form, correct locale and preview visibility, no clipping.');

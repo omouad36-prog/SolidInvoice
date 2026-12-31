@@ -1,7 +1,10 @@
 {# Customer account shell. Forms, server actions and security tokens stay in their
    existing templates. The illustrative panel is original, static and never shows
    merchant data. #}
-{% extends '@Ui/Layout/security.html.twig' %}
+{# The upstream security layout nests a narrow 480px centered container.
+   Start at the customer base document instead; keep its metadata, assets and
+   edition marker, and supply the full-viewport body ourselves. #}
+{% extends '@SolidInvoiceCore/Layout/customer_base.html.twig' %}
 {% set body_class = 'zf-account-page' %}
 
 {% block stylesheets %}
@@ -19,6 +22,8 @@
     {%- set title = block('page_title')|striptags|trim -%}
     {{- title is empty ? app_name : (app_name in title ? title : title ~ ' · ' ~ app_name) -}}
 {% endblock %}
+
+{% block body %}{{ block('content') }}{% endblock %}
 
 {% block content %}
     {% set account_locale = current_locale() == 'en' ? 'en' : 'fr' %}
