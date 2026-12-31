@@ -14,6 +14,7 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
           persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
       - name: Build actual Railway Dockerfile
         run: docker build -f Dockerfile.railway -t zfacture-pilot-ci .
       - name: Start with disposable local PostgreSQL and synthetic admin
@@ -43,6 +44,11 @@ jobs:
             echo "/$route $code expected $expected"
             test "$code" = "$expected"
           done
+          # The installer creates a synthetic user without a company. Mark only
+          # that test user's onboarding as complete, so the real login follows
+          # the existing create-company UI. The browser activates that one row.
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "INSERT INTO user_settings (id,user_id,setting_key,setting_value,created,updated) SELECT gen_random_uuid(),id,'onboard_complete','true',now(),now() FROM users WHERE email='pilot-admin@example.invalid' ON CONFLICT (setting_key,user_id) DO UPDATE SET setting_value='true',updated=now()"
+          bun bin/test-pilot-authenticated-smoke.mjs
       - name: Verify upgrade of existing users schema
         shell: bash
         run: |
