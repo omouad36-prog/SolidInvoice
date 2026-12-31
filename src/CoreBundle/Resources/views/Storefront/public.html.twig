@@ -1,0 +1,59 @@
+{% macro t(key, locale) %}{{ key|trans({}, 'storefront', locale) }}{% endmacro %}
+{% import _self as words %}
+{% macro contact(locale) %}
+    {% import _self as words %}
+    <label>{{ words.t('storefront.name', locale) }}<input name="name" required minlength="2" maxlength="125" autocomplete="name"></label>
+    <label>{{ words.t('storefront.email', locale) }}<input type="email" name="email" required maxlength="255" autocomplete="email"></label>
+    <label>{{ words.t('storefront.phone_optional', locale) }}<input type="tel" name="phone" maxlength="64" autocomplete="tel"></label>
+{% endmacro %}
+<!doctype html>
+<html lang="{{ locale }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{ shop.description|slice(0, 155) }}">
+<title>{{ shop.company.name }} · {{ words.t('storefront.public_title', locale) }}</title>
+<style>
+:root{color-scheme:light;--ink:#18251f;--green:#245742;--muted:#5f6c64;--line:#dce4dc;--cream:#f7f8f3}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font:16px/1.55 system-ui,-apple-system,sans-serif;color:var(--ink);overflow-wrap:anywhere}a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}header{background:#fff;border-bottom:1px solid var(--line)}.head{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:750;min-width:0}.logo{width:48px;height:48px;border-radius:12px;object-fit:contain;background:#e5ede6;display:grid;place-items:center;font-size:22px;color:var(--green);flex:none}.language{display:flex;gap:12px;flex:none;font-size:14px;font-weight:700}.language a[aria-current]{text-decoration:underline}
+.hero{padding:56px 0 36px;border-bottom:1px solid var(--line)}.eyebrow{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--green)}h1{font-size:clamp(34px,6vw,62px);line-height:1.08;letter-spacing:-.045em;margin:12px 0 20px;max-width:850px}h2{font-size:clamp(24px,4vw,36px);letter-spacing:-.035em;margin:0 0 14px}.lede{font-size:18px;max-width:720px;white-space:pre-line;color:var(--muted)}.callout{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:25px;color:var(--muted);font-size:14px}.button,button{display:inline-flex;align-items:center;justify-content:center;background:var(--green);border:0;border-radius:10px;padding:12px 17px;color:white;font:inherit;font-weight:700;cursor:pointer;text-align:center;text-decoration:none}button:hover,.button:hover{background:#194634;text-decoration:none}.section{padding:38px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}.card,.service{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}.product-image{width:100%;height:230px;object-fit:cover;background:#e7eee6;display:block}.placeholder{height:160px;background:linear-gradient(135deg,#e9eee6,#c8d9ca);display:grid;place-items:center;font-size:13px;color:#50655a;font-weight:700;letter-spacing:.07em}.body{padding:22px}.card h3{font-size:21px;line-height:1.25;margin:0 0 8px}.price{font-weight:800;color:var(--green);font-size:20px}.meta,.hint{color:var(--muted);font-size:14px}.description{white-space:pre-line;color:var(--muted)}details{margin-top:16px}summary{list-style:none;display:block;background:var(--green);color:white;cursor:pointer;padding:11px;border-radius:10px;font-weight:700;text-align:center}summary::-webkit-details-marker{display:none}details[open] summary{background:#e5ede6;color:var(--green)}form{margin-top:18px;display:grid;gap:14px}label{display:grid;gap:5px;font-size:14px;font-weight:650}input,textarea{width:100%;min-width:0;border:1px solid #bfcac0;border-radius:9px;background:white;padding:11px;color:var(--ink);font:inherit}textarea{min-height:100px;resize:vertical}input:focus,textarea:focus{outline:2px solid #527e64;outline-offset:2px}.service{max-width:720px;padding:24px}.notice{margin:20px 0;padding:16px;border:1px solid #b6ccbc;background:#e5f0e7;border-radius:12px}.error{border-color:#e6c2b3;background:#fff2ee}.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:20px;padding:30px 0;border-top:1px solid var(--line)}.contact strong{display:block;margin-bottom:4px}.hours{white-space:pre-line}footer{background:white;border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:20px 0}.empty{padding:24px;background:#fff;border-radius:12px}.powered{font-weight:650}
+@media(max-width:520px){.wrap{padding:0 16px}.head{min-height:68px}.logo{width:40px;height:40px}.hero{padding:35px 0 27px}.section{padding:28px 0}.body,.service{padding:17px}.product-image{height:210px}button,.button{width:100%}.callout{display:block}.callout .button{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap head"><div class="brand">{% if shop.logoUrl %}<img class="logo" src="{{ shop.logoUrl }}" alt="{{ shop.company.name }}">{% else %}<span class="logo" aria-hidden="true">{{ shop.company.name|slice(0,1)|upper }}</span>{% endif %}<span>{{ shop.company.name }}</span></div><nav class="language" aria-label="Language"><a href="{{ path('_shop_public', {slug:shop.slug, lang:'fr'}) }}" {% if locale == 'fr' %}aria-current="page"{% endif %}>FR</a><a href="{{ path('_shop_public', {slug:shop.slug, lang:'en'}) }}" {% if locale == 'en' %}aria-current="page"{% endif %}>EN</a></nav></div></header>
+<main><div class="wrap">
+<section class="hero"><div class="eyebrow">{{ words.t('storefront.eyebrow',locale) }}</div><h1>{{ shop.company.name }}</h1>{% if shop.description %}<div class="lede">{{ shop.description }}</div>{% endif %}<div class="callout">{% if shop.showsProducts %}<a class="button" href="#products">{{ words.t('storefront.browse',locale) }}</a>{% endif %}{% if shop.showsServices %}<a class="button" href="#services">{{ words.t('storefront.book',locale) }}</a>{% endif %}<span>{{ words.t('storefront.review_notice',locale) }}</span></div></section>
+{% if sent %}<div class="notice" role="status" data-storefront-received>{{ words.t('storefront.received',locale) }}</div>{% endif %}
+{% if error %}<div class="notice error" role="alert" data-storefront-error="{{ error }}">{{ words.t('storefront.error.' ~ error,locale) }}</div>{% endif %}
+{% if shop.showsProducts %}
+<section class="section" id="products"><h2>{{ words.t('storefront.products',locale) }}</h2><p class="hint">{{ words.t('storefront.request_only',locale) }}</p>
+<div class="grid">
+{% for product in products %}
+<article class="card" data-published-product="{{ product.id }}">
+{% if product.image %}<img class="product-image" loading="lazy" src="{{ path('_shop_image',{slug:shop.slug,id:product.id}) }}" alt="{{ product.name }}">{% else %}<div class="placeholder" aria-hidden="true">{{ words.t('storefront.product',locale) }}</div>{% endif %}
+<div class="body"><h3>{{ product.name }}</h3>{% if product.size or product.colour %}<div class="meta">{{ product.size }}{% if product.size and product.colour %} · {% endif %}{{ product.colour }}</div>{% endif %}<div class="price">{{ product.price }}</div>{% if product.description %}<p class="description">{{ product.description }}</p>{% endif %}
+<details><summary>{{ words.t('storefront.request_product',locale) }}</summary><form method="post" action="{{ path('_shop_public',{slug:shop.slug,lang:locale}) }}">
+<input type="hidden" name="_token" value="{{ csrf_token('storefront_request_' ~ shop.id) }}">
+<input type="hidden" name="request_key" value="{{ product.request_key }}"><input type="hidden" name="kind" value="product"><input type="hidden" name="product_id" value="{{ product.id }}">
+<label>{{ words.t('storefront.quantity',locale) }}<input type="number" name="quantity" value="1" min="1" max="1000" required></label>
+{{ words.contact(locale) }}
+<label>{{ words.t('storefront.customization',locale) }}<textarea name="details" maxlength="2000"></textarea></label>
+<button type="submit">{{ words.t('storefront.send_request',locale) }}</button><span class="hint">{{ words.t('storefront.review_notice',locale) }}</span>
+</form></details></div></article>
+{% else %}<p class="empty">{{ words.t('storefront.empty',locale) }}</p>{% endfor %}
+</div></section>{% endif %}
+{% if shop.showsServices %}<section class="section" id="services"><h2>{{ words.t('storefront.services',locale) }}</h2><div class="service">
+<p class="hint">{{ words.t('storefront.booking_notice',locale) }}</p>
+<form method="post" action="{{ path('_shop_public',{slug:shop.slug,lang:locale}) }}">
+<input type="hidden" name="_token" value="{{ csrf_token('storefront_request_' ~ shop.id) }}">
+<input type="hidden" name="request_key" value="{{ request_key }}"><input type="hidden" name="kind" value="service">
+{{ words.contact(locale) }}
+<label>{{ words.t('storefront.preferred_time',locale) }}<input type="datetime-local" name="preferred_time" required></label>
+<label>{{ words.t('storefront.service_details',locale) }}<textarea name="details" required minlength="3" maxlength="2000"></textarea></label>
+<button type="submit">{{ words.t('storefront.send_request',locale) }}</button><span class="hint">{{ words.t('storefront.review_notice',locale) }}</span>
+</form></div></section>{% endif %}
+{% if shop.contactEmail or shop.contactPhone or shop.hours %}<section class="contact">
+{% if shop.contactEmail %}<div><strong>{{ words.t('storefront.email',locale) }}</strong><a href="mailto:{{ shop.contactEmail }}">{{ shop.contactEmail }}</a></div>{% endif %}{% if shop.contactPhone %}<div><strong>{{ words.t('storefront.phone',locale) }}</strong>{{ shop.contactPhone }}</div>{% endif %}{% if shop.hours %}<div><strong>{{ words.t('storefront.hours',locale) }}</strong><span class="hours">{{ shop.hours }}</span></div>{% endif %}
+</section>{% endif %}
+</div></main><footer><div class="wrap"><span class="powered">{{ shop.company.name }}</span> · {{ words.t('storefront.powered',locale) }}</div></footer></body></html>

@@ -1,0 +1,41 @@
+{% extends "@SolidInvoiceCore/Layout/default.html.twig" %}
+{% block title %}{{ 'storefront.settings.title'|trans({},'storefront') }}{% endblock %}
+{% block page_title %}<h1 class="page-title">{{ 'storefront.settings.title'|trans({},'storefront') }}</h1>{% endblock %}
+{% block content %}
+<div class="row g-3">
+<div class="col-lg-8">
+<div class="card"><div class="card-body">
+<p class="text-secondary">{{ 'storefront.settings.intro'|trans({},'storefront') }}</p>
+{% if saved %}<div class="alert alert-success" role="status">{{ 'storefront.saved'|trans({},'storefront') }}</div>{% endif %}
+{% if error %}<div class="alert alert-warning" role="alert" data-storefront-settings-error="{{ error }}">{{ ('storefront.error.' ~ error)|trans({},'storefront') }}</div>{% endif %}
+{% include '@SolidInvoiceCore/flash.html.twig' %}
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="_token" value="{{ csrf_token('storefront_settings_' ~ company.id) }}">
+<div class="form-check form-switch mb-4"><input class="form-check-input" type="checkbox" id="storefront-enabled" name="enabled" value="1" {% if shop.enabled %}checked{% endif %}><label class="form-check-label fw-bold" for="storefront-enabled">{{ 'storefront.settings.enabled'|trans({},'storefront') }}</label><div class="form-hint">{{ 'storefront.settings.enable_hint'|trans({},'storefront') }}</div></div>
+<label class="form-label" for="storefront-slug">{{ 'storefront.settings.slug'|trans({},'storefront') }}</label><div class="input-group mb-2"><span class="input-group-text">/shop/</span><input class="form-control" id="storefront-slug" name="slug" value="{{ shop.slug }}" placeholder="my-business" required minlength="3" maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9-]{1,62}[a-zA-Z0-9]"></div>
+<p class="form-hint">{{ 'storefront.settings.slug_hint'|trans({},'storefront') }}</p>
+<label class="form-label" for="storefront-mode">{{ 'storefront.settings.mode'|trans({},'storefront') }}</label>
+<select class="form-select mb-3" id="storefront-mode" name="mode">{% for mode in ['shop','services','both'] %}<option value="{{ mode }}" {% if shop.mode == mode %}selected{% endif %}>{{ ('storefront.mode.' ~ mode)|trans({},'storefront') }}</option>{% endfor %}</select>
+<label class="form-label" for="storefront-description">{{ 'storefront.settings.description'|trans({},'storefront') }}</label><textarea class="form-control mb-3" name="description" id="storefront-description" rows="4" maxlength="2000">{{ shop.description }}</textarea>
+<div class="row">
+<div class="col-md-6"><label class="form-label" for="storefront-email">{{ 'storefront.settings.public_email'|trans({},'storefront') }}</label><input class="form-control mb-3" id="storefront-email" type="email" name="contact_email" maxlength="255" value="{{ shop.contactEmail }}"></div>
+<div class="col-md-6"><label class="form-label" for="storefront-phone">{{ 'storefront.settings.public_phone'|trans({},'storefront') }}</label><input class="form-control mb-3" id="storefront-phone" type="tel" name="contact_phone" maxlength="64" value="{{ shop.contactPhone }}"></div>
+</div>
+<label class="form-label" for="storefront-hours">{{ 'storefront.hours'|trans({},'storefront') }}</label><textarea class="form-control mb-3" id="storefront-hours" name="hours" rows="3" maxlength="500">{{ shop.hours }}</textarea>
+<label class="form-label" for="storefront-logo">{{ 'storefront.settings.logo'|trans({},'storefront') }}</label>
+{% if shop.logoUrl %}<img src="{{ shop.logoUrl }}" alt="{{ company.name }}" class="avatar avatar-xl mb-2"><label class="form-check"><input type="checkbox" class="form-check-input" name="remove_logo" value="1"><span class="form-check-label">{{ 'storefront.settings.remove_logo'|trans({},'storefront') }}</span></label>{% endif %}
+<input class="form-control" type="file" name="logo" id="storefront-logo" accept="image/png,image/jpeg,image/webp"><p class="form-hint mb-4">{{ 'storefront.settings.logo_hint'|trans({},'storefront') }}</p>
+<h3 class="card-title">{{ 'storefront.settings.published'|trans({},'storefront') }}</h3><p class="text-secondary">{{ 'storefront.settings.published_hint'|trans({},'storefront') }}</p>
+<div class="row g-2 mb-4">
+{% for product in products %}
+<div class="col-md-6"><label class="form-check border rounded p-3 d-flex gap-2"><input class="form-check-input m-0" type="checkbox" name="product_ids[]" value="{{ product.id.toBase32 }}" {% if product.id.toBase32 in shop.productIds %}checked{% endif %}><span class="form-check-label"><strong>{{ product.name }}</strong>{% if product.size or product.colour %}<span class="text-secondary d-block">{{ product.size }} {{ product.colour }}</span>{% endif %}</span></label></div>
+{% else %}<p class="text-secondary">{{ 'storefront.settings.no_products'|trans({},'storefront') }}</p>{% endfor %}
+</div>
+<button class="btn btn-primary w-100" type="submit">{{ 'storefront.settings.save'|trans({},'storefront') }}</button>
+</form></div></div></div>
+<div class="col-lg-4"><div class="card"><div class="card-body"><h2 class="card-title">{{ 'storefront.settings.share'|trans({},'storefront') }}</h2>
+{% if shop.enabled and shop.slug %}<p class="text-break"><a href="{{ path('_shop_public',{slug:shop.slug}) }}" target="_blank" rel="noopener">{{ url('_shop_public',{slug:shop.slug}) }}</a></p><a class="btn btn-outline-primary w-100 mb-3" target="_blank" rel="noopener" href="{{ path('_shop_public',{slug:shop.slug}) }}">{{ 'storefront.settings.open'|trans({},'storefront') }}</a>{% else %}<p class="text-secondary">{{ 'storefront.settings.off'|trans({},'storefront') }}</p>{% endif %}
+<a class="btn btn-outline-secondary w-100" href="{{ path('_storefront_inbox') }}">{{ 'storefront.inbox.title'|trans({},'storefront') }}</a>
+<p class="form-hint mt-3">{{ 'storefront.settings.review'|trans({},'storefront') }}</p>
+</div></div></div></div>
+{% endblock %}

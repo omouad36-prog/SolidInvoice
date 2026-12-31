@@ -1,7 +1,7 @@
 name: Pilot Deployment Validation
 on:
   push:
-    branches: ['release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
+    branches: ['fix/zfacture-storefront-v1', 'release/canadian-billing-pilot', 'fix/pilot-financial-integrity', 'fix/zfacture-subscription-safety', 'fix/zfacture-mobile-contact-safety']
   workflow_dispatch:
 permissions:
   contents: read
@@ -91,6 +91,26 @@ jobs:
             test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM pg_indexes WHERE schemaname='public' AND lower(indexname)='$index' AND indexdef LIKE 'CREATE UNIQUE INDEX%'")" = 1
           done
           echo "Both additive migrations and unique billing-number indexes passed with synthetic users preserved."
+      - name: Verify additive storefront migration on disposable PostgreSQL
+        shell: bash
+        run: |
+          docker stop pilot-app >/dev/null
+          before=$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")
+          test -n "$before"
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c 'DROP TABLE IF EXISTS storefront_requests; DROP TABLE IF EXISTS storefronts'
+          docker exec pilot-db psql -U solidinvoice -d solidinvoice -v ON_ERROR_STOP=1 -c "DELETE FROM migration_versions WHERE version LIKE '%Version30104_20'"
+          docker start pilot-app >/dev/null
+          for attempt in $(seq 1 90); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8765/login >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS --max-time 15 http://127.0.0.1:8765/login >/dev/null
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('storefronts','storefront_requests')")" = 2
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM migration_versions WHERE version LIKE '%Version30104_20'")" = 1
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT id || ':' || email FROM users ORDER BY id")" = "$before"
+          test "$(docker exec pilot-db psql -U solidinvoice -d solidinvoice -Atc "SELECT count(*) FROM storefronts")" = 0
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8765/shop/not-published)" = 404
+          echo "Storefront tables migrated without publishing or changing existing users."
       - name: Check preserved state across application restart
         run: |
           docker restart pilot-app >/dev/null

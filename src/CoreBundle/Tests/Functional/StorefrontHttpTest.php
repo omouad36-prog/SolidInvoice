@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SolidInvoice\CoreBundle\Tests\Functional;
+
+use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use SolidInvoice\CoreBundle\Company\CompanySelector;
+use SolidInvoice\CoreBundle\Company\DefaultData;
+use SolidInvoice\CoreBundle\Entity\Company;
+use SolidInvoice\CoreBundle\Entity\Product;
+use SolidInvoice\CoreBundle\Entity\Storefront;
+use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
+use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
+use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
+use SolidInvoice\QuoteBundle\Entity\Quote;
+use SolidInvoice\QuoteBundle\Enum\QuoteStatus;
+use SolidInvoice\TaxBundle\Entity\Tax;
+use SolidInvoice\TaxBundle\Enum\TaxType;
+use SolidInvoice\UserBundle\Entity\User;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class StorefrontHttpTest extends WebTestCase
+{
+    use EnsureApplicationInstalled;
+
+    public function testPublishedRequestsTenantIsolationAndIdempotentQuoteDraft(): void
+    {
+        self::ensureKernelShutdown();
+        $browser = self::createClient();
+        self::getContainer()->get('cache.zfacture_storefront')->clear();
+        [$merchant, $company] = $this->workspace('shop-a@example.invalid', 'Synthetic Workshop A');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $tax = (new Tax())->setName('GST')->setRate(5)->setType(TaxType::Exclusive->value);
+        $em->persist($tax);
+        $item = (new Product())->setName('Published hoodie')->setPrice(1234)->setPurchaseCost(987)->setSize('M')->setColour('Blue')->setDefaultTax($tax);
+        $hidden = (new Product())->setName('Private catalogue item')->setPrice(9999);
+        $inactive = (new Product())->setName('Inactive catalogue item')->setPrice(5000)->setActive(false);
+        foreach ([$item, $hidden, $inactive] as $product) {
+            $em->persist($product);
+        }
+        $em->flush();
+        $itemId = $item->getId()->toBase32();
+        $hiddenId = $hidden->getId()->toBase32();
+        $inactiveId = $inactive->getId()->toBase32();
+
+        [$other, $otherCompany] = $this->workspace('shop-b@example.invalid', 'Synthetic Workshop B');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $otherItem = (new Product())->setName('Other tenant secret product')->setPrice(7777);
+        $em->persist($otherItem);
+        $em->flush();
+        $otherId = $otherItem->getId()->toBase32();
+        self::getContainer()->get(CompanySelector::class)->reset();
+
+        // Public is off by default. Merchant must explicitly opt in.
+        $browser->request('GET', '/shop/synthetic-workshop-a');
+        self::assertResponseStatusCodeSame(404);
+        $browser->request('GET', '/storefront');
+        self::assertResponseRedirects();
+
+        $browser->loginUser($merchant);
+        $browser->request('GET', '/select-company/' . $company->getId());
+        $crawler = $browser->request('GET', '/storefront');
+        self::assertResponseIsSuccessful();
+        $csrf = $crawler->filter('input[name="_token"]')->attr('value');
+        $fields = ['_token' => $csrf, 'slug' => 'synthetic-workshop-a', 'mode' => 'both', 'enabled' => '1', 'description' => 'Synthetic public description', 'contact_email' => 'public@example.invalid', 'contact_phone' => '555-0100', 'hours' => 'Mon-Fri 9-5'];
+        $browser->request('POST', '/storefront', $fields + ['product_ids' => [$otherId]]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-storefront-settings-error="invalid"]');
+        $browser->request('POST', '/storefront', $fields + ['product_ids' => [$inactiveId]]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-storefront-settings-error="invalid"]');
+        $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId]]);
+        self::assertResponseRedirects('/storefront?saved=1', 303);
+
+        // A visitor (including a logged-in member) sees only selected active items,
+        // and viewing someone else's public slug does not switch merchant sessions.
+        self::ensureKernelShutdown();
+        $guest = self::createClient([], ['REMOTE_ADDR' => '203.0.113.90']);
+        $crawler = $guest->request('GET', '/shop/synthetic-workshop-a?lang=fr');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="fr"]');
+        self::assertSelectorTextContains('h1', 'Synthetic Workshop A');
+        self::assertSelectorTextContains('body', 'Demander ce produit');
+        self::assertSelectorNotExists('[data-published-product="' . $hiddenId . '"]');
+        self::assertSelectorNotExists('[data-published-product="' . $inactiveId . '"]');
+        self::assertSelectorNotExists('[data-published-product="' . $otherId . '"]');
+        self::assertStringNotContainsString('Private catalogue item', (string) $guest->getResponse()->getContent());
+        self::assertStringNotContainsString('Other tenant secret product', (string) $guest->getResponse()->getContent());
+        self::assertStringNotContainsString('9.87', (string) $guest->getResponse()->getContent());
+        $crawler = $guest->request('GET', '/shop/synthetic-workshop-a?lang=en');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('html[lang="en"]');
+        self::assertSelectorTextContains('body', '$12.34 CAD');
+        self::assertSelectorTextContains('body', 'not a reserved appointment');
+        $form = $crawler->filter('[data-published-product="' . $itemId . '"] form');
+        $token = $form->filter('input[name="_token"]')->attr('value');
+        $key = $form->filter('input[name="request_key"]')->attr('value');
+        $request = ['_token' => $token, 'request_key' => $key, 'kind' => 'product', 'product_id' => $itemId, 'quantity' => '2', 'name' => 'Synthetic Visitor', 'email' => 'visitor@example.invalid', 'phone' => '555-0101', 'details' => 'Print text', 'price' => '1', 'tax' => '0'];
+        $guest->request('POST', '/shop/synthetic-workshop-a?lang=en', array_replace($request, ['_token' => 'bad']));
+        self::assertResponseStatusCodeSame(403);
+        $guest->request('POST', '/shop/synthetic-workshop-a?lang=en', array_replace($request, ['product_id' => $hiddenId]));
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-storefront-error="invalid"]');
+        $guest->request('POST', '/shop/synthetic-workshop-a?lang=en', array_replace($request, ['product_id' => $otherId]));
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-storefront-error="invalid"]');
+        $guest->request('POST', '/shop/synthetic-workshop-a?lang=en', $request);
+        self::assertResponseRedirects('/shop/synthetic-workshop-a?lang=en&sent=1', 303);
+        $guest->request('POST', '/shop/synthetic-workshop-a?lang=en', $request);
+        self::assertResponseRedirects('/shop/synthetic-workshop-a?lang=en&sent=1', 303);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $submissions = $em->getRepository(StorefrontRequest::class)->findBy(['company' => $company->getId()]);
+        self::assertCount(1, $submissions);
+        $submission = $submissions[0];
+        $id = $submission->id->toBase32();
+        self::assertSame('1234', $submission->productSnapshot['price']);
+        self::assertSame(2, $submission->quantity);
+        self::assertSame('GST', $submission->productSnapshot['taxes'][0]['name']);
+        self::assertSame('new', $submission->status);
+
+        // Rate limit counts attempts per email and survives kernel reboots.
+        foreach (range(1, 4) as $attempt) {
+            $guest->request('POST', '/shop/synthetic-workshop-a?lang=en', array_replace($request, ['request_key' => bin2hex(random_bytes(16)), 'product_id' => $hiddenId]));
+            self::assertResponseIsSuccessful();
+            self::assertSelectorExists('[data-storefront-error="' . ($attempt === 4 ? 'rate' : 'invalid') . '"]');
+        }
+
+        $crawler = $guest->request('GET', '/shop/synthetic-workshop-a?lang=en');
+        $booking = $crawler->filter('#services form');
+        $service = ['_token' => $booking->filter('input[name="_token"]')->attr('value'), 'request_key' => $booking->filter('input[name="request_key"]')->attr('value'), 'kind' => 'service', 'name' => 'Service Visitor', 'email' => 'service@example.invalid', 'details' => 'Embroidery consultation', 'preferred_time' => (new DateTimeImmutable('+4 days'))->format('Y-m-d') . 'T10:30'];
+        $guest->request('POST', '/shop/synthetic-workshop-a?lang=en', $service);
+        self::assertResponseRedirects('/shop/synthetic-workshop-a?lang=en&sent=1', 303);
+        $serviceRequest = self::getContainer()->get(EntityManagerInterface::class)->getRepository(StorefrontRequest::class)->findOneBy(['email' => 'service@example.invalid']);
+        self::assertSame('new', $serviceRequest->status);
+        self::assertSame($service['preferred_time'], $serviceRequest->preferredTime);
+        $guest->request('GET', '/shop/synthetic-workshop-a/image/' . $hiddenId);
+        self::assertResponseStatusCodeSame(404);
+
+        // Tenant B cannot inspect A's private inbox even after visiting A's public shop.
+        self::ensureKernelShutdown();
+        $merchantBrowser = self::createClient();
+        $merchantBrowser->loginUser($other);
+        $merchantBrowser->request('GET', '/select-company/' . $otherCompany->getId());
+        $merchantBrowser->request('GET', '/shop/synthetic-workshop-a?lang=en');
+        self::assertResponseIsSuccessful();
+        $merchantBrowser->request('GET', '/storefront/requests');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorNotExists('[data-storefront-request="' . $id . '"]');
+        $merchantBrowser->request('POST', '/storefront/requests/' . $id, ['_token' => 'bogus', 'action' => 'draft']);
+        self::assertResponseStatusCodeSame(403);
+
+        // Owner explicitly creates a single linked, unsent quote draft.
+        $merchantBrowser->loginUser($merchant);
+        $merchantBrowser->request('GET', '/select-company/' . $company->getId());
+        $crawler = $merchantBrowser->request('GET', '/storefront/requests');
+        self::assertResponseIsSuccessful();
+        $token = $crawler->filter('[data-storefront-request="' . $id . '"] input[name="_token"]')->first()->attr('value');
+        $merchantBrowser->request('POST', '/storefront/requests/' . $id, ['_token' => $token, 'action' => 'draft']);
+        self::assertResponseRedirects();
+        $location = $merchantBrowser->getResponse()->headers->get('Location');
+        self::assertStringContainsString('/quotes/edit/', (string) $location);
+        $merchantBrowser->request('POST', '/storefront/requests/' . $id, ['_token' => $token, 'action' => 'draft']);
+        self::assertResponseRedirects($location, 303);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $submission = $em->getRepository(StorefrontRequest::class)->findOneBy(['email' => 'visitor@example.invalid']);
+        self::assertSame('accepted', $submission->status);
+        self::assertNotNull($submission->convertedAt);
+        $quote = $submission->quote;
+        self::assertInstanceOf(Quote::class, $quote);
+        self::assertSame(QuoteStatus::Draft, $quote->getStatus());
+        self::assertSame('1234', (string) $quote->getLines()->first()->getPrice());
+        self::assertGreaterThan(0, (int) (string) $quote->getTax());
+        self::assertSame(1, $em->getRepository(Quote::class)->count(['company' => $company->getId()]));
+
+        // Even a valid CSRF token does not authorize another tenant's request.
+        $merchantBrowser->loginUser($other);
+        $merchantBrowser->request('GET', '/select-company/' . $otherCompany->getId());
+        $merchantBrowser->request('POST', '/storefront/requests/' . $id, ['_token' => $token, 'action' => 'draft']);
+        self::assertSame(404, $merchantBrowser->getResponse()->getStatusCode());
+
+        // Public storefront disappears when the company is pending or suspended.
+        self::getContainer()->get(CompanySelector::class)->reset();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $storedCompany = $em->find(Company::class, $company->getId());
+        $storedCompany->setAccessStatus(CompanyAccessStatus::Suspended);
+        $em->flush();
+        $merchantBrowser->request('GET', '/shop/synthetic-workshop-a');
+        self::assertResponseStatusCodeSame(404);
+        self::getContainer()->get(CompanySelector::class)->reset();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $storedCompany = $em->find(Company::class, $company->getId());
+        $storedCompany->setAccessStatus(CompanyAccessStatus::Pending);
+        $em->flush();
+        $merchantBrowser->request('GET', '/shop/synthetic-workshop-a');
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    /** @return array{User,Company} */
+    private function workspace(string $email, string $name): array
+    {
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->reset();
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $user = (new User())->setEmail($email)->setPassword('synthetic-hash')->setEnabled(true)->setVerified(true)->setRoles(['ROLE_USER']);
+        $company = (new Company())->setName($name);
+        $company->currency = 'CAD';
+        $company->activateAnnual(new DateTimeImmutable('now'), 'SYNTHETIC-STOREFRONT');
+        $company->addUser($user);
+        $em->persist($user);
+        $em->persist($company);
+        $em->flush();
+        $selector->switchCompany($company->getId());
+        (self::getContainer()->get(DefaultData::class))($company, ['currency' => 'CAD']);
+
+        return [$user, $company];
+    }
+}

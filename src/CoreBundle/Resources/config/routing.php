@@ -38,6 +38,8 @@ use SolidInvoice\CoreBundle\Action\ViewBilling;
 use SolidInvoice\CoreBundle\Export\Action\DownloadExport;
 use SolidInvoice\CoreBundle\Export\Action\ListExports;
 use SolidInvoice\CoreBundle\Export\Action\RequestExport;
+use SolidInvoice\CoreBundle\Action\Storefront\Manage as ManageStorefront;
+use SolidInvoice\CoreBundle\Action\Storefront\PublicPage as PublicStorefront;
 use Symfony\Bundle\FrameworkBundle\Controller\RedirectController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 
@@ -187,6 +189,34 @@ return static function (RoutingConfigurator $routingConfigurator): void {
         ->add('_reports_export_xlsx', '/reports/export.xlsx')
         ->controller(ExportReportXlsx::class)
         ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_shop_public', '/shop/{slug}')
+        ->controller([PublicStorefront::class, 'page'])
+        ->requirements(['slug' => '[a-z0-9][a-z0-9-]{1,62}[a-z0-9]'])
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_shop_image', '/shop/{slug}/image/{id}')
+        ->controller([PublicStorefront::class, 'image'])
+        ->requirements(['slug' => '[a-z0-9][a-z0-9-]{1,62}[a-z0-9]', 'id' => '[A-Z0-9]{26}'])
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_storefront_settings', '/storefront')
+        ->controller([ManageStorefront::class, 'settings'])
+        ->methods(['GET', 'POST']);
+
+    $routingConfigurator
+        ->add('_storefront_inbox', '/storefront/requests')
+        ->controller([ManageStorefront::class, 'inbox'])
+        ->methods(['GET']);
+
+    $routingConfigurator
+        ->add('_storefront_update', '/storefront/requests/{id}')
+        ->controller([ManageStorefront::class, 'update'])
+        ->requirements(['id' => '[A-Z0-9]{26}'])
+        ->methods(['POST']);
 
     $routingConfigurator
         ->add('_platform_access_index', '/platform/access')
