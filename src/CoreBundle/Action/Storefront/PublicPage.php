@@ -38,7 +38,11 @@ final class PublicPage extends AbstractController
         $error = null;
         if ($request->isMethod('POST')) {
             if (! $this->isCsrfTokenValid('storefront_request_' . $shop->id, $request->request->getString('_token'))) {
-                throw $this->createAccessDeniedException();
+                return new Response(
+                    $locale === 'fr' ? 'Demande expirée ou invalide. Rechargez la page et réessayez.' : 'The request expired or is invalid. Reload the page and try again.',
+                    Response::HTTP_FORBIDDEN,
+                    ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store'],
+                );
             }
             $key = $request->request->getString('request_key');
             if (! preg_match('/^[a-f0-9]{32}$/D', $key)) {
