@@ -33,7 +33,9 @@
 {% if method.payment_terms %}  {{ 'payment.offline.payment_terms'|trans({}, 'email') }}: {{ method.payment_terms }}
 {% endif %}{% if method.recipient_email %}  {{ 'payment.offline.recipient_email'|trans({}, 'email') }}: {{ method.recipient_email }}
 {% endif %}  {{ (method.gateway_name == 'interac_etransfer' ? 'payment.offline.interac_message' : 'payment.offline.reference')|trans({}, 'email') }}: {{ invoice.invoiceId }}
-{% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
+{% if method.payment_url|default(null) %}  {{ 'payment.hosted_card.steps'|trans({'%amount%': invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code, '%invoice%': invoice.invoiceId}, 'email') }}
+  {{ 'payment.hosted_card.pay'|trans({}, 'email') }}: {{ method.payment_url }}
+{% endif %}{% if method.bank_details %}  {{ 'payment.offline.bank_details'|trans({}, 'email') }}: {{ method.bank_details }}
 {% endif %}{% if method.instructions %}  {{ method.instructions }}
 {% endif %}{% if method.gateway_name == 'interac_etransfer' %}  {{ 'payment.offline.interac_steps'|trans({}, 'email') }}
 {% endif %}{% endfor %}

@@ -2678,3 +2678,16 @@ quote.confirm.back: 'Retour au devis'
 
 Show: Afficher
 Hide: Masquer
+
+payment.gateway.hosted_card.display_name: "Paiement par carte (lien externe)"
+payment.gateway.hosted_card.tagline: "Page de paiement du commerçant, vérification manuelle"
+payment.gateway.hosted_card.overview: "Utilisez une page réutilisable de paiement de facture de votre propre compte Helcim, Stripe ou Square. Le client doit saisir le solde exact en CAD et le numéro de facture. ZFacture ne reçoit pas les données de carte et ne confirme pas automatiquement les fonds."
+payment.hosted_card.provider: "Fournisseur de paiement"
+payment.hosted_card.select_provider: "Sélectionner un fournisseur"
+payment.hosted_card.url: "Lien de paiement de facture hébergé"
+payment.hosted_card.url_help: "Collez uniquement le lien HTTPS officiel de votre propre compte commerçant, sans paramètres de suivi. N’utilisez pas de lien à montant fixe ni d’abonnement. Désactivez les pourboires, les taxes et les frais supplémentaires sur cette page."
+payment.hosted_card.confirm: "Je confirme que cette page réutilisable de paiement de facture m’appartient"
+payment.hosted_card.confirm_help: "La page accepte un montant en CAD saisi par le client et exige le numéro de facture ou une référence. Confirmez après avoir vérifié la page dans votre compte fournisseur. Les fonds arrivent dans votre propre compte. Vérifiez le montant et la référence avant d’enregistrer le paiement."
+payment.hosted_card.pay: "Payer par carte (page externe)"
+payment.hosted_card.steps: "Sur la page de paiement, saisissez le solde exact de %amount% et le numéro de facture %invoice%. Si vous avez déjà payé ou si le solde a changé, contactez le commerçant avant de payer. Le paiement sera enregistré après vérification manuelle."
+payment.hosted_card.record_required: 'Saisissez la référence de la transaction chez le fournisseur et un montant inférieur ou égal au solde dû. Vérifiez d’abord les fonds dans votre compte commerçant.'

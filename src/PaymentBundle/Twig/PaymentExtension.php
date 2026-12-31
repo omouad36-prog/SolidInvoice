@@ -21,6 +21,7 @@ use SolidInvoice\CoreBundle\Locale\SupportedLocales;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\PaymentBundle\Entity\Payment;
 use SolidInvoice\PaymentBundle\Entity\PaymentMethod;
+use SolidInvoice\PaymentBundle\Gateway\HostedCardLink;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -105,6 +106,31 @@ class PaymentExtension extends AbstractExtension
 
             $config = $method->getConfig() ?? [];
             if (($config['show_on_invoice'] ?? '1') === '0') {
+                continue;
+            }
+
+            if ($method->getGatewayName() === 'hosted_card') {
+                // Never expose a reusable card link outside an eligible, known invoice.
+                if ($invoice === null || $invoice->getCompanyId() === null || $invoice->getCurrency()->getCode() !== 'CAD'
+                    || ! in_array($invoice->getStatusValue(), ['pending', 'overdue'], true) || ! $invoice->getBalance()->isPositive()
+                    || ! $method->isInternal() || ($config['reusable_confirmed'] ?? null) !== '1') {
+                    continue;
+                }
+                $provider = $this->cleanString($config['provider'] ?? null);
+                $url = HostedCardLink::validate($provider, $config['payment_url'] ?? null);
+                if ($url === null) {
+                    continue;
+                }
+                $result[] = [
+                    'name' => (string) $method->getName(),
+                    'gateway_name' => 'hosted_card',
+                    'recipient_email' => null,
+                    'bank_details' => null,
+                    'payment_terms' => null,
+                    'instructions' => null,
+                    'payment_url' => $url,
+                    'provider' => $provider,
+                ];
                 continue;
             }
 

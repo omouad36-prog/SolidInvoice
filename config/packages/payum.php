@@ -21,6 +21,7 @@ use SolidInvoice\PaymentBundle\Form\Methods\BankTransfer;
 use SolidInvoice\PaymentBundle\Form\Methods\Be2billDirect;
 use SolidInvoice\PaymentBundle\Form\Methods\Be2billOffsite;
 use SolidInvoice\PaymentBundle\Form\Methods\InteracETransfer;
+use SolidInvoice\PaymentBundle\Form\Methods\HostedCard;
 use SolidInvoice\PaymentBundle\Form\Methods\KlarnaCheckout;
 use SolidInvoice\PaymentBundle\Form\Methods\KlarnaInvoice;
 use SolidInvoice\PaymentBundle\Form\Methods\OfflineManual;
@@ -65,6 +66,7 @@ return App::config([
             ['name' => 'interac_etransfer', 'factory' => 'offline', 'form' => InteracETransfer::class],
             ['name' => 'bank_transfer', 'factory' => 'offline', 'form' => BankTransfer::class],
             ['name' => 'cash', 'factory' => 'offline', 'form' => OfflineManual::class],
+            ['name' => 'hosted_card', 'factory' => 'offline', 'form' => HostedCard::class],
             ['name' => 'custom', 'factory' => 'offline', 'form' => OfflineManual::class],
             ['name' => 'paypal_express_checkout', 'factory' => 'paypal_express_checkout', 'form' => PaypalExpressCheckout::class],
             ['name' => 'paypal_pro_checkout', 'factory' => 'paypal_pro_checkout', 'form' => PaypalProCheckout::class],

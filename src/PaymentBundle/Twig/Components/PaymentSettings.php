@@ -158,7 +158,7 @@ final class PaymentSettings extends AbstractController
 
         // Only set gateway name for new payment methods
         if ($paymentMethod->getId() === null) {
-            $builtInOffline = ['interac_etransfer', 'bank_transfer', 'cash'];
+            $builtInOffline = ['interac_etransfer', 'bank_transfer', 'cash', 'hosted_card'];
             if (in_array($this->method, $builtInOffline, true)) {
                 $gatewayName = $this->method;
             } else {

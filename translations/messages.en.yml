@@ -2678,3 +2678,16 @@ quote.confirm.back: 'Back to quote'
 
 Show: Show
 Hide: Hide
+
+payment.gateway.hosted_card.display_name: "Card payment (hosted link)"
+payment.gateway.hosted_card.tagline: "Merchant-owned checkout, manual payment verification"
+payment.gateway.hosted_card.overview: "Use a reusable invoice payment page from your own Helcim, Stripe or Square account. Customers must enter the exact outstanding CAD amount and invoice number. ZFacture does not receive card data or verify funds automatically."
+payment.hosted_card.provider: "Payment provider"
+payment.hosted_card.select_provider: "Select a provider"
+payment.hosted_card.url: "Hosted invoice payment link"
+payment.hosted_card.url_help: "Paste only the official HTTPS checkout link for your own merchant account, without tracking parameters. Do not use a fixed-price or subscription link. Disable tips and any extra taxes or fees on this payment page."
+payment.hosted_card.confirm: "I confirm this is my reusable invoice payment page"
+payment.hosted_card.confirm_help: "The page accepts a customer-entered CAD amount and requires an invoice-number or reference field. Confirm after checking the page in your provider dashboard. Funds arrive in your own account. Verify the amount and transaction reference before recording payment."
+payment.hosted_card.pay: "Pay by card (external checkout)"
+payment.hosted_card.steps: "On the payment provider page, enter the exact outstanding amount %amount% and invoice number %invoice%. If already paid or the balance changed, contact the merchant before paying. Payment will be recorded after manual verification."
+payment.hosted_card.record_required: 'Enter the payment provider transaction reference and an amount no greater than the current outstanding balance. Verify the funds in your merchant account first.'

@@ -42,3 +42,6 @@ user.password.max_or_invalid: 'This password is too long or contains invalid cha
 user.password.weak: 'Your password is too weak. Please use a stronger password with a mix of letters, numbers, and symbols.'
 user.register.accept_terms: 'You must accept the terms and conditions to register'
 user.turnstile.failed: 'Captcha verification failed. Please try again.'
+
+payment.hosted_card.invalid_url: "Enter a valid HTTPS checkout URL from the selected provider."
+payment.hosted_card.confirm_required: "Confirm that your page accepts a customer-entered CAD amount and requires the invoice reference."

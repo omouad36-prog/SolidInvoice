@@ -265,7 +265,10 @@
                     {% if method.gateway_name == 'interac_etransfer' and invoice.invoiceId is not empty %}
                         <div><strong>{{ 'payment.offline.interac_message'|trans }}:</strong> {{ invoice.invoiceId }}</div>
                     {% endif %}
-                    {% if method.bank_details %}
+                    {% if method.payment_url|default(null) %}
+                        <div>{{ 'payment.hosted_card.steps'|trans({'%amount%': invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code, '%invoice%': invoice.invoiceId}) }}</div>
+                        <div><a href="{{ method.payment_url }}" style="font-weight:bold;color:#162840;">{{ 'payment.hosted_card.pay'|trans }}</a></div>
+                    {% endif %}{% if method.bank_details %}
                         <div><strong>{{ 'payment.offline.bank_details'|trans }}:</strong><br>{{ method.bank_details|nl2br }}</div>
                     {% endif %}
                     {% if method.payment_terms %}
