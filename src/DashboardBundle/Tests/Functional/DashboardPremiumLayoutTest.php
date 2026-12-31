@@ -94,6 +94,7 @@ final class DashboardPremiumLayoutTest extends WebTestCase
             'currencyCode' => 'CAD',
             'status' => PaymentStatus::Captured,
             'created' => $date,
+            'completed' => $date,
         ]);
 
         self::ensureKernelShutdown();

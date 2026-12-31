@@ -4,6 +4,7 @@ import './scss/app.scss';
 import { getApp, registerControllers } from '@solidworx/platform';
 
 import PasswordStrength from './controllers/password-strength-controller';
+import AccountPasswordVisibility from './controllers/account-password-visibility-controller';
 
 // Reuse the Stimulus application the platform's `_platform_ui` entry bootstraps,
 // rather than starting a second one that would register every controller twice.
@@ -16,6 +17,7 @@ registerControllers(require.context(
 ));
 
 app.register('password-strength', PasswordStrength);
+app.register('account-password-visibility', AccountPasswordVisibility);
 
 // Ensure mobile hamburger toggles respond reliably on iOS Safari & Chrome even
 // if Bootstrap's delegated Collapse handler is bypassed or interrupted mid-transition.

@@ -100,6 +100,22 @@ try {
       assert.equal(report.language,locale+'-CA');
       assert.ok(report.formExists&&report.formWidth>=Math.min(280,width-36)&&report.formWidth<=report.mainWidth,JSON.stringify(report));
       assert.ok(report.shellWidth>=width-2&&!report.storyClips&&report.outerBrand===0,JSON.stringify(report));
+      if (flow === 'login') {
+        await eventually('accessible password toggle connected', () => evaluate('!!document.querySelector("[data-zfacture-password-ready=true]")'));
+        const pwState = () => evaluate(`(() => { const i = document.querySelector('#zf-login-password'), b = document.querySelector('button[aria-controls="zf-login-password"]'); return [i.type, b.getAttribute('aria-pressed'), b.type, b.getAttribute('aria-label')]; })()`);
+        const initial = await pwState();
+        assert.equal(initial[0], 'password');
+        assert.equal(initial[1], 'false');
+        assert.equal(initial[2], 'button');
+        assert.equal(initial[3], locale === 'fr' ? 'Afficher le mot de passe' : 'Show password');
+        await evaluate(`document.querySelector('button[aria-controls="zf-login-password"]').click()`);
+        await eventually('password revealed with pressed state', async () => (await pwState()).slice(0,2).join('/') === 'text/true');
+        await evaluate(`document.querySelector('button[aria-controls="zf-login-password"]').focus()`);
+        await command('Input.dispatchKeyEvent', {type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
+        await command('Input.dispatchKeyEvent', {type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
+        await eventually('password concealed with unpressed state', async () => (await pwState()).slice(0,2).join('/') === 'password/false');
+        console.log('Password toggle: native button and accessible state verified for '+locale+' at '+width+'px.');
+      }
       const shot=await command('Page.captureScreenshot',{format:'png'});
       await writeFile('build/logs/'+file+'-'+width+'.png',Buffer.from(shot.data,'base64'));
       console.log(file+' at '+width+'px: responsive form, correct locale and preview visibility, no clipping.');

@@ -91,7 +91,10 @@
                     <label for="zf-login-password" class="form-label">
                         {{ 'Password'|trans }}
                     </label>
-                    <twig:Ui:PasswordField>
+                    <div class="input-group input-group-flat" {{ stimulus_controller('account-password-visibility') }}>
+                        <span class="input-group-text">
+                            {{ ux_icon('tabler:password', {class: 'icon'}) }}
+                        </span>
                         <input
                             type="password"
                             id="zf-login-password"
@@ -100,9 +103,23 @@
                             autocomplete="current-password"
                             required
                             name="{{ options.password_parameter }}"
-                            {{ stimulus_target('password-visibility', 'input') }}
+                            {{ stimulus_target('account-password-visibility', 'input') }}
                         />
-                    </twig:Ui:PasswordField>
+                        <span class="input-group-text">
+                            <button type="button" class="link-secondary bg-transparent border-0 p-0"
+                                    aria-label="{{ 'security.register.show_password'|trans }}"
+                                    aria-controls="zf-login-password" aria-pressed="false"
+                                    {{ stimulus_target('account-password-visibility', 'button') }}
+                                    {{ stimulus_action('account-password-visibility', 'toggle') }}>
+                                <span aria-hidden="true" {{ stimulus_target('account-password-visibility', 'showIcon') }}>
+                                    {{ ux_icon('tabler:eye', {class: 'icon'}) }}
+                                </span>
+                                <span class="d-none" aria-hidden="true" {{ stimulus_target('account-password-visibility', 'hideIcon') }}>
+                                    {{ ux_icon('tabler:eye-closed', {class: 'icon'}) }}
+                                </span>
+                            </button>
+                        </span>
+                    </div>
                 </div>
                 {% if options.always_remember_me is same as(false) and options.remember_me_parameter is not empty %}
                     <div class="mb-2">
