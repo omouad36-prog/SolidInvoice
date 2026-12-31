@@ -453,7 +453,7 @@
             {% endif %}
         </div>
     </div>
-    {% if (workflow_can(quote, 'accept') or workflow_can(quote, 'publish')) and not is_email_verification_gated() %}
+{% if (workflow_can(quote, 'accept') or workflow_can(quote, 'publish')) and not is_email_verification_gated() %}
         <twig:Ui:Modal id="send-quote-modal" title="{{ 'email.manual.quote'|trans }}" :centered="true">
             <form method="post" action="{{ path('_send_quote', {'id': quote.id}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('send_quote') }}">
