@@ -32,6 +32,7 @@ final readonly class EntityExportSpec
         public string $filename,
         public array $includedProperties,
         public ?string $companyScopeAssociation = null,
+        public bool $directCompanyScope = false,
     ) {
     }
 }

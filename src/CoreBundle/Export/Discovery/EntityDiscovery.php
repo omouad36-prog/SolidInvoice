@@ -20,6 +20,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use ReflectionClass;
 use ReflectionProperty;
 use SolidInvoice\CoreBundle\Export\Attribute\ExportIgnore;
+use SolidInvoice\CoreBundle\Entity\Storefront;
+use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
 use SolidInvoice\CoreBundle\Traits\Entity\CompanyAware;
 use function array_values;
 use function class_uses;
@@ -76,6 +78,14 @@ final readonly class EntityDiscovery
 
             if ($this->usesCompanyAware($reflection)) {
                 $specs[$metadata->getName()] = $this->buildSpec($metadata, $reflection, null);
+                continue;
+            }
+
+            // These storefront entities own a required, explicit company association,
+            // and intentionally do not use CompanyAware because public access is slug-scoped.
+            // Do not infer inclusion of arbitrary internal company-associated entities.
+            if (in_array($metadata->getName(), [Storefront::class, StorefrontRequest::class], true)) {
+                $specs[$metadata->getName()] = $this->buildSpec($metadata, $reflection, null, true);
                 continue;
             }
 
@@ -164,6 +174,7 @@ final readonly class EntityDiscovery
         ClassMetadata $metadata,
         ReflectionClass $reflection,
         ?string $companyScopeAssociation,
+        bool $directCompanyScope = false,
     ): EntityExportSpec {
         $included = [];
 
@@ -205,6 +216,7 @@ final readonly class EntityDiscovery
             filename: $this->filenameFor($metadata),
             includedProperties: $included,
             companyScopeAssociation: $companyScopeAssociation,
+            directCompanyScope: $directCompanyScope,
         );
     }
 
