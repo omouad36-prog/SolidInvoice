@@ -107,6 +107,10 @@ $config = LoginExtension::defaultFormLoginConfig([
             'form_login' => [
                 'default_target_path' => '_select_company',
             ],
+            'logout' => [
+                // Preserve the platform's CSRF, session invalidation and clear-site-data settings.
+                'target' => '/login',
+            ],
         ],
     ],
     'access_control' => [
