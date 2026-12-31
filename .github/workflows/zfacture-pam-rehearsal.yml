@@ -56,6 +56,9 @@ jobs:
           name: zfacture-pam-pilot-rehearsal
           path: qa-results/
           retention-days: 7
+      - name: Inspect synthetic application errors on failure
+        if: failure()
+        run: docker logs --tail 100 mobile-app || true
       - name: Dispose all synthetic containers
         if: always()
         run: |

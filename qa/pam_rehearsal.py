@@ -118,13 +118,6 @@ def message_pdf(message):
     return any(str(a.get("FileName",a.get("Filename",""))).lower().endswith(".pdf") or str(a.get("ContentType","")).startswith("application/pdf") for a in (message.get("Attachments") or []))
 
 def setup_tax_and_product(page):
-    goto(page,"/tax/rates")
-    choices=page.locator('#canadian_tax_preset option').all()
-    qc=[o.get_attribute('value') for o in choices if re.search("Québec|Quebec",o.inner_text(),re.I)]
-    assert qc, "Quebec tax preset unavailable"
-    page.locator('#canadian_tax_preset').select_option(qc[0])
-    page.locator('form[action="/tax/rates/presets/canada"] button[type="submit"]').click()
-    page.wait_for_url("**/tax/rates")
     goto(page,"/products/add")
     page.locator('input[name$="[name]"]').first.fill(PRODUCT)
     page.locator('input[name$="[sku]"]').fill("QA-PAM-PRINT-001")
@@ -134,15 +127,37 @@ def setup_tax_and_product(page):
     page.locator('input[name$="[size]"]').fill("M")
     page.locator('input[name$="[colour]"]').fill("Noir")
     page.locator('textarea[name$="[description]"]').fill("Chandail avec impression personnalisee — test")
-    for field,pattern in [('defaultTax',r'TPS|GST'),('secondaryTax',r'TVQ|QST')]:
-        options=page.locator(f'select[name$="[{field}]"] option')
-        matches=[o.get_attribute('value') for o in options.all() if re.search(pattern,o.inner_text(),re.I) and o.get_attribute('value')]
-        assert matches,f"No configured {field}"
-        page.locator(f'select[name$="[{field}]"]').select_option(matches[0])
     page.locator('form:has(input[name$="[sku]"]) button[type="submit"]:visible').click()
     page.wait_for_url("**/products",timeout=15000)
     expect(page.get_by_text(PRODUCT,exact=False).first).to_be_visible(timeout=10000)
-    record("Synthetic CAD product and TPS/TVQ preset configured",True)
+    record("Product created before tax configuration",True)
+    edit_path=page.locator('a[href*="/products/edit/"]').first.get_attribute("href")
+    goto(page,"/tax/rates")
+    page.locator('#canadian_tax_preset').select_option('QC')
+    page.locator('form[action="/tax/rates/presets/canada"] button[type="submit"]').click()
+    page.wait_for_url("**/tax/rates")
+    assert postgres("SELECT count(*) FROM tax_rates WHERE abs(rate-5)<0.0001 OR abs(rate-9.975)<0.0001")=="2"
+    record("Quebec TPS/TVQ preset applied through browser",True)
+    response=page.goto(ROOT+"/products/add",wait_until="domcontentloaded")
+    add_status=response.status
+    response=page.goto(ROOT+edit_path,wait_until="domcontentloaded")
+    edit_status=response.status
+    if add_status==200 and edit_status==200:
+        for field,pattern in [('defaultTax',r'TPS|GST'),('secondaryTax',r'TVQ|QST')]:
+            options=page.locator(f'select[name$="[{field}]"] option')
+            matches=[o.get_attribute('value') for o in options.all() if re.search(pattern,o.inner_text(),re.I) and o.get_attribute('value')]
+            assert matches,f"No configured {field}"
+            page.locator(f'select[name$="[{field}]"]').select_option(matches[0])
+        page.locator('form:has(input[name$="[sku]"]) button[type="submit"]:visible').click()
+        page.wait_for_url("**/products",timeout=15000)
+        record("Product add/edit with both configured taxes accessible",True)
+    else:
+        subprocess.run(["docker","logs","--tail","100","mobile-app"],check=False)
+        record("Product add/edit with configured taxes",False,f"add HTTP {add_status}; edit HTTP {edit_status}")
+        # Isolated fixture only: continue validating downstream behavior.
+        result=postgres("UPDATE products p SET default_tax_id=(SELECT id FROM tax_rates WHERE company_id=p.company_id AND abs(rate-5)<0.0001 LIMIT 1), secondary_tax_id=(SELECT id FROM tax_rates WHERE company_id=p.company_id AND abs(rate-9.975)<0.0001 LIMIT 1) WHERE sku='QA-PAM-PRINT-001' RETURNING (default_tax_id IS NOT NULL AND secondary_tax_id IS NOT NULL)")
+        assert result.startswith("t")
+        record("Disposable product tax fixture assigned to continue downstream; NOT merchant UI confirmation",True)
 
 def setup_interac(page):
     goto(page,"/payments/methods?selectedGateway=interac_etransfer")
