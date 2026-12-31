@@ -36,7 +36,7 @@ class QuoteSubjectListener implements EventSubscriberInterface
             $id = (string) $message->getQuote()->getQuoteId();
             $subject = (string) $this->config->get('quote/email_subject');
             if ($this->translator !== null && ($subject === '' || $subject === 'New Quotation - #{id}')) {
-                $subject = $this->translator->trans('quote.title', ['%id%' => $id], 'email');
+                $subject = $this->translator->trans('quote.title', ['%id%' => $id], 'email', $message->getLocale());
             }
             $message->subject(\str_replace('{id}', $id, $subject));
         }
