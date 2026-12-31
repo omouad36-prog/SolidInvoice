@@ -153,7 +153,7 @@ final class Manage extends AbstractController
             $submission = $this->em->getRepository(StorefrontRequest::class)->createQueryBuilder('r')
                 ->where('r.id = :id AND r.company = :company')
                 ->setParameter('id', Ulid::fromString($id), \Symfony\Bridge\Doctrine\Types\UlidType::NAME)
-                ->setParameter('company', $company)
+                ->setParameter('company', $company->getId(), \Symfony\Bridge\Doctrine\Types\UlidType::NAME)
                 ->getQuery()
                 ->setLockMode(LockMode::PESSIMISTIC_WRITE)
                 ->getOneOrNullResult();

@@ -14,6 +14,7 @@ use SolidInvoice\CoreBundle\Entity\Storefront;
 use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
 use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Service\ProductImageStorage;
+use SolidInvoice\CoreBundle\Service\StorefrontProducts;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Enum\QuoteStatus;
@@ -86,6 +87,10 @@ final class StorefrontHttpTest extends WebTestCase
         $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId]], ['logo' => new UploadedFile($logo, 'synthetic-logo.png', 'image/png', null, true)]);
         @unlink($logo);
         self::assertResponseRedirects('/storefront?saved=1', 303);
+        $savedShop = self::getContainer()->get(EntityManagerInterface::class)->getRepository(Storefront::class)->findOneBy(['company' => $company->getId()]);
+        self::assertInstanceOf(Storefront::class, $savedShop);
+        self::assertSame([$itemId], $savedShop->productIds);
+        self::assertCount(1, self::getContainer()->get(StorefrontProducts::class)->published($savedShop));
 
         // A visitor (including a logged-in member) sees only selected active items,
         // and viewing someone else's public slug does not switch merchant sessions.
