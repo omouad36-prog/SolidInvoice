@@ -138,6 +138,7 @@ final class PublicSignup extends AbstractController
                 } catch (UniqueConstraintViolationException) {
                     // A concurrent verification can create this email only once.
                     $this->selector->reset();
+                    return $this->redirectToRoute('_public_signup_verify');
                 }
             }
 

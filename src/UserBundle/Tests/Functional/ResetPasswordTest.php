@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace SolidInvoice\UserBundle\Tests\Functional;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Before;
+use PHPUnit\Framework\Attributes\After;
 use SolidInvoice\CoreBundle\Test\Traits\DoctrineTestTrait;
 use SolidInvoice\Test\Mail\WithCapturedMail;
 use SolidInvoice\UserBundle\Entity\User;
@@ -38,6 +40,23 @@ final class ResetPasswordTest extends WebTestCase
     use WithCapturedMail;
 
     private UserRepository $userRepository;
+    private array $originEnv = [];
+
+    #[Before(priority: 200)]
+    public function configureResetOrigin(): void
+    {
+        self::ensureKernelShutdown();
+        $this->originEnv = [$_SERVER['SOLIDINVOICE_APPLICATION_URL'] ?? null, $_ENV['SOLIDINVOICE_APPLICATION_URL'] ?? null];
+        $_SERVER['SOLIDINVOICE_APPLICATION_URL'] = $_ENV['SOLIDINVOICE_APPLICATION_URL'] = 'https://reset.example.test';
+    }
+
+    #[After]
+    public function restoreResetOrigin(): void
+    {
+        [$server, $env] = $this->originEnv;
+        if ($server === null) { unset($_SERVER['SOLIDINVOICE_APPLICATION_URL']); } else { $_SERVER['SOLIDINVOICE_APPLICATION_URL'] = $server; }
+        if ($env === null) { unset($_ENV['SOLIDINVOICE_APPLICATION_URL']); } else { $_ENV['SOLIDINVOICE_APPLICATION_URL'] = $env; }
+    }
 
     protected function setUp(): void
     {
@@ -59,6 +78,7 @@ final class ResetPasswordTest extends WebTestCase
         $this->em->persist($user);
         $this->em->flush();
 
+        self::getContainer()->get(UserSettingRepository::class)->saveSetting($user, UserSettingType::Locale, 'en');
         $emailLink = '';
 
         $this->browser()
@@ -80,9 +100,9 @@ final class ResetPasswordTest extends WebTestCase
                             ->assertTextContains('A password reset was requested for user me@example.com.')
                             ->assertTextContains('If you did not request your password to be reset, you can safely ignore this message.')
                             ->assertTextContains('To reset your password, please copy and paste the below link in your browser')
-                            ->assertTextContains('http://localhost/forgot-password/reset/')
+                            ->assertTextContains('https://reset.example.test/forgot-password/reset/')
                             ->assertHtmlContains('A password reset was requested for user')
-                            ->assertHtmlContains('http://localhost/forgot-password/reset/');
+                            ->assertHtmlContains('https://reset.example.test/forgot-password/reset/');
 
                         self::assertSame(1, preg_match('#(/forgot-password/reset/[a-zA-Z0-9]+)#', $email->getTextBody(), $resetLink));
                         $emailLink = $resetLink[0];
@@ -133,7 +153,7 @@ final class ResetPasswordTest extends WebTestCase
             ->use(static function (MailerComponent $component): void {
                 $component->assertSentEmailCount(1)->assertEmailSentTo('recovery-fr@example.test', static function (TestEmail $email): void {
                     $email->assertSubject('Votre demande de réinitialisation du mot de passe')
-                        ->assertTextContains('http://localhost/forgot-password/reset/');
+                        ->assertTextContains('https://reset.example.test/forgot-password/reset/');
                 });
             });
     }

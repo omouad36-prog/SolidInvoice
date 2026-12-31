@@ -42,10 +42,10 @@ final class Request extends AbstractController
         private readonly EntityManagerInterface $entityManager,
         private readonly MailerInterface $mailer,
         private readonly LoggerInterface $logger,
+        private readonly SignupOrigin $origin,
+        private readonly TranslatorInterface $translator,
+        private readonly UserSettingRepository $settings,
         private readonly ?CentralizedEmailPolicy $centralizedEmailPolicy = null,
-        private readonly ?TranslatorInterface $translator = null,
-        private readonly ?SignupOrigin $origin = null,
-        private readonly ?UserSettingRepository $settings = null,
     ) {
     }
 
@@ -88,7 +88,7 @@ final class Request extends AbstractController
             return $this->redirectToRoute('_user_forgot_password_check_email');
         }
 
-        $base = $this->origin?->canonical();
+        $base = $this->origin->canonical();
         if ($base === null) {
             return $this->redirectToRoute('_user_forgot_password_check_email');
         }
@@ -101,11 +101,11 @@ final class Request extends AbstractController
 
         try {
             $email = new ResetPasswordEmail($user, $resetToken, $base . '/forgot-password/reset/' . rawurlencode($resetToken->getToken()));
-            if ($this->translator !== null) {
-                $locale = $this->settings?->getSetting($user, UserSettingType::Locale)?->getValue();
-                $locale = in_array($locale, ['fr', 'en'], true) ? $locale : null;
-                $email->subject($this->translator->trans('reset_password.mail_subject', [], 'email', $locale));
-                if ($locale !== null) { $email->locale($locale); }
+            $locale = $this->settings->getSetting($user, UserSettingType::Locale)?->getValue();
+            $locale = in_array($locale, ['fr', 'en'], true) ? $locale : null;
+            $email->subject($this->translator->trans('reset_password.mail_subject', [], 'email', $locale));
+            if ($locale !== null) {
+                $email->locale($locale);
             }
             $this->mailer->send($email);
         } catch (TransportExceptionInterface $e) {
