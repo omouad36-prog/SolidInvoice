@@ -36,6 +36,10 @@ jobs:
           ini-values: date.timezone=America/Toronto, memory_limit=-1, opcache.jit=disable, zend.assertions=1
           coverage: none
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: Pre-install lint changed PHP files
+        shell: bash
+        run: |
+          git diff --name-only --diff-filter=ACM origin/canadian-invoicing-v1 HEAD -- '*.php' | while IFS= read -r f; do php -l "$f" || exit 1; done
       - name: PHP dependencies
         uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda
       - name: Compile assets
@@ -51,12 +55,16 @@ jobs:
           bin/console lint:twig src/InvoiceBundle/Resources/views src/QuoteBundle/Resources/views src/PaymentBundle/Resources/views src/CoreBundle/Resources/views/Storefront src/UserBundle/Resources/views/Security/public_signup.html.twig src/UserBundle/Resources/views/ForgotPassword/reset.html.twig src/UserBundle/Resources/views/ChangePassword/change_password.html.twig --env=test
           bin/console lint:yaml translations/email.fr.yml translations/email.en.yml translations/signup.fr.yml translations/signup.en.yml translations/storefront.fr.yml translations/storefront.en.yml translations/validators.fr.yml translations/validators.en.yml translations/messages.fr.yml translations/messages.en.yml --env=test
       - name: Run isolated Canadian billing regression suite
+        env:
+          ZFACTURE_STOREFRONT_FIXTURE: '1'
         run: |
           mkdir -p build/logs var/log
           bin/phpunit --filter 'CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|CreateInvoiceFromRecurringHandlerTest|SendRecurringInvoicesCommandTest|SendInvoiceReminderHandlerFeatureGateTest|PdfBaseCustomBrandingGateTest|testCanadianPilot|DiscountTypeTest|TotalCalculatorTest|testCanadianNewClientOnlyAllowsCad|testCanadianValidClientPersistsCad|testCanadianExistingLegacyCurrencyCannotBeOverwritten|testFrenchRecurringFrequencyAndCalendarDate|AutoIncrementIdGeneratorTest|DiscountTransformerTest|ResetPasswordTest|ChangePasswordTest|ChangePasswordTypeTest|PasswordChangeHttpTest|LogoutHttpTest|StorefrontHttpTest|PublicSignupTest|QuoteConfirmationHttpTest|InvoiceReminderFlowTest|EntityNormalizerCurrencyDefaultTest|InvoiceCurrencyFreezeTest|QuoteCurrencyFreezeTest|testRecordPaymentResolvesTheCompanyDefaultCurrencyWhenTheClientNeverSetOne|testStandaloneDocumentUsesTheLightPalette|OnboardingFlowTest|CompanySetupStepTest' --log-junit build/logs/canadian-billing.xml
       - name: Mobile Chromium signup verification script
         if: always()
         run: bun bin/test-signup-verification-browser.mjs
+      - name: Actual mobile FR/EN storefront layout
+        run: bun bin/test-storefront-mobile.mjs
       - name: Audit locked PHP dependencies
         if: always()
         run: composer audit --locked --no-interaction --abandoned=report

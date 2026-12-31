@@ -13,6 +13,7 @@ use SolidInvoice\CoreBundle\Entity\Product;
 use SolidInvoice\CoreBundle\Entity\Storefront;
 use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
 use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
+use SolidInvoice\CoreBundle\Service\ProductImageStorage;
 use SolidInvoice\InstallBundle\Test\EnsureApplicationInstalled;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Enum\QuoteStatus;
@@ -20,6 +21,7 @@ use SolidInvoice\TaxBundle\Entity\Tax;
 use SolidInvoice\TaxBundle\Enum\TaxType;
 use SolidInvoice\UserBundle\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class StorefrontHttpTest extends WebTestCase
 {
@@ -37,6 +39,10 @@ final class StorefrontHttpTest extends WebTestCase
         $item = (new Product())->setName('Published hoodie')->setPrice(1234)->setPurchaseCost(987)->setSize('M')->setColour('Blue')->setDefaultTax($tax);
         $hidden = (new Product())->setName('Private catalogue item')->setPrice(9999);
         $inactive = (new Product())->setName('Inactive catalogue item')->setPrice(5000)->setActive(false);
+        $image = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=');
+        $tmp = tempnam(sys_get_temp_dir(), 'shop-image');
+        file_put_contents($tmp, $image);
+        $item->setImagePath(self::getContainer()->get(ProductImageStorage::class)->store(new UploadedFile($tmp, 'synthetic.png', 'image/png', null, true), $company->getId()));
         foreach ([$item, $hidden, $inactive] as $product) {
             $em->persist($product);
         }
@@ -64,14 +70,20 @@ final class StorefrontHttpTest extends WebTestCase
         $crawler = $browser->request('GET', '/storefront');
         self::assertResponseIsSuccessful();
         $csrf = $crawler->filter('input[name="_token"]')->attr('value');
-        $fields = ['_token' => $csrf, 'slug' => 'synthetic-workshop-a', 'mode' => 'both', 'enabled' => '1', 'description' => 'Synthetic public description', 'contact_email' => 'public@example.invalid', 'contact_phone' => '555-0100', 'hours' => 'Mon-Fri 9-5'];
+        $fields = ['_token' => $csrf, 'slug' => 'synthetic-workshop-a', 'mode' => 'both', 'palette' => 'navy', 'enabled' => '1', 'description' => 'Synthetic public description', 'contact_email' => 'public@example.invalid', 'contact_phone' => '555-0100', 'hours' => 'Mon-Fri 9-5'];
         $browser->request('POST', '/storefront', $fields + ['product_ids' => [$otherId]]);
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-storefront-settings-error="invalid"]');
         $browser->request('POST', '/storefront', $fields + ['product_ids' => [$inactiveId]]);
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-storefront-settings-error="invalid"]');
-        $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId]]);
+        $browser->request('POST', '/storefront', array_replace($fields, ['palette' => 'red;display:none']) + ['product_ids' => [$itemId]]);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-storefront-settings-error="invalid"]');
+        $logo = tempnam(sys_get_temp_dir(), 'shop-logo');
+        file_put_contents($logo, $image);
+        $browser->request('POST', '/storefront', $fields + ['product_ids' => [$itemId]], ['logo' => new UploadedFile($logo, 'synthetic-logo.png', 'image/png', null, true)]);
+        @unlink($logo);
         self::assertResponseRedirects('/storefront?saved=1', 303);
 
         // A visitor (including a logged-in member) sees only selected active items,
@@ -81,6 +93,11 @@ final class StorefrontHttpTest extends WebTestCase
         $crawler = $guest->request('GET', '/shop/synthetic-workshop-a?lang=fr');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="fr"]');
+        self::assertSelectorExists('body[data-palette="navy"]');
+        self::assertSelectorExists('img.logo[src^="data:image/png;base64,"]');
+        if (getenv('ZFACTURE_STOREFRONT_FIXTURE') === '1') {
+            file_put_contents('build/logs/storefront-fr.html', (string) $guest->getResponse()->getContent());
+        }
         self::assertSelectorTextContains('h1', 'Synthetic Workshop A');
         self::assertSelectorTextContains('body', 'Demander ce produit');
         self::assertSelectorNotExists('[data-published-product="' . $hiddenId . '"]');
@@ -92,6 +109,9 @@ final class StorefrontHttpTest extends WebTestCase
         $crawler = $guest->request('GET', '/shop/synthetic-workshop-a?lang=en');
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="en"]');
+        if (getenv('ZFACTURE_STOREFRONT_FIXTURE') === '1') {
+            file_put_contents('build/logs/storefront-en.html', (string) $guest->getResponse()->getContent());
+        }
         self::assertSelectorTextContains('body', '$12.34 CAD');
         self::assertSelectorTextContains('body', 'not a reserved appointment');
         $form = $crawler->filter('[data-published-product="' . $itemId . '"] form');
@@ -135,6 +155,9 @@ final class StorefrontHttpTest extends WebTestCase
         $serviceRequest = self::getContainer()->get(EntityManagerInterface::class)->getRepository(StorefrontRequest::class)->findOneBy(['email' => 'service@example.invalid']);
         self::assertSame('new', $serviceRequest->status);
         self::assertSame($service['preferred_time'], $serviceRequest->preferredTime);
+        $guest->request('GET', '/shop/synthetic-workshop-a/image/' . $itemId);
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'image/png');
         $guest->request('GET', '/shop/synthetic-workshop-a/image/' . $hiddenId);
         self::assertResponseStatusCodeSame(404);
 

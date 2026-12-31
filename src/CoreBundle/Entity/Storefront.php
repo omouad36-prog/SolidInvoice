@@ -30,6 +30,9 @@ class Storefront
     #[ORM\Column(length: 12, options: ['default' => 'shop'])]
     public string $mode = 'shop';
 
+    #[ORM\Column(length: 16, options: ['default' => 'green'])]
+    public string $palette = 'green';
+
     #[ORM\Column(type: Types::TEXT)]
     public string $description = '';
 

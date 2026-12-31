@@ -16,6 +16,7 @@
 <p class="form-hint">{{ 'storefront.settings.slug_hint'|trans({},'storefront') }}</p>
 <label class="form-label" for="storefront-mode">{{ 'storefront.settings.mode'|trans({},'storefront') }}</label>
 <select class="form-select mb-3" id="storefront-mode" name="mode">{% for mode in ['shop','services','both'] %}<option value="{{ mode }}" {% if shop.mode == mode %}selected{% endif %}>{{ ('storefront.mode.' ~ mode)|trans({},'storefront') }}</option>{% endfor %}</select>
+<label class="form-label" for="storefront-palette">{{ 'storefront.settings.palette'|trans({},'storefront') }}</label><select id="storefront-palette" name="palette" class="form-select mb-3">{% for palette in ['green','navy','charcoal','plum'] %}<option value="{{ palette }}" {% if shop.palette == palette %}selected{% endif %}>{{ ('storefront.palette.' ~ palette)|trans({},'storefront') }}</option>{% endfor %}</select>
 <label class="form-label" for="storefront-description">{{ 'storefront.settings.description'|trans({},'storefront') }}</label><textarea class="form-control mb-3" name="description" id="storefront-description" rows="4" maxlength="2000">{{ shop.description }}</textarea>
 <div class="row">
 <div class="col-md-6"><label class="form-label" for="storefront-email">{{ 'storefront.settings.public_email'|trans({},'storefront') }}</label><input class="form-control mb-3" id="storefront-email" type="email" name="contact_email" maxlength="255" value="{{ shop.contactEmail }}"></div>

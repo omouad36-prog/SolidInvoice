@@ -45,6 +45,7 @@ final class Manage extends AbstractController
 
             $slug = strtolower(trim($request->request->getString('slug')));
             $mode = $request->request->getString('mode');
+            $palette = $request->request->getString('palette', 'green');
             $description = trim($request->request->getString('description'));
             $email = trim($request->request->getString('contact_email'));
             $phone = trim($request->request->getString('contact_phone'));
@@ -58,6 +59,7 @@ final class Manage extends AbstractController
             }
             if (! preg_match('/^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/D', $slug) ||
                 ! in_array($mode, ['shop', 'services', 'both'], true) ||
+                ! in_array($palette, ['green', 'navy', 'charcoal', 'plum'], true) ||
                 mb_strlen($description) > 2000 || mb_strlen($hours) > 500 ||
                 ($email !== '' && (! filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255)) ||
                 mb_strlen($phone) > 64 || count($publishedIds) > 100 ||
@@ -90,6 +92,7 @@ final class Manage extends AbstractController
                 if ($error === null) {
                     $shop->slug = $slug;
                     $shop->mode = $mode;
+                    $shop->palette = $palette;
                     $shop->enabled = $enabled;
                     $shop->description = $description;
                     $shop->contactEmail = $email;

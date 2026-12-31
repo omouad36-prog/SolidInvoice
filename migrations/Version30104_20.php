@@ -33,6 +33,7 @@ final class Version30104_20 extends AbstractMigration
             $table->addColumn('slug', Types::STRING, ['length' => 64]);
             $table->addColumn('enabled', Types::BOOLEAN, ['default' => false]);
             $table->addColumn('mode', Types::STRING, ['length' => 12, 'default' => 'shop']);
+            $table->addColumn('palette', Types::STRING, ['length' => 16, 'default' => 'green']);
             $table->addColumn('description', Types::TEXT);
             $table->addColumn('contact_email', Types::STRING, ['length' => 255]);
             $table->addColumn('contact_phone', Types::STRING, ['length' => 64]);
