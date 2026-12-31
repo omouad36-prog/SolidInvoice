@@ -39,7 +39,7 @@ class MainMenu
     {
         self::products($menu);
         $menu->addChild('menu.top.storefront', ['route' => '_storefront_settings', 'extras' => ['icon' => 'building-store']]);
-        $menu->addChild('menu.top.storefront_requests', ['route' => '_storefront_inbox', 'extras' => ['icon' => 'inbox']]);
+        $menu->addChild('menu.top.storefront_requests', ['route' => '_storefront_inbox', 'extras' => ['icon' => 'mail']]);
     }
 
     #[MenuBuilder(name: 'sidebar', priority: MenuPriority::PRIORITY_EXPENSE->value)]
