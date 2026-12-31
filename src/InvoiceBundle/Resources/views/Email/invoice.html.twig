@@ -6,69 +6,30 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
-{% extends "@SolidInvoiceCore/Layout/Email/base.html.twig" %}
+{% extends "@SolidInvoiceCore/Layout/Email/billing.html.twig" %}
 {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
 
-{% set invoicePath = url("_view_invoice_external", {"uuid" : invoice.uuid}) %}
 
 {%- block title -%}
     {{ "invoice.title"|trans({"%id%" : invoice.invoiceId}, 'email') }}
 {%- endblock -%}
 
-{%- block header -%}
-    {{ email.view_online_link(invoicePath) }}
-{%- endblock -%}
 
-{%- block head_extra -%}
-    <script type="application/ld+json">
-        [
-            {
-                "@context": "http://schema.org",
-                "@type": "Invoice",
-                "accountId": "{{ invoice.invoiceId }}",
-                "minimumPaymentDue": {
-                    "@type": "PriceSpecification",
-                    "price": "{{ invoice.total|formatCurrency(invoice.currency) }}"
-                },
-                {% if invoice.due %}
-                "paymentDue": "{{ invoice.due|date('c', false) }}",
-                {% endif %}
-                "paymentStatus": "PaymentDue",
-                "provider": {
-                    "@type": "Organization",
-                    "name": "{{ invoice.client.name }}"
-                },
-                "totalPaymentDue": {
-                    "@type": "PriceSpecification",
-                    "price": "{{ invoice.balance|formatCurrency(invoice.currency) }}"
-                }
-            },
-            {
-                "@context": "http://schema.org",
-                "@type": "EmailMessage",
-                "description": "View invoice",
-                "potentialAction": {
-                    "@type": "ViewAction",
-                    "name": "View invoice",
-                    "target": "{{ invoicePath }}"
-                }
-            }
-        ]
-    </script>
-{%- endblock head_extra -%}
 
 
 {%- block content -%}
+    {{ email.info_row('invoice.balance'|trans({}, 'email'), invoice.balance|formatCurrency(invoice.currency) ~ ' ' ~ invoice.currency.code, true) }}
+    {{ email.spacer('md') }}
     {# Invoice intro message #}
     {% apply inky_to_html %}
         <row>
             <columns>
-                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
+                <p style="color: #14213a; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
                     {{ 'invoice.info'|trans({'%company%': setting('system/company/company_name'), '%created%': invoice.invoiceDate|ca_calendar_date('medium')}, 'email') }}
                 </p>
                 {% set customEmailMessage = setting('invoice/email_message') %}
                 {% if customEmailMessage is not empty %}
-                    <p style="color: #334155; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
+                    <p style="color: #394559; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
                         {{ customEmailMessage|nl2br }}
                     </p>
                 {% endif %}
@@ -94,7 +55,7 @@
     {% apply inky_to_html %}
         <row><columns>
             {% for line in invoice.lines %}
-                <p style="font-size: 14px; color: #334155; margin: 0 0 10px;"><strong>{{ line.name }}</strong><br>{{ line.qty }} × {{ line.price|formatCurrency(invoice.currency) }} · {{ line.total|formatCurrency(invoice.currency) }}</p>
+                <p style="font-size: 14px; color: #394559; margin: 0 0 10px;"><strong>{{ line.name }}</strong><br>{{ line.qty }} × {{ line.price|formatCurrency(invoice.currency) }} · {{ line.total|formatCurrency(invoice.currency) }}</p>
             {% endfor %}
         </columns></row>
     {% endapply %}
@@ -149,8 +110,8 @@
         {% apply inky_to_html %}
             <row>
                 <columns small="12">
-                    <p style="font-weight: 600; color: #1e293b; margin: 0 0 8px 0; Margin: 0 0 8px 0;">{{ 'invoice.terms'|trans({}, 'email') }}</p>
-                    <div style="color: #626976; font-size: 14px; line-height: 1.6;">
+                    <p style="font-weight: 600; color: #14213a; margin: 0 0 8px 0; Margin: 0 0 8px 0;">{{ 'invoice.terms'|trans({}, 'email') }}</p>
+                    <div style="color: #566074; font-size: 14px; line-height: 1.6;">
                         {{ invoice.terms|nl2br }}
                     </div>
                 </columns>
@@ -159,14 +120,6 @@
     {% endif %}
 
     {% include "@SolidInvoiceInvoice/Email/_offline_payment_instructions.html.twig" with {'invoice': invoice} %}
-
-    {# Payment button #}
-    {{ email.divider('md') }}
-    {{ email.button('invoice.payment_request.view_invoice'|trans({}, 'email'), invoicePath, 'primary', 'large') }}
-    {% if invoice.status.value in ['pending', 'overdue'] and invoice.balance.positive and payments_configured(false) %}
-        {{ email.divider('lg') }}
-        {{ email.button('invoice.pay_now'|trans([], 'email'), url('_payments_create', {'uuid': invoice.uuid}), 'primary', 'large') }}
-    {% endif %}
 
     {{ email.spacer('md') }}
 {%- endblock -%}

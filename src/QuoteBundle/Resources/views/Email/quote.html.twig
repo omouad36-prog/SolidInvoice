@@ -6,7 +6,7 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
-{% extends "@SolidInvoiceCore/Layout/Email/base.html.twig" %}
+{% extends "@SolidInvoiceCore/Layout/Email/billing.html.twig" %}
 {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
 
 {% set quotePath = response_url|default(url("_view_quote_external", {"uuid" : quote.uuid})) %}
@@ -38,16 +38,18 @@
 
 
 {%- block content -%}
+    {{ email.info_row('quote.total'|trans({}, 'email'), quote.total|formatCurrency(quote.currency) ~ ' ' ~ quote.currency.code, true) }}
+    {{ email.spacer('md') }}
     {# Quote intro message #}
     {% apply inky_to_html %}
         <row>
             <columns>
-                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
+                <p style="color: #14213a; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
                     {{ 'quote.info'|trans({'%company%': setting('system/company/company_name'), '%created%': quote.created|ca_date('medium')}, 'email') }}
                 </p>
                 {% set customEmailMessage = setting('quote/email_message') %}
                 {% if customEmailMessage is not empty %}
-                    <p style="color: #334155; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
+                    <p style="color: #394559; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
                         {{ customEmailMessage|nl2br }}
                     </p>
                 {% endif %}
@@ -94,8 +96,8 @@
         {% apply inky_to_html %}
             <row>
                 <columns small="12">
-                    <p style="font-weight: 600; color: #1e293b; margin: 0 0 8px 0; Margin: 0 0 8px 0;">{{ 'quote.terms'|trans({}, 'email') }}</p>
-                    <div style="color: #626976; font-size: 14px; line-height: 1.6;">
+                    <p style="font-weight: 600; color: #14213a; margin: 0 0 8px 0; Margin: 0 0 8px 0;">{{ 'quote.terms'|trans({}, 'email') }}</p>
+                    <div style="color: #566074; font-size: 14px; line-height: 1.6;">
                         {{ quote.terms|nl2br }}
                     </div>
                 </columns>
