@@ -12,8 +12,8 @@ use SolidInvoice\CoreBundle\Entity\Company;
 use SolidInvoice\CoreBundle\Entity\Product;
 use SolidInvoice\CoreBundle\Entity\Storefront;
 use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
-use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Service\StorefrontQuoteDraft;
+use SolidInvoice\CoreBundle\Service\StorefrontEligibility;
 use SolidInvoice\UserBundle\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -28,6 +28,7 @@ final class Manage extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly CompanySelector $selector,
         private readonly StorefrontQuoteDraft $drafts,
+        private readonly StorefrontEligibility $eligibility,
         private readonly TranslatorInterface $translator,
     ) {
     }
@@ -197,7 +198,7 @@ final class Manage extends AbstractController
             throw $this->createAccessDeniedException();
         }
         foreach ($user->getCompanies() as $company) {
-            if ($company->getId()->equals($id) && $company->currency === 'CAD' && $company->getEffectiveAccessStatus() === CompanyAccessStatus::Active) {
+            if ($company->getId()->equals($id) && $this->eligibility->allows($company)) {
                 return $company;
             }
         }

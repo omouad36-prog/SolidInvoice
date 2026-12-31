@@ -9,9 +9,9 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use SolidInvoice\CoreBundle\Entity\Storefront;
 use SolidInvoice\CoreBundle\Entity\StorefrontRequest;
-use SolidInvoice\CoreBundle\Enum\CompanyAccessStatus;
 use SolidInvoice\CoreBundle\Service\ProductImageStorage;
 use SolidInvoice\CoreBundle\Service\StorefrontProducts;
+use SolidInvoice\CoreBundle\Service\StorefrontEligibility;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -24,6 +24,7 @@ final class PublicPage extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly StorefrontProducts $catalogue,
+        private readonly StorefrontEligibility $eligibility,
         private readonly ProductImageStorage $images,
         #[Autowire(service: 'limiter.zfacture_storefront_ip')] private readonly RateLimiterFactory $ipLimiter,
         #[Autowire(service: 'limiter.zfacture_storefront_email')] private readonly RateLimiterFactory $emailLimiter,
@@ -151,7 +152,7 @@ final class PublicPage extends AbstractController
     {
         // This route never selects a tenant or loads the visitor's merchant session.
         $shop = $this->em->getRepository(Storefront::class)->findOneBy(['slug' => $slug, 'enabled' => true]);
-        if (! $shop instanceof Storefront || $shop->company->currency !== 'CAD' || $shop->company->getEffectiveAccessStatus() !== CompanyAccessStatus::Active) {
+        if (! $shop instanceof Storefront || ! $this->eligibility->allows($shop->company)) {
             throw $this->createNotFoundException();
         }
 
