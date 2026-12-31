@@ -21,6 +21,7 @@ use SolidInvoice\UserBundle\Action\EditProfile;
 use SolidInvoice\UserBundle\Action\ForgotPassword\Check;
 use SolidInvoice\UserBundle\Action\ForgotPassword\Request;
 use SolidInvoice\UserBundle\Action\ForgotPassword\Reset;
+use SolidInvoice\UserBundle\Action\ForgotPassword\Recover;
 use SolidInvoice\UserBundle\Action\InviteUser;
 use SolidInvoice\UserBundle\Action\Notifications;
 use SolidInvoice\UserBundle\Action\Profile;
@@ -80,6 +81,11 @@ return static function (RoutingConfigurator $routingConfigurator): void {
     $routingConfigurator
         ->add('_user_forgot_password_check_email', '/forgot-password/check')
         ->controller(Check::class);
+
+    $routingConfigurator
+        ->add('_user_password_recover', '/forgot-password/recover')
+        ->controller(Recover::class)
+        ->methods(['GET', 'POST']);
 
     $routingConfigurator
         ->add('_user_password_reset', '/forgot-password/reset/{token}')

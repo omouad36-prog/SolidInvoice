@@ -86,6 +86,7 @@ final class ResetPasswordTest extends WebTestCase
         self::assertSame('https://reset.example.test', self::getContainer()->get(SignupOrigin::class)->canonical());
         self::assertTrue(self::getContainer()->get(CentralizedEmailPolicy::class)->isReadyToSend());
         $emailLink = '';
+        $recoveryToken = '';
         self::assertLessThan(\Symfony\Component\Validator\Constraints\PasswordStrength::STRENGTH_MEDIUM, \Symfony\Component\Validator\Constraints\PasswordStrengthValidator::estimateStrength('twelve words'));
 
         $this->browser()
@@ -99,21 +100,22 @@ final class ResetPasswordTest extends WebTestCase
             ->interceptRedirects()
             ->fillField('reset_password_request_form[email]', 'me@example.com')
             ->click('Reset Password')
-            ->use(static function (MailerComponent $component) use (&$emailLink): void {
+            ->use(static function (MailerComponent $component) use (&$emailLink, &$recoveryToken): void {
                 $component
                     ->assertSentEmailCount(1)
-                    ->assertEmailSentTo('me@example.com', function (TestEmail $email) use (&$emailLink): void {
+                    ->assertEmailSentTo('me@example.com', function (TestEmail $email) use (&$emailLink, &$recoveryToken): void {
                         $email
                             ->assertSubject('Your password reset request')
                             ->assertTextContains('A password reset was requested for user me@example.com.')
                             ->assertTextContains('If you did not request your password to be reset, you can safely ignore this message.')
                             ->assertTextContains('To reset your password, please copy and paste the below link in your browser')
-                            ->assertTextContains('https://reset.example.test/forgot-password/reset/')
+                            ->assertTextContains('https://reset.example.test/forgot-password/recover?lang=en#')
                             ->assertHtmlContains('A password reset was requested for user')
-                            ->assertHtmlContains('https://reset.example.test/forgot-password/reset/');
+                            ->assertHtmlContains('https://reset.example.test/forgot-password/recover?lang=en#');
 
-                        self::assertSame(1, preg_match('#(/forgot-password/reset/[a-zA-Z0-9]+)#', $email->getTextBody(), $resetLink));
-                        $emailLink = $resetLink[0];
+                        self::assertSame(1, preg_match('~(/forgot-password/recover\?lang=en)#([a-zA-Z0-9]+)~', $email->getTextBody(), $resetLink));
+                        $emailLink = $resetLink[1];
+                        $recoveryToken = $resetLink[2];
                     });
 
                 $component->sentEmails();
@@ -123,6 +125,10 @@ final class ResetPasswordTest extends WebTestCase
             ->assertOn('/forgot-password/check')
             ->assertSee('An email has been sent. It contains a link you must click to reset your password')
             ->visit($emailLink)
+            ->assertSuccessful()
+            ->assertSee('Recovery code')
+            ->fillField('token', $recoveryToken)
+            ->click('Continue')
             ->assertRedirectedTo('/forgot-password/reset')
             ->followRedirect()
             ->assertOn('/forgot-password/reset')
@@ -162,7 +168,7 @@ final class ResetPasswordTest extends WebTestCase
         self::assertTrue($passwordHasher->isPasswordValid($user, 'twelve words'));
         self::assertFalse($passwordHasher->isPasswordValid($user, $oldPassword));
         self::expectException(ResetPasswordExceptionInterface::class);
-        self::getContainer()->get(ResetPasswordHelperInterface::class)->validateTokenAndFetchUser(basename($emailLink));
+        self::getContainer()->get(ResetPasswordHelperInterface::class)->validateTokenAndFetchUser($recoveryToken);
     }
     public function testFrenchPasswordResetUsesAccountLanguage(): void
     {
@@ -182,9 +188,34 @@ final class ResetPasswordTest extends WebTestCase
             ->use(static function (MailerComponent $component): void {
                 $component->assertSentEmailCount(1)->assertEmailSentTo('recovery-fr@example.test', static function (TestEmail $email): void {
                     $email->assertSubject('Votre demande de réinitialisation du mot de passe')
-                        ->assertTextContains('https://reset.example.test/forgot-password/reset/');
+                        ->assertTextContains('https://reset.example.test/forgot-password/recover?lang=fr#');
                 });
             })
             ->assertRedirectedTo('/forgot-password/check');
+    }
+
+    public function testLegacyLinkAndRecoveryRejections(): void
+    {
+        $user = (new User())->setEmail('legacy-recovery@example.test')->setPassword('synthetic-password');
+        $this->em->persist($user);
+        $this->em->flush();
+        $helper = self::getContainer()->get(ResetPasswordHelperInterface::class);
+        $token = $helper->generateResetToken($user)->getToken();
+        $browser = $this->browser()->interceptRedirects();
+        $browser->request('GET', '/forgot-password/recover?lang=en')
+            ->assertSuccessful()
+            ->assertSee('Recovery code')
+            ->request('POST', '/forgot-password/recover?lang=en', ['_token' => 'invalid', 'token' => $token])
+            ->assertStatus(403)
+            ->request('GET', '/forgot-password/recover?lang=en')
+            ->fillField('token', 'invalid-token')
+            ->click('Continue')
+            ->assertSuccessful()
+            ->assertSee('This recovery link is invalid')
+            ->visit('/forgot-password/reset/' . $token)
+            ->assertRedirectedTo('/forgot-password/reset')
+            ->followRedirect()
+            ->assertSee('Choose at least 12 characters.');
+        self::assertSame($user->getEmail(), $helper->validateTokenAndFetchUser($token)->getEmail());
     }
 }

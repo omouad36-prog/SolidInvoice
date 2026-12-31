@@ -25,6 +25,8 @@ return App::config([
                 'zfacture_storefront_ip' => ['policy' => 'sliding_window', 'limit' => 30, 'interval' => '1 hour', 'cache_pool' => 'cache.zfacture_storefront'],
                 'zfacture_storefront_email' => ['policy' => 'sliding_window', 'limit' => 6, 'interval' => '1 hour', 'cache_pool' => 'cache.zfacture_storefront'],
                 'zfacture_verify_token' => ['policy' => 'sliding_window', 'limit' => 12, 'interval' => '30 minutes', 'cache_pool' => 'cache.zfacture_verify'],
+                'zfacture_password_recover_ip' => ['policy' => 'sliding_window', 'limit' => 60, 'interval' => '1 hour', 'cache_pool' => 'cache.zfacture_verify'],
+                'zfacture_password_recover_token' => ['policy' => 'sliding_window', 'limit' => 12, 'interval' => '30 minutes', 'cache_pool' => 'cache.zfacture_verify'],
                 'api_global' => [
                     'policy' => 'sliding_window',
                     'limit' => 300,
