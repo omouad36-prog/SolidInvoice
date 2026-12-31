@@ -76,7 +76,9 @@ final class ResetPasswordTest extends WebTestCase
         // Create a test user
         $user = new User()
             ->setEmail('me@example.com')
-            ->setPassword('a-test-password-that-will-be-changed-later');
+            ->setPassword('temporary');
+        $oldPassword = 'oldPass1';
+        $user->setPassword(self::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, $oldPassword));
         $this->em->persist($user);
         $this->em->flush();
 
@@ -84,6 +86,7 @@ final class ResetPasswordTest extends WebTestCase
         self::assertSame('https://reset.example.test', self::getContainer()->get(SignupOrigin::class)->canonical());
         self::assertTrue(self::getContainer()->get(CentralizedEmailPolicy::class)->isReadyToSend());
         $emailLink = '';
+        self::assertLessThan(\Symfony\Component\Validator\Constraints\PasswordStrength::STRENGTH_MEDIUM, \Symfony\Component\Validator\Constraints\PasswordStrengthValidator::estimateStrength('twelve words'));
 
         $this->browser()
             ->throwExceptions()
@@ -123,9 +126,26 @@ final class ResetPasswordTest extends WebTestCase
             ->assertRedirectedTo('/forgot-password/reset')
             ->followRedirect()
             ->assertOn('/forgot-password/reset')
-            // ->assertSeeIn('title', 'Reset Password')
-            ->fillField('change_password_form[plainPassword][first]', 'newStrongPassword')
-            ->fillField('change_password_form[plainPassword][second]', 'newStrongPassword')
+            ->assertSee('Choose at least 12 characters.')
+            ->fillField('change_password_form[plainPassword][first]', 'short')
+            ->fillField('change_password_form[plainPassword][second]', 'short')
+            ->click('Reset Password')
+            ->assertSee('Your password must be at least 12 characters long')
+            ->assertOn('/forgot-password/reset')
+            ->fillField('change_password_form[plainPassword][first]', 'aaaaaaaaaaaa')
+            ->fillField('change_password_form[plainPassword][second]', 'aaaaaaaaaaaa')
+            ->click('Reset Password')
+            ->assertSee('A password cannot consist of a single repeated character.')
+            ->assertOn('/forgot-password/reset')
+            ->fillField('change_password_form[plainPassword][first]', 'a clear phrase')
+            ->fillField('change_password_form[plainPassword][second]', 'another phrase')
+            ->click('Reset Password')
+            ->assertSee('The password fields must match.')
+            ->assertOn('/forgot-password/reset')
+            // Deliberately use an exactly 12-character lowercase passphrase,
+            // rather than relying on a strength score or composition rule.
+            ->fillField('change_password_form[plainPassword][first]', 'twelve words')
+            ->fillField('change_password_form[plainPassword][second]', 'twelve words')
             ->click('Reset Password')
             ->assertRedirectedTo('/login')
             ->followRedirect()
@@ -139,7 +159,8 @@ final class ResetPasswordTest extends WebTestCase
 
         /** @var UserPasswordHasherInterface $passwordHasher */
         $passwordHasher = self::getContainer()->get(UserPasswordHasherInterface::class);
-        self::assertTrue($passwordHasher->isPasswordValid($user, 'newStrongPassword'));
+        self::assertTrue($passwordHasher->isPasswordValid($user, 'twelve words'));
+        self::assertFalse($passwordHasher->isPasswordValid($user, $oldPassword));
         self::expectException(ResetPasswordExceptionInterface::class);
         self::getContainer()->get(ResetPasswordHelperInterface::class)->validateTokenAndFetchUser(basename($emailLink));
     }

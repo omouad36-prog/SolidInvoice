@@ -37,6 +37,8 @@ user.password.min_length: 'Your password should be at least {{ limit }} characte
 user.password.min_length_long: 'Your password must be at least {{ limit }} characters long'
 user.password.mismatch: 'Passwords do not match.'
 user.password.not_blank: 'Please enter a password'
+user.password.repeated: 'A password cannot consist of a single repeated character.'
+user.password.max_or_invalid: 'This password is too long or contains invalid characters.'
 user.password.weak: 'Your password is too weak. Please use a stronger password with a mix of letters, numbers, and symbols.'
 user.register.accept_terms: 'You must accept the terms and conditions to register'
 user.turnstile.failed: 'Captcha verification failed. Please try again.'
