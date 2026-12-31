@@ -22,6 +22,7 @@ use SolidInvoice\TaxBundle\Enum\TaxCategory;
 use SolidInvoice\TaxBundle\Enum\TaxType;
 use SolidWorx\Platform\PlatformBundle\Feature\FeatureGate;
 use Symfony\Component\Workflow\WorkflowInterface;
+use Symfony\Bridge\Doctrine\Types\UlidType;
 
 final readonly class StorefrontQuoteDraft
 {
@@ -49,7 +50,7 @@ final readonly class StorefrontQuoteDraft
         $matches = $this->em->getRepository(Client::class)->createQueryBuilder('c')
             ->innerJoin('c.contacts', 'contact')
             ->where('c.company = :company AND LOWER(contact.email) = :email')
-            ->setParameter('company', $request->company)
+            ->setParameter('company', $request->company->getId(), UlidType::NAME)
             ->setParameter('email', $request->email)
             ->setMaxResults(2)
             ->getQuery()->getResult();
