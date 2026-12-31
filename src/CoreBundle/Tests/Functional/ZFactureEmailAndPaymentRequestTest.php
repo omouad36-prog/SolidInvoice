@@ -969,6 +969,50 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
             $switcher->setLocale($previous);
         }
 
+        // Capture sends locally: never contact an actual mail service.
+        foreach (['fr' => 'en', 'en' => 'fr'] as $selected => $ui) {
+            $request = $this->createValidManualReminderRequest();
+            $request->setLocale($ui);
+            $request->request->set('email_locale', $selected);
+            $switcher->setLocale($ui);
+            $twig = self::getContainer()->get('twig');
+            $translation = self::getContainer()->get(TranslatorInterface::class);
+            $quoteMailerTransport = $this->createMock(MailerInterface::class);
+            $quoteMailerTransport->expects(self::once())->method('send')->willReturnCallback(function (\SolidInvoice\QuoteBundle\Email\QuoteEmail $email) use ($selected, $switcher, $twig): void {
+                self::assertSame($selected, $email->getLocale());
+                self::assertSame($selected, $switcher->getLocale());
+                $html = $twig->render($email->getHtmlTemplate(), $email->getContext());
+                self::assertStringContainsString($selected === 'fr' ? 'Devis ' : 'Quote ', $html);
+            });
+            $quoteMailer = new \SolidInvoice\QuoteBundle\Mailer\QuoteMailer($this->createStub(\Symfony\Component\Workflow\WorkflowInterface::class), $quoteMailerTransport, $this->createStub(NotificationManager::class), $scope);
+            $scope->run($selected, fn () => $quoteMailer->send($quote));
+            self::assertSame($ui, $switcher->getLocale());
+
+            $request->request->set('_token', self::getContainer()->get('security.csrf.token_manager')->getToken('send_payment_receipt_' . $payment->getId())->getValue());
+            $receiptMailer = $this->createMock(MailerInterface::class);
+            $receiptMailer->expects(self::once())->method('send')->willReturnCallback(function (\SolidInvoice\PaymentBundle\Email\PaymentReceiptEmail $email) use ($selected, $switcher, $twig): void {
+                self::assertSame($selected, $email->getLocale());
+                self::assertSame($selected, $switcher->getLocale());
+                self::assertStringContainsString($selected === 'fr' ? 'Reçu de paiement' : 'Payment Receipt', $email->getSubject());
+                self::assertStringContainsString($selected === 'fr' ? 'Reçu de paiement' : 'Payment Receipt', $twig->render($email->getHtmlTemplate(), $email->getContext()));
+                self::assertCount(1, $email->getAttachments());
+            });
+            $pdfGenerator = $this->createStub(Generator::class);
+            $pdfGenerator->method('canPrintPdf')->willReturn(true);
+            $pdfGenerator->method('generate')->willReturnCallback(function (string $html) use ($selected, $switcher): string {
+                self::assertSame($selected, $switcher->getLocale());
+                self::assertNotEmpty($html);
+                return '%PDF-1.4 synthetic receipt';
+            });
+            $receiptAction = new \SolidInvoice\PaymentBundle\Action\SendReceipt($receiptMailer, $pdfGenerator, $twig, self::getContainer()->get(SystemConfig::class), $translation, $selector, null, $scope);
+            $receiptAction->setContainer(self::getContainer());
+            $receiptAction($request, $payment);
+            self::assertSame($ui, $request->getLocale());
+            self::assertSame($ui, $switcher->getLocale());
+            $stack->pop();
+        }
+        $switcher->setLocale($previous);
+
         $this->loginUserIntoCompany($owner, $company);
         foreach (['fr', 'en'] as $ui) {
             $this->client->request('GET', '/locale/' . $ui);
