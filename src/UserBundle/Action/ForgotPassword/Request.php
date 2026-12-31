@@ -61,7 +61,7 @@ final class Request extends AbstractController
             /** @var string $email */
             $email = $form->get('email')->getData();
 
-            return $this->processSendingPasswordResetEmail($email);
+            return $this->processSendingPasswordResetEmail($email, $request->getLocale());
         }
 
         return $this->render('@SolidInvoiceUser/ForgotPassword/request.html.twig', [
@@ -69,7 +69,7 @@ final class Request extends AbstractController
         ]);
     }
 
-    private function processSendingPasswordResetEmail(string $emailFormData): RedirectResponse
+    private function processSendingPasswordResetEmail(string $emailFormData, string $requestLocale): RedirectResponse
     {
         $user = $this->entityManager->getRepository(User::class)->findOneBy([
             'email' => $emailFormData,
@@ -100,16 +100,18 @@ final class Request extends AbstractController
         }
 
         try {
-            $email = new ResetPasswordEmail($user, $resetToken, $base . '/forgot-password/reset/' . rawurlencode($resetToken->getToken()));
             $locale = $this->settings->getSetting($user, UserSettingType::Locale)?->getValue();
             $locale = in_array($locale, ['fr', 'en'], true) ? $locale : null;
+            $linkLocale = $locale ?? ($requestLocale === 'en' ? 'en' : 'fr');
+            $email = new ResetPasswordEmail($user, $resetToken, $base . '/forgot-password/recover?lang=' . $linkLocale . '#' . rawurlencode($resetToken->getToken()));
             $email->subject($this->translator->trans('reset_password.mail_subject', [], 'email', $locale));
             if ($locale !== null) {
                 $email->locale($locale);
             }
             $this->mailer->send($email);
         } catch (TransportExceptionInterface $e) {
-            $safeError = $this->centralizedEmailPolicy?->sanitizeError($e->getMessage()) ?? 'Transport error';
+            $redactedError = str_replace($resetToken->getToken(), '[REDACTED]', $e->getMessage());
+            $safeError = $this->centralizedEmailPolicy?->sanitizeError($redactedError) ?? 'Transport error';
             $this->logger->error('Failed to send password reset email: ' . $safeError);
 
             // Do not reveal transport failures to the user to prevent account enumeration

@@ -1,0 +1,6 @@
+title: 'Reset your password'
+intro: 'Continue to choose a new password. If the code was not filled automatically, paste the part after # from your recovery link.'
+code: 'Recovery code'
+continue: 'Continue'
+unavailable: 'This recovery link is invalid, expired or temporarily unavailable. Try again or request a new email.'
+request_new: 'Request a new recovery email'

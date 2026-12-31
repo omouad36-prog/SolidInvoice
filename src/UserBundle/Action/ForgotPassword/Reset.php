@@ -46,7 +46,7 @@ final class Reset extends AbstractController
             // loaded in a browser and potentially leaking the token to 3rd party JavaScript.
             $this->storeTokenInSession($token);
 
-            return $this->redirectToRoute('_user_password_reset');
+            return $this->privateResponse($this->redirectToRoute('_user_password_reset'));
         }
 
         $token = $this->getTokenFromSession();
@@ -65,7 +65,7 @@ final class Reset extends AbstractController
                 $this->translator->trans($e->getReason(), [], 'ResetPasswordBundle')
             ));
 
-            return $this->redirectToRoute('_user_forgot_password');
+            return $this->privateResponse($this->redirectToRoute('_user_forgot_password'));
         }
 
         // The token is valid; allow the user to change their password.
@@ -88,11 +88,20 @@ final class Reset extends AbstractController
 
             $this->addFlash('success', 'forgot_password.reset.flash.success');
 
-            return $this->redirectToRoute('_login_main');
+            return $this->privateResponse($this->redirectToRoute('_login_main'));
         }
 
-        return $this->render('@SolidInvoiceUser/ForgotPassword/reset.html.twig', [
+        return $this->privateResponse($this->render('@SolidInvoiceUser/ForgotPassword/reset.html.twig', [
             'form' => $form,
-        ]);
+        ]));
+    }
+
+    private function privateResponse(Response $response): Response
+    {
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+        return $response;
     }
 }

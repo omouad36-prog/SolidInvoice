@@ -7,6 +7,7 @@ namespace SolidInvoice\CoreBundle\Entity;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use SolidInvoice\CoreBundle\Export\Attribute\ExportIgnore;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -30,6 +31,7 @@ class StorefrontRequest
     public Company $company;
 
     #[ORM\Column(name: 'request_key', length: 64)]
+    #[ExportIgnore]
     public string $requestKey;
 
     #[ORM\Column(length: 12)]

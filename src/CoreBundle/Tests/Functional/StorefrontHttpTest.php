@@ -314,6 +314,61 @@ final class StorefrontHttpTest extends WebTestCase
         self::assertSame(0, $quote->getTax()->compareTo(123));
         self::assertSame(0, $quote->getTotal()->compareTo(2591));
         self::assertSame(1, $em->getRepository(Quote::class)->count(['company' => $company->getId()]));
+
+        // The real export archive must include both converted and unconverted
+        // guest submissions, and the tenant's storefront settings.
+        $ownShop = $request->storefront;
+        $unconverted = new StorefrontRequest($ownShop, 'private-request-nonce-123', 'service', 'Not converted', 'unconverted@example.invalid');
+        $unconverted->details = 'Synthetic service request';
+        $em->persist($unconverted);
+        $em->flush();
+        [, $foreignCompany] = $this->workspace('export-other@example.invalid', 'Export Other Merchant');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $foreignShop = new Storefront($foreignCompany);
+        $foreignShop->slug = 'foreign-export-secret';
+        $em->persist($foreignShop);
+        $foreignRequest = new StorefrontRequest($foreignShop, bin2hex(random_bytes(16)), 'service', 'Foreign private guest', 'foreign-export@example.invalid');
+        $em->persist($foreignRequest);
+        $em->flush();
+
+        $selector = self::getContainer()->get(CompanySelector::class);
+        $selector->switchCompany($company->getId());
+        $exportCompany = $em->find(Company::class, $company->getId());
+        $job = (new \SolidInvoice\CoreBundle\Entity\ExportJob($merchant->getId(), \SolidInvoice\CoreBundle\Export\Enum\ExportFormat::Json))->setCompany($exportCompany);
+        $exporter = self::getContainer()->get(\SolidInvoice\CoreBundle\Export\CompanyExporter::class);
+        $archive = self::getContainer()->getParameter('kernel.project_dir') . '/' . $exporter->export($job);
+        $zip = new \ZipArchive();
+        try {
+            self::assertTrue($zip->open($archive));
+            $storefronts = $zip->getFromName('storefronts.json');
+            $requests = $zip->getFromName('storefront_requests.json');
+            self::assertIsString($storefronts, 'Storefront settings omitted; converted request present=' . (int) str_contains((string) $requests, 'independent-visitor@example.invalid') . ', unconverted request present=' . (int) str_contains((string) $requests, 'unconverted@example.invalid'));
+            self::assertIsString($requests, 'Storefront requests must exist in full export.');
+            self::assertStringContainsString('independent-draft-shop', $storefronts);
+            self::assertStringContainsString('independent-visitor@example.invalid', $requests);
+            self::assertStringContainsString('unconverted@example.invalid', $requests);
+            self::assertStringNotContainsString('private-request-nonce-123', $requests);
+            self::assertCount(1, json_decode($storefronts, true, flags: JSON_THROW_ON_ERROR));
+            self::assertCount(2, json_decode($requests, true, flags: JSON_THROW_ON_ERROR));
+            for ($index = 0; $index < $zip->numFiles; ++$index) {
+                $body = $zip->getFromIndex($index);
+                self::assertIsString($body);
+                self::assertStringNotContainsString('foreign-export-secret', $body);
+                self::assertStringNotContainsString('foreign-export@example.invalid', $body);
+                self::assertStringNotContainsString('SYNTHETIC-STOREFRONT', $body);
+                self::assertStringNotContainsString(hash('sha256', 'synthetic-storefront'), $body);
+            }
+            self::assertFalse($zip->locateName('companies.json'));
+            self::assertFalse($zip->locateName('users.json'));
+            $methods = json_decode((string) $zip->getFromName('payment_methods.json'), true, flags: JSON_THROW_ON_ERROR);
+            self::assertNotEmpty($methods);
+            foreach ($methods as $method) {
+                self::assertArrayNotHasKey('config', $method);
+            }
+        } finally {
+            $zip->close();
+            @unlink($archive);
+        }
     }
 
     public function testLargeCatalogueSearchCategoryPaginationAndPublicRequest(): void

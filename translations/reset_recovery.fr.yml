@@ -1,0 +1,6 @@
+title: 'Réinitialiser votre mot de passe'
+intro: 'Continuez pour choisir un nouveau mot de passe. Si le code ne se remplit pas automatiquement, copiez la partie après # du lien de récupération.'
+code: 'Code de récupération'
+continue: 'Continuer'
+unavailable: 'Ce lien de récupération est invalide, expiré ou temporairement indisponible. Réessayez ou demandez un nouveau courriel.'
+request_new: 'Demander un nouveau courriel de récupération'
