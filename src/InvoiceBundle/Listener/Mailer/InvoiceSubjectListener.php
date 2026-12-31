@@ -35,7 +35,7 @@ class InvoiceSubjectListener implements EventSubscriberInterface
             $id = (string) $message->getInvoice()->getInvoiceId();
             $subject = (string) $this->config->get('invoice/email_subject');
             if ($this->translator !== null && ($subject === '' || $subject === 'New Invoice - #{id}')) {
-                $subject = $this->translator->trans('invoice.title', ['%id%' => $id], 'email');
+                $subject = $this->translator->trans('invoice.title', ['%id%' => $id], 'email', $message->getLocale());
             }
             $message->subject(\str_replace('{id}', $id, $subject));
         }
