@@ -32,7 +32,7 @@ class WidgetFactory
     /**
      * @var string[]
      */
-    private array $locations = ['top', 'left_column', 'right_column'];
+    private array $locations = ['top', 'left_column', 'right_column', 'actions', 'revenue', 'distribution', 'extras'];
 
     public function __construct()
     {

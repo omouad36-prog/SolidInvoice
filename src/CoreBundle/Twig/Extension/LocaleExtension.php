@@ -129,6 +129,12 @@ final class LocaleExtension extends AbstractExtension
             return $immutable->format('Y-m-d');
         }
 
+        // Preserve the compact English dashboard convention, while using ICU
+        // for localized French month abbreviations and correct word order.
+        if ($format === 'month_day' && $activeLocale === 'en') {
+            return $immutable->format('M j');
+        }
+
         if (class_exists(IntlDateFormatter::class)) {
             $icuLocale = SupportedLocales::toIcuLocale($activeLocale);
             $dateType = match ($format) {
@@ -144,6 +150,10 @@ final class LocaleExtension extends AbstractExtension
                 IntlDateFormatter::NONE,
                 $timezone,
             );
+
+            if ($format === 'month_day') {
+                $formatter->setPattern('d MMM');
+            }
 
             $formatted = $formatter->format($immutable);
             if (is_string($formatted) && $formatted !== '') {

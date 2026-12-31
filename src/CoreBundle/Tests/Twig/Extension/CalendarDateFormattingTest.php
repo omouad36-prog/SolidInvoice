@@ -41,6 +41,10 @@ final class CalendarDateFormattingTest extends TestCase
         self::assertSame('30 décembre 2026', $extension->formatCanadianCalendarDate($date, 'long', 'fr'));
         self::assertSame('January 29, 2027', $extension->formatCanadianCalendarDate($due, 'long', 'en'));
         self::assertSame('', $extension->formatCanadianCalendarDate(null, 'long', 'fr'));
+        self::assertSame('Dec 30', $extension->formatCanadianCalendarDate($date, 'month_day', 'en'));
+        self::assertStringStartsWith('30 déc', $extension->formatCanadianCalendarDate($date, 'month_day', 'fr'));
+        self::assertStringStartsWith('29 déc', $extension->formatCanadianDate($date, 'month_day', 'fr'));
+        self::assertSame('Jan 29', $extension->formatCanadianCalendarDate($due, 'month_day', 'en'));
         self::assertSame(
             '2026-12-30',
             $extension->formatCanadianCalendarDate(new DateTimeImmutable('2026-12-30', new DateTimeZone('Pacific/Auckland')), 'iso'),

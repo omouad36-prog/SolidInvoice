@@ -583,6 +583,7 @@ dashboard.checklist.success_message: "Tout est configuré. Vos informations sont
 dashboard.checklist.success_title: 'Vous êtes fin prêt'
 dashboard.checklist.tasks_remaining: '{1} %count% étape restante, quand vous aurez un moment|]1,Inf] %count% étapes restantes, quand vous aurez un moment'
 dashboard.checklist.title: 'Bien démarrer avec SolidInvoice'
+dashboard.checklist.customer_title: 'Bien démarrer avec ZFacture'
 dashboard.checklist.upload_logo.description: 'Ajoutez votre logo à vos factures et à vos devis'
 dashboard.checklist.upload_logo.name: "Téléverser le logo de l'entreprise"
 dashboard.checklist.view_checklist: 'Voir la liste de configuration'

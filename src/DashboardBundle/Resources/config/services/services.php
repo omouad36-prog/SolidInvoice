@@ -69,34 +69,21 @@ return static function (ContainerConfigurator $containerConfigurator): void {
             'location' => 'top',
         ]);
 
-    // Left column - Attention first, then reflection (charts and activity).
-    // AttentionRequired leads the wide column so the actionable widget is reached
-    // before the 12-month trend chart, both on desktop and in the stacked
-    // mobile order (top row, then left column, then right column).
+    // Preserve the data and widget implementations; only placement changes.
+    // The actual create actions precede the overview, followed by work to do,
+    // recent activity and the less actionable analytical views.
+    $services
+        ->set(QuickActionsWidget::class)
+        ->tag('dashboard.widget', [
+            'priority' => 110,
+            'location' => 'actions',
+        ]);
+
     $services
         ->set(AttentionRequiredWidget::class)
         ->tag('dashboard.widget', [
             'priority' => 120,
             'location' => 'left_column',
-        ]);
-
-    $services
-        ->set(RevenueChartWidget::class)
-        ->tag('dashboard.widget', [
-            'priority' => 100,
-            'location' => 'left_column',
-        ]);
-
-    // Right column - Actions, then Activity, then Distribution.
-    //
-    // Activity sits here rather than under the chart: the left column had grown
-    // long enough that the feed was being scrolled past and missed. Distribution
-    // stays last, and stays least actionable.
-    $services
-        ->set(QuickActionsWidget::class)
-        ->tag('dashboard.widget', [
-            'priority' => 110,
-            'location' => 'right_column',
         ]);
 
     $services
@@ -107,17 +94,24 @@ return static function (ContainerConfigurator $containerConfigurator): void {
         ]);
 
     $services
+        ->set(RevenueChartWidget::class)
+        ->tag('dashboard.widget', [
+            'priority' => 100,
+            'location' => 'revenue',
+        ]);
+
+    $services
         ->set(InvoiceDistributionWidget::class)
         ->tag('dashboard.widget', [
             'priority' => 10,
-            'location' => 'right_column',
+            'location' => 'distribution',
         ]);
 
-    // Below everything actionable, so it never competes with the dashboard itself.
+    // Optional, below the core dashboard.
     $services
         ->set(AffiliateProgramWidget::class)
         ->tag('dashboard.widget', [
             'priority' => 0,
-            'location' => 'right_column',
+            'location' => 'extras',
         ]);
 };

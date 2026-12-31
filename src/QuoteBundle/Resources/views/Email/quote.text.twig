@@ -1,0 +1,26 @@
+{# This file is part of SolidInvoice project, distributed under the MIT license. #}
+{% set quotePath = response_url|default(url('_view_quote_external', {'uuid': quote.uuid})) %}
+{{ 'quote.title'|trans({'%id%': quote.quoteId}, 'email') }} — {{ company_name() }}
+
+{{ 'quote.info'|trans({'%company%': company_name(), '%created%': quote.created|ca_date('medium')}, 'email') }}
+{% if setting('quote/email_message') is not empty %}
+{{ setting('quote/email_message') }}
+{% endif %}
+{{ 'quote.number'|trans({}, 'email') }}: {{ quote.quoteId }}
+{{ 'quote.created'|trans({}, 'email') }}: {{ quote.created|ca_date('medium') }}
+{% if quote.due %}{{ 'quote.expires'|trans({}, 'email') }}: {{ quote.due|ca_calendar_date('medium') }}
+{% endif %}
+{{ 'quote.subtotal'|trans({}, 'email') }}: {{ quote.baseTotal|formatCurrency(quote.currency) }}
+{% if quote.tax.positive %}{{ 'quote.tax'|trans({}, 'email') }}: {{ quote.tax|formatCurrency(quote.currency) }}
+{% endif %}
+{% if quote.discount.type is not empty %}{{ 'quote.discount'|trans({}, 'email') }}: -{{ discount(quote)|formatCurrency(quote.currency) }}
+{% endif %}
+{{ 'quote.total'|trans({}, 'email') }}: {{ quote.total|formatCurrency(quote.currency) }} {{ quote.currency.code }}
+{% if quote.terms is not empty %}
+{{ 'quote.terms'|trans({}, 'email') }}: {{ quote.terms }}
+{% endif %}
+
+{{ (response_url is defined ? 'quote.respond' : 'quote.view')|trans([], 'email') }}:
+{% autoescape false %}{{ quotePath }}{% endautoescape %}
+
+{{ company_name() }}

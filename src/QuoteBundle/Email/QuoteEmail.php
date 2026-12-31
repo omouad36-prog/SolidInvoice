@@ -24,6 +24,7 @@ final class QuoteEmail extends TemplatedEmail
         parent::__construct();
 
         $this->htmlTemplate('@SolidInvoiceQuote/Email/quote.html.twig');
+        $this->textTemplate('@SolidInvoiceQuote/Email/quote.text.twig');
         $this->context(['quote' => $this->quote]);
     }
 

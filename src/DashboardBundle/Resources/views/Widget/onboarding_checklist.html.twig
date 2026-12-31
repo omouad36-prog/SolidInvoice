@@ -123,7 +123,7 @@
                 {{ ux_icon('tabler:rocket', {width: 24, height: 24, class: 'text-white'}) }}
             </span>
             <div>
-                <h5 class="offcanvas-title mb-0" id="onboardingOffcanvasLabel">{{ 'dashboard.checklist.title'|trans }}</h5>
+                <h5 class="offcanvas-title mb-0" id="onboardingOffcanvasLabel">{{ (developer_features_enabled ? 'dashboard.checklist.title' : 'dashboard.checklist.customer_title')|trans }}</h5>
                 <div class="text-secondary small">{{ 'dashboard.checklist.subtitle'|trans({'%completed%': progress.completed, '%total%': progress.total}) }}</div>
             </div>
         </div>

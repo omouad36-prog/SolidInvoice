@@ -6,7 +6,7 @@
  # This source file is subject to the MIT license that is bundled
  # with this source code in the file LICENSE.
  #}
-{% extends "@SolidInvoiceCore/Layout/Email/base.html.twig" %}
+{% extends "@SolidInvoiceCore/Layout/Email/billing.html.twig" %}
 {% import "@SolidInvoiceCore/Layout/Email/components.html.twig" as email %}
 
 {% set quotePath = response_url|default(url("_view_quote_external", {"uuid" : quote.uuid})) %}
@@ -16,7 +16,11 @@
 {%- endblock -%}
 
 {%- block header -%}
-    {{ email.view_online_link(quotePath) }}
+    {# The signed response URL can be hundreds of characters. Keep its exact
+       href without displaying that unbroken secret as visible mobile text. #}
+    {% set label = (response_url is defined ? 'quote.respond' : 'quote.view')|trans([], 'email') %}
+    {% set fallbackLink = '<a rel="external" target="_blank" href="' ~ quotePath|e('html_attr') ~ '" style="color:#2e963a;text-decoration:none;">' ~ label|e ~ '</a>' %}
+    {{ email.view_online_link(quotePath, 'invoice.view.online'|trans({'%url%': fallbackLink}, 'email')) }}
 {%- endblock -%}
 
 {%- block head_extra -%}
@@ -38,16 +42,23 @@
 
 
 {%- block content -%}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:2px solid #14213a;border-bottom:1px solid #c9c4b7;">
+        <tr><td style="padding:18px 0;color:#14213a;">
+            <p style="font-size:13px;line-height:19px;font-weight:bold;color:#566074;margin:0 0 4px;">{{ 'quote.total'|trans({}, 'email') }}</p>
+            <p style="font-size:30px;line-height:38px;font-weight:bold;color:#14213a;margin:0;">{{ quote.total|formatCurrency(quote.currency) ~ ' ' ~ quote.currency.code }}</p>
+        </td></tr>
+    </table>
+    {{ email.spacer('md') }}
     {# Quote intro message #}
     {% apply inky_to_html %}
         <row>
             <columns>
-                <p style="color: #1e293b; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
+                <p style="color: #14213a; font-size: 16px; line-height: 1.5; margin: 0 0 24px 0; Margin: 0 0 24px 0;">
                     {{ 'quote.info'|trans({'%company%': setting('system/company/company_name'), '%created%': quote.created|ca_date('medium')}, 'email') }}
                 </p>
                 {% set customEmailMessage = setting('quote/email_message') %}
                 {% if customEmailMessage is not empty %}
-                    <p style="color: #334155; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
+                    <p style="color: #394559; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0; Margin: 0 0 20px 0;">
                         {{ customEmailMessage|nl2br }}
                     </p>
                 {% endif %}
@@ -94,8 +105,8 @@
         {% apply inky_to_html %}
             <row>
                 <columns small="12">
-                    <p style="font-weight: 600; color: #1e293b; margin: 0 0 8px 0; Margin: 0 0 8px 0;">{{ 'quote.terms'|trans({}, 'email') }}</p>
-                    <div style="color: #626976; font-size: 14px; line-height: 1.6;">
+                    <p style="font-weight: 600; color: #14213a; margin: 0 0 8px 0; Margin: 0 0 8px 0;">{{ 'quote.terms'|trans({}, 'email') }}</p>
+                    <div style="color: #566074; font-size: 14px; line-height: 1.6;">
                         {{ quote.terms|nl2br }}
                     </div>
                 </columns>

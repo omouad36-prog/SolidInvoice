@@ -49,6 +49,18 @@ final class WidgetFactoryTest extends TestCase
         self::assertCount(1, $factory->get('right_column'));
     }
 
+    public function testPremiumLayoutSlotsKeepWidgetsSeparate(): void
+    {
+        $factory = new WidgetFactory();
+        foreach (['actions', 'revenue', 'distribution', 'extras'] as $location) {
+            $widget = M::mock(WidgetInterface::class);
+            $factory->add($widget, $location, 100);
+            self::assertCount(1, $factory->get($location));
+            self::assertSame($widget, $factory->get($location)->current());
+        }
+        self::assertCount(0, $factory->get('top'));
+    }
+
     public function testInvalidLocation(): void
     {
         $factory = new WidgetFactory();

@@ -983,6 +983,18 @@ final class ZFactureEmailAndPaymentRequestTest extends WebTestCase
                 self::assertSame($selected, $switcher->getLocale());
                 $html = $twig->render($email->getHtmlTemplate(), $email->getContext());
                 self::assertStringContainsString($selected === 'fr' ? 'Devis ' : 'Quote ', $html);
+                // A real private response URL can be long. The HTML must
+                // preserve the exact href but never expose the raw URL as
+                // unbroken visible text; plain text retains the complete link.
+                $privateUrl = 'https://quote.example.test/quote-response?lang=' . $selected . '#' . str_repeat('AbCd0123_', 55);
+                $context = $email->getContext() + ['response_url' => $privateUrl];
+                $rendered = $twig->render($email->getHtmlTemplate(), $context);
+                $crawler = new \Symfony\Component\DomCrawler\Crawler($rendered);
+                $hrefs = $crawler->filter('body a')->each(static fn ($anchor) => $anchor->attr('href'));
+                self::assertContains($privateUrl, $hrefs);
+                self::assertStringNotContainsString($privateUrl, $crawler->filter('body')->text());
+                self::assertSame('@SolidInvoiceQuote/Email/quote.text.twig', $email->getTextTemplate());
+                self::assertStringContainsString($privateUrl, $twig->render($email->getTextTemplate(), $context));
             });
             $quoteMailer = new \SolidInvoice\QuoteBundle\Mailer\QuoteMailer($this->createStub(\Symfony\Component\Workflow\WorkflowInterface::class), $quoteMailerTransport, $this->createStub(NotificationManager::class), $scope);
             $scope->run($selected, fn () => $quoteMailer->send($quote));
