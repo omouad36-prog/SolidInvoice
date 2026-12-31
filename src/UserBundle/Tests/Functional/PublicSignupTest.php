@@ -162,6 +162,11 @@ final class PublicSignupTest extends WebTestCase
         $em->flush();
         $client->request('GET', '/profile/edit');
         self::assertResponseIsSuccessful();
-        self::assertSelectorExists('input[type="email"][disabled]');
+        $form = self::getContainer()->get('form.factory')->create(\SolidInvoice\UserBundle\Form\Type\ProfileType::class);
+        self::assertTrue($form->get('email')->isDisabled());
+        $client->request('POST', '/profile/edit', ['profile' => ['email' => 'reserved-owner@example.test']]);
+        self::assertResponseStatusCodeSame(403);
+        $reloaded = self::getContainer()->get(EntityManagerInterface::class)->find(User::class, $id);
+        self::assertSame('signup-test@example.test', $reloaded->getEmail());
     }
 }

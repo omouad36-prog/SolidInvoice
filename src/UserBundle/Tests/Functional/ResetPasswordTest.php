@@ -21,6 +21,8 @@ use SolidInvoice\Test\Mail\WithCapturedMail;
 use SolidInvoice\UserBundle\Entity\User;
 use SolidInvoice\UserBundle\Enum\UserSettingType;
 use SolidInvoice\UserBundle\Repository\UserSettingRepository;
+use SolidInvoice\UserBundle\Security\SignupOrigin;
+use SolidInvoice\MailerBundle\Service\CentralizedEmailPolicy;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SolidInvoice\UserBundle\Repository\UserRepository;
@@ -79,9 +81,12 @@ final class ResetPasswordTest extends WebTestCase
         $this->em->flush();
 
         self::getContainer()->get(UserSettingRepository::class)->saveSetting($user, UserSettingType::Locale, 'en');
+        self::assertSame('https://reset.example.test', self::getContainer()->get(SignupOrigin::class)->canonical());
+        self::assertTrue(self::getContainer()->get(CentralizedEmailPolicy::class)->isReadyToSend());
         $emailLink = '';
 
         $this->browser()
+            ->throwExceptions()
             ->withProfiling()
             ->request('GET', '/forgot-password')
             ->assertSuccessful()
@@ -91,6 +96,7 @@ final class ResetPasswordTest extends WebTestCase
             ->interceptRedirects()
             ->fillField('reset_password_request_form[email]', 'me@example.com')
             ->click('Reset Password')
+            ->assertRedirectedTo('/forgot-password/check')
             ->use(static function (MailerComponent $component) use (&$emailLink): void {
                 $component
                     ->assertSentEmailCount(1)
@@ -144,12 +150,15 @@ final class ResetPasswordTest extends WebTestCase
         $this->em->flush();
         self::getContainer()->get(UserSettingRepository::class)->saveSetting($user, UserSettingType::Locale, 'fr');
         $this->browser()
+            ->throwExceptions()
             ->withProfiling()
             ->request('GET', '/forgot-password')
             ->assertSuccessful()
             ->withProfiling()
+            ->interceptRedirects()
             ->fillField('reset_password_request_form[email]', 'recovery-fr@example.test')
             ->click('Reset Password')
+            ->assertRedirectedTo('/forgot-password/check')
             ->use(static function (MailerComponent $component): void {
                 $component->assertSentEmailCount(1)->assertEmailSentTo('recovery-fr@example.test', static function (TestEmail $email): void {
                     $email->assertSubject('Votre demande de réinitialisation du mot de passe')
