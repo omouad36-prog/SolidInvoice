@@ -15,6 +15,12 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 return App::config([
     'framework' => [
-        'cache' => [],
+        'cache' => [
+            'pools' => [
+                // Verification attempts must survive ordinary request/kernel
+                // resets without requiring an additional paid service.
+                'cache.zfacture_verify' => ['adapter' => 'cache.adapter.filesystem'],
+            ],
+        ],
     ],
 ]);

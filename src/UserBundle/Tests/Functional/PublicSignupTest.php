@@ -125,6 +125,7 @@ final class PublicSignupTest extends WebTestCase
     {
         self::ensureKernelShutdown();
         $client = self::createClient([], ['REMOTE_ADDR' => '203.0.113.50']);
+        self::getContainer()->get('cache.zfacture_verify')->clear();
         $crawler = $client->request('GET', '/signup/verify');
         $csrf = $crawler->filter('input[name="_token"]')->attr('value');
         $token = self::getContainer()->get(PublicSignupToken::class)->issue('signup-rate@example.test', 'Synthetic Rate', 'en');
