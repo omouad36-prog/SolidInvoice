@@ -2,7 +2,7 @@
 // Only the disposable pilot-db container is updated to simulate annual activation.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -80,6 +80,28 @@ try {
     assert.equal(documentStatuses.get(path),200,'Unexpected production HTTP status for '+path);
     assert.equal(await evaluate('!!document.querySelector('+JSON.stringify(selector)+')'),true,'Expected authenticated markup for '+path);
   }
+  await mkdir('build/logs/customer-branding',{recursive:true});
+  const expectedBrandSrc='data:image/png;base64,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';
+  async function captureBrand(name,width,height) {
+    await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<700});
+    await sleep(350);
+    const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
+    await writeFile('build/logs/customer-branding/'+name+'.png',Buffer.from(shot.data,'base64'));
+  }
+  for(const locale of ['fr','en']){
+    await command('Emulation.clearDeviceMetricsOverride');
+    await command('Page.navigate',{url:base+'/locale/'+locale});
+    await eventually('Public login locale '+locale,()=>evaluate('location.pathname==="/login" && document.readyState==="complete" && document.documentElement.lang.toLowerCase().startsWith('+JSON.stringify(locale)+')'));
+    await openPage('/login','form input[autocomplete="username"]');
+    assert.ok(await evaluate('document.title.includes("ZFacture")&&!document.title.includes("SolidInvoice")'),'Customer login title must use ZFacture');
+    const logoSrc=await evaluate('document.querySelector("img.navbar-brand-image").getAttribute("src")');
+    assert.equal(logoSrc,expectedBrandSrc,'Customer login default monogram');
+    assert.ok(await evaluate('document.querySelector(".h1").textContent.includes("ZFacture")'),'Customer login wordmark');
+    await captureBrand('login-'+locale+'-1440',1440,900);
+    await captureBrand('login-'+locale+'-390',390,844);
+    console.log('Customer login '+locale+' exact ZFacture brand verified.');
+  }
+  await command('Emulation.clearDeviceMetricsOverride');
   await openPage('/login','form input[autocomplete="username"]');
   // Let the real stateless-CSRF Stimulus controller attach before submitting.
   await sleep(400);
@@ -99,6 +121,29 @@ try {
   assert.match(activate.stdout.trim(),/^[a-f0-9-]{36}$/i,'Expected exactly one synthetic company activation');
   await openPage('/dashboard','a[href="/storefront"]');
   assert.equal(await evaluate('!!document.querySelector(\'a[href="/storefront/requests"]\')'),true,'Requests sidebar link missing');
+  for(const locale of ['fr','en']){
+    await command('Emulation.clearDeviceMetricsOverride');
+    await openPage('/dashboard','.dashboard-page');
+    const selector='.si-locale-switcher a[hreflang="'+locale+'-CA"]';
+    await evaluate('document.querySelector('+JSON.stringify(selector)+').click(); true');
+    await sleep(700);
+    await eventually('Merchant dashboard locale '+locale,()=>evaluate('location.pathname==="/dashboard" && document.readyState==="complete" && document.documentElement.lang.toLowerCase().startsWith('+JSON.stringify(locale)+')'));
+    await openPage('/dashboard','.dashboard-page');
+    const logo=await evaluate('document.querySelector(".navbar-vertical .navbar-brand img.navbar-brand-image").getAttribute("src")');
+    assert.equal(logo,expectedBrandSrc,'Customer sidebar fallback monogram');
+    assert.ok(await evaluate('document.querySelector(".navbar-vertical .navbar-brand").textContent.includes("Synthetic Icon Smoke")'),'Actual merchant name must remain');
+    await captureBrand('dashboard-'+locale+'-1440',1440,900);
+    await captureBrand('dashboard-'+locale+'-390',390,844);
+    await evaluate('document.querySelector("[data-bs-target=\\\"#onboardingOffcanvas\\\"]").click();true');
+    await eventually('Brand checklist opens '+locale,()=>evaluate('!!document.querySelector("#onboardingOffcanvas.show")'));
+    const expected=locale==='fr'?'Bien démarrer avec ZFacture':'Get Started with ZFacture';
+    assert.equal(await evaluate('document.querySelector("#onboardingOffcanvasLabel").textContent.trim()'),expected);
+    await captureBrand('checklist-'+locale+'-390',390,844);
+    await evaluate('document.querySelector("#onboardingOffcanvas [data-bs-dismiss=offcanvas]").click();true');
+    await eventually('Checklist closes '+locale,()=>evaluate('!document.querySelector("#onboardingOffcanvas.show")'));
+    console.log('Customer dashboard '+locale+' real merchant name, default monogram and localized checklist verified.');
+  }
+  await command('Emulation.clearDeviceMetricsOverride');
   await openPage('/storefront','input[name="slug"]');
   // Exercise a genuine >2 MiB multipart upload through the production PHP
   // limits and the existing authenticated merchant form. Keep shop private.
