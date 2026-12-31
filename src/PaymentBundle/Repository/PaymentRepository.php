@@ -17,11 +17,14 @@ use Brick\Math\BigInteger;
 use Brick\Math\BigNumber;
 use Brick\Math\Exception\MathException;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use DateMalformedStringException;
 use DateTime;
 use DateTimeInterface;
+use DateTimeZone;
 use Deprecated;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\ORM\Query;
@@ -31,6 +34,7 @@ use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
 use SolidInvoice\PaymentBundle\Entity\Payment;
 use SolidInvoice\PaymentBundle\Enum\PaymentStatus;
+use SolidInvoice\SettingsBundle\SystemConfig;
 use SolidWorx\Platform\PlatformBundle\Repository\EntityRepository;
 use Symfony\Bridge\Doctrine\Types\UlidType;
 use Symfony\Component\Uid\Ulid;
@@ -42,9 +46,23 @@ use function array_map;
  */
 class PaymentRepository extends EntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
+    public function __construct(ManagerRegistry $registry, private readonly SystemConfig $systemConfig)
     {
         parent::__construct($registry, Payment::class);
+    }
+
+    /**
+     * Report in the selected company's calendar, not the UTC storage calendar.
+     * Older workspaces without a configured timezone retain the process timezone.
+     */
+    public function getReportingMonthStart(): CarbonImmutable
+    {
+        $configured = $this->systemConfig->get('system/company/timezone');
+        $timezone = is_string($configured) && in_array($configured, DateTimeZone::listIdentifiers(), true)
+            ? $configured
+            : date_default_timezone_get();
+
+        return CarbonImmutable::now($timezone)->startOfMonth();
     }
 
     /**
@@ -223,15 +241,16 @@ class PaymentRepository extends EntityRepository
      * @return array<string, int>
      * @param Query<mixed, mixed> $query
      */
-    private function formatDate(Query $query, string $dateFormat = 'Y-m-d'): array
+    private function formatDate(Query $query, string $dateFormat = 'Y-m-d', ?DateTimeZone $timezone = null): array
     {
         $payments = [];
+        $timezone ??= $this->getReportingMonthStart()->getTimezone();
 
         foreach ($query->getArrayResult() as $result) {
             /** @var DateTime $created */
             $created = $result['created'];
 
-            $date = $created->format($dateFormat);
+            $date = CarbonImmutable::instance($created)->setTimezone($timezone)->format($dateFormat);
             $payments[$date] ??= 0;
 
             $payments[$date] += $result['totalAmount'];
@@ -254,8 +273,7 @@ class PaymentRepository extends EntityRepository
             ]
         )
             ->where('p.created >= :date')
-            ->setParameter('date', Carbon::parse('-1 Year'))
-            ->groupBy('p.created, p.totalAmount')
+            ->setParameter('date', CarbonImmutable::now($this->getReportingMonthStart()->getTimezone())->subYearNoOverflow(), Types::DATETIME_IMMUTABLE)
             ->orderBy('p.created', 'ASC');
 
         $query = $queryBuilder->getQuery();
@@ -333,14 +351,17 @@ class PaymentRepository extends EntityRepository
      * @return array<string, array<non-empty-string, BigInteger>>
      * @throws DateMalformedStringException
      */
-    public function getRevenueByMonthGrouped(int $months = 12): array
+    public function getRevenueByMonthGrouped(int $months = 12, ?CarbonImmutable $monthStart = null): array
     {
+        $monthStart ??= $this->getReportingMonthStart();
         $qb = $this->createQueryBuilder('p');
 
         $qb->select('p.totalAmount', 'p.created', 'p.currencyCode')
             ->where('p.created >= :date')
             ->andWhere('p.status = :status')
-            ->setParameter('date', new DateTime(sprintf('-%d months', $months)))
+            ->andWhere('p.created < :end')
+            ->setParameter('date', $monthStart->subMonthsNoOverflow($months - 1), Types::DATETIME_IMMUTABLE)
+            ->setParameter('end', $monthStart->addMonthNoOverflow(), Types::DATETIME_IMMUTABLE)
             ->setParameter('status', PaymentStatus::Captured->value)
             ->orderBy('p.created', 'ASC');
 
@@ -359,7 +380,7 @@ class PaymentRepository extends EntityRepository
 
             /** @var DateTime $created */
             $created = $result['created'];
-            $month = $created->format('Y-m');
+            $month = CarbonImmutable::instance($created)->setTimezone($monthStart->getTimezone())->format('Y-m');
 
             $results[$month] ??= [];
 
@@ -379,19 +400,19 @@ class PaymentRepository extends EntityRepository
      */
     public function getPaymentsThisMonth(): array
     {
-        $startOfMonth = Carbon::parse('first day of this month midnight');
-        $endOfMonth = Carbon::parse('last day of this month 23:59:59');
+        $startOfMonth = $this->getReportingMonthStart();
+        $endOfMonth = $startOfMonth->addMonthNoOverflow();
 
         $qb = $this->createQueryBuilder('p');
 
         $qb->select('SUM(p.totalAmount) as total', 'p.currencyCode')
             ->where('p.status = :status')
             ->andWhere('p.created >= :start')
-            ->andWhere('p.created <= :end')
+            ->andWhere('p.created < :end')
             ->groupBy('p.currencyCode')
             ->setParameter('status', PaymentStatus::Captured->value)
-            ->setParameter('start', $startOfMonth)
-            ->setParameter('end', $endOfMonth);
+            ->setParameter('start', $startOfMonth, Types::DATETIME_IMMUTABLE)
+            ->setParameter('end', $endOfMonth, Types::DATETIME_IMMUTABLE);
 
         $results = [];
         foreach ($qb->getQuery()->getArrayResult() as $result) {

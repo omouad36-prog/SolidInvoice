@@ -15,8 +15,8 @@ namespace SolidInvoice\PaymentBundle\Manager;
 
 use Brick\Math\BigInteger;
 use Brick\Math\Exception\MathException;
-use Carbon\Carbon;
 use DateMalformedStringException;
+use Doctrine\DBAL\Types\Types;
 use Money\Currency;
 use SolidInvoice\PaymentBundle\Enum\PaymentStatus;
 use SolidInvoice\PaymentBundle\Repository\PaymentRepository;
@@ -122,18 +122,18 @@ final readonly class PaymentStats
      */
     private function getThisMonthPaymentCount(): int
     {
-        $startOfMonth = Carbon::parse('first day of this month midnight');
-        $endOfMonth = Carbon::parse('last day of this month 23:59:59');
+        $startOfMonth = $this->paymentRepository->getReportingMonthStart();
+        $endOfMonth = $startOfMonth->addMonthNoOverflow();
 
         $qb = $this->paymentRepository->createQueryBuilder('p');
 
         $qb->select('COUNT(p.id)')
             ->where('p.status = :status')
             ->andWhere('p.created >= :start')
-            ->andWhere('p.created <= :end')
+            ->andWhere('p.created < :end')
             ->setParameter('status', PaymentStatus::Captured->value)
-            ->setParameter('start', $startOfMonth)
-            ->setParameter('end', $endOfMonth);
+            ->setParameter('start', $startOfMonth, Types::DATETIME_IMMUTABLE)
+            ->setParameter('end', $endOfMonth, Types::DATETIME_IMMUTABLE);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }

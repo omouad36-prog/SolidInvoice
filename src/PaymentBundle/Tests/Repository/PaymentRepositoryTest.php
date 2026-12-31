@@ -30,6 +30,8 @@ use SolidInvoice\PaymentBundle\Enum\PaymentStatus;
 use SolidInvoice\PaymentBundle\Repository\PaymentRepository;
 use SolidInvoice\PaymentBundle\Test\Factory\PaymentFactory;
 use SolidInvoice\PaymentBundle\Test\Factory\PaymentMethodFactory;
+use SolidInvoice\SettingsBundle\Entity\Setting;
+use Symfony\Component\Form\Extension\Core\Type\TimezoneType;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
 #[CoversClass(PaymentRepository::class)]
@@ -412,6 +414,54 @@ final class PaymentRepositoryTest extends KernelTestCase
                 ->getRepository(Payment::class)
                 ->getPaymentsByMonth()
         );
+    }
+
+    public function testReportingUsesCompanyCalendarAcrossUtcYearBoundary(): void
+    {
+        $setting = (new Setting())
+            ->setKey('system/company/timezone')
+            ->setValue('America/Toronto')
+            ->setType(TimezoneType::class);
+        $setting->setCompany($this->company);
+        $this->em->persist($setting);
+        $this->em->flush();
+
+        Carbon::setTestNow(CarbonImmutable::parse('2027-01-01 04:30:00', 'UTC'));
+
+        try {
+            foreach ([
+                ['2026-12-01 04:59:59', 100], // Nov 30 in Toronto
+                ['2026-12-01 05:00:00', 200], // Dec 1, inclusive
+                ['2027-01-01 04:00:00', 300], // Dec 31 in Toronto
+                ['2027-01-01 05:00:00', 400], // Jan 1, exclusive this month
+            ] as [$timestamp, $amount]) {
+                PaymentFactory::createOne([
+                    'company' => $this->company,
+                    'created' => CarbonImmutable::parse($timestamp, 'UTC'),
+                    'totalAmount' => $amount,
+                    'status' => PaymentStatus::Captured,
+                    'currencyCode' => 'CAD',
+                ]);
+            }
+            $this->em->clear();
+
+            $repository = $this->em->getRepository(Payment::class);
+            $monthStart = $repository->getReportingMonthStart();
+            self::assertSame('2026-12-01 00:00:00 -05:00', $monthStart->format('Y-m-d H:i:s P'));
+            self::assertTrue($repository->getPaymentsThisMonth()['CAD']->isEqualTo(500));
+
+            $revenue = $repository->getRevenueByMonthGrouped(12, $monthStart);
+            self::assertTrue($revenue['2026-11']['CAD']->isEqualTo(100));
+            self::assertTrue($revenue['2026-12']['CAD']->isEqualTo(500));
+            self::assertArrayNotHasKey('2027-01', $revenue);
+            self::assertSame(['November 2026' => 100, 'December 2026' => 500, 'January 2027' => 400], $repository->getPaymentsByMonth());
+
+            Carbon::setTestNow(CarbonImmutable::parse('2027-01-01 05:00:00', 'UTC'));
+            self::assertTrue($repository->getPaymentsThisMonth()['CAD']->isEqualTo(400));
+            self::assertTrue($repository->getRevenueByMonthGrouped()['2027-01']['CAD']->isEqualTo(400));
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function testUpdatePaymentStatus(): void

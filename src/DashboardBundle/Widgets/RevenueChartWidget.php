@@ -58,10 +58,9 @@ final readonly class RevenueChartWidget implements WidgetInterface
 
         // Step back from the 1st: on the 29th-31st, "-1 months" overflows into the current month
         // (31 Oct - 1 month = 1 Oct), which charted that month twice and skipped the one before.
-        $now = CarbonImmutable::now()->startOfMonth();
-
         try {
-            $revenueData = $paymentRepository->getRevenueByMonthGrouped(12);
+            $now = $paymentRepository->getReportingMonthStart();
+            $revenueData = $paymentRepository->getRevenueByMonthGrouped(12, $now);
             $labels = $this->buildLabels($now);
             $currencies = $this->resolveCurrencies($revenueData);
             $datasets = $this->buildDatasets($revenueData, $currencies, $now);

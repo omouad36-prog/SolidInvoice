@@ -15,6 +15,7 @@ namespace SolidInvoice\PaymentBundle\Tests\Manager;
 
 use Brick\Math\BigInteger;
 use Brick\Math\Exception\MathException;
+use Carbon\CarbonImmutable;
 use DateMalformedStringException;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
@@ -41,6 +42,7 @@ final class PaymentStatsTest extends TestCase
     protected function setUp(): void
     {
         $this->repository = M::mock(PaymentRepository::class);
+        $this->repository->shouldReceive('getReportingMonthStart')->andReturn(CarbonImmutable::parse('2026-12-01 00:00:00', 'America/Toronto'));
         $this->stats = new PaymentStats($this->repository);
     }
 
