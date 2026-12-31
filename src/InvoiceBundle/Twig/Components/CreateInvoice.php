@@ -22,6 +22,7 @@ use InvalidArgumentException;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\ClientBundle\Repository\ClientRepository;
 use SolidInvoice\CoreBundle\Billing\TotalCalculator;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\CoreBundle\Entity\Discount;
 use SolidInvoice\CoreBundle\Entity\Product;
 use SolidInvoice\CoreBundle\Enum\CustomFieldTarget;
@@ -54,6 +55,7 @@ use Symfony\Component\Uid\Ulid;
 use Symfony\Component\Workflow\WorkflowInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
+use Symfony\UX\LiveComponent\Attribute\LiveArg;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
 use Symfony\UX\LiveComponent\Attribute\PreReRender;
 use Symfony\UX\LiveComponent\DefaultActionTrait;
@@ -112,6 +114,7 @@ final class CreateInvoice extends AbstractController
         private readonly SystemConfig $systemConfig,
         private readonly ?ProductRepository $productRepository = null,
         private readonly ?TaxCalculatorInterface $taxCalculator = null,
+        private readonly ?ManualEmailLocale $manualEmailLocale = null,
     ) {
         $this->dto = new InvoiceFormDTO();
     }
@@ -273,14 +276,20 @@ final class CreateInvoice extends AbstractController
     }
 
     #[LiveAction]
-    public function saveSend(): ?Response
+    public function saveSend(#[LiveArg] ?string $emailLocale = null): ?Response
     {
         if ($this->emailVerificationGate->isGated()) {
             $this->addFlash('error', 'email_verification.flash.send_invoice');
             return null;
         }
 
-        return $this->saveInvoice('send');
+        if (! ManualEmailLocale::valid($emailLocale)) {
+            $this->addFlash('error', 'invoice.payment_request.error.invalid_locale');
+            return null;
+        }
+
+        $operation = fn (): ?Response => $this->saveInvoice('send');
+        return $this->manualEmailLocale !== null ? $this->manualEmailLocale->run($emailLocale, $operation) : $operation();
     }
 
     private function saveInvoice(string $action): ?Response
@@ -334,7 +343,11 @@ final class CreateInvoice extends AbstractController
                 if ($this->invoice->getUsers()->isEmpty()) {
                     $this->addFlash('error', 'invoice.send.no_recipients');
                 } else {
-                    $this->mailer->send(new InvoiceEmail($this->invoice));
+                    $email = new InvoiceEmail($this->invoice);
+                    if (($locale = $this->manualEmailLocale?->selected()) !== null) {
+                        $email->locale($locale);
+                    }
+                    $this->mailer->send($email);
                 }
             }
 
@@ -378,7 +391,11 @@ final class CreateInvoice extends AbstractController
             if ($invoice->getUsers()->isEmpty()) {
                 $this->addFlash('error', 'invoice.send.no_recipients');
             } else {
-                $this->mailer->send(new InvoiceEmail($invoice));
+                $email = new InvoiceEmail($invoice);
+                    if (($locale = $this->manualEmailLocale?->selected()) !== null) {
+                        $email->locale($locale);
+                    }
+                    $this->mailer->send($email);
             }
         }
 

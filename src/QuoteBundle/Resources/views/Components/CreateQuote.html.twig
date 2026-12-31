@@ -451,9 +451,13 @@
                             </li>
                             {% if not is_email_verification_gated() %}
                             <li>
-                                <button type="button" class="dropdown-item" data-action="live#action" data-live-action-param="saveSend">
+                                <button type="button" class="dropdown-item" data-action="live#action:prevent" data-live-action-param="saveSend" data-live-email-locale-param="fr">
                                     {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
-                                    {{ 'quote.save.send'|trans }}
+                                    {{ 'quote.save.send'|trans }} · Français
+                                </button>
+                                <button type="button" class="dropdown-item" data-action="live#action:prevent" data-live-action-param="saveSend" data-live-email-locale-param="en">
+                                    {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
+                                    {{ 'quote.save.send'|trans }} · English
                                 </button>
                             </li>
                             {% endif %}
@@ -475,9 +479,13 @@
                             </li>
                             {% if not is_email_verification_gated() %}
                             <li>
-                                <button type="button" class="dropdown-item" data-action="live#action" data-live-action-param="saveSend">
+                                <button type="button" class="dropdown-item" data-action="live#action:prevent" data-live-action-param="saveSend" data-live-email-locale-param="fr">
                                     {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
-                                    {{ 'quote.save.send'|trans }}
+                                    {{ 'quote.save.send'|trans }} · Français
+                                </button>
+                                <button type="button" class="dropdown-item" data-action="live#action:prevent" data-live-action-param="saveSend" data-live-email-locale-param="en">
+                                    {{ ux_icon('tabler:send', {width: 16, height: 16}) }}
+                                    {{ 'quote.save.send'|trans }} · English
                                 </button>
                             </li>
                             {% endif %}

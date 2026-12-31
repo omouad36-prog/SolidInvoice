@@ -18,6 +18,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\CoreBundle\Billing\TotalCalculator;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\InvoiceBundle\DTO\InvoiceFormDTO;
 use SolidInvoice\InvoiceBundle\Email\InvoiceEmail;
 use SolidInvoice\InvoiceBundle\Entity\Invoice;
@@ -50,6 +51,7 @@ final readonly class Edit
         private MailerInterface $mailer,
         private TotalCalculator $totalCalculator,
         private InvoiceFormManager $formManager,
+        private ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -95,27 +97,40 @@ final readonly class Edit
 
         if ($form->isSubmitted() && $form->isValid()) {
             $action = $request->request->get('save');
-
-            // Update Invoice from DTO
-            $this->formManager->updateInvoiceFromDTO($invoice, $dto);
-
-            // Publish the invoice if the action is 'send' or 'publish'
-            if ('send' === $action || 'publish' === $action) {
-                $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
+            $emailLocale = $action === 'send' ? ManualEmailLocale::fromRequest($request) : null;
+            if (! ManualEmailLocale::valid($emailLocale)) {
+                throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException('Unsupported email locale.');
             }
 
-            $this->doctrine->getManager()->flush();
+            $operation = function () use ($request, $dto, $action, $invoice, $emailLocale): Response {
 
-            // Send the invoice only if the action is 'send'
-            if ('send' === $action) {
-                $this->mailer->send(new InvoiceEmail($invoice));
-            }
+                // Update Invoice from DTO
+                $this->formManager->updateInvoiceFromDTO($invoice, $dto);
 
-            $session = $request->getSession();
-            assert($session instanceof Session);
-            $session->getFlashBag()->add('success', 'invoice.edit.success');
+                // Publish the invoice if the action is 'send' or 'publish'
+                if ('send' === $action || 'publish' === $action) {
+                    $this->invoiceStateMachine->apply($invoice, Graph::TRANSITION_ACCEPT);
+                }
 
-            return new RedirectResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
+                $this->doctrine->getManager()->flush();
+
+                // Send the invoice only if the action is 'send'
+                if ('send' === $action) {
+                    $email = new InvoiceEmail($invoice);
+                    if ($emailLocale !== null) {
+                        $email->locale($emailLocale);
+                    }
+                    $this->mailer->send($email);
+                }
+
+                $session = $request->getSession();
+                assert($session instanceof Session);
+                $session->getFlashBag()->add('success', 'invoice.edit.success');
+
+                return new RedirectResponse($this->router->generate('_invoices_view', ['id' => $invoice->getId()]));
+            };
+
+            return $this->manualEmailLocale !== null ? $this->manualEmailLocale->run($emailLocale, $operation) : $operation();
         }
 
         if ($form->isSubmitted() && ! $form->isValid()) {

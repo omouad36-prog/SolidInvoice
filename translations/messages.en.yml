@@ -2694,3 +2694,8 @@ payment.hosted_card.confirm_help: "The page accepts a customer-entered CAD amoun
 payment.hosted_card.pay: "Pay by card (external checkout)"
 payment.hosted_card.steps: "On the payment provider page, enter the exact outstanding amount %amount% and invoice number %invoice%. If already paid or the balance changed, contact the merchant before paying. Payment will be recorded after manual verification."
 payment.hosted_card.record_required: 'Enter the payment provider transaction reference and an amount no greater than the current outstanding balance. Verify the funds in your merchant account first.'
+
+email.manual.invoice: "Send invoice by email"
+email.manual.quote: "Send quote by email"
+email.manual.language_help: "The email subject, message and attached PDF use this language. Your dashboard language stays unchanged."
+email.manual.invalid_csrf: "The form expired. Open it again before sending."

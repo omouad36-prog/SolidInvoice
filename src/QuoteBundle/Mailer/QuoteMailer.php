@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace SolidInvoice\QuoteBundle\Mailer;
 
 use JsonException;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\NotificationBundle\Notification\NotificationManager;
 use SolidInvoice\QuoteBundle\Email\QuoteEmail;
 use SolidInvoice\QuoteBundle\Entity\Quote;
@@ -30,7 +31,8 @@ final readonly class QuoteMailer
     public function __construct(
         private WorkflowInterface $quoteStateMachine,
         private MailerInterface $mailer,
-        private NotificationManager $notification
+        private NotificationManager $notification,
+        private ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -67,7 +69,11 @@ final readonly class QuoteMailer
         if (QuoteStatus::Draft === $quote->getStatus()) {
             $this->applyTransition($quote);
         } else {
-            $this->mailer->send(new QuoteEmail($quote));
+            $email = new QuoteEmail($quote);
+            if (($locale = $this->manualEmailLocale?->selected()) !== null) {
+                $email->locale($locale);
+            }
+            $this->mailer->send($email);
         }
 
         return $quote;

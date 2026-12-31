@@ -18,6 +18,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
 use SolidInvoice\ClientBundle\Entity\Client;
 use SolidInvoice\CoreBundle\Billing\TotalCalculator;
+use SolidInvoice\CoreBundle\Locale\ManualEmailLocale;
 use SolidInvoice\QuoteBundle\DTO\QuoteFormDTO;
 use SolidInvoice\QuoteBundle\Entity\Quote;
 use SolidInvoice\QuoteBundle\Form\Type\QuoteType;
@@ -48,6 +49,7 @@ final readonly class Edit
         private TotalCalculator $totalCalculator,
         private QuoteFormManager $formManager,
         private QuoteMailer $quoteMailer,
+        private ?ManualEmailLocale $manualEmailLocale = null,
     ) {
     }
 
@@ -72,27 +74,36 @@ final readonly class Edit
 
         if ($form->isSubmitted() && $form->isValid()) {
             $action = $request->request->get('save');
-
-            // Update Quote from DTO
-            $this->formManager->updateQuoteFromDTO($quote, $dto);
-
-            // Send the quote (publish and notify client)
-            if ('send' === $action) {
-                $this->quoteMailer->send($quote);
+            $emailLocale = $action === 'send' ? ManualEmailLocale::fromRequest($request) : null;
+            if (! ManualEmailLocale::valid($emailLocale)) {
+                throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException('Unsupported email locale.');
             }
 
-            // Publish the quote (without sending)
-            if ('publish' === $action && $this->quoteStateMachine->can($quote, Graph::TRANSITION_PUBLISH)) {
-                $this->quoteStateMachine->apply($quote, Graph::TRANSITION_PUBLISH);
-            }
+            $operation = function () use ($request, $dto, $action, $quote, $emailLocale): Response {
 
-            $this->doctrine->getManager()->flush();
+                // Update Quote from DTO
+                $this->formManager->updateQuoteFromDTO($quote, $dto);
 
-            $session = $request->getSession();
-            assert($session instanceof Session);
-            $session->getFlashBag()->add('success', 'quote.action.edit.success');
+                // Send the quote (publish and notify client)
+                if ('send' === $action) {
+                    $this->quoteMailer->send($quote);
+                }
 
-            return new RedirectResponse($this->router->generate('_quotes_view', ['id' => $quote->getId()]));
+                // Publish the quote (without sending)
+                if ('publish' === $action && $this->quoteStateMachine->can($quote, Graph::TRANSITION_PUBLISH)) {
+                    $this->quoteStateMachine->apply($quote, Graph::TRANSITION_PUBLISH);
+                }
+
+                $this->doctrine->getManager()->flush();
+
+                $session = $request->getSession();
+                assert($session instanceof Session);
+                $session->getFlashBag()->add('success', 'quote.action.edit.success');
+
+                return new RedirectResponse($this->router->generate('_quotes_view', ['id' => $quote->getId()]));
+            };
+
+            return $this->manualEmailLocale !== null ? $this->manualEmailLocale->run($emailLocale, $operation) : $operation();
         }
 
         if ($form->isSubmitted() && ! $form->isValid()) {

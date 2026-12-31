@@ -2694,3 +2694,8 @@ payment.hosted_card.confirm_help: "La page accepte un montant en CAD saisi par l
 payment.hosted_card.pay: "Payer par carte (page externe)"
 payment.hosted_card.steps: "Sur la page de paiement, saisissez le solde exact de %amount% et le numéro de facture %invoice%. Si vous avez déjà payé ou si le solde a changé, contactez le commerçant avant de payer. Le paiement sera enregistré après vérification manuelle."
 payment.hosted_card.record_required: 'Saisissez la référence de la transaction chez le fournisseur et un montant inférieur ou égal au solde dû. Vérifiez d’abord les fonds dans votre compte commerçant.'
+
+email.manual.invoice: "Envoyer la facture par courriel"
+email.manual.quote: "Envoyer le devis par courriel"
+email.manual.language_help: "L’objet, le message et le PDF joint utilisent cette langue. La langue de votre tableau de bord reste inchangée."
+email.manual.invalid_csrf: "Le formulaire a expiré. Ouvrez-le de nouveau avant l’envoi."
