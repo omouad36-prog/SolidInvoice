@@ -17,6 +17,10 @@ use PHPUnit\Framework\Attributes\Group;
 use SolidInvoice\CoreBundle\Test\Traits\DoctrineTestTrait;
 use SolidInvoice\Test\Mail\WithCapturedMail;
 use SolidInvoice\UserBundle\Entity\User;
+use SolidInvoice\UserBundle\Enum\UserSettingType;
+use SolidInvoice\UserBundle\Repository\UserSettingRepository;
+use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
+use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SolidInvoice\UserBundle\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -110,5 +114,27 @@ final class ResetPasswordTest extends WebTestCase
         /** @var UserPasswordHasherInterface $passwordHasher */
         $passwordHasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         self::assertTrue($passwordHasher->isPasswordValid($user, 'newStrongPassword'));
+        self::expectException(ResetPasswordExceptionInterface::class);
+        self::getContainer()->get(ResetPasswordHelperInterface::class)->validateTokenAndFetchUser(basename($emailLink));
+    }
+    public function testFrenchPasswordResetUsesAccountLanguage(): void
+    {
+        $user = (new User())->setEmail('recovery-fr@example.test')->setPassword('synthetic-password');
+        $this->em->persist($user);
+        $this->em->flush();
+        self::getContainer()->get(UserSettingRepository::class)->saveSetting($user, UserSettingType::Locale, 'fr');
+        $this->browser()
+            ->withProfiling()
+            ->request('GET', '/forgot-password')
+            ->assertSuccessful()
+            ->withProfiling()
+            ->fillField('reset_password_request_form[email]', 'recovery-fr@example.test')
+            ->click('Reset Password')
+            ->use(static function (MailerComponent $component): void {
+                $component->assertSentEmailCount(1)->assertEmailSentTo('recovery-fr@example.test', static function (TestEmail $email): void {
+                    $email->assertSubject('Votre demande de réinitialisation du mot de passe')
+                        ->assertTextContains('http://localhost/forgot-password/reset/');
+                });
+            });
     }
 }
