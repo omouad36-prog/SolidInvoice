@@ -105,6 +105,10 @@ class Company implements Stringable, SubscribableInterface
     #[ORM\Column(name: 'access_payment_reference', type: Types::STRING, length: 128, nullable: true)]
     private ?string $accessPaymentReference = null;
 
+    /** @var list<string>|null Hashes of references previously applied to this entitlement. */
+    #[ORM\Column(name: 'access_payment_reference_history', type: Types::JSON, nullable: true)]
+    private ?array $accessPaymentReferenceHistory = null;
+
     #[ORM\Column(name: 'access_notes', type: Types::TEXT, nullable: true)]
     private ?string $accessNotes = null;
 
@@ -431,9 +435,31 @@ class Company implements Stringable, SubscribableInterface
 
     public function setAccessPaymentReference(?string $accessPaymentReference): self
     {
+        // Preserve the pre-upgrade current reference on the next paid action.
+        foreach ([$this->accessPaymentReference, $accessPaymentReference] as $reference) {
+            if ($reference !== null && trim($reference) !== '') {
+                $hash = self::referenceHash($reference);
+                if (! in_array($hash, $this->accessPaymentReferenceHistory ?? [], true)) {
+                    $this->accessPaymentReferenceHistory[] = $hash;
+                }
+            }
+        }
         $this->accessPaymentReference = $accessPaymentReference;
 
         return $this;
+    }
+
+    public function hasUsedAccessPaymentReference(string $reference): bool
+    {
+        $hash = self::referenceHash($reference);
+
+        return in_array($hash, $this->accessPaymentReferenceHistory ?? [], true)
+            || ($this->accessPaymentReference !== null && hash_equals(self::referenceHash($this->accessPaymentReference), $hash));
+    }
+
+    private static function referenceHash(string $reference): string
+    {
+        return hash('sha256', mb_strtolower(trim($reference)));
     }
 
     public function getAccessNotes(): ?string
@@ -483,7 +509,7 @@ class Company implements Stringable, SubscribableInterface
         $this->accessExpiresAt = $now->modify('+12 months');
         $this->accessIsPilot = false;
         if ($paymentReference !== null) {
-            $this->accessPaymentReference = $paymentReference;
+            $this->setAccessPaymentReference($paymentReference);
         }
         if ($notes !== null) {
             $this->accessNotes = $notes;
@@ -506,7 +532,7 @@ class Company implements Stringable, SubscribableInterface
         $this->accessExpiresAt = $base->modify('+12 months');
         $this->accessIsPilot = false;
         if ($paymentReference !== null) {
-            $this->accessPaymentReference = $paymentReference;
+            $this->setAccessPaymentReference($paymentReference);
         }
         if ($notes !== null) {
             $this->accessNotes = $notes;
