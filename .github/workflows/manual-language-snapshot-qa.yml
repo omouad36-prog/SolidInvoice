@@ -1,0 +1,52 @@
+name: Generate manual email language snapshots
+on:
+  push:
+    branches: ['qa/zfacture-manual-language-snapshots']
+permissions:
+  contents: read
+jobs:
+  snapshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOLIDINVOICE_ENV: test
+      SOLIDINVOICE_DEBUG: '0'
+      SOLIDINVOICE_APP_SECRET: 'isolated-ci-test-secret-not-used-in-production'
+      SOLIDINVOICE_MAILER_DSN: 'null://null'
+      UPDATE_SNAPSHOTS: 'true'
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: PHP
+        uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, exif, bcmath, pdo_sqlite, pdo_mysql, pdo_pgsql, soap, xsl, zip
+          ini-values: date.timezone=America/Toronto, memory_limit=-1, upload_max_filesize=8M, post_max_size=9M, opcache.jit=disable, zend.assertions=1
+          coverage: none
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      - name: Pre-install lint changed PHP files
+        shell: bash
+        run: |
+          git diff --name-only --diff-filter=ACM origin/canadian-invoicing-v1 HEAD -- '*.php' | while IFS= read -r f; do php -l "$f" || exit 1; done
+      - name: PHP dependencies
+        uses: ramsey/composer-install@65e4f84970763564f46a70b8a54b90d033b3bdda
+      - name: Compile assets
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+      - name: Capture exact changed controls
+        run: |
+          bin/phpunit --filter '(InvoiceBundle|QuoteBundle).*ViewTest|CreateInvoiceTest|CreateQuoteTest'
+          git diff --stat
+      - name: Preserve generated snapshots
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: manual-language-snapshots
+          path: |
+            src/InvoiceBundle/Tests/Action/__snapshots__/
+            src/QuoteBundle/Tests/Action/__snapshots__/
+            src/InvoiceBundle/Tests/Twig/Components/__snapshots__/
+            src/QuoteBundle/Tests/Twig/Components/__snapshots__/
