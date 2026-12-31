@@ -685,6 +685,8 @@ datagrid.export.format.xml.hint: 'Structured markup'
 datagrid.export.format.xml.label: XML
 datagrid.export.label: Export
 datagrid.export.subtitle: 'Choose a format to download the filtered results.'
+datagrid.filter.from: 'From:'
+datagrid.filter.to: 'To:'
 datagrid.filter.remove: 'Click to remove'
 datagrid.filters: Filters
 datagrid.flash.not_found: 'Action not found.'
@@ -2732,3 +2734,15 @@ quote.response.decline: 'Confirm refusal'
 quote.response.accepted: 'Your quote has been accepted. The business will arrange your invoice.'
 quote.response.declined: 'Your quote has been declined. The business has been notified of the decision.'
 quote.response.unavailable: 'This response link is no longer available. It may be expired, already answered or replaced. Please contact the business for a new link.'
+
+datagrid.empty.invoice.description.customer: 'Create your first invoice, send it to your client and track its balance.'
+datagrid.empty.payment.description.customer: 'Record the payments you receive and track your invoice balances.'
+datagrid.empty.quote.description.customer: 'Send professional quotes, track customer responses and convert accepted quotes into invoices.'
+payment.marketplace.empty.no_methods_hint.customer: 'Choose a payment method to configure your instructions or hosted payment link.'
+payment.marketplace.empty.browse.customer: 'View payment methods'
+payment.marketplace.empty.no_gateways.customer: 'No payment methods match your search.'
+
+dashboard.checklist.configure_payment_gateway.name.customer: 'Configure payment methods'
+dashboard.checklist.configure_payment_gateway.description.customer: 'Tell clients how they can pay you and record payments you receive.'
+onboarding.complete.pro_tip_text.customer: 'Add your logo and set up payment instructions in Settings.'
+onboarding.complete.next_connect_payment.customer: 'Configure payment methods'

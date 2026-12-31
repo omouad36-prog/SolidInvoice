@@ -1,0 +1,507 @@
+/**
+ * ZFacture customer edition: one consistent visual system, scoped by the
+ * edition marker. Native Tabler controls, validation and routes stay intact.
+ * The public merchant storefront and quote response are standalone templates;
+ * externally rendered document cards retain their document-specific treatment.
+ */
+:where(html[data-zfacture-edition='customer'] body:not(:has(.ext-doc-page))) {
+    --zf-canvas: #f5f3ef;
+    --zf-paper: #ffffff;
+    --zf-ink: #152238;
+    --zf-muted: #526175;
+    --zf-line: #dedbd3;
+    --zf-control-line: #8c948e;
+    --zf-teal: #205d55;
+    --zf-teal-hover: #17473f;
+    --zf-teal-soft: #e5eeea;
+    --zf-quiet: #f8f7f4;
+
+    --tblr-primary: var(--zf-teal);
+    --tblr-primary-rgb: 32, 93, 85;
+    --tblr-primary-hover: var(--zf-teal-hover);
+    --tblr-primary-dark: var(--zf-teal-hover);
+    --tblr-primary-light: var(--zf-teal-soft);
+    --tblr-primary-lighter: #f0f5f2;
+    --tblr-link-color: var(--zf-teal);
+    --tblr-link-color-rgb: 32, 93, 85;
+    --tblr-link-hover-color: var(--zf-teal-hover);
+    --tblr-link-hover-color-rgb: 23, 71, 63;
+    --tblr-body-bg: var(--zf-canvas);
+    --tblr-body-color: var(--zf-ink);
+    --tblr-body-color-rgb: 21, 34, 56;
+    --tblr-surface: var(--zf-paper);
+    --tblr-surface-hover: var(--zf-quiet);
+    --tblr-surface-elevated: var(--zf-paper);
+    --tblr-text-primary: var(--zf-ink);
+    --tblr-text-secondary: var(--zf-muted);
+    --tblr-text-muted: var(--zf-muted);
+    --tblr-secondary: var(--zf-muted);
+    --tblr-secondary-rgb: 82, 97, 117;
+    --tblr-muted: var(--zf-muted);
+    --tblr-border: var(--zf-line);
+    --tblr-border-light: #efede8;
+    --tblr-border-dark: #c1c3ba;
+    --tblr-border-color: var(--zf-line);
+    --tblr-gray-50: var(--zf-quiet);
+    --tblr-gray-100: #eeece7;
+    --tblr-gray-200: var(--zf-line);
+    --tblr-radius-sm: 4px;
+    --tblr-radius-md: 6px;
+    --tblr-radius-lg: 8px;
+    --tblr-radius-xl: 12px;
+    --tblr-card-radius: 8px;
+    --tblr-card-border: var(--zf-line);
+    --tblr-card-shadow: none;
+    --tblr-card-padding: 20px;
+    --tblr-input-border: var(--zf-control-line);
+    --tblr-input-radius: 6px;
+    --tblr-btn-radius: 6px;
+    --tblr-modal-radius: 10px;
+    --tblr-ring-primary: 0 0 0 3px rgb(32 93 85 / 24%);
+    --tblr-shadow-primary: 0 2px 6px rgb(32 93 85 / 10%);
+
+    background-color: var(--zf-canvas);
+    color: var(--zf-ink);
+
+    .page-wrapper,
+    .page-body,
+    .page-body > .container-xl,
+    .page-body > .container-fluid {
+        min-width: 0;
+    }
+
+    .page-header {
+        .page-title {
+            color: var(--zf-ink);
+            line-height: 1.25;
+            font-size: clamp(22px, 2.1vw, 28px);
+            font-weight: 650;
+            letter-spacing: -.025em;
+            overflow-wrap: anywhere;
+        }
+
+        .row {
+            row-gap: .625rem;
+        }
+
+        .btn-list {
+            flex-wrap: wrap;
+        }
+    }
+
+    .card,
+    .modal-content,
+    .offcanvas {
+        color: var(--zf-ink);
+        --tblr-card-bg: var(--zf-paper);
+        --tblr-card-border-color: var(--zf-line);
+        --tblr-modal-bg: var(--zf-paper);
+        --tblr-offcanvas-bg: var(--zf-paper);
+        background-color: var(--zf-paper);
+        border-color: var(--zf-line);
+    }
+
+    .card {
+        min-width: 0;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+
+    .card-header,
+    .card-footer {
+        border-color: var(--zf-line);
+        background-color: transparent;
+        min-width: 0;
+        gap: .5rem;
+    }
+
+    .card-header {
+        padding: 15px 20px;
+        min-height: 0;
+    }
+
+    .card-body {
+        min-width: 0;
+        padding: 18px 20px;
+    }
+
+    .card-sm .card-body {
+        padding: 15px 16px;
+    }
+
+    .card-title,
+    .modal-title,
+    .offcanvas-title {
+        color: var(--zf-ink);
+        font-size: 16px;
+        line-height: 1.4;
+        font-weight: 650;
+        letter-spacing: -.012em;
+    }
+
+    .text-muted,
+    .text-secondary,
+    .form-hint {
+        color: var(--zf-muted) !important;
+    }
+
+    // Tabler utilities are generated with !important. Match only the
+    // semantic text utilities; keep white-on-fill icons and actual status words.
+    .text-primary { color: var(--zf-teal) !important; }
+    .text-success { color: var(--tblr-success-dark) !important; }
+    .text-danger { color: var(--tblr-danger-dark) !important; }
+    .text-warning { color: var(--tblr-warning-dark) !important; }
+    .text-info { color: var(--tblr-info-dark) !important; }
+
+    .bg-primary { background-color: var(--zf-teal) !important; }
+    .bg-primary-lt { background-color: var(--zf-teal-soft) !important; color: var(--zf-teal-hover) !important; }
+    .bg-success.text-white { background-color: var(--tblr-success-dark) !important; }
+    .bg-danger.text-white { background-color: var(--tblr-danger-dark) !important; }
+    .bg-info.text-white { background-color: var(--tblr-info-dark) !important; }
+    .bg-warning.text-white { background-color: var(--tblr-warning-dark) !important; }
+
+    .btn {
+        font-weight: 600;
+        --tblr-btn-border-radius: 6px;
+        border-radius: 6px;
+    }
+
+    .btn-primary {
+        --tblr-btn-color: #fff;
+        --tblr-btn-bg: var(--zf-teal);
+        --tblr-btn-border-color: var(--zf-teal);
+        --tblr-btn-hover-color: #fff;
+        --tblr-btn-hover-bg: var(--zf-teal-hover);
+        --tblr-btn-hover-border-color: var(--zf-teal-hover);
+        --tblr-btn-active-color: #fff;
+        --tblr-btn-active-bg: var(--zf-teal-hover);
+        --tblr-btn-active-border-color: var(--zf-teal-hover);
+        --tblr-btn-disabled-color: #fff;
+        --tblr-btn-disabled-bg: var(--zf-teal);
+        --tblr-btn-disabled-border-color: var(--zf-teal);
+    }
+
+    .btn-outline-primary {
+        --tblr-btn-color: var(--zf-teal);
+        --tblr-btn-border-color: var(--zf-teal);
+        --tblr-btn-hover-color: #fff;
+        --tblr-btn-hover-bg: var(--zf-teal);
+        --tblr-btn-hover-border-color: var(--zf-teal);
+        --tblr-btn-active-bg: var(--zf-teal-hover);
+        --tblr-btn-active-border-color: var(--zf-teal-hover);
+    }
+
+    .btn-outline-secondary,
+    .btn-default {
+        --tblr-btn-color: var(--zf-ink);
+        --tblr-btn-border-color: var(--zf-control-line);
+        --tblr-btn-hover-color: var(--zf-teal-hover);
+        --tblr-btn-hover-bg: var(--zf-teal-soft);
+        --tblr-btn-hover-border-color: var(--zf-teal);
+        --tblr-btn-active-color: var(--zf-teal-hover);
+        --tblr-btn-active-bg: var(--zf-teal-soft);
+        --tblr-btn-active-border-color: var(--zf-teal);
+    }
+
+    .btn-success {
+        --tblr-btn-bg: var(--tblr-success-dark);
+        --tblr-btn-border-color: var(--tblr-success-dark);
+        --tblr-btn-hover-bg: #065f46;
+        --tblr-btn-hover-border-color: #065f46;
+    }
+
+    .btn-danger {
+        --tblr-btn-bg: var(--tblr-danger-dark);
+        --tblr-btn-border-color: var(--tblr-danger-dark);
+        --tblr-btn-hover-bg: #991b1b;
+        --tblr-btn-hover-border-color: #991b1b;
+    }
+
+    .form-label,
+    .control-label {
+        color: var(--zf-ink);
+        font-weight: 600;
+    }
+
+    .form-control:not([type='hidden']),
+    .form-select,
+    .input-group-text,
+    .ts-control,
+    .datagrid-search-input {
+        color: var(--zf-ink);
+        border-color: var(--zf-control-line);
+        background-color: var(--zf-paper);
+    }
+
+    .form-control::placeholder,
+    .datagrid-search-input::placeholder {
+        color: var(--zf-muted);
+        opacity: 1;
+    }
+
+    .form-control:disabled,
+    .form-select:disabled {
+        background-color: #eeece7;
+        color: var(--zf-muted);
+    }
+
+    .form-control.is-invalid,
+    .form-select.is-invalid,
+    .was-validated .form-control:invalid,
+    .was-validated .form-select:invalid {
+        border-color: var(--tblr-danger-dark);
+    }
+
+    .invalid-feedback { color: var(--tblr-danger-dark); }
+
+    .form-check-input:checked {
+        background-color: var(--zf-teal);
+        border-color: var(--zf-teal);
+    }
+
+    .form-control:focus,
+    .form-select:focus,
+    .form-check-input:focus,
+    .datagrid-search-input:focus,
+    .ts-wrapper.focus .ts-control {
+        border-color: var(--zf-teal);
+        box-shadow: var(--tblr-ring-primary);
+    }
+
+    // Keyboard visibility, without altering focus order or hiding native
+    // validation. Links in popovers, the navigation and table row menus too.
+    :is(a, button, input, select, textarea, [role='button']):focus-visible {
+        outline: 2px solid var(--zf-teal);
+        outline-offset: 2px;
+    }
+
+    &.zfacture-auth {
+        .btn-primary {
+            color: #fff;
+        }
+
+        // Focus halo on the dark surrounding auth shell.
+        .page > .container > .text-center a:focus-visible {
+            outline-color: #c8e6dc;
+        }
+    }
+
+    .dropdown-menu,
+    .ts-dropdown {
+        max-width: calc(100vw - 24px);
+        border: 1px solid var(--zf-line);
+        border-radius: 8px;
+        background-color: var(--zf-paper);
+        box-shadow: 0 6px 22px rgba(21,34,56,.12);
+    }
+
+    .dropdown-item {
+        white-space: normal;
+        color: var(--zf-ink);
+
+        &:hover,
+        &:focus,
+        &.active,
+        &:active {
+            color: var(--zf-teal-hover);
+            background-color: var(--zf-teal-soft);
+        }
+
+        &.text-danger:hover,
+        &.text-danger:focus {
+            color: var(--tblr-danger-dark) !important;
+            background-color: var(--tblr-danger-lighter);
+        }
+    }
+
+    .modal-content { border-radius: 10px; }
+    .modal-header, .modal-footer { border-color: var(--zf-line); }
+    .nav-tabs .nav-link,
+    .nav-pills .nav-link { color: var(--zf-muted); }
+    .nav-tabs .nav-link.active,
+    .nav-pills .nav-link.active {
+        color: var(--zf-teal-hover);
+        border-color: var(--zf-line);
+        font-weight: 650;
+    }
+    .nav-pills .nav-link.active { background-color: var(--zf-teal-soft); }
+    .page-link { color: var(--zf-teal); }
+    .page-item.active .page-link {
+        background-color: var(--zf-teal);
+        border-color: var(--zf-teal);
+        color: #fff;
+    }
+
+    .table,
+    .datagrid-table {
+        --tblr-table-bg: var(--zf-paper);
+        --tblr-table-border-color: var(--zf-line);
+        --tblr-table-hover-bg: var(--zf-quiet);
+        color: var(--zf-ink);
+    }
+
+    .datagrid,
+    .datagrid > .card,
+    .datagrid-table-wrapper,
+    .table-responsive {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .datagrid-table-wrapper,
+    .table-responsive {
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+    }
+
+    .datagrid-table th {
+        background: var(--zf-quiet);
+        color: var(--zf-muted);
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 650;
+    }
+
+    .datagrid-table th,
+    .datagrid-table td {
+        border-bottom-color: var(--zf-line);
+    }
+
+    .datagrid-toolbar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .datagrid-toolbar-end { flex-wrap: wrap; }
+    .datagrid-filter-panel { max-width: min(320px, calc(100vw - 24px)); }
+    // Never hide an action until hover: keyboard, touch and mouse have the same
+    // visible affordance. Dropdowns retain their original Tabler handlers.
+    .datagrid-more-btn,
+    tbody tr:not(:hover) .datagrid-more-btn,
+    tbody tr:hover .datagrid-more-btn,
+    .datagrid-more-menu.show .datagrid-more-btn {
+        opacity: 1;
+    }
+
+    .datagrid-empty {
+        padding: 36px 20px;
+    }
+
+    .datagrid-empty-icon {
+        border-radius: 8px;
+        background: var(--zf-teal-soft);
+        color: var(--zf-teal);
+    }
+
+    // Invoice and recurring invoice KPI rows and nested grid cards are
+    // bounded to their own available width, rather than clipping the page.
+    .zf-invoice-list,
+    .zf-invoice-list > .card,
+    .zf-invoice-list .datagrid > .card,
+    .zf-invoice-list .card-body,
+    .zf-invoice-list .row > .col,
+    .zf-invoice-list .row > [class*='col-'] {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .zf-invoice-list {
+        width: 100%;
+
+        .card-header-tabs {
+            flex-wrap: wrap;
+            margin-inline-end: 0;
+            max-width: 100%;
+        }
+
+        .card-header-tabs .nav-link {
+            white-space: normal;
+        }
+
+        .card-sm .fw-medium {
+            overflow-wrap: anywhere;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .card-header,
+        .card-body,
+        .card-footer {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+        .card-header { flex-wrap: wrap; }
+        .page-header .btn-list { gap: .5rem; }
+        .form-control,
+        .form-select { font-size: 16px; } // Prevent iOS zoom while editing.
+        .datagrid-toolbar-start { flex-basis: 100%; }
+        .datagrid-search { max-width: 100%; }
+        .datagrid-empty { padding: 26px 15px; }
+    }
+}
+
+// A nested invoice DataGrid can have a table wider than the available sidebar
+// content area. Constrain its own scroll viewport (not the document) and
+// compact the header/cells; preserve all columns, amounts and row actions.
+html[data-zfacture-edition='customer'] .zf-invoice-list {
+    .datagrid,
+    .datagrid > .card {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .datagrid-table-wrapper {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        // Establish the scrollport as the containing block for its row tools.
+        // Layout containment bounds absolutely positioned table descendants,
+        // without paint containment (which could clip menus and focus outlines).
+        position: relative;
+        contain: layout inline-size;
+        overflow-x: auto !important;
+    }
+
+    .datagrid-table {
+        width: max-content;
+        min-width: 100%;
+    }
+
+    .datagrid-table th,
+    .datagrid-table td {
+        padding: 10px 8px;
+    }
+
+    .datagrid-table th {
+        white-space: normal;
+        vertical-align: bottom;
+    }
+
+    .datagrid-sort-link {
+        display: inline-flex;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: normal;
+    }
+
+    .datagrid-sort-icon {
+        flex-shrink: 0;
+    }
+
+    .datagrid-table td:not(.col-date, .col-money, .col-amount, .col-status, .col-actions) {
+        max-width: 20rem;
+        overflow-wrap: break-word;
+    }
+}
+
+// The document details card can be narrower than the viewport beside the
+// totals panel. Size date/terms tracks by their own available width.
+html[data-zfacture-edition='customer'] .invoice-dates-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+    gap: 12px;
+
+    > * { min-width: 0; }
+    .form-select, .form-control { width: 100%; min-width: 0; }
+}

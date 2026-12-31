@@ -1,6 +1,8 @@
 {# Edition-scoped presentation layer. Upstream platform templates remain intact. #}
 {% extends '@Ui/Layout/base.html.twig' %}
 
+{% block html_attributes %}{{ parent() }}{% if not developer_features_enabled %} data-zfacture-edition="customer"{% endif %}{% endblock %}
+
 {% block head_title %}
     {%- if developer_features_enabled -%}
         {{ parent() }}

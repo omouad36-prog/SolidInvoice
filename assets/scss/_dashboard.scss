@@ -727,11 +727,12 @@
 // ZFacture premium dashboard — scoped review candidate
 // =============================================================================
 // The widgets' Twig/data contracts are untouched. This surface deliberately
-// scopes the lighter shell and visual system to the dashboard route only;
+// uses the customer-edition marker for the same shell on every private page;
 // Tabler continues to own navigation collapse, dropdowns and focus behaviour.
 
 .dashboard-page--premium,
-body:has(.dashboard-page--premium) {
+body:has(.dashboard-page--premium),
+html[data-zfacture-edition='customer'] body {
     --zf-dashboard-canvas: #f5f3ef;
     --zf-dashboard-paper: #fff;
     --zf-dashboard-ink: #152238;
@@ -744,7 +745,8 @@ body:has(.dashboard-page--premium) {
     --zf-dashboard-danger-soft: #faeee9;
 }
 
-body:has(.dashboard-page--premium) {
+body:has(.dashboard-page--premium),
+html[data-zfacture-edition='customer'] body:not(:has(.ext-doc-page)) {
     background: var(--zf-dashboard-canvas);
 
     .page-wrapper {

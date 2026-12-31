@@ -15,6 +15,13 @@
     .form-label{display:block;font-weight:600}.form-control{display:block;width:100%;min-height:44px;border:1px solid #aab7c5;border-radius:8px;padding:.6rem;font-size:1rem}
     .btn{display:block;width:100%;min-height:46px;font:inherit;font-weight:650;padding:.65rem 1rem;border-radius:8px;cursor:pointer;border:1px solid transparent}.btn-primary{color:white;background:#17385e}.btn-success{background:#197047;color:white}.btn-outline-danger{color:#8b2532;background:white;border-color:#8b2532}
     .btn:focus-visible,.form-control:focus-visible{outline:3px solid #79b6ff;outline-offset:2px}.alert{border-radius:10px;padding:1rem}.alert-warning{background:#fff2cf;color:#6d4708}.alert-success{background:#dff8e7;color:#174c2d}
+    {% if not developer_features_enabled %}
+    body{background:#f5f3ef;color:#152238}.card{border-color:#dedbd3;border-radius:8px;box-shadow:none}
+    .text-secondary{color:#526175}th,td{border-bottom-color:#dedbd3}.form-control{border-color:#8c948e;border-radius:6px}
+    .btn{border-radius:6px}.btn-primary{background:#205d55}.btn-primary:hover{background:#17473f}
+    .btn-success{background:#047857}.btn-success:hover{background:#065f46}
+    .btn:focus-visible,.form-control:focus-visible{outline-color:#205d55}
+    {% endif %}
 </style>
 </head>
 <body>

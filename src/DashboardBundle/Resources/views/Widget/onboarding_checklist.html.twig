@@ -183,7 +183,7 @@
                 <div class="checklist-item-content">
                     <div class="checklist-item-header">
                         <span class="item-icon" aria-hidden="true">{{ ux_icon(item.icon, {width: 16, height: 16}) }}</span>
-                        <span class="item-name">{{ item.name|trans }}</span>
+                        <span class="item-name">{{ (not developer_features_enabled and item.name == 'dashboard.checklist.configure_payment_gateway.name' ? item.name ~ '.customer' : item.name)|trans }}</span>
                         {#
                          # Done-ness was signalled by an icon swap and a green tint, and the
                          # icon is an aria-hidden SVG - so nothing programmatic distinguished
@@ -194,7 +194,7 @@
                             {{ (item.completed ? 'dashboard.checklist.status.completed' : 'dashboard.checklist.status.not_started')|trans }}
                         </span>
                     </div>
-                    <p class="checklist-item-description">{{ item.description|trans }}</p>
+                    <p class="checklist-item-description">{{ (not developer_features_enabled and item.description == 'dashboard.checklist.configure_payment_gateway.description' ? item.description ~ '.customer' : item.description)|trans }}</p>
                 </div>
                 {# No arrow on a completed row: there is nowhere for it to point. #}
                 {% if not item.completed %}

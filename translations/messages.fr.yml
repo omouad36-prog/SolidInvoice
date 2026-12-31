@@ -685,6 +685,8 @@ datagrid.export.format.xml.hint: 'Balisage structuré'
 datagrid.export.format.xml.label: XML
 datagrid.export.label: Exporter
 datagrid.export.subtitle: 'Choisissez un format pour télécharger les résultats filtrés.'
+datagrid.filter.from: 'Du :'
+datagrid.filter.to: 'Au :'
 datagrid.filter.remove: 'Cliquer pour retirer'
 datagrid.filters: Filtres
 datagrid.flash.not_found: 'Action introuvable.'
@@ -2731,3 +2733,18 @@ quote.response.decline: 'Confirmer le refus'
 quote.response.accepted: 'Votre devis a été accepté. L’entreprise préparera votre facture.'
 quote.response.declined: 'Votre devis a été refusé. L’entreprise a reçu votre décision.'
 quote.response.unavailable: 'Ce lien n’est plus disponible. Il a peut-être expiré, déjà reçu une réponse ou été remplacé. Contactez l’entreprise pour obtenir un nouveau lien.'
+
+'Created At': 'Créé le'
+'Payment Method': 'Mode de paiement'
+
+datagrid.empty.invoice.description.customer: 'Créez votre première facture, envoyez-la à votre client et suivez son solde.'
+datagrid.empty.payment.description.customer: 'Enregistrez les paiements reçus et suivez les soldes de vos factures.'
+datagrid.empty.quote.description.customer: 'Envoyez des devis professionnels, suivez les réponses de vos clients et convertissez les devis acceptés en factures.'
+payment.marketplace.empty.no_methods_hint.customer: 'Choisissez un mode de paiement pour configurer vos instructions ou votre lien de paiement.'
+payment.marketplace.empty.browse.customer: 'Voir les modes de paiement'
+payment.marketplace.empty.no_gateways.customer: 'Aucun mode de paiement ne correspond à votre recherche.'
+
+dashboard.checklist.configure_payment_gateway.name.customer: 'Configurer les modes de paiement'
+dashboard.checklist.configure_payment_gateway.description.customer: 'Indiquez comment vos clients peuvent vous payer et enregistrez les règlements reçus.'
+onboarding.complete.pro_tip_text.customer: 'Ajoutez votre logo et configurez vos instructions de paiement dans les Paramètres.'
+onboarding.complete.next_connect_payment.customer: 'Configurer les modes de paiement'

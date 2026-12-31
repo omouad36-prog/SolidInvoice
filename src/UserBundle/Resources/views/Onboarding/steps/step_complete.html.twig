@@ -39,7 +39,7 @@
     <div class="onboarding-tip mb-4" role="note">
         {{ ux_icon('tabler:bulb', {width: 20, height: 20}) }}
         <div>
-            <strong>{{ 'onboarding.complete.pro_tip_title'|trans({}) }}</strong> {{ 'onboarding.complete.pro_tip_text'|trans({}) }}
+            <strong>{{ 'onboarding.complete.pro_tip_title'|trans({}) }}</strong> {{ (developer_features_enabled ? 'onboarding.complete.pro_tip_text' : 'onboarding.complete.pro_tip_text.customer')|trans({}) }}
         </div>
     </div>
 
@@ -70,7 +70,7 @@
                 </a>
                 <a href="{{ path('_payment_settings_index') }}" class="list-group-item list-group-item-action d-flex align-items-center gap-2">
                     {{ ux_icon('tabler:credit-card', {width: 18, height: 18, class: 'text-primary flex-shrink-0'}) }}
-                    {{ 'onboarding.complete.next_connect_payment'|trans({}) }}
+                    {{ (developer_features_enabled ? 'onboarding.complete.next_connect_payment' : 'onboarding.complete.next_connect_payment.customer')|trans({}) }}
                 </a>
             </div>
         </div>

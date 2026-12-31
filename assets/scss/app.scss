@@ -137,3 +137,6 @@ $alert-secondary-text: $orange-dark;
     border-radius: 8px;
     font-weight: 600;
 } */
+
+// Shared customer-edition finish; upstream and public merchant designs remain separate.
+@import './customer-edition';

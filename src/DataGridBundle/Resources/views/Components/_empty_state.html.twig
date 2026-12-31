@@ -25,7 +25,8 @@
     </div>
     <h3 class="datagrid-empty-title">{{ title|default('datagrid.no_results.label')|trans }}</h3>
     {% if message is defined and message %}
-        <p class="datagrid-empty-message">{{ message|trans }}</p>
+        {% set customerMessageKeys = ['datagrid.empty.invoice.description', 'datagrid.empty.payment.description', 'datagrid.empty.quote.description'] %}
+        <p class="datagrid-empty-message">{{ (not developer_features_enabled and message in customerMessageKeys ? message ~ '.customer' : message)|trans }}</p>
     {% endif %}
     {% if action_route is defined and action_route %}
         <div class="datagrid-empty-action">
