@@ -54,7 +54,7 @@ final readonly class SwitchLocale
 
         $referer = $request->headers->get('referer');
         if (is_string($referer) && $this->isSafeRedirect($referer, $request)) {
-            return new RedirectResponse($referer);
+            return new RedirectResponse($this->replaceQueryLocale($referer, $normalized));
         }
 
         return new RedirectResponse(
@@ -62,6 +62,41 @@ final readonly class SwitchLocale
                 ? $this->router->generate('_dashboard')
                 : $this->router->generate('_login_main')
         );
+    }
+
+    /**
+     * An explicit switch must win over a stale lang parameter on a landing link.
+     * Preserve the rest of the same-origin URL byte-for-byte (including tokens,
+     * escaped query values and fragments).
+     */
+    private function replaceQueryLocale(string $url, string $locale): string
+    {
+        [$withoutFragment, $fragment] = array_pad(explode('#', $url, 2), 2, null);
+        [$path, $query] = array_pad(explode('?', $withoutFragment, 2), 2, null);
+        if ($query === null) {
+            return $url;
+        }
+
+        $parts = [];
+        $replaced = false;
+        foreach (explode('&', $query) as $part) {
+            $key = urldecode(explode('=', $part, 2)[0]);
+            if ($key === 'lang' || str_starts_with($key, 'lang[')) {
+                if (! $replaced) {
+                    $parts[] = 'lang=' . $locale;
+                    $replaced = true;
+                }
+                continue;
+            }
+
+            $parts[] = $part;
+        }
+
+        if (! $replaced) {
+            return $url;
+        }
+
+        return $path . '?' . implode('&', $parts) . ($fragment === null ? '' : '#' . $fragment);
     }
 
     private function isSafeRedirect(string $url, Request $request): bool

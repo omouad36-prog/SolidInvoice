@@ -104,6 +104,30 @@ final class CanadianSaasV1Test extends WebTestCase
         self::assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 
+    public function testLanguageSpecificEntryPersistsAndSwitchOverwritesStaleQuery(): void
+    {
+        $this->client->request('GET', '/login?lang=en&source=landing%2Fqa');
+        self::assertResponseIsSuccessful();
+        self::assertSame('en', $this->client->getRequest()->getLocale());
+
+        $this->client->request('GET', '/forgot-password');
+        self::assertResponseIsSuccessful();
+        self::assertSame('en', $this->client->getRequest()->getLocale());
+
+        // The language switch returns to the landing-origin page and preserves
+        // every independent query parameter without letting the old locale win.
+        $this->client->request('GET', '/locale/fr', [], [], [
+            'HTTP_REFERER' => 'http://localhost/login?lang=en&source=landing%2Fqa',
+        ]);
+        self::assertResponseRedirects('http://localhost/login?lang=fr&source=landing%2Fqa');
+        $this->client->followRedirect();
+        self::assertResponseIsSuccessful();
+        self::assertSame('fr', $this->client->getRequest()->getLocale());
+        $this->client->request('GET', '/forgot-password');
+        self::assertResponseIsSuccessful();
+        self::assertSame('fr', $this->client->getRequest()->getLocale());
+    }
+
     public function testPublicRegistrationDisabledForPrivateBeta(): void
     {
         $this->client->request('GET', '/register');

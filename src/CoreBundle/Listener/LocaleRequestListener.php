@@ -106,7 +106,13 @@ final readonly class LocaleRequestListener implements EventSubscriberInterface
         }
 
         $request = $event->getRequest();
-        $locale = $this->resolveLocale($request->query->get('lang'), $request->hasSession() ? $request->getSession()->get('_locale') : null);
+        $queryLang = $request->query->get('lang');
+        $locale = $this->resolveLocale($queryLang, $request->hasSession() ? $request->getSession()->get('_locale') : null);
+        // Landing links explicitly select a language. Keep that choice through
+        // signup, login and password recovery links that have no lang parameter.
+        if (is_string($queryLang) && SupportedLocales::isSupported($queryLang) && $request->hasSession()) {
+            $request->getSession()->set('_locale', $locale);
+        }
 
         $request->setLocale($locale);
         $this->localeSwitcher->setLocale($locale);
