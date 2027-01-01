@@ -26,8 +26,6 @@ use Psr\Clock\ClockInterface;
 use SolidInvoice\CronBundle\Enum\ScheduleRecurringType;
 use SolidInvoice\InvoiceBundle\Entity\RecurringOptions;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use function array_slice;
-use function array_sum;
 use function max;
 use function min;
 
@@ -64,19 +62,23 @@ readonly class RecurringSchedule
         }
         $totalOccurrence = 0;
 
+        $endDate = $this->getEndDate($options);
+        if ($endDate instanceof CarbonInterface && $start->toDateString() > $endDate->toDateString()) {
+            return;
+        }
+
+        $finiteEnd = $options->getEndType()->isAfter() && $endDate instanceof CarbonInterface
+            ? CarbonImmutable::parse($endDate->toDateString(), $start->getTimezone())
+            : null;
         $dates = match ($options->getType()) {
-            ScheduleRecurringType::DAILY => $start->range($start->addDays($options->getEndOccurrence() ?? $limit), Unit::Day->interval()),
-            ScheduleRecurringType::WEEKLY => $start->range($start->addWeeks($options->getEndOccurrence() ?? $limit)),
-            ScheduleRecurringType::MONTHLY => $start->range($start->addMonths($options->getEndOccurrence() ?? $limit)),
+            ScheduleRecurringType::DAILY => $start->range($finiteEnd ?? $start->addDays($limit), Unit::Day->interval()),
+            ScheduleRecurringType::WEEKLY => $start->range($finiteEnd ?? $start->addWeeks($limit)),
+            ScheduleRecurringType::MONTHLY => $start->range($finiteEnd ?? $start->addMonths($limit)),
             ScheduleRecurringType::YEARLY => $this->getMonthlyDates($options, $start, $options->getEndOccurrence() ?? $limit),
         };
 
-        $endDate = $this->getEndDate($options);
-        // Other interval types historically estimate the end date for AFTER schedules.
-        $stopsAtEndDate = $options->getEndType()->isOn() || $options->getType()->isYearly();
-
         foreach ($dates as $date) {
-            if ($stopsAtEndDate && $endDate instanceof CarbonInterface && $date->toDateString() > $endDate->toDateString()) {
+            if ($endDate instanceof CarbonInterface && $date->toDateString() > $endDate->toDateString()) {
                 break;
             }
 
@@ -168,21 +170,59 @@ readonly class RecurringSchedule
 
         $start = CarbonImmutable::instance($options->getRecurringInvoice()->getDateStart());
 
-        $scheduleType = $options->getType();
-        $days = $options->getDays();
-        $totalDays = count($days) ?: 1;
-        $totalOccurrences = $options->getEndOccurrence();
-        $scheduleOccurrences = (int) ceil(($totalOccurrences ?: 1) / $totalDays) - 1;
+        $occurrences = max(1, (int) $options->getEndOccurrence());
 
-        $totalDaysElapsed = $scheduleOccurrences * $totalDays;
-        $daysLeft = array_sum(array_slice($days, 0, $totalOccurrences - $totalDaysElapsed));
-
-        return match ($scheduleType) {
-            ScheduleRecurringType::DAILY => $start->addDays($totalOccurrences),
-            ScheduleRecurringType::WEEKLY => $start->addWeeks($scheduleOccurrences)->startOf(Unit::Week)->addDays($daysLeft),
-            ScheduleRecurringType::MONTHLY => $start->addMonths($scheduleOccurrences)->startOf(Unit::Month)->addDays($daysLeft > 0 ? $daysLeft - 1 : 0),
+        return match ($options->getType()) {
+            ScheduleRecurringType::DAILY => $start->addDays($occurrences - 1),
+            ScheduleRecurringType::WEEKLY => $this->getLastWeeklyDate($options, $start, $occurrences),
+            ScheduleRecurringType::MONTHLY => $this->getLastMonthlyDate($options, $start, $occurrences),
             ScheduleRecurringType::YEARLY => $this->getLastYearlyDate($options, $start),
         };
+    }
+
+    private function getLastWeeklyDate(RecurringOptions $options, CarbonImmutable $start, int $count): CarbonImmutable
+    {
+        $weekday = $start->dayOfWeekIso - 1;
+        $offsets = array_unique(array_map(static fn ($day): int => ((int) $day - $weekday + 7) % 7, $options->getDays())) ?: [0];
+        sort($offsets);
+        $previous = $count - 1;
+
+        return $start->addDays(7 * intdiv($previous, count($offsets)) + $offsets[$previous % count($offsets)]);
+    }
+
+    private function getLastMonthlyDate(RecurringOptions $options, CarbonImmutable $start, int $remaining): CarbonImmutable
+    {
+        $days = array_values(array_unique(array_filter($options->getDays(), static fn ($day): bool => (int) $day >= 1 && (int) $day <= 31))) ?: [$start->day];
+        sort($days);
+        $month = $start->startOfMonth();
+        foreach ($days as $day) {
+            if ($day >= $start->day && $day <= $month->daysInMonth && --$remaining === 0) {
+                return $month->setDay($day);
+            }
+        }
+
+        // Gregorian calendar repeats every 400 years. Skip complete cycles to
+        // avoid a linear loop over arbitrarily long user-entered schedules.
+        $perCycle = 0;
+        foreach ($days as $day) {
+            $perCycle += match ((int) $day) {
+                29 => 4497,
+                30 => 4400,
+                31 => 2800,
+                default => 4800,
+            };
+        }
+        $cycles = intdiv($remaining - 1, $perCycle);
+        $remaining -= $cycles * $perCycle;
+        $month = $month->addMonthsNoOverflow(1 + $cycles * 4800);
+        while (true) {
+            foreach ($days as $day) {
+                if ($day <= $month->daysInMonth && --$remaining === 0) {
+                    return $month->setDay($day);
+                }
+            }
+            $month = $month->addMonthNoOverflow();
+        }
     }
 
     public function getFrequency(RecurringOptions $options): string

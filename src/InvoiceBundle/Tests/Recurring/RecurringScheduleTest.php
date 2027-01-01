@@ -132,6 +132,32 @@ final class RecurringScheduleTest extends TestCase
         }
     }
 
+    #[DataProvider('finiteScheduleCases')]
+    public function testFiniteScheduleStopsAtActualLastOccurrence(ScheduleRecurringType $type, array $days, string $start, int $count, string $expected): void
+    {
+        $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse($start));
+        $options = new RecurringOptions();
+        $options->setRecurringInvoice($invoice);
+        $options->setType($type)->setDays($days)->setEndType(ScheduleEndType::AFTER)->setEndOccurrence($count);
+        $schedule = new RecurringSchedule(new IdentityTranslator(), new MockClock($expected.' 09:00'));
+        self::assertSame($expected, $schedule->getEndDate($options)?->format('Y-m-d'));
+        self::assertSame($expected, $schedule->getNextRunDate($options)?->format('Y-m-d'));
+        $after = CarbonImmutable::parse($expected)->addDay();
+        self::assertNull((new RecurringSchedule(new IdentityTranslator(), new MockClock($after)))->getNextRunDate($options));
+        $all = iterator_to_array($schedule->getOccurrences($options, null, $count));
+        self::assertCount($count, $all);
+        self::assertSame($expected, end($all)->format('Y-m-d'));
+    }
+
+    public static function finiteScheduleCases(): iterable
+    {
+        yield 'daily once' => [ScheduleRecurringType::DAILY, [], '2027-01-15', 1, '2027-01-15'];
+        yield 'daily three times' => [ScheduleRecurringType::DAILY, [], '2027-01-15', 3, '2027-01-17'];
+        yield 'weekly starts midweek' => [ScheduleRecurringType::WEEKLY, [0, 4], '2027-01-06', 3, '2027-01-15'];
+        yield 'monthly day 31 skips short months' => [ScheduleRecurringType::MONTHLY, [31], '2027-01-31', 3, '2027-05-31'];
+        yield 'monthly starts after earlier chosen day' => [ScheduleRecurringType::MONTHLY, [1, 15], '2027-01-10', 3, '2027-02-15'];
+    }
+
     public function testNoDailyInvoiceBeforeStartDate(): void
     {
         $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse('2027-01-15'));
@@ -183,7 +209,7 @@ final class RecurringScheduleTest extends TestCase
 
                 return $recurringOptions;
             })(),
-            'expected' => '2024-01-11',
+            'expected' => '2024-01-10',
         ];
         yield 'daily schedule ending on specific date' => [
             'options' => (static function () {

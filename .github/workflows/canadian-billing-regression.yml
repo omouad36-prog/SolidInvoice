@@ -75,7 +75,7 @@ jobs:
             sleep 1
           done
           docker exec zfacture-recurring-postgres pg_isready -U postgres
-          bin/phpunit --filter 'testAnnualScheduleCreatesOneInvoiceInJanuary|testYearlyNextRunDateIsAnchoredToStartDay|testYearlyScheduleEndsAfterActualOccurrence|testYearlyEndDateBeforeAnchorDoesNotOfferAnInvoice|testWeeklyFormDayMatchesCalendarAndFrenchLabel|testNoDailyInvoiceBeforeStartDate' --log-junit build/logs/annual-recurring-postgresql.xml
+          bin/phpunit --filter 'testAnnualScheduleCreatesOneInvoiceInJanuary|testYearlyNextRunDateIsAnchoredToStartDay|testYearlyScheduleEndsAfterActualOccurrence|testYearlyEndDateBeforeAnchorDoesNotOfferAnInvoice|testWeeklyFormDayMatchesCalendarAndFrenchLabel|testNoDailyInvoiceBeforeStartDate|testFiniteScheduleStopsAtActualLastOccurrence' --log-junit build/logs/annual-recurring-postgresql.xml
       - name: Mobile Chromium signup verification script
         if: always()
         run: bun bin/test-signup-verification-browser.mjs
