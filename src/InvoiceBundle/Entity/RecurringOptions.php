@@ -120,9 +120,9 @@ class RecurringOptions
         if ($this->type->isDaily()) {
             $this->days = [];
         } else {
-            $this->days = array_map(static function (int | WeekDay $day) {
+            $this->days = array_map(function (int | WeekDay $day) {
                 if ($day instanceof WeekDay) {
-                    return $day->value;
+                    return $this->type->isWeekly() ? ($day->value + 6) % 7 : $day->value;
                 }
 
                 return $day;

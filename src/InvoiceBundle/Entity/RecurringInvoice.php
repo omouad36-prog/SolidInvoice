@@ -435,6 +435,25 @@ class RecurringInvoice extends BaseInvoice
         return $this;
     }
 
+    /**
+     * Yearly rules have at most one invoice per selected calendar month. Also
+     * recognize invoices already issued early by an older version's scheduler.
+     */
+    public function hasInvoiceForScheduledPeriod(DateTimeInterface $now): bool
+    {
+        if (! $this->getRecurringOptions()->hasType() || ! $this->getRecurringOptions()->getType()->isYearly()) {
+            return $this->hasInvoiceForDay($now);
+        }
+
+        foreach ($this->invoices as $invoice) {
+            if ($invoice->getInvoiceDate()->format('Y-m') === $now->format('Y-m')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function hasInvoiceForDay(DateTimeInterface $now): bool
     {
         foreach ($this->invoices as $invoice) {

@@ -62,6 +62,20 @@ jobs:
         run: |
           mkdir -p build/logs var/log
           bin/phpunit --filter 'CompanyDomainResolverTest|HostRoutingListenerTest|CanadianTaxCalculationTest|ZFactureEmailAndPaymentRequestTest|HostedCardLinkTest|testPreviewCalculatesBeforeClientSelection|CanadianSaasV1Test|CanadianSaasV1CompletionTest|CreateInvoiceFromRecurringHandlerTest|SendRecurringInvoicesCommandTest|SendInvoiceReminderHandlerFeatureGateTest|PdfBaseCustomBrandingGateTest|testCanadianPilot|DiscountTypeTest|TotalCalculatorTest|testCanadianNewClientOnlyAllowsCad|testCanadianValidClientPersistsCad|testCanadianExistingLegacyCurrencyCannotBeOverwritten|testFrenchRecurringFrequencyAndCalendarDate|AutoIncrementIdGeneratorTest|DiscountTransformerTest|ResetPasswordTest|ChangePasswordTest|ChangePasswordTypeTest|PasswordChangeHttpTest|LogoutHttpTest|StorefrontMenuIconTest|StorefrontLogoProcessorTest|StorefrontHttpTest|PublicSignupTest|QuoteConfirmationHttpTest|InvoiceReminderFlowTest|EntityNormalizerCurrencyDefaultTest|InvoiceCurrencyFreezeTest|QuoteCurrencyFreezeTest|testRecordPaymentResolvesTheCompanyDefaultCurrencyWhenTheClientNeverSetOne|testStandaloneDocumentUsesTheLightPalette|OnboardingFlowTest|CompanySetupStepTest' --log-junit build/logs/canadian-billing.xml
+      - name: Annual recurring invoice regression on isolated PostgreSQL
+        shell: bash
+        env:
+          SOLIDINVOICE_MAILER_DSN: 'null://null'
+          SOLIDINVOICE_DATABASE_URL: 'postgres://postgres:recurring-ci-only@127.0.0.1:55432/zfacture_recurring_%app_mode%_%env(default:app_mode:TEST_TOKEN)%?serverVersion=16.0'
+        run: |
+          docker run --rm -d --name zfacture-recurring-postgres -p 127.0.0.1:55432:5432 -e POSTGRES_PASSWORD=recurring-ci-only postgres:16-alpine
+          trap 'docker rm -f zfacture-recurring-postgres >/dev/null 2>&1 || true' EXIT
+          for attempt in $(seq 1 60); do
+            if docker exec zfacture-recurring-postgres pg_isready -U postgres >/dev/null; then break; fi
+            sleep 1
+          done
+          docker exec zfacture-recurring-postgres pg_isready -U postgres
+          bin/phpunit --filter 'testAnnualScheduleCreatesOneInvoiceInJanuary|testYearlyNextRunDateIsAnchoredToStartDay|testYearlyScheduleEndsAfterActualOccurrence|testYearlyEndDateBeforeAnchorDoesNotOfferAnInvoice|testWeeklyFormDayMatchesCalendarAndFrenchLabel|testNoDailyInvoiceBeforeStartDate' --log-junit build/logs/annual-recurring-postgresql.xml
       - name: Mobile Chromium signup verification script
         if: always()
         run: bun bin/test-signup-verification-browser.mjs

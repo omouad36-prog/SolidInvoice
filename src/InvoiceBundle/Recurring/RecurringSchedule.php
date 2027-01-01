@@ -28,6 +28,8 @@ use SolidInvoice\InvoiceBundle\Entity\RecurringOptions;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use function array_slice;
 use function array_sum;
+use function max;
+use function min;
 
 /**
  * @see \SolidInvoice\InvoiceBundle\Tests\Recurring\RecurringScheduleTest
@@ -55,22 +57,32 @@ readonly class RecurringSchedule
      */
     public function getOccurrences(RecurringOptions $options, ?DateTimeInterface $startDate = null, int $limit = 10): iterable
     {
-        $start = CarbonImmutable::instance($startDate ?? $options->getRecurringInvoice()->getDateStart());
+        $scheduleStart = $options->getRecurringInvoice()->getDateStart();
+        $start = CarbonImmutable::instance($startDate ?? $scheduleStart)->startOfDay();
+        if ($scheduleStart instanceof DateTimeInterface && $start->toDateString() < $scheduleStart->format('Y-m-d')) {
+            $start = CarbonImmutable::parse($scheduleStart->format('Y-m-d'), $start->getTimezone())->startOfDay();
+        }
         $totalOccurrence = 0;
 
         $dates = match ($options->getType()) {
             ScheduleRecurringType::DAILY => $start->range($start->addDays($options->getEndOccurrence() ?? $limit), Unit::Day->interval()),
             ScheduleRecurringType::WEEKLY => $start->range($start->addWeeks($options->getEndOccurrence() ?? $limit)),
             ScheduleRecurringType::MONTHLY => $start->range($start->addMonths($options->getEndOccurrence() ?? $limit)),
-            ScheduleRecurringType::YEARLY => $start->range($start->addYears($options->getEndOccurrence() ?? $limit), Unit::Month->interval()),
+            ScheduleRecurringType::YEARLY => $this->getMonthlyDates($options, $start, $options->getEndOccurrence() ?? $limit),
         };
 
         $endDate = $this->getEndDate($options);
+        // Other interval types historically estimate the end date for AFTER schedules.
+        $stopsAtEndDate = $options->getEndType()->isOn() || $options->getType()->isYearly();
 
-        foreach ($dates->getIterator() as $date) {
+        foreach ($dates as $date) {
+            if ($stopsAtEndDate && $endDate instanceof CarbonInterface && $date->toDateString() > $endDate->toDateString()) {
+                break;
+            }
+
             if (match ($options->getType()) {
                 ScheduleRecurringType::DAILY => true,
-                ScheduleRecurringType::WEEKLY => in_array($date->dayOfWeek, $options->getDays(), true),
+                ScheduleRecurringType::WEEKLY => in_array($date->dayOfWeekIso - 1, $options->getDays(), true),
                 ScheduleRecurringType::MONTHLY => in_array($date->day, $options->getDays(), true),
                 ScheduleRecurringType::YEARLY => in_array($date->month, $options->getDays(), true),
             }) {
@@ -86,11 +98,41 @@ readonly class RecurringSchedule
             if (($totalOccurrence === $options->getEndOccurrence() || $totalOccurrence === $limit) && $options->getEndType()->isAfter()) {
                 break;
             }
+        }
+    }
 
-            if ($endDate instanceof CarbonInterface && $date->greaterThanOrEqualTo($endDate) && $options->getEndType()->isOn()) {
-                break;
+    /**
+     * One date per month on the start day's number; short months use the last day.
+     * @return iterable<CarbonImmutable>
+     */
+    private function getMonthlyDates(RecurringOptions $options, CarbonImmutable $from, int $years): iterable
+    {
+        $scheduleStart = $options->getRecurringInvoice()->getDateStart();
+        $day = (int) ($scheduleStart?->format('j') ?? $from->day);
+        for ($i = 0; $i <= $years * 12; ++$i) {
+            $date = $this->onDayOfMonth($from->startOfMonth()->addMonths($i), $day);
+            if ($date->greaterThanOrEqualTo($from)) {
+                yield $date;
             }
         }
+    }
+
+    /**
+     * Compute the last valid yearly occurrence starting from the schedule, not today.
+     */
+    private function getLastYearlyDate(RecurringOptions $options, CarbonImmutable $start): CarbonImmutable
+    {
+        $offsets = array_unique(array_map(static fn ($month): int => ((int) $month - $start->month + 12) % 12, $options->getDays())) ?: [0];
+        sort($offsets);
+        $previousOccurrences = max(1, (int) $options->getEndOccurrence()) - 1;
+        $years = intdiv($previousOccurrences, count($offsets));
+
+        return $this->onDayOfMonth($start->startOfMonth()->addMonths($years * 12 + $offsets[$previousOccurrences % count($offsets)]), $start->day);
+    }
+
+    private function onDayOfMonth(CarbonImmutable $month, int $day): CarbonImmutable
+    {
+        return $month->setDay(min($day, $month->daysInMonth));
     }
 
     /**
@@ -139,7 +181,7 @@ readonly class RecurringSchedule
             ScheduleRecurringType::DAILY => $start->addDays($totalOccurrences),
             ScheduleRecurringType::WEEKLY => $start->addWeeks($scheduleOccurrences)->startOf(Unit::Week)->addDays($daysLeft),
             ScheduleRecurringType::MONTHLY => $start->addMonths($scheduleOccurrences)->startOf(Unit::Month)->addDays($daysLeft > 0 ? $daysLeft - 1 : 0),
-            ScheduleRecurringType::YEARLY => $start->addYears($scheduleOccurrences)->startOf(Unit::Year)->addMonths($daysLeft),
+            ScheduleRecurringType::YEARLY => $this->getLastYearlyDate($options, $start),
         };
     }
 
@@ -159,7 +201,7 @@ readonly class RecurringSchedule
         return match ($options->getType()) {
             ScheduleRecurringType::DAILY => $this->translator->trans('invoice.recurring.frequency.daily'),
             ScheduleRecurringType::WEEKLY => $this->translator->trans('invoice.recurring.frequency.weekly', [
-                '%days%' => Arr::join(array_map(fn (WeekDay $day): string => $this->translator->trans('invoice.recurring.days.' . strtolower($day->name)), array_map(WeekDay::from(...), $options->getDays())), ', ', $join),
+                '%days%' => Arr::join(array_map(fn (WeekDay $day): string => $this->translator->trans('invoice.recurring.days.' . strtolower($day->name)), array_map(static fn ($day): WeekDay => WeekDay::from(((int) $day + 1) % 7), $options->getDays())), ', ', $join),
             ]),
             ScheduleRecurringType::MONTHLY => $this->translator->trans('invoice.recurring.frequency.monthly', [
                 '%days%' => Arr::join(array_map(static fn ($day): string => (string) $formatter->format((int) $day), $options->getDays()), ', ', $join),

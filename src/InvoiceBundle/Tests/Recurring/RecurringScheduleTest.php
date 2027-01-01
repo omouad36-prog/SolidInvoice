@@ -26,6 +26,7 @@ use SolidInvoice\InvoiceBundle\Recurring\RecurringSchedule;
 use SolidInvoice\InvoiceBundle\Twig\Extension\RecurringOptionsExtension;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Translation\Loader\YamlFileLoader;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Component\Translation\Translator;
 use function iterator_to_array;
 
@@ -50,6 +51,95 @@ final class RecurringScheduleTest extends TestCase
         $occurrences = array_map(static fn (DateTimeInterface $date) => $date->format('Y-m-d'), iterator_to_array($scheduleFormatter->getOccurrences($options)));
 
         self::assertSame($expected, $occurrences);
+    }
+
+    #[DataProvider('yearlyNextRunDates')]
+    public function testYearlyNextRunDateIsAnchoredToStartDay(string $start, array $months, string $now, string $expected): void
+    {
+        $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse($start));
+        $options = new RecurringOptions();
+        $options->setRecurringInvoice($invoice);
+        $options->setType(ScheduleRecurringType::YEARLY)->setDays($months)->setEndType(ScheduleEndType::NEVER);
+        $schedule = new RecurringSchedule(new IdentityTranslator(), new MockClock($now));
+
+        self::assertSame($expected, $schedule->getNextRunDate($options)?->format('Y-m-d'));
+    }
+
+    public static function yearlyNextRunDates(): iterable
+    {
+        yield ['2026-01-15', [1], '2027-01-01 09:00', '2027-01-15'];
+        yield ['2026-01-15', [1], '2027-01-14 09:00', '2027-01-15'];
+        yield ['2026-01-15', [1], '2027-01-15 09:00', '2027-01-15'];
+        yield ['2026-01-15', [1], '2027-01-16 09:00', '2028-01-15'];
+        yield ['2026-01-15', [1, 7], '2027-01-16 09:00', '2027-07-15'];
+        yield ['2027-01-15', [1, 7], '2026-07-15 09:00', '2027-01-15'];
+        yield ['2026-01-31', [2], '2027-01-31 09:00', '2027-02-28'];
+        yield ['2026-01-31', [2], '2028-02-01 09:00', '2028-02-29'];
+    }
+
+    #[DataProvider('yearlyEndDates')]
+    public function testYearlyScheduleEndsAfterActualOccurrence(string $start, array $months, int $count, string $expected): void
+    {
+        $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse($start));
+        $options = new RecurringOptions();
+        $options->setRecurringInvoice($invoice);
+        $options->setType(ScheduleRecurringType::YEARLY)->setDays($months)->setEndType(ScheduleEndType::AFTER)->setEndOccurrence($count);
+        $schedule = new RecurringSchedule(new IdentityTranslator(), new MockClock($expected.' 09:00'));
+
+        self::assertSame($expected, $schedule->getEndDate($options)?->format('Y-m-d'));
+        self::assertSame($expected, $schedule->getNextRunDate($options)?->format('Y-m-d'));
+        $after = CarbonImmutable::parse($expected)->addDay();
+        self::assertNull((new RecurringSchedule(new IdentityTranslator(), new MockClock($after)))->getNextRunDate($options));
+    }
+
+    public static function yearlyEndDates(): iterable
+    {
+        yield ['2026-03-15', [1], 1, '2027-01-15'];
+        yield ['2026-03-15', [1, 7], 2, '2027-01-15'];
+        yield ['2026-03-15', [1, 3, 7], 4, '2027-03-15'];
+        yield ['2026-03-31', [2], 2, '2028-02-29'];
+    }
+
+    public function testYearlyEndDateBeforeAnchorDoesNotOfferAnInvoice(): void
+    {
+        $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse('2026-01-15'));
+        $options = new RecurringOptions();
+        $options->setRecurringInvoice($invoice);
+        $options->setType(ScheduleRecurringType::YEARLY)->setDays([1])->setEndType(ScheduleEndType::ON)->setEndDate(CarbonImmutable::parse('2027-01-10'));
+        $schedule = new RecurringSchedule(new IdentityTranslator(), new MockClock('2027-01-08 09:00'));
+        self::assertNull($schedule->getNextRunDate($options));
+    }
+
+    #[DataProvider('weeklyFormDays')]
+    public function testWeeklyFormDayMatchesCalendarAndFrenchLabel(int $day, string $name, string $expectedDate): void
+    {
+        $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse('2027-01-04'));
+        $options = new RecurringOptions();
+        $options->setRecurringInvoice($invoice);
+        $options->setType(ScheduleRecurringType::WEEKLY)->setDays([$day])->setEndType(ScheduleEndType::NEVER);
+        $translator = new Translator('fr');
+        $translator->addLoader('yaml', new YamlFileLoader());
+        $translator->addResource('yaml', __DIR__ . '/../../../../translations/messages.fr.yml', 'fr');
+        $schedule = new RecurringSchedule($translator, new MockClock('2027-01-04 09:00'));
+        self::assertSame($expectedDate, $schedule->getNextRunDate($options)?->format('Y-m-d'));
+        self::assertStringContainsString($name, strtolower($schedule->getFrequency($options)));
+    }
+
+    public static function weeklyFormDays(): iterable
+    {
+        foreach (['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] as $day => $name) {
+            yield [$day, $name, CarbonImmutable::parse('2027-01-04')->addDays($day)->toDateString()];
+        }
+    }
+
+    public function testNoDailyInvoiceBeforeStartDate(): void
+    {
+        $invoice = new RecurringInvoice()->setDateStart(CarbonImmutable::parse('2027-01-15'));
+        $options = new RecurringOptions();
+        $options->setRecurringInvoice($invoice);
+        $options->setType(ScheduleRecurringType::DAILY)->setEndType(ScheduleEndType::NEVER);
+        $schedule = new RecurringSchedule(new IdentityTranslator(), new MockClock('2027-01-01'));
+        self::assertSame('2027-01-15', $schedule->getNextRunDate($options)?->format('Y-m-d'));
     }
 
     public function testFrenchRecurringFrequencyAndCalendarDate(): void
@@ -171,11 +261,11 @@ final class RecurringScheduleTest extends TestCase
                 $recurringOptions->setEndType(ScheduleEndType::AFTER);
                 $recurringOptions->setType(ScheduleRecurringType::WEEKLY);
                 $recurringOptions->setEndOccurrence(10);
-                $recurringOptions->setDays([1, 3, 5]);
+                $recurringOptions->setDays([0, 2, 4]);
 
                 return $recurringOptions;
             })(),
-            'expected' => '2024-01-23',
+            'expected' => '2024-01-22',
         ];
         yield 'weekly schedule running on specific days, ending on a specific date' => [
             'options' => (static function () {
@@ -309,7 +399,7 @@ final class RecurringScheduleTest extends TestCase
 
                 return $recurringOptions;
             })(),
-            'expected' => '2027-04-01',
+            'expected' => '2027-03-01',
         ];
         yield 'yearly schedule ending on a specific date' => [
             'options' => (static function () {
@@ -428,7 +518,7 @@ final class RecurringScheduleTest extends TestCase
 
                 $recurringOptions->setEndType(ScheduleEndType::AFTER);
                 $recurringOptions->setType(ScheduleRecurringType::WEEKLY);
-                $recurringOptions->setDays([1]);
+                $recurringOptions->setDays([0]);
                 $recurringOptions->setEndOccurrence(10);
 
                 return $recurringOptions;
@@ -456,7 +546,7 @@ final class RecurringScheduleTest extends TestCase
 
                 $recurringOptions->setEndType(ScheduleEndType::AFTER);
                 $recurringOptions->setType(ScheduleRecurringType::WEEKLY);
-                $recurringOptions->setDays([4]);
+                $recurringOptions->setDays([3]);
                 $recurringOptions->setEndOccurrence(5);
 
                 return $recurringOptions;
@@ -480,7 +570,7 @@ final class RecurringScheduleTest extends TestCase
                 $recurringOptions->setEndType(ScheduleEndType::AFTER);
                 $recurringOptions->setType(ScheduleRecurringType::WEEKLY);
                 $recurringOptions->setEndOccurrence(10);
-                $recurringOptions->setDays([1, 3, 5]);
+                $recurringOptions->setDays([0, 2, 4]);
 
                 return $recurringOptions;
             })(),
@@ -507,7 +597,7 @@ final class RecurringScheduleTest extends TestCase
 
                 $recurringOptions->setEndType(ScheduleEndType::ON);
                 $recurringOptions->setType(ScheduleRecurringType::WEEKLY);
-                $recurringOptions->setDays([1, 3, 5]);
+                $recurringOptions->setDays([0, 2, 4]);
                 $recurringOptions->setEndDate(CarbonImmutable::parse('2024-01-15'));
 
                 return $recurringOptions;

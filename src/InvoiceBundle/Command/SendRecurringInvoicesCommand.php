@@ -77,17 +77,18 @@ final class SendRecurringInvoicesCommand extends Command
                             continue;
                         }
 
-                        $endDate = $this->recurringSchedule->getEndDate($recurringInvoice->getRecurringOptions());
+                        $nextRunDate = $this->recurringSchedule->getNextRunDate($recurringInvoice->getRecurringOptions());
 
+                        if ($nextRunDate instanceof CarbonInterface && $nextRunDate->isToday() && ! $recurringInvoice->hasInvoiceForScheduledPeriod($nextRunDate)) {
+                            $this->bus->dispatch(new CreateInvoiceFromRecurring($recurringInvoice->getId()));
+                        }
+
+                        // End only after dispatch, and persist before switching to another company.
+                        $endDate = $this->recurringSchedule->getEndDate($recurringInvoice->getRecurringOptions());
                         if ($endDate instanceof CarbonInterface && ($endDate->isToday() || $endDate->isPast())) {
                             $recurringInvoice->setStatus(RecurringInvoiceStatus::Complete);
                             $entityManager->persist($recurringInvoice);
-                        }
-
-                        $nextRunDate = $this->recurringSchedule->getNextRunDate($recurringInvoice->getRecurringOptions());
-
-                        if ($nextRunDate instanceof CarbonInterface && $nextRunDate->isToday() && ! $recurringInvoice->hasInvoiceForDay($nextRunDate)) {
-                            $this->bus->dispatch(new CreateInvoiceFromRecurring($recurringInvoice->getId()));
+                            $entityManager->flush();
                         }
                     } catch (Throwable $e) {
                         $this->logger->error(
